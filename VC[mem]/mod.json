@@ -1,0 +1,8 @@
+{
+    "name": "VC.ts",
+    "permissions": ["mem"],
+    "entries": [
+        "main.ts",
+        "main/missionMon.ts"
+    ]
+}

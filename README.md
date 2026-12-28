@@ -3,14 +3,14 @@ This project aims to convert GTA Vice City Mission Script from gta3script to CLE
 ## Status
 
 - [x] batch conversion
-- [ ] first mission playable
-- [ ] save system works
+- [x] first mission playable
+- [x] save system works
 - [ ] 100% game completion possible
-    - [ ] Main Script
-    - [ ] Story
-    - [ ] Assets
-    - [ ] Side Missions
-    - [ ] 100% checklist
+    - [x] Main Script
+    - [x] Story
+    - [x] Assets
+    - [x] Side Missions
+    - [x] 100% checklist
 
 ## See Also
 

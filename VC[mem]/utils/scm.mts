@@ -66,7 +66,7 @@ const SCM = {
   },
 
   bind<T>(scmVariables: T): T & { $id: { [K in keyof T]: number } } {
-    let obj =  Object.defineProperties(
+    let obj = Object.defineProperties(
       { ...scmVariables },
       Object.fromEntries(
         Object.entries(scmVariables).map(([key, varId]) => [
@@ -93,7 +93,7 @@ const SCM = {
           },
         ])
       )
-    );
+    ) as T & { $id: { [K in keyof T]: number } };
 
     // expose variable ids for advanced use cases (e.g. Timer/Counter using a global variable id)
     obj.$id = Object.defineProperties(
@@ -108,7 +108,7 @@ const SCM = {
           },
         ])
       )
-    );
+    ) as unknown as { [K in keyof T]: number };
 
     return obj;
   },
@@ -444,7 +444,7 @@ function assertVar(id: number) {
 }
 
 function assertCleoVersion(version: string) {
-  const [major, minor, patch] = version.split('.');
+  const [major, minor, patch] = version.split('.').map(Number);
   const e = `Minimum required CLEO version: ${version}`;
   if (CLEO.version.major > major) {
     return;

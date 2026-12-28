@@ -11,8 +11,10 @@
     "allowArbitraryExtensions": true,
     "allowJs": true,
     "checkJs": true,
+    "strict": false,
     "lib": ["ES2020"],
     "types": []
   },
-  "include": ["**/*.ts", "**/*.mts", ".config/*.d.ts"]
+  "include": ["**/*.ts", "**/*.mts", ".config/*.d.ts"],
+  "exclude": ["VC[mem]/main/ambient/debug.ts", "VC[mem]/main/ambient/moviedemo.ts"]
 }

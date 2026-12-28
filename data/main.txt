@@ -1,0 +1,14 @@
+//-------------MAIN---------------
+
+script_name 'MAIN'
+declare_mission_flag $8586
+$2 = create_player {playerIndex} 0 {x} 83.0 {y} -849.8 {z} 9.3
+$3 = get_player_char $2
+
+while true
+    wait 250 ms
+end
+
+$12800 = 0 // allocate max var space
+
+terminate_this_script

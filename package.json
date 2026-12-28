@@ -1,0 +1,22 @@
+{
+  "name": "vc.ts",
+  "version": "1.0.0",
+  "description": "This project aims to convert GTA Vice City Mission Script from gta3script to CLEO Redux (TypeScript).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abums1210/vc.ts.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/abums1210/vc.ts/issues"
+  },
+  "homepage": "https://github.com/abums1210/vc.ts#readme",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
