@@ -5,7 +5,7 @@ import { cloth8 } from "../ambient/pickups.ts";
 
 let coke_boat1, coke_boat2, coke_boat3, coke_boat4, coke_boat: Car;
 let coke_boat_blip: Blip;
-let vance_dance_samp_play: number;
+let vance_dance_samp_play = 0;
 let boat_pilot1, boat_pilot2, boat_pilot3, boat_pilot4, boat_shooter1, boat_shooter3, boat_shooter4: Char;
 
 // *******************************************************************************************
@@ -643,7 +643,7 @@ async function body() {
   }
   else {
     $.fastest_boat_blip = Blip.AddForCar($.fastest_boat);
-    coke_boat_blip.remove();
+    coke_boat_blip?.remove();
     $.player1.warpIntoCar($.fastest_boat);
   }
 
@@ -668,7 +668,7 @@ async function body() {
 
 
 
-  coke_boat_blip.remove();
+  coke_boat_blip?.remove();
   coke_boat_blip = Blip.AddForCoord(324.0, 604.0, 6.0);
 
 
@@ -914,7 +914,7 @@ async function body() {
   }
 
 
-  coke_boat_blip.remove();
+  coke_boat_blip?.remove();
   $.mansion_blip = Blip.AddForCoord(-366.6, -660.1, 5.6);
 
   // ******************************START COKE DEAL ON BOAT*********************************************
@@ -997,8 +997,8 @@ async function body() {
   }
 
 
-  coke_boat2.delete();
-  boat_pilot2.delete();
+  coke_boat2?.delete();
+  boat_pilot2?.delete();
 
 
   if (!(Car.IsDead(coke_boat3))) {
@@ -1045,7 +1045,7 @@ async function body() {
 
 
   $.coke_boat_blip_arrow.remove();
-  coke_boat.delete();
+  coke_boat?.delete();
   Streaming.MarkModelAsNoLongerNeeded(marquis);
 
 
@@ -1434,18 +1434,18 @@ $.player_z = _res95.z;
   Streaming.LoadScene(-372.7, -656.7, 6.9);
 
 
-  coke_boat1.delete();
-  coke_boat2.delete();
-  coke_boat3.delete();
-  coke_boat4.delete();
+  coke_boat1?.delete();
+  coke_boat2?.delete();
+  coke_boat3?.delete();
+  coke_boat4?.delete();
   $.heli_chopper.delete();
-  boat_pilot1.delete();
-  boat_pilot3.delete();
-  boat_pilot4.delete();
+  boat_pilot1?.delete();
+  boat_pilot3?.delete();
+  boat_pilot4?.delete();
   $.boat_pilot5.delete();
-  boat_shooter1.delete();
-  boat_shooter3.delete();
-  boat_shooter4.delete();
+  boat_shooter1?.delete();
+  boat_shooter3?.delete();
+  boat_shooter4?.delete();
   $.jetty_char1.delete();
   $.jetty_char2.delete();
   $.jetty_char3.delete();
@@ -1652,7 +1652,7 @@ async function cleanup() {
   Audio.ClearMissionAudio(2);
   Streaming.UnloadSpecialCharacter(3);
   $.fastest_boat_blip.remove();
-  coke_boat_blip.remove();
+  coke_boat_blip?.remove();
   $.mansion_blip.remove();
   $.coke_boat_blip_arrow.remove();
   Hud.ClearCounter($.$id.fastboat_health);
@@ -1894,6 +1894,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/baron4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

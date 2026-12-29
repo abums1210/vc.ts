@@ -4,7 +4,7 @@ import { $, FAIL } from "../../utils";
 import { cloth1 } from "../ambient/pickups.ts";
 
 let cs_jzgirla: CutsceneObject, cs_jzgirlb: CutsceneObject, cs_rich: CutsceneObject, cs_cgona: CutsceneObject, cs_cgonb: CutsceneObject, cs_cgonc: CutsceneObject, cs_alscb: CutsceneObject, cs_ervra: CutsceneObject;
-let player_nicking_bike: number, Colour1_any: number, Colour2_any: number, merc_blip_active: number;
+let player_nicking_bike: number = 0, Colour1_any: number = 0, Colour2_any: number = 0, merc_blip_active = 0;
 let merc_blip: Blip;
 let biker_bloke: Char;
 let bike1: Car;
@@ -683,7 +683,7 @@ async function skip_to_fade() {
 
 
   if (!(Car.IsDead(bike1))) {
-    bike1.markAsNoLongerNeeded();
+    bike1?.markAsNoLongerNeeded();
     Streaming.MarkModelAsNoLongerNeeded(freeway);
   }
 
@@ -858,7 +858,7 @@ $.any_carz = _res316.z;
 
 
   if (!(Char.IsDead(biker_bloke))) {
-    biker_bloke.markAsNoLongerNeeded();
+    biker_bloke?.markAsNoLongerNeeded();
   }
   Streaming.MarkModelAsNoLongerNeeded(freeway);
   Streaming.MarkModelAsNoLongerNeeded(HMYST);
@@ -1702,7 +1702,7 @@ $.the_yacht_z = _res318.z;
   $.cols_daughter.setCantBeDraggedOut(true /* TRUE */);
   $.cols_daughter.setStayInCarWhenJacked(true /* TRUE */);
   merc_blip = Blip.AddForChar($.cols_daughter);
-  merc_blip.remove();
+  merc_blip?.remove();
   $.cols_daughter.setHeading(276.0);
   $.cols_daughter.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
   $.cols_daughter.setRunning(true /* TRUE */);
@@ -1760,7 +1760,7 @@ $.the_yacht_z = _res318.z;
     if (!(Char.IsDead($.cols_daughter))) {
       if (!($.player1.locateAnyMeansChar3D($.cols_daughter, 30.0, 30.0, 10.0, false /* FALSE */))) {
         if (merc_blip_active == 0) {
-          merc_blip.remove();
+          merc_blip?.remove();
           merc_blip = Blip.AddForChar($.cols_daughter);
           merc_blip_active = 1;
         }
@@ -1770,7 +1770,7 @@ $.the_yacht_z = _res318.z;
           if (!($.cols_daughter.isInPlayersGroup($.player1))) {
             $.cols_daughter.leaveGroup();
             $.cols_daughter.followPlayer($.player1);
-            merc_blip.remove();
+            merc_blip?.remove();
             merc_blip_active = 0;
           }
         }
@@ -2101,7 +2101,7 @@ async function cleanup() {
   $.timer_mobile_start = Clock.GetGameTimer();
   $.lawyer_blip1.remove();
   $.colar_cuffs_blip.remove();
-  merc_blip.remove();
+  merc_blip?.remove();
   $.strip_doors.delete();
   $.strip_doors = ScriptObject.CreateNoOffset(stripclbdrclsd, 97.203, -1469.731, 10.578);
   $.strip_doors.dontRemove();
@@ -2123,6 +2123,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/lawyer1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

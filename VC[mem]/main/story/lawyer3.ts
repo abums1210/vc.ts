@@ -1,10 +1,10 @@
 // Generated from main/lawyer3.sc
 
-import { $, FAIL } from "../../utils";
+import { $, FAIL, verbose } from "../../utils";
 
 let hit_n_run_car: Car;
 let hammer_bloke, spand_driver, hit_n_run_bloke: Char;
-let played_smash_print, hammer_blokes_hammer_created, jury_bloke1_first_hit, jury_bloke1_second_hit, jury_bloke1_third_hit, set_chars_chatting, jury_bloke1_run_to_car, talk_guy_ran_away, unfreeze_car: number;
+let played_smash_print = 0, hammer_blokes_hammer_created = 0, jury_bloke1_first_hit = 0, jury_bloke1_second_hit = 0, jury_bloke1_third_hit = 0, set_chars_chatting = 0, jury_bloke1_run_to_car = 0, talk_guy_ran_away = 0, unfreeze_car = 0;
 let hammer_blokes_hammer, hammer1, hammer2: Pickup;
 
 // *******************************************************************************************
@@ -330,7 +330,7 @@ async function body() {
   }
 
 
-  while (!(Streaming.HasModelLoaded(HMYAP)) || !(Streaming.HasModelLoaded(sentinel)) || !(Streaming.HasModelLoaded(WMOGO))) {
+  while (!(Streaming.HasModelLoaded(HMYAP)) || !(Streaming.HasModelLoaded(sentinel)) || !(Streaming.HasModelLoaded(WMOGO)) || !(Streaming.HasModelLoaded(hammer))) {
     await asyncWait(0);
 
 
@@ -412,21 +412,47 @@ $.talk_guyz = _res324.z;
   TIMERA = 0;
 
 
-  while (!(TIMERA > 3000)) {
+  while (!(TIMERA > 3000) || (hammer_blokes_hammer_created == 0 && TIMERA <= 5000)) {
     await asyncWait(0);
     if (Char.IsDead(hammer_bloke)) {
       if (hammer_blokes_hammer_created == 0) {
         const _res325 = World.GetDeadCharPickupCoords(hammer_bloke);
-$.hammer_blokex = _res325.x;
-$.hammer_blokey = _res325.y;
-$.hammer_blokez = _res325.z;
+        if (_res325.x === 0 && _res325.y === 0) {
+          $.hammer_blokex = 111.632;
+          $.hammer_blokey = -826.843;
+          $.hammer_blokez = 9.7;
+        } else {
+          $.hammer_blokex = _res325.x;
+          $.hammer_blokey = _res325.y;
+          $.hammer_blokez = _res325.z;
+        }
         $.hammer_blokez = $.hammer_blokez + 0.5;
         hammer_blokes_hammer = Pickup.Create(hammer, 3 /* PICKUP_ONCE */, $.hammer_blokex, $.hammer_blokey, $.hammer_blokez);
         hammer_blokes_hammer_created = 1;
+        verbose(`[LAWYER3] Hammer spawned (dead) at ${$.hammer_blokex.toFixed(2)}, ${$.hammer_blokey.toFixed(2)}, ${$.hammer_blokez.toFixed(2)}`);
       }
     }
 
 
+  }
+
+
+  if (hammer_blokes_hammer_created == 0) {
+    $.hammer_blokex = 111.632;
+    $.hammer_blokey = -826.843;
+    $.hammer_blokez = 9.7;
+    if (!(Char.IsDead(hammer_bloke))) {
+      const _pos = hammer_bloke.getCoordinates();
+      if (_pos.x !== 0 || _pos.y !== 0) {
+        $.hammer_blokex = _pos.x;
+        $.hammer_blokey = _pos.y;
+        $.hammer_blokez = _pos.z;
+      }
+    }
+    $.hammer_blokez = $.hammer_blokez + 0.5;
+    hammer_blokes_hammer = Pickup.Create(hammer, 3 /* PICKUP_ONCE */, $.hammer_blokex, $.hammer_blokey, $.hammer_blokez);
+    hammer_blokes_hammer_created = 1;
+    verbose(`[LAWYER3] Hammer fallback spawned at ${$.hammer_blokex.toFixed(2)}, ${$.hammer_blokey.toFixed(2)}, ${$.hammer_blokez.toFixed(2)}`);
   }
 
 
@@ -484,7 +510,7 @@ $.hammer_blokez = _res325.z;
   Streaming.MarkModelAsNoLongerNeeded(glendale);
   Streaming.MarkModelAsNoLongerNeeded(WMOGO);
   Streaming.MarkModelAsNoLongerNeeded(HMYAP);
-  hit_n_run_bloke.markAsNoLongerNeeded();
+  hit_n_run_bloke?.markAsNoLongerNeeded();
 
 
   World.ClearArea(191.4, -1026.7, 9.4, 2.0, true /* TRUE */);
@@ -1036,8 +1062,8 @@ $.law_world_z = _res327.z;
 
 
     // Idle car bloke***************************************************
-    if (!Car.IsDead($.jury_car2)) {
-      if (played_smash_print == 0) {
+    if (true) { // juror2 check
+      if (played_smash_print == 0 && !Car.IsDead($.jury_car2)) {
         if ($.player1.locateAnyMeansCar2D($.jury_car2, 20.0, 20.0, false /* FALSE */)) {
           Text.PrintNow("LAW3_20", 15000, 2); //~g~Smash up the Jurors car!
           if (!(Car.IsDead($.jury_car2))) {
@@ -1217,12 +1243,12 @@ async function cleanup() {
   Streaming.MarkModelAsNoLongerNeeded(HMYAP);
   Streaming.MarkModelAsNoLongerNeeded(sentinel);
   Streaming.MarkModelAsNoLongerNeeded(WMOGO);
-  hit_n_run_car.markAsNoLongerNeeded();
+  hit_n_run_car?.markAsNoLongerNeeded();
   $.jury_car.markAsNoLongerNeeded();
   $.jury_car2.markAsNoLongerNeeded();
-  hammer1.remove();
-  hammer2.remove();
-  hammer_blokes_hammer.remove();
+  hammer1?.remove();
+  hammer2?.remove();
+  hammer_blokes_hammer?.remove();
   Streaming.UnloadSpecialCharacter(4);
   Audio.ClearMissionAudio(1);
   Audio.ClearMissionAudio(2);
@@ -1357,7 +1383,7 @@ async function cut_scene_juror1() {
       $.jury_bloke1.delete();
       $.jury_car.markAsNoLongerNeeded();
       $.jury_car_smash.markAsNoLongerNeeded();
-      spand_driver.markAsNoLongerNeeded();
+      spand_driver?.markAsNoLongerNeeded();
       if (!(Car.IsDead($.jury_car))) {
         $.jury_car.lockDoors(1 /* CARLOCK_UNLOCKED */);
       }
@@ -1370,6 +1396,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/lawyer3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

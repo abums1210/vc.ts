@@ -16,7 +16,7 @@ async function mission_start_icecut() {
   await asyncWait(0);
 
 
-  Text.LoadMissionText("icecut");
+  Text.LoadMissionText("ICECUT");
 
 
 

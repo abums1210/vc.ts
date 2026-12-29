@@ -2755,6 +2755,7 @@ export async function main() {
 
   if ($._flag_is_loaded_game) {
     verbose('[*] Restoring loaded save game.');
+    initStaticCoords();
     ONMISSION = 0;
     if ($.remove_hotel_pickup == 1) {
       $.hotel_save_pickup.remove();
@@ -2844,6 +2845,192 @@ async function startWhen(cond: () => boolean, fn: () => Promise<void>) {
     await asyncWait(1000);
   }
   return await fn();
+}
+
+function initStaticCoords() {
+  $.one_sixteenth = 0.0625;
+  $.one_thirtysecond = $.one_sixteenth / 2.0;
+  $.one_sixtyfourth = $.one_thirtysecond / 2.0;
+
+  $.bmx_1_x = -425.0;
+  $.bmx_1_y = 1410.0;
+  $.bmx_1_z = 10.0;
+
+  $.heli1x = -569.1451;
+  $.heli1y = 851.0923;
+  $.heli1z = 22.8402;
+  $.heli2x = 28.4463;
+  $.heli2y = -1311.7614;
+  $.heli2z = 16.4712;
+  $.heli3x = 375.8450;
+  $.heli3y = 332.9194;
+  $.heli3z = 11.5155;
+  $.heli4x = -886.5938;
+  $.heli4y = 236.5693;
+  $.heli4z = 13.9773;
+
+  $.baron2x = -244.6;
+  $.baron2y = -491.3;
+  $.baron2z = 10.6;
+
+  $.ammu1x = -63.4;
+  $.ammu1y = -1481.8;
+  $.ammu1z = 9.4;
+  $.ammu2x = 364.9;
+  $.ammu2y = 1055.7;
+  $.ammu2z = 18.2;
+  $.ammu3x = -677.0;
+  $.ammu3y = 1205.6;
+  $.ammu3z = 10.0;
+
+  $.hard1x = 202.7;
+  $.hard1y = -474.1;
+  $.hard1z = 10.1;
+  $.hard2x = 364.9;
+  $.hard2y = 1078.0;
+  $.hard2z = 18.0;
+  $.hard3x = -967.5;
+  $.hard3y = -693.2;
+  $.hard3z = 10.3;
+
+  $.ass_1_x = 36.798;
+  $.ass_1_y = -1024.404;
+  $.ass_1_z = 9.451;
+  $.ass_2_x = 482.5293;
+  $.ass_2_y = 244.276;
+  $.ass_2_z = 10.09;
+  $.ass_3_x = 38.244;
+  $.ass_3_y = -1024.251;
+  $.ass_3_z = 9.451;
+  $.ass_4_x = -1481.8719;
+  $.ass_4_y = -825.3049;
+  $.ass_4_z = 13.8777;
+  $.ass_5_x = -978.0145;
+  $.ass_5_y = -530.7043;
+  $.ass_5_z = 9.9513;
+
+  $.ind_savex = 893.5;
+  $.ind_savey = -306.1;
+  $.ind_savez = -100.0;
+  $.com_savex = 103.0;
+  $.com_savey = -484.2;
+  $.com_savez = -100.0;
+  $.sub_savex = -665.0;
+  $.sub_savey = -6.5;
+  $.sub_savez = -100.0;
+
+  $.spray_taxi_indx = 925.0;
+  $.spray_taxi_indy = -359.5;
+  $.spray_taxi_indz = -100.0;
+  $.spray_taxi_comx = 379.0;
+  $.spray_taxi_comy = -493.8;
+  $.spray_taxi_comz = -100.0;
+  $.spray_taxi_subx = -1128.0;
+  $.spray_taxi_suby = 32.58;
+  $.spray_taxi_subz = -100.0;
+
+  $.lnkvbuyx = 304.5;
+  $.lnkvbuyy = 376.3;
+  $.lnkvbuyz = 12.7;
+  $.hycobuyx = -834.8;
+  $.hycobuyy = 1306.9;
+  $.hycobuyz = 11.0;
+  $.ochebuyx = 14.0;
+  $.ochebuyy = -1500.7;
+  $.ochebuyz = 12.7;
+  $.washbuyx = 88.5;
+  $.washbuyy = -804.7;
+  $.washbuyz = 11.2;
+  $.vcptbuyx = 531.4;
+  $.vcptbuyy = 1273.7;
+  $.vcptbuyz = 17.6;
+  $.skumbuyx = -560.1;
+  $.skumbuyy = 703.6;
+  $.skumbuyz = 20.5;
+  $.hotelx = 209.5;
+  $.hotely = -1288.9;
+  $.hotelz = 12.4;
+  $.sergiox = 257.1;
+  $.sergioy = -231.7;
+  $.sergioz = 10.0;
+  $.printbuyx = -1059.6;
+  $.printbuyy = -274.5;
+  $.printbuyz = 11.4;
+  $.carbuyx = -1007.3;
+  $.carbuyy = -869.9;
+  $.carbuyz = 12.8;
+  $.pornbuyx = 15.2;
+  $.pornbuyy = 962.6;
+  $.pornbuyz = 10.9;
+  $.icebuyx = -864.3;
+  $.icebuyy = -576.6;
+  $.icebuyz = 11.0;
+  $.taxibuyx = -1011.7;
+  $.taxibuyy = 203.9;
+  $.taxibuyz = 11.2;
+  $.bankbuyx = 487.2;
+  $.bankbuyy = -81.5;
+  $.bankbuyz = 11.4;
+  $.boatbuyx = -685.8;
+  $.boatbuyy = -1495.6;
+  $.boatbuyz = 12.5;
+  $.taxiwarx = -1003.1;
+  $.taxiwary = 207.0;
+  $.taxiwarz = 10.0;
+  $.generalx = -246.6;
+  $.generaly = -1360.5;
+  $.generalz = 7.3;
+  $.baronx = -378.5;
+  $.barony = -551.3;
+  $.baronz = 18.2;
+  $.bankjobx = 463.9;
+  $.bankjoby = -58.5;
+  $.bankjobz = 10.5;
+  $.philx = -1101.1;
+  $.phily = 343.2;
+  $.philz = 10.2;
+  $.pornx = -69.4;
+  $.porny = 932.7;
+  $.pornz = 9.9;
+  $.counterx = -1062.6;
+  $.countery = -278.8;
+  $.counterz = 11.0;
+  $.lawyerx = 119.2;
+  $.lawyery = -826.9;
+  $.lawyerz = 9.7;
+  $.kentx = 488.6;
+  $.kenty = -75.4;
+  $.kentz = 10.4;
+  $.bikersx = -597.3;
+  $.bikersy = 652.9;
+  $.bikersz = 10.0;
+  $.rockx = -875.5;
+  $.rocky = 1159.3;
+  $.rockz = 10.2;
+  $.cubanx = -1170.0;
+  $.cubany = -606.9;
+  $.cubanz = 10.6;
+  $.haitianx = -962.4;
+  $.haitiany = 143.0;
+  $.haitianz = 8.2;
+  $.strpbuyx = 99.5;
+  $.strpbuyy = -1468.5;
+  $.strpbuyz = 9.9;
+  $.nbmnbuyx = 428.4;
+  $.nbmnbuyy = 605.9;
+  $.nbmnbuyz = 12.2;
+  $.icecreamx = -865.9;
+  $.icecreamy = -571.9;
+  $.icecreamz = 11.0;
+  $.porncashx = -1.9;
+  $.porncashy = 959.9;
+  $.porncashz = 10.9;
+  $.boatcashx = -640.8;
+  $.boatcashy = -1491.8;
+  $.boatcashz = 13.7;
+  $.taxicashx = -997.1;
+  $.taxicashy = 189.8;
+  $.taxicashz = 11.4;
 }
 
 main();

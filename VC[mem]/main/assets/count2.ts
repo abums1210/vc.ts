@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let courier_car1_x, courier_car1_y, courier_car1_speed, courier_car2_x, courier_car2_y, courier_car2_speed, courier_car3_x, courier_car3_y, courier_car3_speed, courier_car1_distance, courier_car2_distance, courier_car3_distance, cnt2_left_door_heading, cnt2_right_door_heading: number;
+let courier_car1_x = 0, courier_car1_y = 0, courier_car1_speed = 0, courier_car2_x = 0, courier_car2_y = 0, courier_car2_speed = 0, courier_car3_x = 0, courier_car3_y = 0, courier_car3_speed = 0, courier_car1_distance = 0, courier_car2_distance = 0, courier_car3_distance = 0, cnt2_left_door_heading = 0, cnt2_right_door_heading = 0;
 
 // *****************************************************************************************
 // ******************** Counterfeiting Mission 2 - Plates Courier **************************
@@ -851,7 +851,7 @@ $.player_z = _res160.z;
             $.temp_float_x = $.temp_float_x * $.temp_float_x;
             $.temp_float_y = $.temp_float_y * $.temp_float_y;
             $.temp_float_x = $.temp_float_x + $.temp_float_y;
-            courier_car1_distance = Math.Sqrt($.temp_float_x);
+            courier_car1_distance = Math.sqrt($.temp_float_x);
             if ($.security_warning == 0) {
               if ($.car1_location_counter == 0) {
                 if ($.courier_car1.locate2D(-1133.0615, -342.2911, 10.0, 10.0, false)) {
@@ -1834,7 +1834,7 @@ $.z = _res162.z;
               $.temp_float_x = $.temp_float_x * $.temp_float_x;
               $.temp_float_y = $.temp_float_y * $.temp_float_y;
               $.temp_float_x = $.temp_float_x + $.temp_float_y;
-              courier_car2_distance = Math.Sqrt($.temp_float_x);
+              courier_car2_distance = Math.sqrt($.temp_float_x);
 
               //THIS BIT OF CODE CHECKS TO SEE IF CAR1 IS INFRONT OF CAR2
               $.forward_x = $.courier_car2.getForwardX();
@@ -1879,7 +1879,7 @@ $.z = _res162.z;
             $.x_temp = $.x_temp * $.x_temp;
             $.y_temp = $.y_temp * $.y_temp;
             $.sum_x_y_temp = $.x_temp + $.y_temp;
-            $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+            $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
             courier_car2_speed = 1000.0 / $.sum_x_y_temp;
             if (courier_car2_speed > 50.0) {
               courier_car2_speed = 50.0;
@@ -2653,7 +2653,7 @@ $.temp_float_x = _res165.z;
   $.temp_float_x = $.temp_float_x * $.temp_float_x;
   $.temp_float_y = $.temp_float_y * $.temp_float_y;
   $.temp_float_x = $.temp_float_x + $.temp_float_y;
-  $.temp_float_x = Math.Sqrt($.temp_float_x);
+  $.temp_float_x = Math.sqrt($.temp_float_x);
 
 
   $.gosub_car_to_slow_speed = $.temp_float_x + 3.0;
@@ -3015,6 +3015,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/count2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

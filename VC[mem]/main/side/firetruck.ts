@@ -255,7 +255,7 @@ $.z = _res185.angle;
       $.temp_x = $.dx * $.dx;
       $.temp_y = $.dy * $.dy;
       $.temp_xy = $.temp_x + $.temp_y;
-      $.temp_xy = Math.Sqrt($.temp_xy);
+      $.temp_xy = Math.sqrt($.temp_xy);
       $.sum_x_y_temp = 12.0 / $.temp_xy;
       $.temp_x = $.dx * $.sum_x_y_temp;
       $.car2_x = $.car1_x + $.temp_x;
@@ -284,7 +284,7 @@ $.z = _res186.angle;
       $.temp_x = $.dx * $.dx;
       $.temp_y = $.dy * $.dy;
       $.temp_xy = $.temp_x + $.temp_y;
-      $.temp_xy = Math.Sqrt($.temp_xy);
+      $.temp_xy = Math.sqrt($.temp_xy);
       $.sum_x_y_temp = 18.0 / $.temp_xy;
       $.temp_x = $.dx * $.sum_x_y_temp;
       $.car3_x = $.car2_x + $.temp_x;
@@ -674,7 +674,7 @@ $.player_z = _res187.z;
 
   if ($.firetruck_level == 1) {
     --$.fires_needing_extinguishing;
-    onfire_ped_1.delete();
+    onfire_ped_1?.delete();
   }
 
 
@@ -1206,19 +1206,19 @@ async function passed() {
   }
 
 
-  onfire_car_1.markAsNoLongerNeeded();
+  onfire_car_1?.markAsNoLongerNeeded();
   if (!(Car.IsDead(onfire_car_1))) {
     onfire_car_1.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
 
-  onfire_car_2.markAsNoLongerNeeded();
+  onfire_car_2?.markAsNoLongerNeeded();
   if (!(Car.IsDead(onfire_car_2))) {
     onfire_car_2.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
 
-  onfire_car_3.markAsNoLongerNeeded();
+  onfire_car_3?.markAsNoLongerNeeded();
   if (!(Car.IsDead(onfire_car_3))) {
     onfire_car_3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
@@ -1234,15 +1234,15 @@ async function passed() {
   //DELETE_CHAR onfire_ped_9//DEBUG!!!!
 
 
-  onfire_ped_1.markAsNoLongerNeeded();
-  onfire_ped_2.markAsNoLongerNeeded();
-  onfire_ped_3.markAsNoLongerNeeded();
-  onfire_ped_4.markAsNoLongerNeeded();
-  onfire_ped_5.markAsNoLongerNeeded();
-  onfire_ped_6.markAsNoLongerNeeded();
-  onfire_ped_7.markAsNoLongerNeeded();
-  onfire_ped_8.markAsNoLongerNeeded();
-  onfire_ped_9.markAsNoLongerNeeded();
+  onfire_ped_1?.markAsNoLongerNeeded();
+  onfire_ped_2?.markAsNoLongerNeeded();
+  onfire_ped_3?.markAsNoLongerNeeded();
+  onfire_ped_4?.markAsNoLongerNeeded();
+  onfire_ped_5?.markAsNoLongerNeeded();
+  onfire_ped_6?.markAsNoLongerNeeded();
+  onfire_ped_7?.markAsNoLongerNeeded();
+  onfire_ped_8?.markAsNoLongerNeeded();
+  onfire_ped_9?.markAsNoLongerNeeded();
 
 
   Streaming.MarkModelAsNoLongerNeeded($.random_car_model);

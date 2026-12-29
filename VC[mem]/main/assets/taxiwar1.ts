@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 
 let theVIP: Char;
-let got_into_players_taxi, dead_eviltaxi, played_taxiwar1_samp: number;
+let got_into_players_taxi = 0, dead_eviltaxi = 0, played_taxiwar1_samp = 0;
 
 // *******************************************************************************************
 // *******************************************************************************************
@@ -575,6 +575,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/taxiwar1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

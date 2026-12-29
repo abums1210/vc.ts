@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 
 let buddy_kent1: Char;
-let buddys_health_kent1, flag_buddy_home_kent1, flag_buddy_dead_kent1, flag_buddy_in_group_kent1, buddy_x_kent1, buddy_y_kent1, buddy_z_kent1, buddy_heading_kent1, flag_buddy_vulnerable_kent1, flag_buddy_joined_player, flag_had_buddy_message_kent1: number;
+let buddys_health_kent1 = 0, flag_buddy_home_kent1 = 0, flag_buddy_dead_kent1 = 0, flag_buddy_in_group_kent1 = 0, buddy_x_kent1 = 0, buddy_y_kent1 = 0, buddy_z_kent1 = 0, buddy_heading_kent1 = 0, flag_buddy_vulnerable_kent1 = 0, flag_buddy_joined_player = 0, flag_had_buddy_message_kent1 = 0;
 let radar_blip_buddy_kent1: Blip;
 
 async function mission_start_kent1() {
@@ -1102,7 +1102,7 @@ async function mission_start_kent1() {
           $.flag_cheat_blip_on_kent1 = 0;
         }
         else {
-          radar_blip_buddy_kent1.remove();
+          radar_blip_buddy_kent1?.remove();
           Audio.ClearMissionAudio(1);
           Audio.ClearMissionAudio(2);
           Text.ClearPrints();
@@ -1145,7 +1145,7 @@ $.player_z = _res303.z;
     }
     if (flag_buddy_dead_kent1 == 0) {
       if (Char.IsDead(buddy_kent1)) {
-        radar_blip_buddy_kent1.remove();
+        radar_blip_buddy_kent1?.remove();
         Audio.ClearMissionAudio(1);
         Audio.ClearMissionAudio(2);
         Text.ClearPrints();
@@ -1197,7 +1197,7 @@ $.player_z = _res303.z;
               flag_buddy_vulnerable_kent1 = 1;
             }
             else {
-              radar_blip_buddy_kent1.remove();
+              radar_blip_buddy_kent1?.remove();
               Audio.ClearMissionAudio(1);
               Audio.ClearMissionAudio(2);
               Text.ClearPrints();
@@ -1397,7 +1397,7 @@ $.player_z = _res303.z;
                   return FAIL('mission_failed');
                   flag_buddy_dead_kent1 = 1;
                 }
-                radar_blip_buddy_kent1.remove();
+                radar_blip_buddy_kent1?.remove();
                 Text.PrintNow("KPM1_4", 5000, 1); //"Get Lance to the hospital!"
                 $.radar_blip_coord1_kent1 = Blip.AddForCoord($.home_x_kent1, $.home_y_kent1, $.home_z_kent1);
                 $.blob_flag = 1;
@@ -1513,7 +1513,7 @@ $.player_z = _res303.z;
     buddy_kent1.leaveGroup();
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
     return FAIL('mission_failed');
   }
@@ -1522,7 +1522,7 @@ $.player_z = _res303.z;
   while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
     await asyncWait(0);
     if (Char.IsDead(buddy_kent1)) {
-      radar_blip_buddy_kent1.remove();
+      radar_blip_buddy_kent1?.remove();
       Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
       return FAIL('mission_failed');
     }
@@ -1546,7 +1546,7 @@ $.player_z = _res303.z;
     }
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Audio.ClearMissionAudio(1);
     Audio.ClearMissionAudio(2);
     Text.ClearPrints();
@@ -1558,7 +1558,7 @@ $.player_z = _res303.z;
   while (!(Audio.HasMissionAudioFinished(1))) {
     await asyncWait(0);
     if (Char.IsDead(buddy_kent1)) {
-      radar_blip_buddy_kent1.remove();
+      radar_blip_buddy_kent1?.remove();
       //CLEAR_MISSION_AUDIO 1
       //CLEAR_MISSION_AUDIO 2
       //CLEAR_PRINTS
@@ -1587,7 +1587,7 @@ $.player_z = _res303.z;
     }
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Audio.ClearMissionAudio(1);
     Audio.ClearMissionAudio(2);
     Text.ClearPrints();
@@ -1599,7 +1599,7 @@ $.player_z = _res303.z;
   while (!(Audio.HasMissionAudioFinished(2))) {
     await asyncWait(0);
     if (Char.IsDead(buddy_kent1)) {
-      radar_blip_buddy_kent1.remove();
+      radar_blip_buddy_kent1?.remove();
       Audio.ClearMissionAudio(2);
       Text.ClearPrints();
       Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
@@ -1617,7 +1617,7 @@ $.player_z = _res303.z;
     buddy_kent1.setWaitState(0 /* WAITSTATE_FALSE */, 1);
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Audio.ClearMissionAudio(2);
     Text.ClearPrints();
     Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
@@ -1632,13 +1632,13 @@ $.player_z = _res303.z;
       while (buddy_kent1.isInAnyCar()) {
         await asyncWait(0);
         if (Char.IsDead(buddy_kent1)) {
-          radar_blip_buddy_kent1.remove();
+          radar_blip_buddy_kent1?.remove();
           Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
           return FAIL('mission_failed');
         }
         if (Car.IsDead($.buddy_car_kent1)) {
           if (Char.IsDead(buddy_kent1)) {
-            radar_blip_buddy_kent1.remove();
+            radar_blip_buddy_kent1?.remove();
             Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
             return FAIL('mission_failed');
           }
@@ -1658,7 +1658,7 @@ $.player_z = _res303.z;
 
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
     return FAIL('mission_failed');
   }
@@ -1669,7 +1669,7 @@ $.player_z = _res303.z;
     buddy_kent1.setHeading(202.594);
   }
   else {
-    radar_blip_buddy_kent1.remove();
+    radar_blip_buddy_kent1?.remove();
     Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
     return FAIL('mission_failed');
   }
@@ -1688,7 +1688,7 @@ $.player_z = _res303.z;
   while (TIMERA < 3000) {
     await asyncWait(0);
     if (Char.IsDead(buddy_kent1)) {
-      radar_blip_buddy_kent1.remove();
+      radar_blip_buddy_kent1?.remove();
       Text.PrintNow("KPM1_2", 5000, 1); //"You were supposed to get Lance out alive!"
       return FAIL('mission_failed');
     }
@@ -1699,7 +1699,7 @@ $.player_z = _res303.z;
 
 
   Camera.RestoreJumpcut();
-  buddy_kent1.delete();
+  buddy_kent1?.delete();
 
 
   if (!($.player1.isInAnyCar())) {
@@ -1764,10 +1764,10 @@ async function mission_cleanup_kent1() {
 
 
   ONMISSION = 0;
-  buddy_kent1.removeElegantly();
+  buddy_kent1?.removeElegantly();
   Streaming.RemoveAnimation("LANCE");
   Path.SwitchRoadsOn(-1208.09, 1.78, 6.0, -1172.68, 18.66, 20.0); // Road leading to scrap yard
-  radar_blip_buddy_kent1.remove();
+  radar_blip_buddy_kent1?.remove();
   $.radar_blip_coord1_kent1.remove();
   $.radar_blip_cheat_kent1.remove();
   Streaming.UnloadSpecialCharacter(3);
@@ -2311,7 +2311,7 @@ async function buddy_group_checks_kent1() {
           buddy_kent1.followPlayer($.player1);
           buddy_kent1.setRunning(true /* TRUE */);
           Text.PrintNow("KPM1_4", 5000, 1); //"Get me to safety!"
-          radar_blip_buddy_kent1.remove();
+          radar_blip_buddy_kent1?.remove();
           $.radar_blip_coord1_kent1 = Blip.AddForCoord($.home_x_kent1, $.home_y_kent1, $.home_z_kent1);
           $.blob_flag = 1;
           flag_buddy_in_group_kent1 = 1;
@@ -3285,6 +3285,7 @@ export default async function () {
   try {
     await mission_start_kent1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/kent1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_kent1_failed();
   } finally {
     await mission_cleanup_kent1();

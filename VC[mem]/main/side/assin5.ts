@@ -1922,6 +1922,7 @@ export default async function () {
   try {
     await mission_start_assin5();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/assin5.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_assin5_failed();
   } finally {
     await mission_cleanup_assin5();

@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let criminal2_x, criminal2_y, criminal2_car_stuck_x, criminal2_car_stuck_y, criminal2_car_stuck_z, criminal2_car_speed, criminal3_x, criminal3_y, criminal3_car_stuck_x, criminal3_car_stuck_y, criminal3_car_stuck_z, criminal3_car_speed, criminal3_car_stuck_timer_start, criminal3_car_stuck_flag: number;
+let criminal2_x = 0, criminal2_y = 0, criminal2_car_stuck_x = 0, criminal2_car_stuck_y = 0, criminal2_car_stuck_z = 0, criminal2_car_speed = 0, criminal3_x = 0, criminal3_y = 0, criminal3_car_stuck_x = 0, criminal3_car_stuck_y = 0, criminal3_car_stuck_z = 0, criminal3_car_speed = 0, criminal3_car_stuck_timer_start = 0, criminal3_car_stuck_flag = 0;
 
 // *****************************************************************************************
 // *****************************************************************************************
@@ -236,7 +236,7 @@ $.random_heading = _res133.angle;
     $.temp_x = $.dx * $.dx;
     $.temp_y = $.dy * $.dy;
     $.temp_xy = $.temp_x + $.temp_y;
-    $.temp_xy = Math.Sqrt($.temp_xy);
+    $.temp_xy = Math.sqrt($.temp_xy);
     $.sum_x_y_temp = 8.0 / $.temp_xy;
     $.temp_x = $.dx * $.sum_x_y_temp;
     $.car2_x = $.car1_x + $.temp_x;
@@ -274,7 +274,7 @@ $.random_heading = _res134.angle;
     $.temp_x = $.dx * $.dx;
     $.temp_y = $.dy * $.dy;
     $.temp_xy = $.temp_x + $.temp_y;
-    $.temp_xy = Math.Sqrt($.temp_xy);
+    $.temp_xy = Math.sqrt($.temp_xy);
     $.sum_x_y_temp = 13.0 / $.temp_xy;
     $.temp_x = $.dx * $.sum_x_y_temp;
     $.car3_x = $.car1_x + $.temp_x;
@@ -379,9 +379,9 @@ $.player_z = _res135.z;
   }
 
 
-  $.random_seed = Math.Random();
+  $.random_seed = Math.random();
   while ($.random_seed == 0) {
-    $.random_seed = Math.Random();
+    $.random_seed = Math.random();
   }
 
 
@@ -628,7 +628,7 @@ $.player_z = _res137.z;
   $.x_temp = $.x_temp * $.x_temp;
   $.y_temp = $.y_temp * $.y_temp;
   $.player_dist_from_crim = $.y_temp + $.y_temp;
-  $.player_dist_from_crim = Math.Sqrt($.player_dist_from_crim);
+  $.player_dist_from_crim = Math.sqrt($.player_dist_from_crim);
 
 
   $.player_dist_from_crim /= $.time_bonus_divider;
@@ -796,7 +796,7 @@ $.z = _res139.z;
             $.x_temp = $.x_temp * $.x_temp;
             $.y_temp = $.y_temp * $.y_temp;
             $.sum_x_y_temp = $.x_temp + $.y_temp;
-            $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+            $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
             $.criminal1_car_speed = 1000.0 / $.sum_x_y_temp;
             if ($.criminal1_car_speed > 100.0) {
               $.criminal1_car_speed = 100.0;
@@ -1041,7 +1041,7 @@ $.z = _res139.z;
             $.x_temp = $.x_temp * $.x_temp;
             $.y_temp = $.y_temp * $.y_temp;
             $.sum_x_y_temp = $.x_temp + $.y_temp;
-            $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+            $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
             criminal2_car_speed = 1000.0 / $.sum_x_y_temp;
             if (criminal2_car_speed > 100.0) {
               criminal2_car_speed = 100.0;
@@ -1346,7 +1346,7 @@ $.z = _res143.z;
             $.x_temp = $.x_temp * $.x_temp;
             $.y_temp = $.y_temp * $.y_temp;
             $.sum_x_y_temp = $.x_temp + $.y_temp;
-            $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+            $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
             criminal3_car_speed = 1000.0 / $.sum_x_y_temp;
             if (criminal3_car_speed > 100.0) {
               criminal3_car_speed = 100.0;
@@ -1965,7 +1965,7 @@ $.temp_float_x = _res150.z;
   $.temp_float_x = $.temp_float_x * $.temp_float_x;
   $.temp_float_y = $.temp_float_y * $.temp_float_y;
   $.temp_float_x = $.temp_float_x + $.temp_float_y;
-  $.temp_float_x = Math.Sqrt($.temp_float_x);
+  $.temp_float_x = Math.sqrt($.temp_float_x);
 
 
   $.gosub_car_to_slow_speed = $.temp_float_x + 3.0;
@@ -2628,6 +2628,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/copcar.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

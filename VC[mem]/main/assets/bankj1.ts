@@ -4076,6 +4076,7 @@ export default async function () {
   try {
     await mission_start_bankjob1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/bankj1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_bankjob1_failed();
   } finally {
     await mission_cleanup_bankjob1();

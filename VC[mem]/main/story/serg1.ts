@@ -7,7 +7,7 @@ async function mission_start_serg1() {
 
 
   Stat.RegisterMissionGiven();
-  Text.LoadMissionText("serg1");
+  Text.LoadMissionText("SERG1");
   Shortcut.SetDropoffPointForMission(252.7968, -230.9387, 9.8638, 333.9001);
   ONMISSION = 1;
   await asyncWait(0);
@@ -722,12 +722,6 @@ async function mission_sergio1_loop() {
 
 
         }
-        } // endgolfchange_blk
-
-
-
-
-
         } // endgolfchange_blk
         // SCM label endgolfchange
         if (!($.player1.isWantedLevelGreater(2))) {
@@ -1558,6 +1552,7 @@ async function mission_sergio1_loop() {
 
 
   }
+}
 
 
 
@@ -1821,6 +1816,7 @@ export default async function () {
   try {
     await mission_start_serg1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/serg1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_serg1_failed();
   } finally {
     await mission_cleanup_serg1();

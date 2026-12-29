@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 
 let boat_mech1, boat_mech2, boat_mech3, boat_guard1, boat_guard2, boat_guard3, boat_guard4, boat_guard5, boat_guard6, boat_guard7: Char;
-let set_all_guards_ojectives, boat_button_pressed, player_spotted_by_mech1, coke3_weapon: number;
+let set_all_guards_ojectives = 0, boat_button_pressed = 0, player_spotted_by_mech1 = 0, coke3_weapon = 0;
 
 // *******************************************************************************************
 // *******************************************************************************************
@@ -1437,6 +1437,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/baron3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

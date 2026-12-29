@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let mafia_1_stuck_x, mafia_1_stuck_y, mafia_1_stuck_z, mafia_2_stuck_x, mafia_2_stuck_y, mafia_2_stuck_z, mafia_3_stuck_x, mafia_3_stuck_y, mafia_3_stuck_z, mafia_4_stuck_x, mafia_4_stuck_y, mafia_4_stuck_z, mafia_5_stuck_x, mafia_5_stuck_y, mafia_5_stuck_z: number;
+let mafia_1_stuck_x = 0, mafia_1_stuck_y = 0, mafia_1_stuck_z = 0, mafia_2_stuck_x = 0, mafia_2_stuck_y = 0, mafia_2_stuck_z = 0, mafia_3_stuck_x = 0, mafia_3_stuck_y = 0, mafia_3_stuck_z = 0, mafia_4_stuck_x = 0, mafia_4_stuck_y = 0, mafia_4_stuck_z = 0, mafia_5_stuck_x = 0, mafia_5_stuck_y = 0, mafia_5_stuck_z = 0;
 
 // *****************************************************************************************
 // ********************************* Finale mission 2  *************************************
@@ -3823,6 +3823,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/finale.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

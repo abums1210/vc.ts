@@ -1112,6 +1112,7 @@ export default async function () {
   try {
     await mission_start_phil2();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/phil2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_phil2();
   } finally {
     await mission_cleanup_phil2();

@@ -17,7 +17,7 @@ async function body() {
   }
   // SCRIPT_NAME bmx_1
   ONMISSION = 1;
-  Text.LoadMissionText("bmx_1");
+  Text.LoadMissionText("BMX_1");
 
   //flag_player_on_4x4_mission = 1
 
@@ -588,6 +588,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/bmx_1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

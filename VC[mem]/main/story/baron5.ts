@@ -4,7 +4,7 @@ import { $, FAIL } from "../../utils";
 
 let Coke_Baron, door_goon1, door_goon2, door_goon3, door_goon4, door_goon5, balcony_front1, balcony_front2, front_door1: Char;
 let Coke_Baron_blip: Blip;
-let coke_baron_created, the_barons_final_cut, set_all_guards_ojectives_diaz3: number;
+let coke_baron_created = 0, the_barons_final_cut = 0, set_all_guards_ojectives_diaz3 = 0;
 let cs_carback, cs_mfour2: CutsceneObject;
 
 // *******************************************************************************************
@@ -987,8 +987,8 @@ async function skip_timer_cok5() {
     }
     if ($.in_the_mansion == 0) {
       if ($.player1.locateAnyMeans3D(-338.5, -578.7, 11.6, 2.0, 2.0, 3.0, false /* FALSE */)) {
-        balcony_front1.delete();
-        balcony_front2.delete();
+        balcony_front1?.delete();
+        balcony_front2?.delete();
         $.grounds_gaurd1.delete();
         $.grounds_gaurd2.delete();
         $.grounds_gaurd4.delete();
@@ -1083,8 +1083,8 @@ async function skip_timer_cok5() {
   }
 
 
-  balcony_front1.delete();
-  balcony_front2.delete();
+  balcony_front1?.delete();
+  balcony_front2?.delete();
 
 
   front_door1 = Char.Create(10 /* PEDTYPE_GANG_DIAZ */, CLa, -373.5, -564.8, 18.7); //Main hall bottom of stairs
@@ -1389,18 +1389,18 @@ async function barons_death() {
   }
 
 
-  door_goon1.delete();
-  door_goon2.delete();
-  door_goon3.delete();
-  door_goon4.delete();
-  door_goon5.delete();
-  balcony_front1.delete();
-  balcony_front2.delete();
+  door_goon1?.delete();
+  door_goon2?.delete();
+  door_goon3?.delete();
+  door_goon4?.delete();
+  door_goon5?.delete();
+  balcony_front1?.delete();
+  balcony_front2?.delete();
   $.door_chat_gaurd1.delete();
   $.door_chat_gaurd2.delete();
-  front_door1.delete();
+  front_door1?.delete();
   $.front_door2.delete();
-  Coke_Baron.delete();
+  Coke_Baron?.delete();
   $.buddy.delete();
   $.grounds_gaurd1.delete();
   $.grounds_gaurd2.delete();
@@ -1867,18 +1867,18 @@ async function cleanup() {
   Streaming.MarkModelAsNoLongerNeeded(mp5lng);
   Streaming.MarkModelAsNoLongerNeeded(uzi);
   Streaming.MarkModelAsNoLongerNeeded(stallion);
-  door_goon1.markAsNoLongerNeeded();
-  door_goon2.markAsNoLongerNeeded();
-  door_goon3.markAsNoLongerNeeded();
-  door_goon4.markAsNoLongerNeeded();
-  door_goon5.markAsNoLongerNeeded();
-  balcony_front1.markAsNoLongerNeeded();
-  balcony_front2.markAsNoLongerNeeded();
+  door_goon1?.markAsNoLongerNeeded();
+  door_goon2?.markAsNoLongerNeeded();
+  door_goon3?.markAsNoLongerNeeded();
+  door_goon4?.markAsNoLongerNeeded();
+  door_goon5?.markAsNoLongerNeeded();
+  balcony_front1?.markAsNoLongerNeeded();
+  balcony_front2?.markAsNoLongerNeeded();
   $.door_chat_gaurd1.markAsNoLongerNeeded();
   $.door_chat_gaurd2.markAsNoLongerNeeded();
-  front_door1.markAsNoLongerNeeded();
+  front_door1?.markAsNoLongerNeeded();
   $.front_door2.markAsNoLongerNeeded();
-  Coke_Baron.markAsNoLongerNeeded();
+  Coke_Baron?.markAsNoLongerNeeded();
   $.buddy.markAsNoLongerNeeded();
   $.grounds_gaurd1.markAsNoLongerNeeded();
   $.grounds_gaurd2.markAsNoLongerNeeded();
@@ -1901,7 +1901,7 @@ async function cleanup() {
   $.maze_chat_gaurd2.markAsNoLongerNeeded();
   Streaming.UnloadSpecialCharacter(4);
   Streaming.UnloadSpecialCharacter(5);
-  Coke_Baron_blip.remove();
+  Coke_Baron_blip?.remove();
   $.buddy_blip.remove();
   $.barons_gun.delete();
   $.buddy.removeElegantly();
@@ -2061,6 +2061,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/baron5.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

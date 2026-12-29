@@ -473,30 +473,30 @@ async function mall_shootout_loop() {
 
     if ($.mall_shootout_counter == 13) {
       if (!($.player1.isInArea3D(-39.0665, -968.8087, 9.4111, 47.3099, -909.2296, 33.5801, false))) {
-        french_security1.markAsNoLongerNeeded();
-        french_security2.markAsNoLongerNeeded();
-        french_security3.markAsNoLongerNeeded();
-        french_security4.markAsNoLongerNeeded();
-        french_security5.markAsNoLongerNeeded();
-        french_security6.markAsNoLongerNeeded();
-        french_security7.markAsNoLongerNeeded();
-        french_security8.markAsNoLongerNeeded();
-        french_security9.markAsNoLongerNeeded();
+        french_security1?.markAsNoLongerNeeded();
+        french_security2?.markAsNoLongerNeeded();
+        french_security3?.markAsNoLongerNeeded();
+        french_security4?.markAsNoLongerNeeded();
+        french_security5?.markAsNoLongerNeeded();
+        french_security6?.markAsNoLongerNeeded();
+        french_security7?.markAsNoLongerNeeded();
+        french_security8?.markAsNoLongerNeeded();
+        french_security9?.markAsNoLongerNeeded();
         $.mall_shootout_counter = 14;
       }
       else {
         if (!(Char.IsDead(the_seller))) {
           if ($.the_seller_counter == 7) {
             if (the_seller.isOnScreen()) {
-              french_security1.markAsNoLongerNeeded();
-              french_security2.markAsNoLongerNeeded();
-              french_security3.markAsNoLongerNeeded();
-              french_security4.markAsNoLongerNeeded();
-              french_security5.markAsNoLongerNeeded();
-              french_security6.markAsNoLongerNeeded();
-              french_security7.markAsNoLongerNeeded();
-              french_security8.markAsNoLongerNeeded();
-              french_security9.markAsNoLongerNeeded();
+              french_security1?.markAsNoLongerNeeded();
+              french_security2?.markAsNoLongerNeeded();
+              french_security3?.markAsNoLongerNeeded();
+              french_security4?.markAsNoLongerNeeded();
+              french_security5?.markAsNoLongerNeeded();
+              french_security6?.markAsNoLongerNeeded();
+              french_security7?.markAsNoLongerNeeded();
+              french_security8?.markAsNoLongerNeeded();
+              french_security9?.markAsNoLongerNeeded();
               $.mall_shootout_counter = 14;
             }
           }
@@ -602,7 +602,7 @@ async function mall_shootout_loop() {
 
     if ($.mall_shootout_counter > 12) {
       if (!($.player1.locateAnyMeans2D(36.1736, -895.8868, 120.0, 120.0, false))) {
-        the_players_car.markAsNoLongerNeeded();
+        the_players_car?.markAsNoLongerNeeded();
       }
     }
 
@@ -912,7 +912,7 @@ $.z = _res199.z;
               $.x_temp = $.x_temp * $.x_temp;
               $.y_temp = $.y_temp * $.y_temp;
               $.sum_x_y_temp = $.x_temp + $.y_temp;
-              $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+              $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
               $.criminal1_car_speed = 800.0 / $.sum_x_y_temp;
               if ($.criminal1_car_speed > 38.0) {
                 $.criminal1_car_speed = 38.0;
@@ -1000,7 +1000,7 @@ $.z = _res199.z;
           }
           if ($.destination_counter == 4) {
             if (the_seller.locateOnFoot2D(264.7184, 1307.3624, 1.0, 1.0, false)) {
-              the_seller.delete();
+              the_seller?.delete();
               Text.PrintNow("COL2_F4", 5000, 1); //~r~The courier has escaped! You failed to get the chips.
               return FAIL('mission_failed');
             }
@@ -1422,20 +1422,20 @@ async function cleanup() {
 
 
   if ($.chips_pickup_flag == 1) {
-    the_chips.remove();
+    the_chips?.remove();
   }
 
 
-  the_seller.removeElegantly();
-  french_security1.removeElegantly();
-  french_security2.removeElegantly();
-  french_security3.removeElegantly();
-  french_security4.removeElegantly();
-  french_security5.removeElegantly();
-  french_security6.removeElegantly();
-  french_security7.removeElegantly();
-  french_security8.removeElegantly();
-  french_security9.removeElegantly();
+  the_seller?.removeElegantly();
+  french_security1?.removeElegantly();
+  french_security2?.removeElegantly();
+  french_security3?.removeElegantly();
+  french_security4?.removeElegantly();
+  french_security5?.removeElegantly();
+  french_security6?.removeElegantly();
+  french_security7?.removeElegantly();
+  french_security8?.removeElegantly();
+  french_security9?.removeElegantly();
 
 
   $.weapon_shop1_blip.remove();
@@ -1465,6 +1465,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/general2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

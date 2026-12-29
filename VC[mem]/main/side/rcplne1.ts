@@ -993,7 +993,7 @@ $.rcp_plane_z = _res454.z;
       $.rcp_difference_x_float_d = $.rcp_difference_x_float_d * $.rcp_difference_x_float_d;
       $.rcp_difference_y_float_d = $.rcp_difference_y_float_d * $.rcp_difference_y_float_d;
       $.rcp_sum_difference_d_xy = $.rcp_difference_x_float_d + $.rcp_difference_y_float_d;
-      $.rcp_plane_distance_from_cp = Math.Sqrt($.rcp_sum_difference_d_xy);
+      $.rcp_plane_distance_from_cp = Math.sqrt($.rcp_sum_difference_d_xy);
       const _res455 = $.rcp_playerplane.getCoordinates();
 $.rcp_plane_x = _res455.x;
 $.rcp_plane_y = _res455.y;
@@ -1003,7 +1003,7 @@ $.rcp_plane_z = _res455.z;
       $.rcp_difference_x_float_d = $.rcp_difference_x_float_d * $.rcp_difference_x_float_d;
       $.rcp_difference_y_float_d = $.rcp_difference_y_float_d * $.rcp_difference_y_float_d;
       $.rcp_sum_difference_d_xy = $.rcp_difference_x_float_d + $.rcp_difference_y_float_d;
-      $.rcp_player1_distance_from_cp = Math.Sqrt($.rcp_sum_difference_d_xy);
+      $.rcp_player1_distance_from_cp = Math.sqrt($.rcp_sum_difference_d_xy);
       if ($.rcp_player1_distance_from_cp > $.rcp_plane_distance_from_cp) {
         ++$.rcp_position;
       }
@@ -1140,6 +1140,7 @@ export default async function () {
   try {
     await mission_start_rcplane();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/rcplne1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_rcplane_failed();
   } finally {
     await mission_cleanup_rcplane();

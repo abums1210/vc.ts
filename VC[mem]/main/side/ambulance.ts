@@ -4,7 +4,7 @@ import { $, FAIL } from "../../utils";
 
 let injured_ped_1, injured_ped_2, injured_ped_3, injured_ped_4, injured_ped_5: Char;
 let injured_ped_1_blip, injured_ped_2_blip, injured_ped_3_blip, injured_ped_4_blip, injured_ped_5_blip: Blip;
-let injured_ped_1_flag, injured_ped_2_flag, injured_ped_3_flag, injured_ped_4_flag, injured_ped_5_flag: number;
+let injured_ped_1_flag = 0, injured_ped_2_flag = 0, injured_ped_3_flag = 0, injured_ped_4_flag = 0, injured_ped_5_flag = 0;
 
 // *****************************************************************************************
 // *****************************************************************************************
@@ -622,7 +622,7 @@ $.ped_coord_z = _res2.nodeZ;
   $.difference_x_float_a = $.difference_x_float_a * $.difference_x_float_a;
   $.difference_y_float_a = $.difference_y_float_a * $.difference_y_float_a;
   $.sum_difference_a_xy = $.difference_x_float_a + $.difference_y_float_a;
-  $.players_distance_from_ped = Math.Sqrt($.sum_difference_a_xy);
+  $.players_distance_from_ped = Math.sqrt($.sum_difference_a_xy);
 
 
   if ($.players_distance_from_ped < 120.0) {
@@ -635,7 +635,7 @@ $.ped_coord_z = _res2.nodeZ;
   $.difference_x_float_a = $.difference_x_float_a * $.difference_x_float_a;
   $.difference_y_float_a = $.difference_y_float_a * $.difference_y_float_a;
   $.sum_difference_a_xy = $.difference_x_float_a + $.difference_y_float_a;
-  $.peds_distance_from_hospital = Math.Sqrt($.sum_difference_a_xy);
+  $.peds_distance_from_hospital = Math.sqrt($.sum_difference_a_xy);
 
 
   if ($.peds_distance_from_hospital < 100.0) {
@@ -1024,11 +1024,11 @@ async function ambulance_loop() {
       $.player1.addScore($.score_am);
       $.hospital_blip_flag = 0;
       $.hospital_blip.remove();
-      injured_ped_1_blip.remove();
-      injured_ped_2_blip.remove();
-      injured_ped_3_blip.remove();
-      injured_ped_4_blip.remove();
-      injured_ped_5_blip.remove();
+      injured_ped_1_blip?.remove();
+      injured_ped_2_blip?.remove();
+      injured_ped_3_blip?.remove();
+      injured_ped_4_blip?.remove();
+      injured_ped_5_blip?.remove();
       $.injured_ped_6_blip.remove();
       $.injured_ped_7_blip.remove();
       $.injured_ped_8_blip.remove();
@@ -1074,11 +1074,11 @@ async function cleanup() {
 
   $.hospital_blip_flag = 0;
   $.hospital_blip.remove();
-  injured_ped_1_blip.remove();
-  injured_ped_2_blip.remove();
-  injured_ped_3_blip.remove();
-  injured_ped_4_blip.remove();
-  injured_ped_5_blip.remove();
+  injured_ped_1_blip?.remove();
+  injured_ped_2_blip?.remove();
+  injured_ped_3_blip?.remove();
+  injured_ped_4_blip?.remove();
+  injured_ped_5_blip?.remove();
   $.injured_ped_6_blip.remove();
   $.injured_ped_7_blip.remove();
   $.injured_ped_8_blip.remove();

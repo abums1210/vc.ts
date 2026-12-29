@@ -1297,6 +1297,7 @@ export default async function () {
   try {
     await mission_start_range();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/range.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_range_failed();
   } finally {
     await mission_cleanup_range();

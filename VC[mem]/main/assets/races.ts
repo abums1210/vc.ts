@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let cp109_x, cp109_y, cp109_z, cp110_x, cp110_y, cp110_z, cp111_x, cp111_y, cp111_z, cp112_x, cp112_y, cp112_z, cp113_x, cp113_y, cp113_z: number;
+let cp109_x = 0, cp109_y = 0, cp109_z = 0, cp110_x = 0, cp110_y = 0, cp110_z = 0, cp111_x = 0, cp111_y = 0, cp111_z = 0, cp112_x = 0, cp112_y = 0, cp112_z = 0, cp113_x = 0, cp113_y = 0, cp113_z = 0;
 
 // *****************************************************************************************
 // *********************************** Road Races ******************************************
@@ -4549,7 +4549,7 @@ $.car_z = _res442.z;
     $.difference_x_float_d = $.difference_x_float_d * $.difference_x_float_d;
     $.difference_y_float_d = $.difference_y_float_d * $.difference_y_float_d;
     $.sum_difference_d_xy = $.difference_x_float_d + $.difference_y_float_d;
-    $.car_distance_from_cp = Math.Sqrt($.sum_difference_d_xy);
+    $.car_distance_from_cp = Math.sqrt($.sum_difference_d_xy);
     const _res443 = $.player1.getCoordinates();
 $.car_x = _res443.x;
 $.car_y = _res443.y;
@@ -4559,7 +4559,7 @@ $.car_z = _res443.z;
     $.difference_x_float_d = $.difference_x_float_d * $.difference_x_float_d;
     $.difference_y_float_d = $.difference_y_float_d * $.difference_y_float_d;
     $.sum_difference_d_xy = $.difference_x_float_d + $.difference_y_float_d;
-    $.player1_distance_from_cp = Math.Sqrt($.sum_difference_d_xy);
+    $.player1_distance_from_cp = Math.sqrt($.sum_difference_d_xy);
     if ($.player1_distance_from_cp > $.car_distance_from_cp) {
       ++$.position;
     }
@@ -4659,6 +4659,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/races.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

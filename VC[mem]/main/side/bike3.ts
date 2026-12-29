@@ -2301,6 +2301,7 @@ export default async function () {
   try {
     await mission_start_bike3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/bike3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_bike3_failed();
   } finally {
     await mission_cleanup_bike3();

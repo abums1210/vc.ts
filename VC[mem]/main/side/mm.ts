@@ -2064,6 +2064,7 @@ export default async function () {
   try {
     await mission_start_mm();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/mm.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_mm();
   } finally {
     await mission_cleanup_mm();

@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 
 let kingcab_man: Char;
-let king_cab_obj_set, taxiwar_cash_pickup, Close_cab_gate, kingcab_man_goes_radge: number;
+let king_cab_obj_set = 0, taxiwar_cash_pickup = 0, Close_cab_gate = 0, kingcab_man_goes_radge = 0;
 
 // *******************************************************************************************
 // *******************************************************************************************
@@ -895,6 +895,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/taxiwar3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

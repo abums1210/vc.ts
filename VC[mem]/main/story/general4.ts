@@ -2,7 +2,7 @@
 
 import { $, FAIL, timed } from "../../utils";
 
-let escort1_x, escort1_y, escort1_z, tank_x, tank_y, tank_z, escort2_x, escort2_y, escort2_z, escort2_speed, army_vehicle_z, escort3_x, escort3_y, escort3_z, escort3_speed: number;
+let escort1_x = 0, escort1_y = 0, escort1_z = 0, tank_x = 0, tank_y = 0, tank_z = 0, escort2_x = 0, escort2_y = 0, escort2_z = 0, escort2_speed = 0, army_vehicle_z = 0, escort3_x = 0, escort3_y = 0, escort3_z = 0, escort3_speed = 0;
 
 
 // *****************************************************************************************
@@ -722,7 +722,7 @@ async function mission_general4_loop() {
               $.x_temp = $.x_temp * $.x_temp;
               $.y_temp = $.y_temp * $.y_temp;
               $.sum_x_y_temp = $.x_temp + $.y_temp;
-              $.escort1_dist_from_dest = Math.Sqrt($.sum_x_y_temp);
+              $.escort1_dist_from_dest = Math.sqrt($.sum_x_y_temp);
               if ($.attack_player == 0) {
                 if (!(Char.IsDead($.escort1_dude2))) {
                   if ($.escort1_dude2_counter == 0) {
@@ -891,7 +891,7 @@ async function mission_general4_loop() {
               $.x_temp = $.x_temp * $.x_temp;
               $.y_temp = $.y_temp * $.y_temp;
               $.sum_x_y_temp = $.x_temp + $.y_temp;
-              $.escort2_dist_from_dest = Math.Sqrt($.sum_x_y_temp);
+              $.escort2_dist_from_dest = Math.sqrt($.sum_x_y_temp);
               if ($.attack_player == 0) {
                 if (!(Char.IsDead($.escort2_dude2))) {
                   if ($.escort2_dude2_obstruction_flag == 5) {
@@ -940,7 +940,7 @@ async function mission_general4_loop() {
                   $.x_temp = $.x_temp * $.x_temp;
                   $.y_temp = $.y_temp * $.y_temp;
                   $.sum_x_y_temp = $.x_temp + $.y_temp;
-                  $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+                  $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
                   escort2_speed = $.sum_x_y_temp - 3.0;
                   if (escort2_speed > 100.0) {
                     escort2_speed = 100.0;
@@ -1146,7 +1146,7 @@ async function mission_general4_loop() {
           $.x_temp = $.x_temp * $.x_temp;
           $.y_temp = $.y_temp * $.y_temp;
           $.sum_x_y_temp = $.x_temp + $.y_temp;
-          $.tank_dist_from_dest = Math.Sqrt($.sum_x_y_temp);
+          $.tank_dist_from_dest = Math.sqrt($.sum_x_y_temp);
           if (Char.IsDead($.tank_dude1)) {
             if (!($.tank_dude1_counter == 3)) {
               if ($.attack_player == 0) {
@@ -1746,7 +1746,7 @@ $.z = _res232.z;
                       $.x_temp = $.x_temp * $.x_temp;
                       $.y_temp = $.y_temp * $.y_temp;
                       $.sum_x_y_temp = $.x_temp + $.y_temp;
-                      $.formation_ped1_distance = Math.Sqrt($.sum_x_y_temp);
+                      $.formation_ped1_distance = Math.sqrt($.sum_x_y_temp);
                       const _res233 = $.formation_ped4.getCoordinates();
 $.x = _res233.x;
 $.y = _res233.y;
@@ -1756,7 +1756,7 @@ $.z = _res233.z;
                       $.x_temp = $.x_temp * $.x_temp;
                       $.y_temp = $.y_temp * $.y_temp;
                       $.sum_x_y_temp = $.x_temp + $.y_temp;
-                      $.formation_ped4_distance = Math.Sqrt($.sum_x_y_temp);
+                      $.formation_ped4_distance = Math.sqrt($.sum_x_y_temp);
                       if ($.formation_ped4_distance > $.formation_ped1_distance) {
                         $.formation_ped1.lookAtPlayerAlways($.player1);
                         $.formation_ped1_distance = -100.0;
@@ -1920,7 +1920,7 @@ $.z = _res233.z;
             $.x_temp = $.x_temp * $.x_temp;
             $.y_temp = $.y_temp * $.y_temp;
             $.sum_x_y_temp = $.x_temp + $.y_temp;
-            $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+            $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
             if ($.escort2_dist_from_dest > $.tank_dist_from_dest) {
               if ($.tank_not_home == 1) {
                 $.sum_x_y_temp = 5.0;
@@ -1937,7 +1937,7 @@ $.z = _res233.z;
               $.x_temp = $.x_temp * $.x_temp;
               $.y_temp = $.y_temp * $.y_temp;
               $.sum_x_y_temp = $.x_temp + $.y_temp;
-              $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+              $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
               if ($.escort1_dist_from_dest > $.tank_dist_from_dest) {
                 if ($.tank_not_home == 1) {
                   $.sum_x_y_temp = 5.0;
@@ -2499,7 +2499,7 @@ $.z = _res235.z;
               $.x_temp = $.x_temp * $.x_temp;
               $.y_temp = $.y_temp * $.y_temp;
               $.sum_x_y_temp = $.x_temp + $.y_temp;
-              $.escort3_dist_from_dest = Math.Sqrt($.sum_x_y_temp);
+              $.escort3_dist_from_dest = Math.sqrt($.sum_x_y_temp);
               if ($.attack_player == 0) {
                 if (!(Char.IsDead($.escort3_dude2))) {
                   if ($.escort3_dude2_obstruction_flag == 5) {
@@ -2547,7 +2547,7 @@ $.z = _res235.z;
                 $.x_temp = $.x_temp * $.x_temp;
                 $.y_temp = $.y_temp * $.y_temp;
                 $.sum_x_y_temp = $.x_temp + $.y_temp;
-                $.sum_x_y_temp = Math.Sqrt($.sum_x_y_temp);
+                $.sum_x_y_temp = Math.sqrt($.sum_x_y_temp);
                 escort3_speed = $.sum_x_y_temp - 4.0;
                 if (escort3_speed > 100.0) {
                   escort3_speed = 100.0;
@@ -4217,6 +4217,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/general4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

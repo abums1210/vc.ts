@@ -325,8 +325,8 @@ async function assin1_loop() {
                 $.carlpearson_facing_this_direction = $.carlpearson.getHeading();
                 $.pizza_lobx_a1 -= 90.0;
                 $.pizza_loby_a1 -= 90.0;
-                $.pizza_lobx_a1 = Math.Cos($.carlpearson_facing_this_direction);
-                $.pizza_loby_a1 = Math.Sin($.carlpearson_facing_this_direction);
+                $.pizza_lobx_a1 = Math.cos($.carlpearson_facing_this_direction * Math.PI / 180);
+                $.pizza_loby_a1 = Math.sin($.carlpearson_facing_this_direction * Math.PI / 180);
                 $.pizza_lobx_a1 *= 11.0;
                 $.pizza_loby_a1 *= 11.0;
                 $.pizza_box_var_a1.addToVelocity($.pizza_lobx_a1, $.pizza_loby_a1, 6.0);
@@ -412,6 +412,7 @@ export default async function () {
   try {
     await mission_start_assin1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/assin1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_assin1_failed();
   } finally {
     await mission_cleanup_assin1();

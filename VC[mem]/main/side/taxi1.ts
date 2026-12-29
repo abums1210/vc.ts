@@ -613,7 +613,7 @@ async function passenger_destination() {
 
 
   $.taxi_distance_sq = $.x_diff_sq + $.y_diff_sq;
-  $.taxi_distance = Math.Sqrt($.taxi_distance_sq);
+  $.taxi_distance = Math.sqrt($.taxi_distance_sq);
   $.taxi_distance_int = $.taxi_distance;
   $.taxi_distance_int_old = $.taxi_distance_int;
 
@@ -1017,6 +1017,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/taxi1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_taxi1_failed();
   } finally {
     await cleanup();

@@ -536,7 +536,7 @@ async function skip_bloke_at_window_cut() {
     }
     if (TIMERB > 60000) {
       Text.PrintNow("TEX1_5", 5000, 2); // He got away
-      traitor.delete();
+      traitor?.delete();
       return FAIL('mission_failed');
     }
 
@@ -622,7 +622,7 @@ async function skip_bloke_at_window_cut() {
 
 
   if (!($.player1.isOnAnyBike())) {
-    stunt_double.delete();
+    stunt_double?.delete();
     $.player1.setCoordinates(373.8, 265.3, 22.4);
     $.player1.setHeading(48.0);
   }
@@ -712,7 +712,7 @@ async function skip_bloke_at_window_cut() {
         if (blow_up_crates_cut == 0) {
           if (TIMERB > 60000) {
             Text.PrintNow("TEX1_5", 5000, 2); // He got away
-            traitor.delete();
+            traitor?.delete();
             return FAIL('mission_failed');
           }
         }
@@ -1123,7 +1123,7 @@ async function skip_bloke_at_window_cut() {
   await asyncWait(3000);
 
 
-  traitor.delete();
+  traitor?.delete();
 
 
   $.player1.setControl(true /* ON */);
@@ -1180,8 +1180,8 @@ async function cleanup() {
   Streaming.MarkModelAsNoLongerNeeded(faketarget);
   Streaming.MarkModelAsNoLongerNeeded(sga);
   $.traitors_car.markAsNoLongerNeeded();
-  traitor.markAsNoLongerNeeded();
-  traitors_mate.markAsNoLongerNeeded();
+  traitor?.markAsNoLongerNeeded();
+  traitors_mate?.markAsNoLongerNeeded();
   Streaming.UnloadSpecialCharacter(5);
   Char.SetThreatReactionRangeMultiplier(0.0);
   $.gen_car55.switch(101);
@@ -1192,9 +1192,9 @@ async function cleanup() {
   Audio.ClearMissionAudio(1);
   Audio.ClearMissionAudio(2);
   Weather.Release();
-  stunt_double.delete();
-  roof_barrel1.markAsNoLongerNeeded();
-  roof_barrel2.markAsNoLongerNeeded();
+  stunt_double?.delete();
+  roof_barrel1?.markAsNoLongerNeeded();
+  roof_barrel2?.markAsNoLongerNeeded();
   World.RemoveAllScriptFires();
   Mission.Finish();
 }
@@ -1203,6 +1203,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/baron1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 
 let gang_barrel6, gang_barrel7, gang_barrel8, gang_barrel9, gang_barrel10: ScriptObject;
-let upped_to_ten_peds, created_other_heli, created_other_heli2, taking_damage_samp1, taking_damage_samp2, nearly_at_site_samp, leaving_heli_samp: number;
+let upped_to_ten_peds = 0, created_other_heli = 0, created_other_heli2 = 0, taking_damage_samp1 = 0, taking_damage_samp2 = 0, nearly_at_site_samp = 0, leaving_heli_samp = 0;
 let other_heli, other_heli2: Car;
 let heli_pilot1, heli_pilot2: Char;
 
@@ -615,10 +615,10 @@ async function body() {
     if ($.player1.locateAnyMeans3D(17.9, 1035.5, 34.2, 6.0, 6.0, 6.0, false /* FALSE */)) {
       $.buddy_heli.gotoCoords(87.0, 1087.6, 38.0, 50); //First building shootout (SWARM1)
       if ($.sgangs_creation == 0) {
-        other_heli.delete();
-        other_heli2.delete();
-        heli_pilot1.delete();
-        heli_pilot2.delete();
+        other_heli?.delete();
+        other_heli2?.delete();
+        heli_pilot1?.delete();
+        heli_pilot2?.delete();
         $.sgang2.delete();
         $.sgang3.delete();
         $.sgang_car1.delete();
@@ -2043,11 +2043,11 @@ async function cleanup() {
   $.gang_barrel3.markAsNoLongerNeeded();
   $.gang_barrel4.markAsNoLongerNeeded();
   $.gang_barrel5.markAsNoLongerNeeded();
-  gang_barrel6.markAsNoLongerNeeded();
-  gang_barrel7.markAsNoLongerNeeded();
-  gang_barrel8.markAsNoLongerNeeded();
-  gang_barrel9.markAsNoLongerNeeded();
-  gang_barrel10.markAsNoLongerNeeded();
+  gang_barrel6?.markAsNoLongerNeeded();
+  gang_barrel7?.markAsNoLongerNeeded();
+  gang_barrel8?.markAsNoLongerNeeded();
+  gang_barrel9?.markAsNoLongerNeeded();
+  gang_barrel10?.markAsNoLongerNeeded();
   Char.SetThreatReactionRangeMultiplier(0.0);
   World.SetPedDensityMultiplier(1.0);
   World.SetCarDensityMultiplier(1.0);
@@ -2070,7 +2070,7 @@ async function cleanup() {
   $.stunt_double2.delete();
   $.sgang_car4.delete();
   $.sgang_car5.delete();
-  other_heli.delete();
+  other_heli?.delete();
   $.player1.shutUp(false /* FALSE */);
   $.baron_blip1.remove();
   $.briefcase_baron2.remove();
@@ -2231,6 +2231,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/baron2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

@@ -572,7 +572,7 @@ $.cust_coordz = _res418.nodeZ;
   $.dif_plyr_cust_x = $.dif_plyr_cust_x * $.dif_plyr_cust_x;
   $.dif_plyr_cust_y = $.dif_plyr_cust_y * $.dif_plyr_cust_y;
   $.sum_dif_xy = $.dif_plyr_cust_x + $.dif_plyr_cust_y;
-  $.player1s_distance_from_customer = Math.Sqrt($.sum_dif_xy);
+  $.player1s_distance_from_customer = Math.sqrt($.sum_dif_xy);
 
 
   if ($.player1s_distance_from_customer < 120.0) {
@@ -587,7 +587,7 @@ $.cust_coordz = _res418.nodeZ;
   $.dif_cust_shop_x = $.dif_cust_shop_x * $.dif_cust_shop_x;
   $.dif_cust_shop_y = $.dif_cust_shop_y * $.dif_cust_shop_y;
   $.sum_dif_xy = $.dif_cust_shop_x + $.dif_cust_shop_y;
-  $.customers_distance_from_pizza_shop = Math.Sqrt($.sum_dif_xy);
+  $.customers_distance_from_pizza_shop = Math.sqrt($.sum_dif_xy);
 
 
   if ($.customers_distance_from_pizza_shop < 100.0) {
@@ -840,8 +840,8 @@ async function pizza_throw_right() {
     $.player1_facing_this_direction = $.player1.getHeading();
     $.pizza_lobx -= 90.0;
     $.pizza_loby -= 90.0;
-    $.pizza_lobx = Math.Cos($.player1_facing_this_direction);
-    $.pizza_loby = Math.Sin($.player1_facing_this_direction);
+    $.pizza_lobx = Math.cos($.player1_facing_this_direction * Math.PI / 180);
+    $.pizza_loby = Math.sin($.player1_facing_this_direction * Math.PI / 180);
     $.pizza_lobx *= 12.0;
     $.pizza_loby *= 12.0;
     $.pizza_box_var.addToVelocity($.pizza_lobx, $.pizza_loby, 5.0);
@@ -866,8 +866,8 @@ async function pizza_throw_left() {
     $.player1_facing_this_direction = $.player1.getHeading();
     $.pizza_lobx -= 90.0;
     $.pizza_loby -= 90.0;
-    $.pizza_lobx = Math.Cos($.player1_facing_this_direction);
-    $.pizza_loby = Math.Sin($.player1_facing_this_direction);
+    $.pizza_lobx = Math.cos($.player1_facing_this_direction * Math.PI / 180);
+    $.pizza_loby = Math.sin($.player1_facing_this_direction * Math.PI / 180);
     $.pizza_lobx *= -12.0;
     $.pizza_loby *= -12.0;
     $.pizza_box_var.addToVelocity($.pizza_lobx, $.pizza_loby, 5.0);
@@ -2000,6 +2000,7 @@ export default async function () {
   try {
     await mission_start_pizza();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/pizza.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_pizza();
   } finally {
     await mission_cleanup_pizza();

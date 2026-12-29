@@ -1428,7 +1428,7 @@ $.rc_car_z = _res456.z;
       $.rc_difference_x_float_d = $.rc_difference_x_float_d * $.rc_difference_x_float_d;
       $.rc_difference_y_float_d = $.rc_difference_y_float_d * $.rc_difference_y_float_d;
       $.rc_sum_difference_d_xy = $.rc_difference_x_float_d + $.rc_difference_y_float_d;
-      $.rc_car_distance_from_cp = Math.Sqrt($.rc_sum_difference_d_xy);
+      $.rc_car_distance_from_cp = Math.sqrt($.rc_sum_difference_d_xy);
       const _res457 = $.rc_playercar.getCoordinates();
 $.rc_car_x = _res457.x;
 $.rc_car_y = _res457.y;
@@ -1438,7 +1438,7 @@ $.rc_car_z = _res457.z;
       $.rc_difference_x_float_d = $.rc_difference_x_float_d * $.rc_difference_x_float_d;
       $.rc_difference_y_float_d = $.rc_difference_y_float_d * $.rc_difference_y_float_d;
       $.rc_sum_difference_d_xy = $.rc_difference_x_float_d + $.rc_difference_y_float_d;
-      $.rc_player1_distance_from_cp = Math.Sqrt($.rc_sum_difference_d_xy);
+      $.rc_player1_distance_from_cp = Math.sqrt($.rc_sum_difference_d_xy);
       if ($.rc_player1_distance_from_cp > $.rc_car_distance_from_cp) {
         ++$.rc_position;
       }

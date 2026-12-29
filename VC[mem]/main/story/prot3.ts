@@ -1623,6 +1623,7 @@ export default async function () {
   try {
     await mission_start_protec3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/prot3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_protec3();
   } finally {
     await mission_cleanup_protec3();

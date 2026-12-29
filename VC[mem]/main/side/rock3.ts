@@ -2481,6 +2481,7 @@ export default async function () {
   try {
     await mission_start_rock3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/rock3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_rock3_failed();
   } finally {
     await mission_cleanup_rock3();

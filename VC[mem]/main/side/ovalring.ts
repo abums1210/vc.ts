@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let car4_cp_x, car4_cp_y, car4_cp_z, car5_cp_x, car5_cp_y, car5_cp_z, car6_cp_x, car6_cp_y, car6_cp_z, car7_cp_x, car7_cp_y, car7_cp_z, car8_cp_x, car8_cp_y, car8_cp_z: number;
+let car4_cp_x = 0, car4_cp_y = 0, car4_cp_z = 0, car5_cp_x = 0, car5_cp_y = 0, car5_cp_z = 0, car6_cp_x = 0, car6_cp_y = 0, car6_cp_z = 0, car7_cp_x = 0, car7_cp_y = 0, car7_cp_z = 0, car8_cp_x = 0, car8_cp_y = 0, car8_cp_z = 0;
 
 // *****************************************************************************************
 // *****************************************************************************************
@@ -2412,6 +2412,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/ovalring.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

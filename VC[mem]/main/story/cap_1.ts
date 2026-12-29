@@ -2,7 +2,7 @@
 
 import { $, FAIL } from "../../utils";
 
-let collector1_goto_x, collector1_goto_y, collector1_goto_z, collector1_stuck_x, collector1_stuck_y, collector2_goto_x, collector2_goto_y, collector2_goto_z, collector2_stuck_x, collector2_stuck_y, collector3_goto_x, collector3_goto_y, collector3_goto_z, collector3_stuck_x, collector3_stuck_y: number;
+let collector1_goto_x = 0, collector1_goto_y = 0, collector1_goto_z = 0, collector1_stuck_x = 0, collector1_stuck_y = 0, collector2_goto_x = 0, collector2_goto_y = 0, collector2_goto_z = 0, collector2_stuck_x = 0, collector2_stuck_y = 0, collector3_goto_x = 0, collector3_goto_y = 0, collector3_goto_z = 0, collector3_stuck_x = 0, collector3_stuck_y = 0;
 
 // *****************************************************************************************
 // ********************************* Finale mission 1 **************************************
@@ -2478,6 +2478,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/cap_1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

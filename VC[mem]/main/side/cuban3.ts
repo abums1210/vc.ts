@@ -1807,6 +1807,7 @@ export default async function () {
   try {
     await mission_start_cuban3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/cuban3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_cuban3();
   } finally {
     await mission_cleanup_cuban3();

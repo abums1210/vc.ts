@@ -174,7 +174,7 @@ async function mission_start_rock4() {
     await asyncWait(0);
     if (flag_psycho_dead_rock4 == 0) {
       if (Char.IsDead(psycho_rock4)) {
-        radar_blip_psycho_rock4.remove();
+        radar_blip_psycho_rock4?.remove();
         flag_psycho_dead_rock4 = 1;
       }
       else {
@@ -195,7 +195,7 @@ async function mission_start_rock4() {
   }
 
 
-  radar_blip_psycho_rock4.remove();
+  radar_blip_psycho_rock4?.remove();
 
 
   return await mission_rock4_passed();
@@ -246,7 +246,7 @@ async function mission_cleanup_rock4() {
 
 
   ONMISSION = 0;
-  radar_blip_psycho_rock4.remove();
+  radar_blip_psycho_rock4?.remove();
   Streaming.MarkModelAsNoLongerNeeded(HMOCA);
   //MARK_MODEL_AS_NO_LONGER_NEEDED BAT
 
@@ -258,6 +258,7 @@ export default async function () {
   try {
     await mission_start_rock4();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/rock4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_rock4_failed();
   } finally {
     await mission_cleanup_rock4();

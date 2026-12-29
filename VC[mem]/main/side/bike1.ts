@@ -1999,7 +1999,7 @@ $.bike_z_bike1 = _res105.z;
     $.difference_x_float_d_bike1 = $.difference_x_float_d_bike1 * $.difference_x_float_d_bike1;
     $.difference_y_float_d_bike1 = $.difference_y_float_d_bike1 * $.difference_y_float_d_bike1;
     $.sum_difference_d_xy_bike1 = $.difference_x_float_d_bike1 + $.difference_y_float_d_bike1;
-    $.bike_distance_from_cp_bike1 = Math.Sqrt($.sum_difference_d_xy_bike1);
+    $.bike_distance_from_cp_bike1 = Math.sqrt($.sum_difference_d_xy_bike1);
     const _res106 = $.player1.getCoordinates();
 $.bike_x_bike1 = _res106.x;
 $.bike_y_bike1 = _res106.y;
@@ -2009,7 +2009,7 @@ $.bike_z_bike1 = _res106.z;
     $.difference_x_float_d_bike1 = $.difference_x_float_d_bike1 * $.difference_x_float_d_bike1;
     $.difference_y_float_d_bike1 = $.difference_y_float_d_bike1 * $.difference_y_float_d_bike1;
     $.sum_difference_d_xy_bike1 = $.difference_x_float_d_bike1 + $.difference_y_float_d_bike1;
-    $.player1_distance_from_cp_bike1 = Math.Sqrt($.sum_difference_d_xy_bike1);
+    $.player1_distance_from_cp_bike1 = Math.sqrt($.sum_difference_d_xy_bike1);
     if ($.player1_distance_from_cp_bike1 > $.bike_distance_from_cp_bike1) {
       ++$.position_bike1;
     }
@@ -2144,6 +2144,7 @@ export default async function () {
   try {
     await mission_start_bike1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/bike1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_bike1_failed();
   } finally {
     await mission_cleanup_bike1();

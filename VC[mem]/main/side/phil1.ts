@@ -1916,7 +1916,7 @@ $.player_z = _res397.z;
     $.x_tem = $.x_tem * $.x_tem;
     $.y_tem = $.y_tem * $.y_tem;
     $.sum_x_y_tem = $.x_tem + $.y_tem;
-    $.sum_x_y_tem = Math.Sqrt($.sum_x_y_tem);
+    $.sum_x_y_tem = Math.sqrt($.sum_x_y_tem);
     $.mexican_car_speed = 640.0 / $.sum_x_y_tem;
     if ($.mexican_car_speed > 20.0) {
       $.mexican_car_speed = 20.0;
@@ -2462,6 +2462,7 @@ export default async function () {
   try {
     await mission_start_phil1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/phil1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_phil1();
   } finally {
     await mission_cleanup_phil1();

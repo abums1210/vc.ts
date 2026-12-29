@@ -1641,7 +1641,7 @@ $.car_z_bankjob3 = _res62.z;
     $.difference_x_float_d_bankjob3 = $.difference_x_float_d_bankjob3 * $.difference_x_float_d_bankjob3;
     $.difference_y_float_d_bankjob3 = $.difference_y_float_d_bankjob3 * $.difference_y_float_d_bankjob3;
     $.sum_difference_d_xy_bankjob3 = $.difference_x_float_d_bankjob3 + $.difference_y_float_d_bankjob3;
-    $.racer1_distance_from_cp_bankjob3 = Math.Sqrt($.sum_difference_d_xy_bankjob3);
+    $.racer1_distance_from_cp_bankjob3 = Math.sqrt($.sum_difference_d_xy_bankjob3);
     const _res63 = $.player1.getCoordinates();
 $.car_x_bankjob3 = _res63.x;
 $.car_y_bankjob3 = _res63.y;
@@ -1651,7 +1651,7 @@ $.car_z_bankjob3 = _res63.z;
     $.difference_x_float_d_bankjob3 = $.difference_x_float_d_bankjob3 * $.difference_x_float_d_bankjob3;
     $.difference_y_float_d_bankjob3 = $.difference_y_float_d_bankjob3 * $.difference_y_float_d_bankjob3;
     $.sum_difference_d_xy_bankjob3 = $.difference_x_float_d_bankjob3 + $.difference_y_float_d_bankjob3;
-    $.player11_distance_from_cp_bankjob3 = Math.Sqrt($.sum_difference_d_xy_bankjob3);
+    $.player11_distance_from_cp_bankjob3 = Math.sqrt($.sum_difference_d_xy_bankjob3);
     if ($.player11_distance_from_cp_bankjob3 > $.racer1_distance_from_cp_bankjob3) {
       ++$.position_bankjob3;
     }
@@ -1841,6 +1841,7 @@ export default async function () {
   try {
     await mission_start_bankjob3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/bankj3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_bankjob3_failed();
   } finally {
     await mission_cleanup_bankjob3();

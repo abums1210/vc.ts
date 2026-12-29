@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 import { cloth9 } from "../ambient/pickups.ts";
 
-let hostage_casualties, flag_hostage1, flag_hostage2, flag_hostage3, flag_hostage4, flag_hostage5, flag_hostage6, flag_hostage7, flag_hostage8, flag_hostage9, flag_hostage10, flag_hostage11: number;
+let hostage_casualties = 0, flag_hostage1 = 0, flag_hostage2 = 0, flag_hostage3 = 0, flag_hostage4 = 0, flag_hostage5 = 0, flag_hostage6 = 0, flag_hostage7 = 0, flag_hostage8 = 0, flag_hostage9 = 0, flag_hostage10 = 0, flag_hostage11 = 0;
 
 async function mission_start_bankjob4() {
 
@@ -4722,6 +4722,7 @@ export default async function () {
   try {
     await mission_start_bankjob4();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/bankj4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_bankjob4_failed();
   } finally {
     await mission_cleanup_bankjob4();

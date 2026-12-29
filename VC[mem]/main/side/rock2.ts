@@ -2324,6 +2324,7 @@ export default async function () {
   try {
     await mission_start_rock2();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/rock2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_rock2_failed();
   } finally {
     await mission_cleanup_rock2();

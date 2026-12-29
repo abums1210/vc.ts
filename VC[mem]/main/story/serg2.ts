@@ -4,7 +4,7 @@ import { $, FAIL } from "../../utils";
 import { cloth4 } from "../ambient/pickups.ts";
 
 let ped_1, ped_2, ped_3, ped_4, ped_5, ped_6, bodyguard_1, bodyguard_2: Char;
-let ped4_x, ped4_y, ped5_x, ped5_y, min_x, min_y, max_x, max_y: number;
+let ped4_x = 0, ped4_y = 0, ped5_x = 0, ped5_y = 0, min_x = 0, min_y = 0, max_x = 0, max_y = 0;
 
 async function mission_start_serg3() {
   Stat.RegisterMissionGiven();
@@ -1011,22 +1011,22 @@ async function mission_cleanup_serg3() {
 
 
   if (!(Char.IsDead(ped_1))) {
-    ped_1.markAsNoLongerNeeded();
+    ped_1?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(ped_2))) {
-    ped_2.markAsNoLongerNeeded();
+    ped_2?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(ped_3))) {
-    ped_3.markAsNoLongerNeeded();
+    ped_3?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(ped_4))) {
-    ped_4.markAsNoLongerNeeded();
+    ped_4?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(ped_5))) {
-    ped_5.markAsNoLongerNeeded();
+    ped_5?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(ped_6))) {
-    ped_6.markAsNoLongerNeeded();
+    ped_6?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead($.ped_7))) {
     $.ped_7.markAsNoLongerNeeded();
@@ -1041,10 +1041,10 @@ async function mission_cleanup_serg3() {
     $.gang_2.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(bodyguard_1))) {
-    bodyguard_1.markAsNoLongerNeeded();
+    bodyguard_1?.markAsNoLongerNeeded();
   }
   if (!(Char.IsDead(bodyguard_2))) {
-    bodyguard_2.markAsNoLongerNeeded();
+    bodyguard_2?.markAsNoLongerNeeded();
   }
 
 
@@ -1437,27 +1437,27 @@ async function alarm_check() {
     }
     if (Char.IsDead(ped_1)) {
       $.flag_alarm = 2;
-      ped_1.markAsNoLongerNeeded();
+      ped_1?.markAsNoLongerNeeded();
     }
     if (Char.IsDead(ped_2)) {
       $.flag_alarm = 2;
-      ped_2.markAsNoLongerNeeded();
+      ped_2?.markAsNoLongerNeeded();
     }
     if (Char.IsDead(ped_3)) {
       $.flag_alarm = 2;
-      ped_3.markAsNoLongerNeeded();
+      ped_3?.markAsNoLongerNeeded();
     }
     if (Char.IsDead(ped_4)) {
       $.flag_alarm = 2;
-      ped_4.markAsNoLongerNeeded();
+      ped_4?.markAsNoLongerNeeded();
     }
     if (Char.IsDead(ped_5)) {
       $.flag_alarm = 2;
-      ped_5.markAsNoLongerNeeded();
+      ped_5?.markAsNoLongerNeeded();
     }
     if (Char.IsDead(ped_6)) {
       $.flag_alarm = 2;
-      ped_6.markAsNoLongerNeeded();
+      ped_6?.markAsNoLongerNeeded();
     }
     if (Char.IsDead($.ped_7)) {
       $.flag_alarm = 2;
@@ -1562,8 +1562,8 @@ async function traffic_density() {
 
 
   if (!($.player1.isInZone("HAITI"))) {
-    bodyguard_1.markAsNoLongerNeeded();
-    bodyguard_2.markAsNoLongerNeeded();
+    bodyguard_1?.markAsNoLongerNeeded();
+    bodyguard_2?.markAsNoLongerNeeded();
   }
 }
 
@@ -1758,6 +1758,7 @@ export default async function () {
   try {
     await mission_start_serg3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/serg2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_serg3_failed();
   } finally {
     await mission_cleanup_serg3();

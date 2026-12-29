@@ -214,7 +214,7 @@ $.temp_float = _res280.z;
     $.difference_x_float_hj = $.difference_x_float_hj * $.difference_x_float_hj;
     $.difference_y_float_hj = $.difference_y_float_hj * $.difference_y_float_hj;
     $.sum_difference_xy_hj = $.difference_x_float_hj + $.difference_y_float_hj;
-    $.jumpdistance_float_hj = Math.Sqrt($.sum_difference_xy_hj);
+    $.jumpdistance_float_hj = Math.sqrt($.sum_difference_xy_hj);
     Stat.RegisterJumpDistance($.jumpdistance_float_hj);
     $.jumpdistance_int_hj = $.jumpdistance_float_hj;
     $.height_float_hj = $.height_float_hj - $.takeoff_z_float_hj;

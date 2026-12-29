@@ -2,7 +2,7 @@
 
 import { $, FAIL, timed } from "../../utils";
 
-let cuban_dude01_flag, cuban_dude01_timer, cuban_dude02_flag, cuban_dude02_timer, cuban_dude03_flag, cuban_dude03_timer, cuban_dude04_flag, cuban_dude04_timer, cuban_dude05_flag, cuban_dude05_timer, cuban_dude06_flag, cuban_dude06_timer, cuban_dude07_flag, cuban_dude07_timer, cuban_dude08_flag, cuban_dude08_timer: number;
+let cuban_dude01_flag = 0, cuban_dude01_timer = 0, cuban_dude02_flag = 0, cuban_dude02_timer = 0, cuban_dude03_flag = 0, cuban_dude03_timer = 0, cuban_dude04_flag = 0, cuban_dude04_timer = 0, cuban_dude05_flag = 0, cuban_dude05_timer = 0, cuban_dude06_flag = 0, cuban_dude06_timer = 0, cuban_dude07_flag = 0, cuban_dude07_timer = 0, cuban_dude08_flag = 0, cuban_dude08_timer = 0;
 
 // *****************************************************************************************
 // ********************************* Haitian Mission 2 *************************************
@@ -2930,6 +2930,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/hait2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

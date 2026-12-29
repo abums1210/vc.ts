@@ -3,7 +3,7 @@
 import { $, FAIL } from "../../utils";
 import { cloth2 } from "../ambient/pickups.ts";
 
-let noised_up_rioter1, noised_up_rioter2, noised_up_rioter3, noised_up_rioter4, noised_up_rioter5, noised_up_rioter6, noised_up_rioter7, noised_up_rioter8, noised_up_rioter9, noised_up_rioter10, noised_up_rioter11, noised_up_rioter12, noised_up_rioter13, noised_up_rioter14, noised_up_rioter15, noised_up_rioter16: number;
+let noised_up_rioter1 = 0, noised_up_rioter2 = 0, noised_up_rioter3 = 0, noised_up_rioter4 = 0, noised_up_rioter5 = 0, noised_up_rioter6 = 0, noised_up_rioter7 = 0, noised_up_rioter8 = 0, noised_up_rioter9 = 0, noised_up_rioter10 = 0, noised_up_rioter11 = 0, noised_up_rioter12 = 0, noised_up_rioter13 = 0, noised_up_rioter14 = 0, noised_up_rioter15 = 0, noised_up_rioter16 = 0;
 
 // *******************************************************************************************
 // *******************************************************************************************
@@ -1837,6 +1837,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/lawyer4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

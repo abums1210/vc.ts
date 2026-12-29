@@ -4,7 +4,7 @@ import { $, FAIL } from "../../utils";
 
 let cs_bounca, cs_ganga, cs_gangb, cs_gangc, cs_guncolt: CutsceneObject;
 let hotel_blip, players_cellphone_blip, kent_paul1: Blip;
-let set_buddys_threat, short_malibu_cut, gun_blip_help, ambush_blokes_obj_set, on_the_phone_again, set_players_control_back_on, counter_badguys: number;
+let set_buddys_threat = 0, short_malibu_cut = 0, gun_blip_help = 0, ambush_blokes_obj_set = 0, on_the_phone_again = 0, set_players_control_back_on = 0, counter_badguys = 0;
 let players_cellphone: Pickup;
 
 // *******************************************************************************************
@@ -740,7 +740,7 @@ async function kent_cut() {
   Camera.DoFade(1500, 1 /* FADE_IN */);
 
 
-  kent_paul1.remove();
+  kent_paul1?.remove();
 
 
   $.ambush_bloke1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, SPECIAL03, $.blokex, $.blokey, $.blokez);
@@ -981,7 +981,7 @@ $.blokez = _res319.z;
   Text.PrintHelp("LAW2_12"); //1500 2  //Cell phone acquired
 
 
-  players_cellphone_blip.remove();
+  players_cellphone_blip?.remove();
 
 
   await asyncWait(1500);
@@ -1741,7 +1741,7 @@ $.player_z = _res322.z;
   Audio.LoadMissionAudio(2, "LAW2_5" as any);
 
 
-  hotel_blip.remove();
+  hotel_blip?.remove();
 
 
   if (!(Char.IsDead($.ammu_shop_bloke1))) {
@@ -2211,13 +2211,13 @@ async function cleanup() {
   Streaming.UnloadSpecialCharacter(4);
   Audio.ClearMissionAudio(1);
   Audio.ClearMissionAudio(2);
-  kent_paul1.remove();
+  kent_paul1?.remove();
   $.lawyer_blip1.remove();
   $.buddy_blip.remove();
-  hotel_blip.remove();
+  hotel_blip?.remove();
   $.gen_car3.switch(101);
-  players_cellphone_blip.remove();
-  players_cellphone.remove();
+  players_cellphone_blip?.remove();
+  players_cellphone?.remove();
   $.buddycar_blip.remove();
   Mission.Finish();
 }
@@ -2226,6 +2226,7 @@ export default async function () {
   try {
     await body();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/lawyer2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await onFailed();
   } finally {
     await cleanup();

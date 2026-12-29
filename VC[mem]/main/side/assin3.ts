@@ -1097,6 +1097,7 @@ export default async function () {
   try {
     await mission_start_assin3();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/assin3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_assin3_failed();
   } finally {
     await mission_cleanup_assin3();

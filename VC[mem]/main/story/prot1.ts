@@ -1004,6 +1004,7 @@ export default async function () {
   try {
     await mission_start_protec1();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/prot1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_protec1();
   } finally {
     await mission_cleanup_protec1();

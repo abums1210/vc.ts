@@ -468,7 +468,7 @@ async function small_dildo_loop_finished() {
   //DISPLAY_ONSCREEN_COUNTER dildo_check_counter 0
 
 
-  Hud.DisplayCounterWithString($.$id.dildo_fuel, 1, "dildo");
+  Hud.DisplayCounterWithString($.$id.dildo_fuel, 1, "DILDO");
   TIMERB = 0;
   return await dildo_loop();
 }
@@ -1134,6 +1134,7 @@ export default async function () {
   try {
     await mission_start_porn2();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/porn2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_failed_porn2();
   } finally {
     await mission_cleanup_porn2();

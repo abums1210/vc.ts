@@ -16,7 +16,7 @@ async function mission_start_serg2() {
 
 
 
-  Text.LoadMissionText("serg3");
+  Text.LoadMissionText("SERG3");
   Shortcut.SetDropoffPointForMission(252.7968, -230.9387, 9.8638, 333.9001);
 
 
@@ -3335,6 +3335,7 @@ export default async function () {
   try {
     await mission_start_serg2();
   } catch (e) {
+    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/serg3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
     await mission_serg2_failed();
   } finally {
     await mission_cleanup_serg2();
