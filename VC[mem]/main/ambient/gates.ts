@@ -5,30 +5,6 @@ import { $ } from "../../utils";
 let andy_has_control: number = 0, gate_sfx1_hait: number = 0, gate_sfx2_hait: number = 0, not_clunked_yet: number = 0;
 let objectx: number, objecty: number, objectz: number;
 
-async function mission_start_gates() {
-
-
-  // START_NEW_SCRIPT haitian_factory_gates 
-
-
-  // MissionBoundary
-}
-
-
-
-// MAINLAND GATES ***********************************************************************************************
-
-
-async function haitian_factory_gates() {
-
-  //	Should be called in mission_start_gates
-
-
-  // SCRIPT_NAME HAI_GTE
-}
-
-
-
 async function haitian_factory_gate_inner() {
   // SCM GOTO → haitian_factory_gate_inner lowered to endless loop
   while (true) {
@@ -81,9 +57,6 @@ async function haitian_factory_gate_inner() {
       }
     }
 
-
-
-
     /*      ////////////////////////////////////////////////GTA3 GATE STUFF//////////////////////////////////////////////////
 
     MISSION_START
@@ -111,7 +84,6 @@ async function haitian_factory_gate_inner() {
 
     SET_DEATHARREST_STATE OFF
 
-
     mission_start_gates:
     {
     //START_NEW_SCRIPT fish_factory_gate
@@ -126,7 +98,6 @@ async function haitian_factory_gate_inner() {
 
     MISSION_END
     }
-
 
     // INDUSTRIAL GATES ***********************************************************************************************
 
@@ -204,7 +175,6 @@ async function haitian_factory_gate_inner() {
     GOTO fish_factory_gate_inner
     }
 
-
     dog_food_factory_gate:
     {
     //	Should be called in mission_start_gates
@@ -274,7 +244,6 @@ async function haitian_factory_gate_inner() {
     }
 
     // END OF INDUSTRIAL GATES ****************************************************************************************
-
 
     // COMMERCIAL GATES ***********************************************************************************************
 
@@ -349,7 +318,6 @@ async function haitian_factory_gate_inner() {
     GOTO police_gate1_inner
     }
 
-
     police_gate2:
     {
     //	Should be called in mission_start_gates
@@ -423,7 +391,6 @@ async function haitian_factory_gate_inner() {
     GOTO police_gate2_inner
     }
 
-
     colombian_gate:
     {
     //	Should be called in mission_start_gates
@@ -494,7 +461,6 @@ async function haitian_factory_gate_inner() {
 
     GOTO colombian_gate_inner
     }
-
 
     phils_gate:
     {
@@ -576,9 +542,7 @@ async function haitian_factory_gate_inner() {
 
     // END OF COMMERCIAL GATES ****************************************************************************************
 
-
     // SUBURBAN GATES *************************************************************************************************
-
 
     colombian_gate2:
     {

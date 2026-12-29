@@ -12,25 +12,20 @@ import { $, FAIL } from "../../utils";
 
 async function body() {
 
-
   if ($.flag_4x4_mission1_passed == 0) {
     Stat.RegisterMissionGiven();
   }
-
 
   // SCRIPT_NAME t4x4_1
   ONMISSION = 1;
   $.flag_usj_off = 1;
   Text.LoadMissionText("MIAMI_1");
 
-
   Text.PrintBig("T4X4_1", 5000, 2);
-
 
   await asyncWait(0);
 
   //Set Variables
-
 
   $.counter_4x4_pickups = 0;
   $.timer_4x4 = 120000;
@@ -40,17 +35,14 @@ async function body() {
   $.flag_intro_jump = 0;
   $.intro_time_lapsed = 0;
 
-
   //timer_bonus = 5000 //ammount added to timer for each pickup
 
   $.checkpoint_time_limit = 120;
   $.pcj_reward = 100;
   $.pcj_minutes = 0;
 
-
   $.flag_truck_1 = 0;
   $.flag_truck_2 = 0;
-
 
   $.flag_blip_1 = 0;
   $.flag_blip_2 = 0;
@@ -80,133 +72,107 @@ async function body() {
   //record_temp = 0
   //Set Coords
 
-
   $.cam_4x4_x = 450.0;
   $.cam_4x4_y = -389.0;
   $.cam_4x4_z = 26.5;
-
 
   $.x_1 = 460.0;
   $.y_1 = -400.4;
   $.z_1 = 18.0;
 
-
   $.x_2 = 460.0;
   $.y_2 = -441.5;
   $.z_2 = 17.5;
-
 
   $.x_3 = 453.0;
   $.y_3 = -517.83;
   $.z_3 = 21.0;
 
-
   $.x_4 = 429.5;
   $.y_4 = -580.6;
   $.z_4 = 11.0;
-
 
   $.x_5 = 392.0;
   $.y_5 = -661.3;
   $.z_5 = 11.5;
 
-
   $.x_6 = 366.5;
   $.y_6 = -719.2;
   $.z_6 = 23.3;
-
 
   $.x_7 = 349.5;
   $.y_7 = -762.2;
   $.z_7 = 24.0;
 
-
   $.x_8 = 342.26;
   $.y_8 = -802.3;
   $.z_8 = 11.5;
-
 
   $.x_9 = 316.0;
   $.y_9 = -858.0;
   $.z_9 = 11.5;
 
-
   $.x_10 = 285.0;
   $.y_10 = -890.0;
   $.z_10 = 11.5;
-
 
   $.x_11 = 256.7;
   $.y_11 = -955.0;
   $.z_11 = 17.0;
 
-
   $.x_12 = 242.5;
   $.y_12 = -1111.8;
   $.z_12 = 11.5;
-
 
   $.x_13 = 228.6;
   $.y_13 = -1147.9;
   $.z_13 = 11.5;
 
-
   $.x_14 = 193.5;
   $.y_14 = -1303.3;
   $.z_14 = 11.2;
-
 
   $.x_15 = 201.44;
   $.y_15 = -1318.7;
   $.z_15 = 11.2;
 
-
   $.x_16 = 188.6;
   $.y_16 = -1357.5;
   $.z_16 = 11.2;
-
 
   $.x_17 = 167.2;
   $.y_17 = -1369.2;
   $.z_17 = 11.2;
 
-
   $.x_18 = 129.6;
   $.y_18 = -1337.8;
   $.z_18 = 9.5;
-
 
   $.x_19 = 104.45;
   $.y_19 = -1319.7;
   $.z_19 = 5.5;
 
-
   $.x_20 = 78.7;
   $.y_20 = -1300.0;
   $.z_20 = 13.5;
-
 
   $.x_21 = 70.1;
   $.y_21 = -1220.4;
   $.z_21 = 11.0;
 
-
   $.x_22 = 12.5;
   $.y_22 = -1192.0;
   $.z_22 = 11.4;
 
-
   $.x_23 = 4.96;
   $.y_23 = -1253.5;
   $.z_23 = 21.6;
-
 
   $.x_24 = 19.8;
   $.y_24 = -1308.9;
   $.z_24 = 17.3;
 
   //Mission Script
-
 
   $.wanted_4x4 = $.player1.storeWantedLevel();
   $.player1.clearWantedLevel();
@@ -216,11 +182,8 @@ async function body() {
     $.player_4x4.lockDoors(1 /* CARLOCK_UNLOCKED */);
   }
 
-
   $.player1.setControl(false /* off */);
   Hud.SwitchWidescreen(true /* on */);
-
-
 
   $.blip_1 = Blip.AddForCoord($.x_1, $.y_1, $.z_1);
   $.blip_2 = Blip.AddForCoord($.x_2, $.y_2, $.z_2);
@@ -247,13 +210,10 @@ async function body() {
   $.blip_23 = Blip.AddForCoord($.x_23, $.y_23, $.z_23);
   $.blip_24 = Blip.AddForCoord($.x_24, $.y_24, $.z_24);
 
-
-
   Streaming.RequestModel(YANKEE);
   while (!(Streaming.HasModelLoaded(YANKEE))) {
     await asyncWait(0);
   }
-
 
   while ($.counter_4x4_pickups < 24) {
     await asyncWait(0);
@@ -575,7 +535,6 @@ async function body() {
       $.flag_intro = 3;
     }
 
-
     if ($.intro_time_lapsed > 9500 && $.flag_intro == 3) {
       Camera.DoFade(1000, 0 /* FADE_OUT */);
       while (Camera.GetFadingStatus()) {
@@ -672,54 +631,36 @@ $.player_z = _res330.z;
             return FAIL("mission_failed");
           }
 
-
         }
       }
     }
 
-
-
   }
-
 
   if ($.counter_4x4_pickups == 24) {
     return await mission_4x4one_passed();
   }
 }
 
-
 // --------------------------Mission failed-----------------------------------------------
 
-
 async function onFailed() {
-
-
 
   Text.PrintBig("M_FAIL", 2000, 1);
 }
 
-
-
-
-
-
 // -------------------------Mission passed-------------------------------------------------
 
-
 async function mission_4x4one_passed() {
-
 
   $.timer_4x4 = $.timer_4x4 * -1;
   $.timer_4x4 = $.timer_4x4 + 120000;
   $.timer_4x4 = $.timer_4x4 / 1000;
 
-
-
   if ($.flag_4x4_mission1_passed == 0) {
     $.record_4x4_one = $.timer_4x4;
     await time_calc();  // SCM GOSUB time_calc
   }
-
 
   if ($.flag_4x4_mission1_passed == 1) {
     if ($.timer_4x4 < $.record_4x4_one) {
@@ -731,12 +672,10 @@ async function mission_4x4one_passed() {
     }
   }
 
-
   Text.PrintWithNumberBig("M_PASS", $.pcj_reward, 5000, 1); //"Mission Passed!"
   $.player1.clearWantedLevel();
   $.player1.addScore($.pcj_reward);
   //REGISTER_4X4_THREE_TIME record_4x4_one
-
 
   if ($.flag_4x4_mission1_passed == 0) {
     Stat.RegisterOddjobMissionPassed();
@@ -748,20 +687,14 @@ async function mission_4x4one_passed() {
   //START_NEW_SCRIPT multistorey_mission_loop
 }
 
-
-
-
 // mission cleanup
 
-
 async function cleanup() {
-
 
   Camera.RestoreJumpcut();
   Hud.SwitchWidescreen(false /* off */);
   $.player1.setControl(true /* on */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-
 
   $.blip_1.remove();
   $.blip_2.remove();
@@ -788,11 +721,9 @@ async function cleanup() {
   $.blip_23.remove();
   $.blip_24.remove();
 
-
   $.truck_driver1.markAsNoLongerNeeded();
   $.truck_driver2.markAsNoLongerNeeded();
   Streaming.MarkModelAsNoLongerNeeded(YANKEE);
-
 
   Hud.ClearTimer($.$id.timer_4x4);
   ONMISSION = 0;
@@ -800,14 +731,8 @@ async function cleanup() {
   $.flag_usj_off = 0;
   //flag_player_on_4x4_mission = 0
 
-
   Mission.Finish();
 }
-
-
-
-
-
 
 async function time_calc() {
   //set_record_4x4 = record_4x4_one * 1000
@@ -815,16 +740,6 @@ async function time_calc() {
   Stat.RegisterFastestTime(16, $.record_4x4_one);
   $.pcj_seconds = $.record_4x4_one;
   $.pcj_minutes = 0;
-}
-
-async function time_cactus() {
-  if ($.pcj_seconds > 59) {
-    $.pcj_seconds = $.pcj_seconds - 60;
-    ++$.pcj_minutes;
-    return await time_cactus();
-  }
-  Text.PrintWith2NumbersNow("NEW_REC", $.pcj_minutes, $.pcj_seconds, 5000, 1);
-  $.pcj_reward = 1000;
 }
 
 export default async function () {

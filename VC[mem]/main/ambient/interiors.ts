@@ -2,24 +2,6 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_interiors() {
-
-
-
-
-  // START_NEW_SCRIPT interiors 
-  //START_NEW_SCRIPT airport_security
-  //START_NEW_SCRIPT aport2_security
-
-
-  // MissionBoundary
-}
-
-
-
-
-
-
 export async function startInteriors() {
   $.flag_eject = 0;
   $.pooz_counter = 0;
@@ -28,15 +10,11 @@ export async function startInteriors() {
   return await interiors_inner();
 }
 
-
-
 async function interiors_inner() {
   interiors_loop: while (true) {
 
-
     await asyncWait(0);
     ++$.pooz_counter;
-
 
     // **************************** THE STRIP CLUB ********************************************
 
@@ -127,7 +105,6 @@ $.ammo_slot_9 = _res291.weaponAmmo;
 $.weapon_model_slot_9 = _res291.weaponModel;
                       $.player1.removeAllWeapons();
                     }
-
 
                     if ($.flag_eject == 0) {
                       Streaming.SetAreaVisible(5 /* VIS_STRIP_CLUB */);
@@ -272,7 +249,6 @@ $.weapon_strip = _res300.weaponModel;
                         await aussie2();  // SCM GOSUB aussie2
                       }
                     }
-
 
                   }
                   else {
@@ -732,7 +708,6 @@ $.weapon_strip = _res300.weaponModel;
     // [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ UMBERTO'S COFFEE SHOP ]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
     // [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ UMBERTO'S COFFEE SHOP ]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
 
-
     if ($.player1.isPlaying()) {
       $.flag_interiors_cleanup = 0;
       if ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission == 1) {
@@ -808,7 +783,6 @@ $.weapon_strip = _res300.weaponModel;
     else {
       await interiors_cleanup();  // SCM GOSUB interiors_cleanup
     }
-
 
     // **************************** THE MALL DOOR 1 ************************************************
     // **************************** THE MALL DOOR 1 ************************************************
@@ -964,7 +938,6 @@ $.weapon_strip = _res300.weaponModel;
     else {
       await interiors_cleanup();  // SCM GOSUB interiors_cleanup
     }
-
 
     // **************************** THE MALL DOOR 3 ************************************************
 
@@ -1355,7 +1328,6 @@ $.weapon_strip = _res300.weaponModel;
     // **************************** THE SHOOTING RANGE ************************************************
     // **************************** THE SHOOTING RANGE ************************************************
 
-
     if ($.player1.isPlaying()) {
       $.flag_interiors_cleanup = 0;
       if ($.player1.isInZone("DTOWN") || $.flag_player_on_rc_mission == 1) {
@@ -1430,12 +1402,9 @@ $.weapon_strip = _res300.weaponModel;
       await interiors_cleanup();  // SCM GOSUB interiors_cleanup
     }
 
-
-
     // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
     // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
     // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-
 
     if ($.player1.isPlaying()) {
       $.flag_interiors_cleanup = 0;
@@ -1517,7 +1486,6 @@ $.weapon_strip = _res300.weaponModel;
               }
             }
           }
-
 
           // **************************** DIAZ'S MANSION ROOFTOP ENTRY************************************************
           if ($.pooz_counter == 2) {
@@ -1677,9 +1645,6 @@ $.weapon_strip = _res300.weaponModel;
       await interiors_cleanup();  // SCM GOSUB interiors_cleanup
     }
 
-
-
-
     if ($.player1.isPlaying()) {
       if ($.flag_bankjob_mission4_passed == 1) {
         if ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission == 1) {
@@ -1756,7 +1721,6 @@ $.weapon_strip = _res300.weaponModel;
       await interiors_cleanup();  // SCM GOSUB interiors_cleanup
     }
 
-
     await populate_strip();  // SCM GOSUB populate_strip
     await populate_malibu();  // SCM GOSUB populate_malibu
     if ($.pooz_counter > 1) {
@@ -1766,13 +1730,6 @@ $.weapon_strip = _res300.weaponModel;
 
   }
 }
-
-
-
-
-
-
-
 
 async function transition_1() {
   if ($.player1.isPlaying()) {
@@ -1813,11 +1770,6 @@ async function transition_1() {
   }
 }
 
-
-
-
-
-
 async function transition_2() {
   Camera.SetFadingColor(0, 0, 1);
   if ($.flag_player_on_bank_2 == 0 && $.flag_player_on_lawyer_2 == 0 && $.flag_player_on_counter_1 == 0) {
@@ -1848,8 +1800,6 @@ async function transition_2() {
   }
 }
 
-
-
 async function outgoing() {
   World.ClearExtraColors(false /* FALSE */);
   World.SetCarDensityMultiplier(1.0);
@@ -1857,11 +1807,7 @@ async function outgoing() {
   Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
 }
 
-
-
-
 async function interiors_cleanup() {
-
 
   if ($.flag_interiors_cleanup == 0) {
     //SET_AREA_VISIBLE VIS_MAIN_MAP
@@ -1896,13 +1842,7 @@ async function interiors_cleanup() {
   }
 }
 
-
-
-
-
-
 async function populate_strip() {
-
 
   if ($.flag_player_in_stripclub == 1) {
     if ($.flag_strip_populate == 1) {
@@ -1944,7 +1884,6 @@ async function populate_strip() {
       Streaming.RequestModel(WFYBE); //
       Streaming.RequestModel(BFYPR);
       Streaming.RequestModel(WFOBE); // dancers
-
 
       while (!(Streaming.HasModelLoaded(WFYG1)) || !(Streaming.HasModelLoaded(WFYBE)) || !(Streaming.HasModelLoaded(BFYPR)) || !(Streaming.HasModelLoaded(WFOBE))) {
         Streaming.RequestModel(WFYG1);
@@ -1989,7 +1928,6 @@ async function populate_strip() {
         Streaming.RequestAnimation("STRIP"); //STRIP
         await asyncWait(0);
       }
-
 
       // ********************* BOUNCERS **************************************************
 
@@ -2235,13 +2173,7 @@ async function populate_strip() {
   }
 }
 
-
-
-
-
-
 async function waitstate_every_frame() {
-
 
   if ($.player1.isPlaying()) {
     if (!(Char.IsDead($.bouncer_1)) && !(Char.IsDead($.bouncer_2))) {
@@ -2337,8 +2269,6 @@ async function waitstate_every_frame() {
   $.timer_populate_start = Clock.GetGameTimer();
 }
 
-
-
 async function bouncers() {
   if ($.flag_arm_bouncers == 0) {
     Streaming.RequestModel(bat);
@@ -2360,15 +2290,11 @@ async function bouncers() {
   await rumble();  // SCM GOSUB rumble
 }
 
-
-
 async function battage() {
   if (!(Char.IsDead($.ped_rumble))) {
     $.ped_rumble.giveWeapon(6 /* WEAPONTYPE_BASEBALLBAT */, 0);
   }
 }
-
-
 
 async function geeble() {
   if (!(Char.IsDead($.s_punter_6))) {
@@ -2396,8 +2322,6 @@ async function geeble() {
   await bouncers();  // SCM GOSUB bouncers
 }
 
-
-
 async function gubble() {
   $.ped_flee = $.s_punter_1;
   await flee();  // SCM GOSUB flee
@@ -2405,8 +2329,6 @@ async function gubble() {
   await rumble();  // SCM GOSUB rumble
   await bouncers();  // SCM GOSUB bouncers
 }
-
-
 
 async function gibble() {
   $.ped_rumble = $.s_punter_4;
@@ -2418,8 +2340,6 @@ async function gibble() {
   await bouncers();  // SCM GOSUB bouncers
 }
 
-
-
 async function gobble() {
   $.ped_rumble = $.s_punter_2;
   await rumble();  // SCM GOSUB rumble
@@ -2429,8 +2349,6 @@ async function gobble() {
   await flee();  // SCM GOSUB flee
   await bouncers();  // SCM GOSUB bouncers
 }
-
-
 
 async function gabble() {
   if ($.flag_arm_barstaff == 0) {
@@ -2455,9 +2373,6 @@ async function gabble() {
   await bouncers();  // SCM GOSUB bouncers
 }
 
-
-
-
 async function rumble() {
   if (!(Char.IsDead($.ped_rumble))) {
     $.ped_rumble.setWaitState(0, 0);
@@ -2469,8 +2384,6 @@ async function rumble() {
 
   }
 }
-
-
 
 async function flee() {
   if (!(Char.IsDead($.ped_flee))) {
@@ -2489,7 +2402,6 @@ MARK_CHAR_AS_NO_LONGER_NEEDED ped_cancel_wait
 ENDIF
 RETURN
 */
-
 
 async function the_groovy_room() {
   if ($.player1.isPlaying()) {
@@ -2603,7 +2515,6 @@ async function the_groovy_room() {
         break;
       }
 
-
     }
     Text.PrintNow("STRIP_1", 5000, 1); // Not ehough cash, you cheap sleezebag.
     // prude_2
@@ -2686,8 +2597,6 @@ async function the_groovy_room() {
   }
 }
 
-
-
 async function the_groovier_room() {
   ONMISSION = 1;
   Hud.SwitchWidescreen(true /* ON */);
@@ -2703,9 +2612,7 @@ async function the_groovier_room() {
     }
   }
 
-
   Streaming.Switch(false /* OFF */);
-
 
   Streaming.LoadSpecialCharacter(1, "CSplay");
   if ($.counter_private_dancer == 0) {
@@ -2723,9 +2630,7 @@ async function the_groovier_room() {
 
   }
 
-
   Streaming.LoadAllModelsNow();
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(19))) {
     Streaming.LoadSpecialCharacter(1, "CSplay");
@@ -2733,30 +2638,22 @@ async function the_groovier_room() {
     await asyncWait(0);
   }
 
-
   Cutscene.Load("STRIPA");
 
-
   Cutscene.SetOffset(69.5133, -1444.6984, 9.5255);
-
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
   $.cs_player.setAnim("CSplay");
 
-
   $.private_dancer = CutsceneObject.Create(SPECIAL19);
   $.private_dancer.setAnim("stripa");
-
 
   if ($.player1.isPlaying()) {
     $.player1.setCoordinates(66.5, -1445.5, 9.6);
     $.player1.setHeading(220.0);
   }
 
-
-
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   World.SwitchRubbish(false /* OFF */);
   Streaming.Switch(true /* ON */);
@@ -2770,27 +2667,20 @@ async function the_groovier_room() {
     $.cs_time = Cutscene.GetTime();
   }
 
-
-
-
   Camera.DoFade(1500, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
   while (!(Cutscene.HasFinished())) {
     await asyncWait(0);
   }
-
 
   Cutscene.Clear();
   Hud.SwitchWidescreen(false /* OFF */);
   Camera.RestoreJumpcut();
   Camera.SetInFrontOfPlayer();
-
 
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(19);
@@ -2809,16 +2699,12 @@ async function the_groovier_room() {
   }
 }
 
-
-
-
 // oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 //     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 // oooo    oooo    oooo    oooo    oooo    oooo      POPULATE MALIBU       oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 //     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 // oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 //     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-
 
 async function populate_malibu() {
   if ($.flag_player_in_malibu == 1) {
@@ -2839,7 +2725,6 @@ async function populate_malibu() {
       Streaming.RequestModel(HFYRI); //
       Streaming.RequestModel(BFYRI); //
 
-
       while (!(Streaming.HasModelLoaded(WFYG1)) || !(Streaming.HasModelLoaded(HFYRI)) || !(Streaming.HasModelLoaded(BFYRI))) {
         //OR NOT HAS_MODEL_LOADED BFYST
         Streaming.RequestModel(WFYG1); //
@@ -2852,7 +2737,6 @@ async function populate_malibu() {
       Streaming.RequestModel(BMYRI); //
       Streaming.RequestModel(BMYBB); //
       //REQUEST_MODEL BGa	//
-
 
       while (!(Streaming.HasModelLoaded(CBa)) || !(Streaming.HasModelLoaded(BMYRI)) || !(Streaming.HasModelLoaded(BMYBB))) {
         //OR NOT HAS_MODEL_LOADED BGa
@@ -2878,7 +2762,6 @@ async function populate_malibu() {
         await asyncWait(0);
       }
 
-
       Streaming.RequestAnimation("STRIP"); //STRIP
       while (!(Streaming.HasAnimationLoaded("STRIP"))) {
         Streaming.RequestAnimation("STRIP"); //STRIP
@@ -2889,7 +2772,6 @@ async function populate_malibu() {
         Streaming.RequestModel(brassknuckle);
         await asyncWait(0);
       }
-
 
       while ($.counter_dancers < 26) {
         await asyncWait(0);
@@ -3096,7 +2978,6 @@ async function populate_malibu() {
         $.bar_staff1.setHeading(50.0);
         $.bar_staff1.setPersonality(30 /* PEDSTAT_PSYCHO */);
 
-
       }
       else {
         $.bouncer_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 467.65, -60.36, 9.5);
@@ -3117,12 +2998,10 @@ async function populate_malibu() {
         $.bar_staff1.setPersonality(30 /* PEDSTAT_PSYCHO */);
         $.bar_staff1.setWaitState(25, 8000);
 
-
       }
       TIMERA = 0;
       $.flag_malibu_populate = 1;
     }
-
 
     if ($.flag_malibu_populate == 1) {
       if ($.player1.isPlaying()) {
@@ -3190,9 +3069,7 @@ async function populate_malibu() {
           }
           TIMERA = 0;
 
-
         }
-
 
       }
     }
@@ -3293,12 +3170,7 @@ async function populate_malibu() {
   }
 }
 
-
-
-
-
 async function dance_floor_boogey() {
-
 
   $.dancer_x = Math.RandomFloatInRange(474.0, 481.0);
   $.dancer_y = Math.RandomFloatInRange(-69.0, -61.0);
@@ -3316,8 +3188,6 @@ async function dance_floor_boogey() {
 
   ++$.counter_dancers;
 }
-
-
 
 async function dancer_stuff() {
   if ($.flag_ymca < 1) {
@@ -3345,9 +3215,6 @@ async function dancer_stuff() {
   //TURN_CHAR_TO_FACE_COORD var_dancer dancefloor_x dancefloor_y dancefloor_z
 }
 
-
-
-
 async function doorman_delete() {
   if ($.flag_create_doorman == 1) {
     Streaming.UnloadSpecialCharacter(15);
@@ -3359,8 +3226,6 @@ async function doorman_delete() {
     $.flag_launch_doorman = 0;
   }
 }
-
-
 
 async function attack_the_bastard() {
   if ($.player1.isPlaying()) {
@@ -3379,9 +3244,6 @@ async function attack_the_bastard() {
   }
 }
 
-
-
-
 async function aussie() {
   Streaming.RequestModel($.weapon_strip);
   while (!(Streaming.HasModelLoaded($.weapon_strip))) {
@@ -3389,14 +3251,9 @@ async function aussie() {
   }
 }
 
-
-
 async function aussie2() {
   Streaming.MarkModelAsNoLongerNeeded($.weapon_strip);
 }
-
-
-
 
 async function vehicle_heading() {
   if ($.player1.isPlaying()) {

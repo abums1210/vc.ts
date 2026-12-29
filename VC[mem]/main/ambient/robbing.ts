@@ -2,45 +2,11 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_shops() {
-
-
-
-
-  // START_NEW_SCRIPT shopware1 
-  // START_NEW_SCRIPT shopware2 
-  // START_NEW_SCRIPT shopware3 
-  // START_NEW_SCRIPT shopware4 
-  // START_NEW_SCRIPT shopware5 
-
-
-  // MissionBoundary
-}
-
-
-
-
-
-
-
-async function shopware1() {
-
-
-  // VICE POINT**************************************************************************
-
-
-  // SCRIPT_NAME shop1
-}
-
-
-
 async function shopware_inner1() {
   // SCM GOTO → shopware_inner1 lowered to endless loop
   while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("BEACH3") && $.flag_player_in_mall == 0) {
@@ -139,39 +105,20 @@ async function shopware_inner1() {
           }
         }
 
-
       }
     }
     else {
       await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
     }
 
-
   }
 }
-
-
-
-
-
-async function shopware2() {
-
-
-  // HAITI**************************************************************************
-
-
-  // SCRIPT_NAME shop2
-}
-
-
 
 async function shopware_inner2() {
   // SCM GOTO → shopware_inner2 lowered to endless loop
   while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAITI")) {
@@ -207,39 +154,20 @@ async function shopware_inner2() {
           }
         }
 
-
       }
     }
     else {
       await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
     }
 
-
   }
 }
-
-
-
-
-
-async function shopware3() {
-
-
-  // DOWNTOWN**************************************************************************
-
-
-  // SCRIPT_NAME shop3
-}
-
-
 
 async function shopware_inner3() {
   // SCM GOTO → shopware_inner3 lowered to endless loop
   while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("DTOWN")) {
@@ -307,39 +235,20 @@ async function shopware_inner3() {
           }
         }
 
-
       }
     }
     else {
       await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
     }
 
-
   }
 }
-
-
-
-
-
-async function shopware4() {
-
-
-  // HAVANA**************************************************************************
-
-
-  // SCRIPT_NAME shop4
-}
-
-
 
 async function shopware_inner4() {
   // SCM GOTO → shopware_inner4 lowered to endless loop
   while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAVANA")) {
@@ -368,7 +277,6 @@ async function shopware_inner4() {
               }
             }
           }
-
 
         }
         else {
@@ -445,38 +353,19 @@ async function shopware_inner4() {
           }
         }
 
-
       }
     }
     else {
       await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
     }
 
-
   }
 }
-
-
-
-
-
-async function shopware5() {
-
-
-  // MALL**************************************************************************
-
-
-  // SCRIPT_NAME shop5
-}
-
-
 
 async function shopware_inner5() {
   while (true) {
 
-
   await asyncWait(0);
-
 
   if ($.player1.isPlaying()) {
     if ($.flag_player_in_mall == 1) {
@@ -576,29 +465,19 @@ async function shopware_inner5() {
         }
       }
 
-
     }
   }
   else {
     await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
   }
 
-
     }
-
-
-
-
 
   //GOSUBS***************************************************************************
 
 }
 
-
-
-
 async function shop_bloke_goes_radge() {
-
 
   if (!(Char.IsDead($.shop_bloke1))) {
     if ($.player1.isTargetingChar($.shop_bloke1)) {
@@ -662,8 +541,6 @@ $.shop_blokez = _res458.z;
         return await duck_shop_robbing();
       }
 
-
-
     }
     else {
       return await duck_shop_robbing();
@@ -695,30 +572,20 @@ $.shop_blokez = _res459.z;
   }
 }
 
-
-
-
 async function load_shop_keeper() {
 
-
   Streaming.LoadSpecialCharacter(16, "s_keep");
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(16))) {
     await asyncWait(0);
     Streaming.LoadSpecialCharacter(16, "s_keep");
   }
 
-
   $.current_time = Clock.GetGameTimer();
   $.shop_bloke1.delete();
 }
 
-
-
-
 async function cleanup_shop_robbing() {
-
 
   if ($.create_shop_keeper1 == 1) {
     if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
@@ -726,10 +593,8 @@ async function cleanup_shop_robbing() {
         $.time_since_murdering_shopkeeper3 = Clock.GetGameTimer();
       }
 
-
     }
   }
-
 
   if ($.create_shop_keeper2 == 1) {
     if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
@@ -737,10 +602,8 @@ async function cleanup_shop_robbing() {
         $.time_since_murdering_shopkeeper4 = Clock.GetGameTimer();
       }
 
-
     }
   }
-
 
   if ($.create_shop_keeper3 == 1) {
     if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
@@ -748,10 +611,8 @@ async function cleanup_shop_robbing() {
         $.time_since_murdering_shopkeeper5 = Clock.GetGameTimer();
       }
 
-
     }
   }
-
 
   $.create_shop_keeper1 = 0;
   $.create_shop_keeper2 = 0;
@@ -770,7 +631,6 @@ async function cleanup_shop_robbing() {
   $.shop_bloke1.delete();
   $.shop_alarm.remove();
 
-
   if (!($.player1.isPlaying())) {
     $.time_since_murdering_shopkeeper3 = -60000;
     $.time_since_murdering_shopkeeper4 = -60000;
@@ -778,10 +638,7 @@ async function cleanup_shop_robbing() {
   }
 }
 
-
-
 async function set_up_shopkeeper() {
-
 
   $.shop_bloke1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
   $.shop_bloke1.clearThreatSearch();
@@ -790,10 +647,6 @@ async function set_up_shopkeeper() {
     $.shop_bloke1.lookAtPlayerAlways($.player1);
   }
 }
-
-
-
-
 
 async function add_stat_point() {
 
@@ -897,14 +750,12 @@ async function add_stat_point() {
 export async function startRobbing() {
   // MissionBoundary
 
-
   // VAR_INT time_since_murdering_shopkeeper3 time_since_murdering_shopkeeper4 time_since_murdering_shopkeeper5
   // VAR_INT create_shop_keeper1 create_shop_keeper2 create_shop_keeper3 shop_bloke_hide robbed_every_shop
   // VAR_INT shop_bloke1 time_difference3 time_difference4 time_difference5 robbed_money1 robbed_money2 robbed_money3 robbed_money4
   // VAR_INT robbed_money1_created robbed_money2_created robbed_money3_created robbed_money4_created
   // VAR_INT robbed_shop_1 robbed_shop_2 robbed_shop_3 robbed_shop_4 robbed_shop_5 robbed_shop_6 robbed_shop_7
   // VAR_INT robbed_shop_8 robbed_shop_9 robbed_shop_10 robbed_shop_11 robbed_shop_12
-
 
   $.time_since_murdering_shopkeeper3 = -60000;
   $.time_since_murdering_shopkeeper4 = -60000;
@@ -930,12 +781,9 @@ export async function startRobbing() {
   $.robbed_shop_12 = 0;
   $.robbed_every_shop = 0;
 
-
   // SCRIPT_NAME shops
 
-
   // SET_DEATHARREST_STATE(false /* OFF */);
-
 
   shopware_inner1();
   shopware_inner2();

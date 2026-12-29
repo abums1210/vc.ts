@@ -12,7 +12,6 @@ import { $, FAIL } from "../../utils";
 
 async function body() {
 
-
   if ($.flag_bmx_1_passed == 0) {
     Stat.RegisterMissionGiven();
   }
@@ -24,25 +23,20 @@ async function body() {
 
   //PRINT_BIG (BMX_1) 5000 2
 
-
   await asyncWait(0);
 
   //Set Variables
 
-
   $.counter_laps = 0;
   $.counter_gates = 1;
 
-
   $.timer_4x4 = 0;
   $.time_lapsed = 0;
-
 
   $.record_temp = 0;
   $.flag_new_bmx_record_set = 0;
   $.flag_timer = 0;
   $.flag_bmx1_print = 0;
-
 
   $.flag_kwayzee1 = 0;
   $.flag_kwayzee2 = 0;
@@ -52,103 +46,81 @@ async function body() {
 
   //Set Coords
 
-
   $.x_1 = -456.0;
   $.y_1 = 1417.9;
   $.z_1 = 14.24;
-
 
   $.x_2 = -467.8;
   $.y_2 = 1398.7;
   $.z_2 = 8.15;
 
-
   $.x_3 = -488.4;
   $.y_3 = 1425.9;
   $.z_3 = 14.5;
-
 
   $.x_4 = -516.8;
   $.y_4 = 1409.1;
   $.z_4 = 12.6;
 
-
   $.x_5 = -529.6;
   $.y_5 = 1430.0;
   $.z_5 = 9.6;
-
 
   $.x_6 = -556.4;
   $.y_6 = 1422.7;
   $.z_6 = 10.0;
 
-
   $.x_7 = -533.55;
   $.y_7 = 1455.6;
   $.z_7 = 10.3;
-
 
   $.x_8 = -560.0;
   $.y_8 = 1460.0;
   $.z_8 = 10.3;
 
-
   $.x_9 = -528.5;
   $.y_9 = 1476.9;
   $.z_9 = 10.5;
-
 
   $.x_10 = -535.0;
   $.y_10 = 1500.0;
   $.z_10 = 9.8;
 
-
   $.x_11 = -502.4;
   $.y_11 = 1474.6;
   $.z_11 = 11.3;
-
 
   $.x_12 = -500.6;
   $.y_12 = 1507.1;
   $.z_12 = 9.8;
 
-
   $.x_13 = -472.2;
   $.y_13 = 1490.5;
   $.z_13 = 11.0;
-
 
   $.x_14 = -499.3;
   $.y_14 = 1447.5;
   $.z_14 = 15.5;
 
-
   $.x_15 = -450.2;
   $.y_15 = 1481.4;
   $.z_15 = 9.8;
-
-
 
   $.x_16 = -440.6;
   $.y_16 = 1455.42;
   $.z_16 = 9.8;
 
-
-
   $.x_17 = -429.0;
   $.y_17 = 1491.8;
   $.z_17 = 10.1;
-
 
   $.x_18 = -418.0;
   $.y_18 = 1432.1;
   $.z_18 = 10.0;
 
-
   $.x_19 = -445.0;
   $.y_19 = 1439.5;
   $.z_19 = 10.4;
-
 
   $.x_20 = -453.5;
   $.y_20 = 1434.6;
@@ -156,12 +128,10 @@ async function body() {
 
   //Mission Script
 
-
   $.time_start = Clock.GetGameTimer();
   //STORE_CAR_PLAYER_IS_IN player1 bmx_car
 
   $.blip_1 = Blip.AddForCoord($.x_1, $.y_1, $.z_1);
-
 
   if ($.counter_bmx_1_reward > 0) {
     Streaming.RequestModel(barrel4);
@@ -187,7 +157,6 @@ async function body() {
     //SET_OBJECT_DYNAMIC barrel_4 TRUE
 
   }
-
 
   if ($.counter_bmx_1_reward > 2) {
     Streaming.RequestModel(HNa);
@@ -221,11 +190,7 @@ async function body() {
     $.kwayzee_moto3.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
     $.kwayzee_moto3.setStraightLineDistance(255);
 
-
   }
-
-
-
 
   while ($.counter_laps < 2) {
     await asyncWait(0);
@@ -249,7 +214,6 @@ async function body() {
       Text.PrintNow("BMXREW2", 5000, 1);
       $.flag_bmx1_print = 3;
     }
-
 
     if ($.counter_gates == 1) {
       Fx.DrawCorona($.x_1, $.y_1, $.z_1, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 200, 200);
@@ -466,7 +430,6 @@ async function body() {
       $.flag_kwayzee3 = 1;
     }
 
-
     if (!($.player1.isInModel(SANCHEZ))) {
       $.time_bailed = Clock.GetGameTimer();
       while (!($.time_left_to_find_bike < 0)) {
@@ -488,9 +451,7 @@ async function body() {
     }
     // SCM label bmx_boogie
 
-
   }
-
 
   if ($.counter_laps == 2) {
     $.time_lapsed = $.time_lapsed / 1000;
@@ -516,28 +477,17 @@ async function body() {
   }
 }
 
-
 // --------------------------Mission failed-----------------------------------------------
 
-
 async function onFailed() {
-
-
 
   Text.PrintBig("M_FAIL", 5000, 1);
   Text.PrintNow("BMXFAIL", 5000, 1);
 }
 
-
-
-
-
-
 // -------------------------Mission passed-------------------------------------------------
 
-
 async function mission_bmx_1_passed() {
-
 
   $.bmx_1_reward = $.counter_bmx_1_reward * 100;
   //PRINT_WITH_NUMBER_NOW (BMX_REC) record_bmx_1 5000 1
@@ -546,7 +496,6 @@ async function mission_bmx_1_passed() {
   $.player1.clearWantedLevel();
   $.player1.addScore($.bmx_1_reward);
   //REGISTER_BMX_1_TIME record_bmx_1
-
 
   if ($.flag_bmx_1_passed == 0) {
     //REGISTER_MISSION_PASSED bmx_1
@@ -559,22 +508,15 @@ async function mission_bmx_1_passed() {
   //START_NEW_SCRIPT multistorey_mission_loop
 }
 
-
-
-
 // mission cleanup
-
 
 async function cleanup() {
 
-
   $.time_left_to_find_bike = 1;
-
 
   Camera.RestoreJumpcut();
   Hud.SwitchWidescreen(false /* off */);
   $.player1.setControl(true /* on */);
-
 
   $.blip_1.remove();
   $.blip_2.remove();
@@ -602,7 +544,6 @@ async function cleanup() {
   Streaming.MarkModelAsNoLongerNeeded(HNa);
   Streaming.MarkModelAsNoLongerNeeded(HNb);
 
-
   $.kwayzee_biker1.markAsNoLongerNeeded();
   $.kwayzee_moto1.markAsNoLongerNeeded();
   $.kwayzee_biker2.markAsNoLongerNeeded();
@@ -610,45 +551,23 @@ async function cleanup() {
   $.kwayzee_biker3.markAsNoLongerNeeded();
   $.kwayzee_moto3.markAsNoLongerNeeded();
 
-
-
   $.barrel_1.delete();
   $.barrel_2.delete();
   $.barrel_3.delete();
   $.barrel_4.delete();
 
-
   Weather.Release();
-
-
 
   Hud.ClearTimer($.$id.time_lapsed);
   ONMISSION = 0;
   //flag_player_on_4x4_mission = 0
 
-
   Mission.Finish();
 }
-
-
-
-
-
 
 async function timing_malarkey() {
   $.bmx1_minutes = 0;
 }
-
-async function time_coctos() {
-  if ($.time_lapsed > 59) {
-    $.time_lapsed = $.time_lapsed - 60;
-    ++$.bmx1_minutes;
-    return await time_coctos();
-  }
-  Text.PrintWith2NumbersNow("NEW_REC", $.bmx1_minutes, $.time_lapsed, 5000, 1);
-}
-
-
 
 async function kwayzee_stuff() {
   if (!(Char.IsDead($.var_kwayzee)) && $.var_flag == 0) {

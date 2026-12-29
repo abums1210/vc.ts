@@ -2,22 +2,6 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_security() {
-
-
-
-
-  // START_NEW_SCRIPT security 
-  //START_NEW_SCRIPT airport_security
-  //START_NEW_SCRIPT aport2_security
-
-
-  // MissionBoundary
-}
-
-
-
-
 /*
 SWITCH_ROADS_OFF 84.0 286.0 0.0 88.0 290.0 30.0
 SWITCH_ROADS_OFF 92.0 301.0 0.0 96.0 305.0 30.0
@@ -37,12 +21,9 @@ export async function startSecurity() {
   return await security_inner();
 }
 
-
-
 async function security_inner() {
   // SCM GOTO → security_inner lowered to endless loop
   while (true) {
-
 
     await asyncWait(0);
     ++$.sec_counter;
@@ -55,7 +36,6 @@ async function security_inner() {
       if (!($.var_rampage_check == 1)) {
         if ($.sec_counter == 1) {
           if ($.player1.isInZone("GOLFC")) {
-
 
             $.flag_zone = 1;
             $.metal_detector_x = 95.0;
@@ -102,7 +82,6 @@ $.zob_z = _res466.z;
                   $.flag_cam_switch = 2;
                 }
               }
-
 
               if ($.player1.locateAnyMeans3D($.metal_detector_x, $.metal_detector_y, $.metal_detector_z, 1.0, 1.0, 1.5, false /* FALSE */)) {
                 await get_ammo();  // SCM GOSUB get_ammo
@@ -194,10 +173,7 @@ $.zob_z = _res466.z;
               }
             }
 
-
-
             //GOSUB pickup_check
-
 
           }
           else {
@@ -229,13 +205,11 @@ $.zob_z = _res466.z;
 
     // ******************** AIRPORT ************************************************************************************
 
-
     if ($.player1.isPlaying()) {
       $.var_rampage_check = KillFrenzy.ReadStatus();
       if (!($.var_rampage_check == 1)) {
         if ($.sec_counter == 2) {
           if ($.player1.isInZone("A_PORT")) {
-
 
             $.flag_zone = 2;
 
@@ -296,7 +270,6 @@ $.zob_z = _res466.z;
 
     // ************************* POLICE HQ WANTED LEVEL **********************************************
 
-
     if ($.player1.isPlaying() && ONMISSION == 0) {
       if ($.player1.isInZone("BEACH2")) {
         if ($.flag_player_in_cop_shop == 1) {
@@ -309,9 +282,7 @@ $.zob_z = _res466.z;
       }
     }
 
-
     // ***************************** GOLF CARS *******************************************************
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInInfoZone("GOLF1") || $.player1.isInInfoZone("GOLF2")) {
@@ -363,22 +334,14 @@ $.zob_z = _res466.z;
       }
     }
 
-
-
     //	IF IS_PLAYER_PLAYING player1
     //		IF IS_PLAYER_IN_ZONE player1
-
-
 
     if ($.sec_counter > 1) {
       $.sec_counter = 0;
     }
   }
 }
-
-
-
-
 
 async function get_ammo() {
   const _res467 = $.scplayer.getWeaponInSlot(1);
@@ -418,9 +381,7 @@ $.bollox_3 = _res475.weaponType;
 $.ammo_slot_9 = _res475.weaponAmmo;
 $.weapon_model_slot_9 = _res475.weaponModel;
 
-
   $.player1.removeAllWeapons();
-
 
   if ($.flag_zone == 1) {
     if ($.weapon_model_slot_1 > 0) {
@@ -438,10 +399,7 @@ $.weapon_model_slot_9 = _res475.weaponModel;
   $.counter_quickstep = 0;
 }
 
-
-
 async function security_pickups() {
-
 
   if ($.flag_zone == 2) {
     if ($.weapon_model_slot_1 > 0) {
@@ -475,7 +433,6 @@ async function security_pickups() {
     }
   }
 
-
   if ($.weapon_model_slot_3 > 0) {
     //++ outer_switch_quickstep
     /*
@@ -492,7 +449,6 @@ async function security_pickups() {
 
   }
 
-
   if ($.weapon_model_slot_4 > 0) {
     //++ outer_switch_quickstep
     /*
@@ -507,7 +463,6 @@ async function security_pickups() {
     //flag_slot4_pickup = 1
 
   }
-
 
   if ($.weapon_model_slot_5 > 0) {
     //++ outer_switch_quickstep
@@ -524,7 +479,6 @@ async function security_pickups() {
 
   }
 
-
   if ($.weapon_model_slot_6 > 0) {
     //++ outer_switch_quickstep
     /*
@@ -539,7 +493,6 @@ async function security_pickups() {
     //flag_slot6_pickup = 1
 
   }
-
 
   if ($.weapon_model_slot_7 > 0) {
     //++ outer_switch_quickstep
@@ -556,7 +509,6 @@ async function security_pickups() {
 
   }
 
-
   if ($.weapon_model_slot_8 > 0) {
     //++ outer_switch_quickstep
     /*
@@ -571,7 +523,6 @@ async function security_pickups() {
     //flag_slot8_pickup = 1
 
   }
-
 
   if ($.weapon_model_slot_9 > 0) {
     //++ outer_switch_quickstep
@@ -589,107 +540,9 @@ async function security_pickups() {
   }
 }
 
-
-
-
-
-
-
-
-
 async function quick_stepping() {
 
 }
-
-
-
-async function quick_stepping_inner() {
-  while (true) {
-  await asyncWait(0);
-  ++$.outer_switch_quickstep;
-  if ($.flag_zone == 1) {
-    if ($.outer_switch_quickstep > 1) {
-      if ($.counter_quickstep == 4) {
-        $.pickup_x = $.pickup_x + 3.7;
-        $.pickup_y = $.pickup_y + 1.5;
-        ++$.counter_quickstep;
-      }
-      if ($.counter_quickstep == 3) {
-        $.pickup_y = $.pickup_y - 1.85;
-        $.pickup_x = $.pickup_x + 0.75;
-        ++$.counter_quickstep;
-      }
-      if ($.counter_quickstep == 2) {
-        $.pickup_x = $.pickup_x - 3.7;
-        $.pickup_y = $.pickup_y - 1.5;
-        ++$.counter_quickstep;
-      }
-      if ($.counter_quickstep == 1) {
-        $.pickup_y = $.pickup_y - 1.85;
-        $.pickup_x = $.pickup_x + 0.75;
-        ++$.counter_quickstep;
-      }
-      if ($.counter_quickstep == 0) {
-        $.pickup_x = $.pickup_x + 3.7;
-        $.pickup_y = $.pickup_y + 1.5;
-        ++$.counter_quickstep;
-      }
-      if ($.counter_quickstep > 4) {
-        $.counter_quickstep = 0;
-      }
-    }
-    else {
-      $.pickup_x = $.metal_detector_x - 1.4;
-      $.pickup_y = $.metal_detector_y - 2.6;
-    }
-  }
-  if ($.flag_zone == 2) {
-    if ($.flag_gate == 1) {
-      $.theta_mod = -5.0;
-    }
-    else {
-      $.theta_mod = 5.0;
-    }
-    if ($.outer_switch_quickstep > 1) {
-      if ($.counter_quickstep < 10) {
-        $.theta_security = $.theta_security + $.theta_mod;
-        await radial_malarkey();  // SCM GOSUB radial_malarkey
-        ++$.counter_quickstep;
-      }
-      else {
-        $.counter_quickstep = 0;
-      }
-    }
-    else {
-      if ($.flag_gate == 1) {
-        $.theta_security = 220.0;
-        await radial_malarkey();  // SCM GOSUB radial_malarkey
-      }
-      if ($.flag_gate == 2) {
-        $.theta_security = 140.0;
-        await radial_malarkey();  // SCM GOSUB radial_malarkey
-      }
-    }
-  }
-    if (World.IsAnyPickupAtCoords($.pickup_x, $.pickup_y, $.pickup_z)) {
-      continue;
-    }
-    break;
-  }
-}
-
-
-
-
-async function radial_malarkey() {
-  $.pickup_x = Math.Sin($.theta_security);
-  $.pickup_x = $.pickup_x * 34.5;
-  $.pickup_x = $.pickup_x + $.cent_x;
-  $.pickup_y = Math.Cos($.theta_security);
-  $.pickup_y = $.pickup_y * 34.5;
-  $.pickup_y = $.pickup_y + $.cent_y;
-}
-
 
 /*
 pickup_check:
@@ -704,7 +557,6 @@ GET_CHAR_WEAPON_IN_SLOT scplayer 5 bollox_5 ammo_slot_5 weapon_model_slot_5
 GET_CHAR_WEAPON_IN_SLOT scplayer 6 bollox_6 ammo_slot_6 weapon_model_slot_6
 GET_CHAR_WEAPON_IN_SLOT scplayer 7 bollox_7 ammo_slot_7 weapon_model_slot_7
 GET_CHAR_WEAPON_IN_SLOT scplayer 8 bollox_8 ammo_slot_8 weapon_model_slot_8
-
 
 IF flag_slot1_pickup = 1
 AND bollox_1 > 0
@@ -751,12 +603,7 @@ ENDIF
 RETURN
 */
 
-
-
-
-
 async function security_zone_cleanup() {
-
 
   if ($.flag_cam_switch > 0) {
     Camera.RestoreJumpcut();
@@ -785,11 +632,6 @@ async function security_zone_cleanup() {
   $.flag_player_been_frisked = 0;
 }
 
-
-
-
-
-
 async function is_player_on_bike() {
   if ($.player1.isPlaying()) {
     if ($.player1.isOnAnyBike()) {
@@ -797,10 +639,6 @@ async function is_player_on_bike() {
     }
   }
 }
-
-
-
-
 
 async function kill_them_all_1() {
   if (!(Char.IsDead($.security_bloke1))) {
@@ -813,11 +651,6 @@ async function kill_them_all_1() {
     }
   }
 }
-
-
-
-
-
 
 async function kill_them_all_2() {
   if (!(Char.IsDead($.security_bloke2))) {

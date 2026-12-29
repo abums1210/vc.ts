@@ -2,39 +2,16 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_junkfud() {
-
-
-
-
-  // START_NEW_SCRIPT junkfud 
-  //START_NEW_SCRIPT airport_security
-  //START_NEW_SCRIPT aport2_security
-
-
-  // MissionBoundary
-}
-
-
-
-
-
-
 export async function startJunkfud() {
   return await junkfud_inner();
 }
 
-
-
 async function junkfud_inner() {
   junkfud_loop: while (true) {
 
-
     // SCRIPT_NAME FUD
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       ++$.fud_count;
@@ -150,7 +127,6 @@ $.fud_z = _res301.z;
                 }
               }
 
-
               if ($.flag_create_mall_fuddies_1 == 0) {
                 Streaming.LoadSpecialCharacter(20, "burger");
                 while (!(Streaming.HasSpecialCharacterLoaded(20))) {
@@ -192,7 +168,6 @@ $.fud_z = _res301.z;
             // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
             // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 
-
             if ($.fud_x < 410.0) {
               if ($.flag_create_mall_fuddies_2 == 1 && $.flag_cell_nation == 0) {
                 if ($.player1.isPlaying()) {
@@ -221,7 +196,6 @@ $.fud_z = _res301.z;
                   }
                 }
 
-
                 if ($.player1.isPlaying()) {
                   if (!(Char.IsDead($.fastfud_6)) && $.player1.isScoreGreater(0) && !($.player1.isHealthGreater(99))) {
                     if ($.player1.locateOnFoot3D(394.16, 1139.12, 18.6, 1.0, 1.0, 2.0, false /* FALSE */)) {
@@ -247,7 +221,6 @@ $.fud_z = _res301.z;
                     $.fud_blob6.remove();
                   }
                 }
-
 
                 if ($.player1.isPlaying()) {
                   if (!(Char.IsDead($.fastfud_7)) && $.player1.isScoreGreater(0) && !($.player1.isHealthGreater(99))) {
@@ -300,9 +273,7 @@ $.fud_z = _res301.z;
                   }
                 }
 
-
               }
-
 
               if ($.flag_create_mall_fuddies_2 == 0) {
                 Streaming.LoadSpecialCharacter(20, "burger");
@@ -606,12 +577,8 @@ $.fud_z = _res301.z;
       $.fud_count = 0;
     }
 
-
   }
 }
-
-
-
 
 async function fud_threat() {
   $.ped_control.clearThreatSearch();
@@ -620,8 +587,6 @@ async function fud_threat() {
   $.ped_control.setCrouchWhenThreatened(true);
   $.ped_control.setStayInSamePlace(true /* TRUE */);
 }
-
-
 
 async function fud_stuff() {
   $.flag_cell_nation = 1;
@@ -637,8 +602,6 @@ async function fud_stuff() {
   $.flag_cell_nation = 0;
 }
 
-
-
 async function control_player_off() {
   if ($.player1.isPlaying() && !(Char.IsDead($.ped_control))) {
     $.player1.setControl(false /* OFF */);
@@ -650,8 +613,6 @@ async function control_player_off() {
   }
 }
 
-
-
 async function control_player_on() {
   if ($.player1.isPlaying()) {
     $.player1.setControl(true /* ON */);
@@ -659,10 +620,7 @@ async function control_player_on() {
   }
 }
 
-
-
 async function fud_audio_gimme() {
-
 
   if ($.player1.isPlaying() && !(Char.IsDead($.ped_control))) {
     $.player_gimme_int = Math.RandomIntInRange(1, 15);
@@ -758,8 +716,6 @@ async function fud_audio_gimme() {
     }
   }
 }
-
-
 
 async function fud_audio_reply() {
   if ($.player1.isPlaying() && !(Char.IsDead($.ped_control)) && ONMISSION == 0) {
@@ -1126,9 +1082,6 @@ async function fud_audio_reply() {
   }
 }
 
-
-
-
 async function fud_audio_loading() {
   while (!(Audio.HasMissionAudioLoaded(2))) {
     await asyncWait(0);
@@ -1139,8 +1092,6 @@ async function fud_audio_loading() {
   Audio.PlayMissionAudio(2);
 }
 
-
-
 async function fud_audio_finishing() {
   while (!(Audio.HasMissionAudioFinished(2))) {
     await asyncWait(0);
@@ -1150,8 +1101,6 @@ async function fud_audio_finishing() {
   }
   Text.ClearPrints();
 }
-
-
 
 async function transaction() {
   if ($.player1.isPlaying() && !(Char.IsDead($.ped_control))) {
@@ -1237,7 +1186,6 @@ ped_fud = fastfud_2
 GOSUB fud_fight_2
 RETURN
 
-
 fud_fight_2:
 IF IS_PLAYER_PLAYING player1
 AND NOT IS_CHAR_DEAD ped_fud
@@ -1252,7 +1200,6 @@ ENDIF
 ENDIF
 RETURN
 */
-
 
 async function fud_cleanup() {
   if ($.player1.isPlaying()) {
@@ -1324,10 +1271,6 @@ $.fud_z = _res302.z;
   //SET_PLAYER_CONTROL player1 ON
   //SET_EVERYONE_IGNORE_PLAYER player1 OFF
 }
-
-
-
-
 
 async function fudelete() {
   $.fastfud_1.delete();

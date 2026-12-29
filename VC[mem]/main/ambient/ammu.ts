@@ -2,43 +2,10 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_ammu() {
-
-
-
-
-  // START_NEW_SCRIPT shop_ammu1 
-  // START_NEW_SCRIPT shop_ammu2 
-  // START_NEW_SCRIPT shop_ammu3 
-  // START_NEW_SCRIPT shop_hardware1 
-  // START_NEW_SCRIPT shop_hardware2 
-  // START_NEW_SCRIPT shop_hardware3 
-
-
-  // MissionBoundary
-}
-
-
-
-
-
-async function shop_ammu1() {
-
-
-  // AMMU NATION OCEAN BEACH**************************************************************************
-
-
-  // SCRIPT_NAME AMMU1
-}
-
-
-
 async function shop_ammu1_inner() {
   ammu1_loop: while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("BEACH1")) {
@@ -72,9 +39,7 @@ async function shop_ammu1_inner() {
               await ammu_bloke_goes_radge();  // SCM GOSUB ammu_bloke_goes_radge
             }
 
-
           }
-
 
           if (!(Char.IsDead($.ammu_shop_bloke1))) {
             if ($.ammu_bloke_kill_player == 0) {
@@ -145,9 +110,7 @@ $.what_model = _res4.weaponModel;
                                 continue ammu1_loop;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -201,14 +164,11 @@ $.what_model = _res5.weaponModel;
                                 continue ammu1_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 2) {
@@ -271,14 +231,11 @@ $.what_model = _res6.weaponModel;
                                 continue ammu1_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 3) {
@@ -341,9 +298,7 @@ $.what_model = _res7.weaponModel;
                                 continue ammu1_loop;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -394,7 +349,6 @@ $.what_model = _res7.weaponModel;
                                       }
                                     }
 
-
                                   }
                                   else {
                                     await denied_noise();  // SCM GOSUB denied_noise
@@ -408,17 +362,13 @@ $.what_model = _res7.weaponModel;
                                 continue ammu1_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
 
-
                     }
-
 
                   }
                   else {
@@ -430,22 +380,15 @@ $.what_model = _res7.weaponModel;
                       }
                     }
 
-
                   }
-
 
                 }
 
-
               }
-
 
             }
 
-
           }
-
-
 
         }
         else {
@@ -453,44 +396,22 @@ $.what_model = _res7.weaponModel;
             await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
           }
 
-
         }
 
-
       }
-
 
     }
     else {
       await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
     }
 
-
-
   }
 }
-
-
-
-
-
-async function shop_ammu2() {
-
-
-  // AMMU NATION SHOPPING MALL**************************************************************************
-
-
-  // SCRIPT_NAME AMMU2
-}
-
-
 
 async function shop_ammu2_inner() {
   ammu2_loop: while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.flag_player_in_mall == 1) {
@@ -530,9 +451,7 @@ async function shop_ammu2_inner() {
               await ammu_bloke_goes_radge();  // SCM GOSUB ammu_bloke_goes_radge
             }
 
-
           }
-
 
           if (!(Char.IsDead($.ammu_shop_bloke1))) {
             if ($.ammu_bloke_kill_player == 0) {
@@ -602,9 +521,7 @@ $.what_model = _res8.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -658,14 +575,11 @@ $.what_model = _res9.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 2) {
@@ -728,14 +642,11 @@ $.what_model = _res10.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 3) {
@@ -798,14 +709,11 @@ $.what_model = _res11.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 4) {
@@ -855,14 +763,11 @@ $.what_model = _res12.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 5) {
@@ -922,18 +827,13 @@ $.what_model = _res12.weaponModel;
                                 continue ammu2_loop;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
 
-
                     }
-
-
 
                   }
                   else {
@@ -945,22 +845,15 @@ $.what_model = _res12.weaponModel;
                       }
                     }
 
-
                   }
-
 
                 }
 
-
               }
-
 
             }
 
-
           }
-
-
 
         }
         else {
@@ -968,46 +861,22 @@ $.what_model = _res12.weaponModel;
             await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
           }
 
-
         }
 
-
       }
-
 
     }
     else {
       await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
     }
 
-
-
   }
 }
-
-
-
-
-
-
-
-async function shop_ammu3() {
-
-
-  // AMMU NATION DOWNTOWN**************************************************************************
-
-
-  // SCRIPT_NAME AMMU3
-}
-
-
 
 async function shop_ammu3_inner() {
   ammu3_loop: while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("DTOWN")) {
@@ -1051,7 +920,6 @@ async function shop_ammu3_inner() {
             if ($.player1.isInArea3D(-684.5, 1199.3, 16.9, -663.8, 1211.1, 10.0, false /* FALSE */)) {
               await ammu_bloke_goes_radge();  // SCM GOSUB ammu_bloke_goes_radge
             }
-
 
           }
           if ($.flag_player_on_bank_2 == 0) {
@@ -1135,9 +1003,7 @@ $.what_model = _res13.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
@@ -1203,14 +1069,11 @@ $.what_model = _res14.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
                         }
-
 
                         if ($.player1.isPlaying()) {
                           if ($.dpad_statex == 2) {
@@ -1273,14 +1136,11 @@ $.what_model = _res15.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
                         }
-
 
                         if ($.player1.isPlaying()) {
                           if ($.dpad_statex == 3) {
@@ -1343,14 +1203,11 @@ $.what_model = _res16.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
                         }
-
 
                         if ($.player1.isPlaying()) {
                           if ($.dpad_statex == 4) {
@@ -1412,14 +1269,11 @@ $.what_model = _res17.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
                         }
-
 
                         if ($.player1.isPlaying()) {
                           if ($.dpad_statex == 5) {
@@ -1469,17 +1323,13 @@ $.what_model = _res17.weaponModel;
                                   continue ammu3_loop;
                                 }
 
-
                               }
-
 
                             }
                           }
                         }
 
-
                       }
-
 
                     }
                     else {
@@ -1491,25 +1341,17 @@ $.what_model = _res17.weaponModel;
                         }
                       }
 
-
                     }
-
 
                   }
 
-
                 }
-
 
               }
 
-
             }
 
-
           }
-
-
 
         }
         else {
@@ -1517,45 +1359,22 @@ $.what_model = _res17.weaponModel;
             await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
           }
 
-
         }
 
-
       }
-
 
     }
     else {
       await not_in_big_ammu_zone();  // SCM GOSUB not_in_big_ammu_zone
     }
 
-
   }
 }
-
-
-
-
-
-
-
-async function shop_hardware1() {
-
-
-  // HARDWARE STORE OCEAN BEACH**************************************************************************
-
-
-  // SCRIPT_NAME hard1
-}
-
-
 
 async function shop_hardware_inner1() {
   hard1_loop: while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("BEACH2")) {
@@ -1590,9 +1409,7 @@ async function shop_hardware_inner1() {
               await hard_bloke_goes_radge();  // SCM GOSUB hard_bloke_goes_radge
             }
 
-
           }
-
 
           if (!(Char.IsDead($.hard_shop_bloke1))) {
             if ($.hard_bloke_hide == 0) {
@@ -1656,14 +1473,11 @@ async function shop_hardware_inner1() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 1) {
@@ -1705,14 +1519,11 @@ async function shop_hardware_inner1() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 2) {
@@ -1754,9 +1565,7 @@ async function shop_hardware_inner1() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -1813,14 +1622,11 @@ async function shop_hardware_inner1() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 4) {
@@ -1874,17 +1680,13 @@ async function shop_hardware_inner1() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
 
-
                     }
-
 
                   }
                   else {
@@ -1896,22 +1698,15 @@ async function shop_hardware_inner1() {
                       }
                     }
 
-
                   }
-
 
                 }
 
-
               }
-
 
             }
 
-
           }
-
-
 
         }
         else {
@@ -1919,43 +1714,22 @@ async function shop_hardware_inner1() {
             await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
           }
 
-
         }
 
-
       }
-
 
     }
     else {
       await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
     }
 
-
   }
 }
-
-
-
-
-
-async function shop_hardware2() {
-
-
-  // HARDWARE STORE SHOPPING MALL**************************************************************************
-
-
-  // SCRIPT_NAME hard2
-}
-
-
 
 async function shop_hardware2_inner() {
   hard2_loop: while (true) {
 
-
     await asyncWait(0);
-
 
     if ($.player1.isPlaying()) {
       if ($.flag_player_in_mall == 1) {
@@ -1981,7 +1755,6 @@ async function shop_hardware2_inner() {
               await hard_shop_keeper_setup();  // SCM GOSUB hard_shop_keeper_setup
             }
 
-
             $.camera_hard1 = 1;
           }
           else {
@@ -1989,9 +1762,7 @@ async function shop_hardware2_inner() {
               await hard_bloke_goes_radge();  // SCM GOSUB hard_bloke_goes_radge
             }
 
-
           }
-
 
           if (!(Char.IsDead($.hard_shop_bloke1))) {
             if ($.hard_bloke_hide == 0) {
@@ -2054,14 +1825,11 @@ async function shop_hardware2_inner() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 1) {
@@ -2103,14 +1871,11 @@ async function shop_hardware2_inner() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
-
 
                       if ($.player1.isPlaying()) {
                         if ($.dpad_statex == 2) {
@@ -2152,9 +1917,7 @@ async function shop_hardware2_inner() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -2199,9 +1962,7 @@ async function shop_hardware2_inner() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
@@ -2258,17 +2019,13 @@ async function shop_hardware2_inner() {
                                 continue;
                               }
 
-
                             }
-
 
                           }
                         }
                       }
 
-
                     }
-
 
                   }
                   else {
@@ -2280,22 +2037,15 @@ async function shop_hardware2_inner() {
                       }
                     }
 
-
                   }
-
 
                 }
 
-
               }
-
 
             }
 
-
           }
-
-
 
         }
         else {
@@ -2303,43 +2053,21 @@ async function shop_hardware2_inner() {
             await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
           }
 
-
         }
 
-
       }
-
 
     }
     else {
       await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
     }
 
-
   }
 }
 
-
-
-
-
-
-async function shop_hardware3() {
-
-
-  // HARDWARE STORE LITTLE HAVANA**************************************************************************
-
-
-  // SCRIPT_NAME hard3
-}
-
-
-
 async function shop_hardware3_inner() {
 
-
   await asyncWait(0);
-
 
   if ($.player1.isPlaying()) {
     if ($.player1.isInZone("HAVANA")) {
@@ -2376,9 +2104,7 @@ async function shop_hardware3_inner() {
             await hard_bloke_goes_radge();  // SCM GOSUB hard_bloke_goes_radge
           }
 
-
         }
-
 
         if (!(Char.IsDead($.hard_shop_bloke1))) {
           if ($.hard_bloke_hide == 0) {
@@ -2441,14 +2167,11 @@ async function shop_hardware3_inner() {
                               continue;
                             }
 
-
                           }
-
 
                         }
                       }
                     }
-
 
                     if ($.player1.isPlaying()) {
                       if ($.dpad_statex == 1) {
@@ -2490,14 +2213,11 @@ async function shop_hardware3_inner() {
                               continue;
                             }
 
-
                           }
-
 
                         }
                       }
                     }
-
 
                     if ($.player1.isPlaying()) {
                       if ($.dpad_statex == 2) {
@@ -2539,9 +2259,7 @@ async function shop_hardware3_inner() {
                               continue;
                             }
 
-
                           }
-
 
                         }
                       }
@@ -2586,9 +2304,7 @@ async function shop_hardware3_inner() {
                               continue;
                             }
 
-
                           }
-
 
                         }
                       }
@@ -2633,17 +2349,13 @@ async function shop_hardware3_inner() {
                               continue;
                             }
 
-
                           }
-
 
                         }
                       }
                     }
 
-
                   }
-
 
                 }
                 else {
@@ -2655,21 +2367,15 @@ async function shop_hardware3_inner() {
                     }
                   }
 
-
                 }
-
 
               }
 
-
             }
-
 
           }
 
-
         }
-
 
       }
       else {
@@ -2677,33 +2383,18 @@ async function shop_hardware3_inner() {
           await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
         }
 
-
       }
 
-
     }
-
 
   }
   else {
     await not_in_big_hard_zone();  // SCM GOSUB not_in_big_hard_zone
   }
 
-
-
-
-
-
-
-
-
 }
 
-
-
-
 async function ammu_bloke_goes_radge() {
-
 
   if (!(Char.IsDead($.ammu_shop_bloke1))) {
     if ($.player1.isShooting() || $.ammu_shop_bloke1.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
@@ -2715,14 +2406,10 @@ async function ammu_bloke_goes_radge() {
       }
     }
 
-
   }
 }
 
-
-
 async function hard_bloke_goes_radge() {
-
 
   if (!(Char.IsDead($.hard_shop_bloke1))) {
     if ($.player1.isTargetingChar($.hard_shop_bloke1)) {
@@ -2783,7 +2470,6 @@ $.shop_blokez = _res18.z;
         return await duck_hardware();
       }
 
-
     }
     else {
     return await duck_hardware();
@@ -2817,8 +2503,6 @@ $.shop_blokez = _res19.z;
 }
 }
 
-
-
 async function denied_noise() {
   if ($.player1.isPlaying()) {
     const _res20 = $.player1.getCoordinates();
@@ -2828,16 +2512,12 @@ $.playera_z = _res20.z;
     Sound.AddOneOffSound($.playera_x, $.playera_y, $.playera_z, 14 /* SOUND_AMMUNATION_BUY_WEAPON_DENIED */);
   }
 
-
   while (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
     await asyncWait(0);
   }
 }
 
-
-
 async function buy_noise() {
-
 
   if ($.player1.isPlaying()) {
     const _res21 = $.player1.getCoordinates();
@@ -2847,14 +2527,10 @@ $.playera_z = _res21.z;
     Sound.AddOneOffSound($.playera_x, $.playera_y, $.playera_z, 13 /* SOUND_AMMUNATION_BUY_WEAPON */);
   }
 
-
   while (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
     await asyncWait(0);
   }
 }
-
-
-
 
 async function check_dpad_state1() {
 
@@ -2862,38 +2538,31 @@ async function check_dpad_state1() {
 
   Text.PrintHelpForever("GUN_H1");
 
-
   const _res22 = Pad.GetPositionOfAnalogueSticks(0 /* PAD1 */);
 $.lstickx = _res22.leftStickX;
 $.lsticky = _res22.leftStickY;
 $.rstickx = _res22.rightStickX;
 $.rsticky = _res22.rightStickY;
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 10 /* DPADLEFT */) || $.lstickx < -100) {
     $.dpad_statex = $.dpad_statex - 1;
   }
-
 
   if (Pad.IsButtonPressed(0 /* PAD1 */, 11 /* DPADRIGHT */) || $.lstickx > 100) {
     $.dpad_statex = $.dpad_statex + 1;
   }
 
-
   if ($.dpad_statex < 0) {
     $.dpad_statex = 4;
   }
-
 
   if ($.dpad_statex > 4) {
     $.dpad_statex = 0;
   }
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
     while (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
       await asyncWait(0);
-
 
     }
     if ($.player1.isPlaying()) {
@@ -2913,15 +2582,11 @@ $.rsticky = _res22.rightStickY;
   }
 }
 
-
-
-
 async function check_dpad_state1_2() {
 
   //PRINT_HELP ( GUN_H1 )
 
   Text.PrintHelpForever("GUN_H1");
-
 
   const _res23 = Pad.GetPositionOfAnalogueSticks(0 /* PAD1 */);
 $.lstickx = _res23.leftStickX;
@@ -2929,31 +2594,25 @@ $.lsticky = _res23.leftStickY;
 $.rstickx = _res23.rightStickX;
 $.rsticky = _res23.rightStickY;
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 10 /* DPADLEFT */) || $.lstickx < -100) {
     $.dpad_statex = $.dpad_statex - 1;
   }
-
 
   if (Pad.IsButtonPressed(0 /* PAD1 */, 11 /* DPADRIGHT */) || $.lstickx > 100) {
     $.dpad_statex = $.dpad_statex + 1;
   }
 
-
   if ($.dpad_statex < 0) {
     $.dpad_statex = 5;
   }
-
 
   if ($.dpad_statex > 5) {
     $.dpad_statex = 0;
   }
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
     while (!(Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */))) {
       await asyncWait(0);
-
 
     }
     if ($.player1.isPlaying()) {
@@ -2976,12 +2635,8 @@ $.rsticky = _res23.rightStickY;
       $.in_shopping_mode1 = 1;
     }
 
-
   }
 }
-
-
-
 
 async function check_dpad_state2() {
 
@@ -2989,38 +2644,31 @@ async function check_dpad_state2() {
 
   Text.PrintHelpForever("GUN_H1");
 
-
   const _res24 = Pad.GetPositionOfAnalogueSticks(0 /* PAD1 */);
 $.lstickx = _res24.leftStickX;
 $.lsticky = _res24.leftStickY;
 $.rstickx = _res24.rightStickX;
 $.rsticky = _res24.rightStickY;
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 10 /* DPADLEFT */) || $.lstickx < -100) {
     $.dpad_statex = $.dpad_statex - 1;
   }
-
 
   if (Pad.IsButtonPressed(0 /* PAD1 */, 11 /* DPADRIGHT */) || $.lstickx > 100) {
     $.dpad_statex = $.dpad_statex + 1;
   }
 
-
   if ($.dpad_statex < 0) {
     $.dpad_statex = 4;
   }
-
 
   if ($.dpad_statex > 4) {
     $.dpad_statex = 0;
   }
 
-
   if (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
     while (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
       await asyncWait(0);
-
 
     }
     if ($.player1.isPlaying()) {
@@ -3049,34 +2697,22 @@ $.rsticky = _res24.rightStickY;
   }
 }
 
-
-
-
 async function ammu_chat() {
-
 
   if ($.special_ammu_audio == 0) {
     $.special_ammu_audio = 1;
   }
 }
-
-
-
 
 async function hardware_chat() {
 
-
   if ($.special_ammu_audio == 0) {
     $.special_ammu_audio = 1;
   }
 }
 
-
-
-
 async function ammu_shop_keeper_setup() {
   await asyncWait(1500);
-
 
   if ($.player1.isPlaying()) {
     if (!(Char.IsDead($.ammu_shop_bloke1))) {
@@ -3103,11 +2739,7 @@ async function ammu_shop_keeper_setup() {
   }
 }
 
-
-
-
 async function not_in_wee_ammu_zone() {
-
 
   $.in_shopping_mode1 = 0;
   $.dpad_statex = 0;
@@ -3116,10 +2748,7 @@ async function not_in_wee_ammu_zone() {
   Text.ClearHelp();
 }
 
-
-
 async function not_in_big_ammu_zone() {
-
 
   if (Char.IsDead($.ammu_shop_bloke1) && $.time_difference1 > 30000) {
     $.time_since_murdering_shopkeeper1 = Clock.GetGameTimer();
@@ -3141,16 +2770,12 @@ async function not_in_big_ammu_zone() {
   $.hands_up_before = 0;
   $.shop_alarm.remove();
 
-
   if (!($.player1.isPlaying())) {
     $.time_since_murdering_shopkeeper1 = -30000;
   }
 }
 
-
-
 async function hard_shop_keeper_setup() {
-
 
   if (!(Char.IsDead($.hard_shop_bloke1))) {
     $.hard_shop_bloke1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
@@ -3162,10 +2787,7 @@ async function hard_shop_keeper_setup() {
   }
 }
 
-
-
 async function not_in_wee_hard_zone() {
-
 
   $.in_shopping_mode2 = 0;
   $.dpad_statex = 0;
@@ -3174,10 +2796,7 @@ async function not_in_wee_hard_zone() {
   Text.ClearHelp();
 }
 
-
-
 async function not_in_big_hard_zone() {
-
 
   if (Char.IsDead($.hard_shop_bloke1) || $.hard_bloke_hide == 1) {
     if ($.time_difference2 > 60000) {
@@ -3204,57 +2823,40 @@ async function not_in_big_hard_zone() {
   $.shop_alarm_played = 0;
   $.shop_alarm.remove();
 
-
   if (!($.player1.isPlaying())) {
     $.time_since_murdering_shopkeeper2 = -60000;
   }
 }
 
-
-
 async function load_up_sam() {
 
-
   Streaming.LoadSpecialCharacter(21, "sam");
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(21))) {
     await asyncWait(0);
     Streaming.LoadSpecialCharacter(21, "sam");
   }
 
-
   $.current_time = Clock.GetGameTimer();
-
 
   $.ammu_shop_bloke1.delete();
 }
 
-
-
 async function load_up_hard_keeper() {
 
-
   Streaming.LoadSpecialCharacter(16, "s_keep");
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(16))) {
     await asyncWait(0);
     Streaming.LoadSpecialCharacter(16, "s_keep");
   }
 
-
   $.current_time = Clock.GetGameTimer();
-
 
   $.hard_shop_bloke1.delete();
 }
 
-
-
-
 async function you_have_a_weapon() {
-
 
   const _res25 = $.scplayer.getWeaponInSlot(2);
 $.what_weapontype = _res25.weaponType;
@@ -3266,18 +2868,12 @@ $.what_model = _res25.weaponModel;
   }
 }
 
-
-
 async function set_current_weapon() {
-
 
   if ($.returnedammo > 0) {
     $.player1.setCurrentWeapon($.what_weapontype);
   }
 }
-
-
-
 
 async function add_stat_point2() {
 

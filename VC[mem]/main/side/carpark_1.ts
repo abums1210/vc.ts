@@ -12,7 +12,6 @@ import { $, FAIL } from "../../utils";
 
 async function body() {
 
-
   if ($.flag_carpark1_passed == 0) {
     Stat.RegisterMissionGiven();
   }
@@ -22,14 +21,11 @@ async function body() {
 
   //flag_player_on_4x4_mission = 1
 
-
   Text.PrintBig("MM_1", 5000, 2);
-
 
   await asyncWait(0);
 
   // ****************SET INT VARIABLES AND FLAGS*********************************************
-
 
   $.counter_4x4_pickups = 0;
   $.timer_4x4 = 0;
@@ -38,9 +34,7 @@ async function body() {
   $.flag_intro_jump = 0;
   $.intro_time_lapsed = 0;
 
-
   $.flag_cone_smashed = 0;
-
 
   if ($.flag_carpark1_passed == 0) {
     $.timer_bonus = 12000;
@@ -48,10 +42,8 @@ async function body() {
     $.car_park_reward = 200;
   }
 
-
   $.flag_truck_1 = 0;
   $.flag_truck_2 = 0;
-
 
   $.flag_blip_1 = 0;
   $.flag_blip_2 = 0;
@@ -78,82 +70,62 @@ async function body() {
   $.flag_blip_23 = 0;
   $.flag_blip_24 = 0;
 
-
   $.record_temp = 0;
   // ******************* SET FLOAT VARIABLES +++++++++++++++++++++++++++++++++++++++++++++++++++++
-
 
   $.cam_4x4_x = 106.0;
   $.cam_4x4_y = -1242.0;
   $.cam_4x4_z = 35.5;
 
-
   $.theta = 0.0;
   $.circle_x = 128.0;
   $.circle_y = -1180.75;
 
-
   $.circle_radius = 8.0;
 
-
   $.z_cone = -100.0;
-
 
   $.x_cone_1 = 108.8;
   $.y_cone_1 = -1232.9;
 
-
   $.x_cone_2 = 120.25;
   $.y_cone_2 = -1230.6;
-
 
   $.x_cone_3 = 111.2;
   $.y_cone_3 = -1219.7;
 
-
   $.x_cone_4 = 138.6;
   $.y_cone_4 = -1211.8;
-
 
   $.x_cone_5 = 138.6;
   $.y_cone_5 = -1207.2;
 
-
   $.x_cone_6 = 141.6;
   $.y_cone_6 = -1207.2;
-
 
   $.x_cone_7 = 141.6;
   $.y_cone_7 = -1211.8;
 
-
   $.x_cone_8 = 144.6;
   $.y_cone_8 = -1207.2;
-
 
   $.x_cone_9 = 147.6;
   $.y_cone_9 = -1207.2;
 
-
   $.x_cone_10 = 113.25;
   $.y_cone_10 = -1146.5;
-
 
   $.x_cone_11 = 113.25;
   $.y_cone_11 = -1149.5;
 
-
   $.x_cone_12 = 113.25;
   $.y_cone_12 = -1155.5;
-
 
   $.x_cone_13 = 109.25;
   $.y_cone_13 = -1155.5;
 
-
   $.x_cone_14 = 121.25;
   $.y_cone_14 = -1155.5;
-
 
   $.x_cone_15 = 117.25;
   $.y_cone_15 = -1155.5;
@@ -190,21 +162,17 @@ async function body() {
   $.y_1 = -1228.8;
   $.z_1 = 33.7;
 
-
   $.x_2 = 112.6;
   $.y_2 = -1232.9;
   $.z_2 = 33.7;
-
 
   $.x_3 = 140.3;
   $.y_3 = -1209.5;
   $.z_3 = 31.5;
 
-
   $.x_4 = 108.8;
   $.y_4 = -1147.5;
   $.z_4 = 31.5;
-
 
   $.x_5 = 131.5;
   $.y_5 = -1182.9;
@@ -251,16 +219,13 @@ async function body() {
   y_15 = -1164.8
   z_15 = 10.4
 
-
   x_16 = -49.1
   y_16 = -1084.3
   z_16 = 10.4
 
-
   x_17 = 4.7
   y_17 = -1086.4
   z_17 = 10.6
-
 
   x_19 = -161.2
   y_19 = -1389.3
@@ -306,11 +271,8 @@ async function body() {
   */
   //Mission Script
 
-
-
   $.player1.setControl(false /* off */);
   Hud.SwitchWidescreen(true /* on */);
-
 
   $.wanted_4x4 = $.player1.storeWantedLevel();
   $.player1.clearWantedLevel();
@@ -319,23 +281,19 @@ async function body() {
     $.player_4x4.lockDoors(1 /* CARLOCK_UNLOCKED */);
   }
 
-
   Text.ClearThisPrint("M_PASS");
   Text.ClearThisPrint("M_FAIL");
-
 
   Streaming.RequestModel(trafficcone);
   while (!(Streaming.HasModelLoaded(trafficcone))) {
     await asyncWait(0);
   }
 
-
   $.blip_1 = Blip.AddForCoord($.x_1, $.y_1, $.z_1);
   $.blip_2 = Blip.AddForCoord($.x_2, $.y_2, $.z_2);
   $.blip_3 = Blip.AddForCoord($.x_3, $.y_3, $.z_3);
   $.blip_4 = Blip.AddForCoord($.x_4, $.y_4, $.z_4);
   $.blip_5 = Blip.AddForCoord($.x_5, $.y_5, $.z_5);
-
 
   while ($.counter_4x4_pickups < 5) {
     await asyncWait(0);
@@ -350,7 +308,6 @@ async function body() {
       TIMERA = 0;
       $.flag_timer = 1;
     }
-
 
     if ($.flag_blip_1 == 0) {
       Fx.DrawCorona($.x_1, $.y_1, $.z_1, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 200, 200);
@@ -758,7 +715,6 @@ async function body() {
       $.flag_intro = 3;
     }
 
-
     if ($.intro_time_lapsed > 9500 && $.flag_intro == 3) {
       Camera.DoFade(1000, 0 /* FADE_OUT */);
       while (Camera.GetFadingStatus()) {
@@ -783,7 +739,6 @@ async function body() {
       $.flag_intro_carpark1_before = 1;
     }
 
-
     if (!($.player1.isInModel(STALLION))) {
       Text.PrintNow("T4X4_F", 3000, 1);
       return FAIL("mission_failed");
@@ -794,36 +749,23 @@ async function body() {
       return FAIL("mission_failed");
     }
 
-
   }
-
 
   if ($.counter_4x4_pickups == 5) {
     return await mission_carpark1_passed();
   }
 }
 
-
 // --------------------------Mission failed-----------------------------------------------
 
-
 async function mission_carpark1_failed() {
-
-
 
   Text.PrintBig("M_FAIL", 2000, 1);
 }
 
-
-
-
-
-
 // -------------------------Mission passed-------------------------------------------------
 
-
 async function mission_carpark1_passed() {
-
 
   if ($.flag_carpark1_passed == 0) {
     $.record_carpark1 = TIMERA;
@@ -831,7 +773,6 @@ async function mission_carpark1_passed() {
     Stat.RegisterFastestTime(19, $.record_carpark1);
     await car_park_record();  // SCM GOSUB car_park_record
   }
-
 
   if ($.flag_carpark1_passed == 1) {
     $.record_temp = TIMERA;
@@ -848,11 +789,8 @@ async function mission_carpark1_passed() {
     }
   }
 
-
-
   $.player1.clearWantedLevel();
   //REGISTER_4X4_THREE_TIME record_4x4_three
-
 
   if ($.flag_carpark1_passed == 0) {
     Stat.RegisterOddjobMissionPassed();
@@ -864,19 +802,13 @@ async function mission_carpark1_passed() {
   //START_NEW_SCRIPT multistorey_mission_loop
 }
 
-
-
-
 // mission cleanup
 
-
 async function cleanup() {
-
 
   Camera.RestoreJumpcut();
   Hud.SwitchWidescreen(false /* off */);
   $.player1.setControl(true /* on */);
-
 
   $.blip_1.remove();
   $.blip_2.remove();
@@ -907,160 +839,21 @@ async function cleanup() {
 
   await delete_cones();  // SCM GOSUB delete_cones
 
-
   Streaming.MarkModelAsNoLongerNeeded(trafficcone);
-
 
   Hud.ClearTimer($.$id.timer_4x4);
   ONMISSION = 0;
 
   //flag_player_on_4x4_mission = 0
 
-
   Mission.Finish();
 }
-
-
 
 async function cone_circle() {
 
 }
 
-
-
-async function inner_circle() {
-
-
-  $.cone_x = Math.Sin($.theta);
-  $.cone_x = $.cone_x * $.circle_radius;
-  $.cone_x = $.cone_x + $.circle_x;
-  $.cone_y = Math.Cos($.theta);
-  $.cone_y = $.cone_y * $.circle_radius;
-  $.cone_y = $.cone_y + $.circle_y;
-
-
-  if ($.theta == 0.0) {
-    $.cone_16 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_16.setCollision(true /* true */);
-    $.cone_16.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 18.0) {
-    $.cone_17 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_17.setCollision(true /* true */);
-    $.cone_17.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 36.0) {
-    $.cone_18 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_18.setCollision(true /* true */);
-    $.cone_18.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 54.0) {
-    $.cone_19 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_19.setCollision(true /* true */);
-    $.cone_19.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 72.0) {
-    $.cone_20 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_20.setCollision(true /* true */);
-    $.cone_20.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 90.0) {
-    $.cone_21 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_21.setCollision(true /* true */);
-    $.cone_21.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 108.0) {
-    $.cone_22 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_22.setCollision(true /* true */);
-    $.cone_22.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 126.0) {
-    $.cone_23 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_23.setCollision(true /* true */);
-    $.cone_23.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 144.0) {
-    $.cone_24 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_24.setCollision(true /* true */);
-    $.cone_24.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 162.0) {
-    $.cone_25 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_25.setCollision(true /* true */);
-    $.cone_25.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 180.0) {
-    $.cone_26 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_26.setCollision(true /* true */);
-    $.cone_26.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 198.0) {
-    $.cone_27 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_27.setCollision(true /* true */);
-    $.cone_27.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 216.0) {
-    $.cone_28 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_28.setCollision(true /* true */);
-    $.cone_28.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 234.0) {
-    $.cone_29 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_29.setCollision(true /* true */);
-    $.cone_29.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 252.0) {
-    $.cone_30 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_30.setCollision(true /* true */);
-    $.cone_30.setDynamic(true /* true */);
-  }
-
-
-  if ($.theta == 270.0) {
-    $.cone_31 = ScriptObject.Create(trafficcone, $.cone_x, $.cone_y, $.z_cone);
-    $.cone_31.setCollision(true /* true */);
-    $.cone_31.setDynamic(true /* true */);
-  }
-
-
-  $.theta = $.theta + 18.0;
-  if ($.theta < 288.0) {
-    return await inner_circle();
-  }
-}
-
-
-
 async function cone_check() {
-
 
   if ($.cone_1.hasBeenDamaged() || $.cone_2.hasBeenDamaged() || $.cone_3.hasBeenDamaged()) {
     $.flag_cone_smashed = 1;
@@ -1078,7 +871,6 @@ async function cone_check() {
     $.flag_cone_smashed = 1;
   }
 
-
   if ($.cone_16.hasBeenDamaged() || $.cone_17.hasBeenDamaged() || $.cone_18.hasBeenDamaged()) {
     $.flag_cone_smashed = 1;
   }
@@ -1086,14 +878,12 @@ async function cone_check() {
     $.flag_cone_smashed = 1;
   }
 
-
   if ($.cone_22.hasBeenDamaged() || $.cone_23.hasBeenDamaged() || $.cone_24.hasBeenDamaged()) {
     $.flag_cone_smashed = 1;
   }
   if ($.cone_25.hasBeenDamaged() || $.cone_26.hasBeenDamaged() || $.cone_27.hasBeenDamaged()) {
     $.flag_cone_smashed = 1;
   }
-
 
   if ($.cone_28.hasBeenDamaged() || $.cone_29.hasBeenDamaged() || $.cone_30.hasBeenDamaged()) {
     $.flag_cone_smashed = 1;
@@ -1104,11 +894,7 @@ async function cone_check() {
   }
 }
 
-
-
-
 async function delete_cones() {
-
 
   $.cone_1.delete();
   $.cone_2.delete();
@@ -1144,39 +930,9 @@ async function delete_cones() {
   $.cone_32.delete();
 }
 
-
-
 async function car_park_record() {
   $.cp_minutes = 0;
   $.cp_seconds = $.record_carpark1;
-}
-
-async function womble() {
-  if ($.cp_seconds > 59) {
-    $.cp_seconds = $.cp_seconds - 60;
-    ++$.cp_minutes;
-    return await womble();
-  }
-  Text.PrintWith2NumbersNow("NEW_REC", $.cp_minutes, $.cp_seconds, 5000, 1);
-  $.timer_bonus = $.timer_bonus - 1000;
-  if ($.timer_bonus < 6000) {
-    $.timer_bonus = 6000;
-  }
-  --$.print_bonus;
-  if ($.print_bonus < 6) {
-    $.print_bonus = 6;
-  }
-  Text.PrintWithNumberBig("M_PASS", $.car_park_reward, 5000, 1); //"Mission Passed!"
-  $.player1.addScore($.car_park_reward);
-
-
-  return;
-
-
-
-
-  // ************************************* MAIN.SC STUFF ***************************************
-
 }
 
 export default async function () {

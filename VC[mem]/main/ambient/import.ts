@@ -28,33 +28,16 @@ export async function startImport() {
   }
 }
 
-
-
-
-
-async function import1_loop() {
-
-  //	Should be called in mission_import_start
-
-
-  // SCRIPT_NAME IMPORT1
-}
-
-
-
 async function import1_loop_inner() {
   // SCM GOTO → import1_loop_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(500);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAVANA")) {
         if (!($.whiteboard_garage_slots_filled == 6)) {
           await check_if_import_slot_filled();  // SCM GOSUB check_if_import_slot_filled
-
 
         }
         else {
@@ -123,9 +106,7 @@ async function import1_loop_inner() {
                 Hud.SwitchWidescreen(false /* OFF */);
                 Camera.RestoreJumpcut();
 
-
               }
-
 
             }
             await clean_up_import_varibles();  // SCM GOSUB clean_up_import_varibles
@@ -135,48 +116,25 @@ async function import1_loop_inner() {
             return; // TERMINATE_THIS_SCRIPT
           }
 
-
         }
-
 
       }
 
-
     }
-
-
 
   }
 }
-
-
-
-
-
-
-async function import2_loop() {
-
-  //	Should be called in mission_import_start
-
-
-  // SCRIPT_NAME IMPORT2
-}
-
-
 
 async function import2_loop_inner() {
   // SCM GOTO → import2_loop_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(500);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAVANA")) {
         if (!($.whiteboard_garage_slots_filled == 6)) {
           await check_if_import_slot_filled();  // SCM GOSUB check_if_import_slot_filled
-
 
         }
         else {
@@ -222,9 +180,7 @@ async function import2_loop_inner() {
                 Camera.RestoreJumpcut();
                 Text.PrintWithNumberNow("CAR_AS2", $.showroom_revenue, 6000, 1); //The car showroom will now generate revenue upto a maximum of $~1~. Make sure you collect it regulary.
 
-
               }
-
 
             }
             await clean_up_import_varibles();  // SCM GOSUB clean_up_import_varibles
@@ -234,47 +190,25 @@ async function import2_loop_inner() {
             return; // TERMINATE_THIS_SCRIPT
           }
 
-
         }
-
 
       }
 
-
     }
-
-
 
   }
 }
-
-
-
-
-
-async function import3_loop() {
-
-  //	Should be called in mission_import_start
-
-
-  // SCRIPT_NAME IMPORT3
-}
-
-
 
 async function import3_loop_inner() {
   // SCM GOTO → import3_loop_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(500);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAVANA")) {
         if (!($.whiteboard_garage_slots_filled == 6)) {
           await check_if_import_slot_filled();  // SCM GOSUB check_if_import_slot_filled
-
 
         }
         else {
@@ -321,7 +255,6 @@ async function import3_loop_inner() {
                 Text.PrintWithNumberNow("CAR_AS2", $.showroom_revenue, 6000, 1); //The car showroom will now generate revenue upto a maximum of $~1~. Make sure you collect it regulary.
               }
 
-
             }
             await clean_up_import_varibles();  // SCM GOSUB clean_up_import_varibles
             Stat.PlayerMadeProgress(1);
@@ -330,47 +263,25 @@ async function import3_loop_inner() {
             return; // TERMINATE_THIS_SCRIPT
           }
 
-
         }
-
 
       }
 
-
     }
-
-
 
   }
 }
-
-
-
-
-
-async function import4_loop() {
-
-  //	Should be called in mission_import_start
-
-
-  // SCRIPT_NAME IMPORT4
-}
-
-
 
 async function import4_loop_inner() {
   // SCM GOTO → import4_loop_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(500);
-
 
     if ($.player1.isPlaying()) {
       if ($.player1.isInZone("HAVANA")) {
         if (!($.whiteboard_garage_slots_filled == 6)) {
           await check_if_import_slot_filled();  // SCM GOSUB check_if_import_slot_filled
-
 
         }
         else {
@@ -413,47 +324,26 @@ async function import4_loop_inner() {
                 Text.PrintWithNumberNow("CAR_AS2", $.showroom_revenue, 6000, 1); //The printworks will now generate revenue upto a maximum of $~1~. Make sure you collect it regulary.
               }
 
-
             }
             Stat.PlayerMadeProgress(1);
             void create_car_generator4_inner();
             return; // TERMINATE_THIS_SCRIPT
           }
 
-
         }
-
 
       }
 
-
     }
-
-
 
   }
 }
-
-
-
-
-
-async function create_car_generator1() {
-
-
-
-  // SCRIPT_NAME IMPGEN1
-}
-
-
 
 async function create_car_generator1_inner() {
   // SCM GOTO → create_car_generator1_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(1000);
-
 
     if ($.import_car_generator1_created == 0) {
       if ($.deluxo_car_been_created == 1) {
@@ -475,32 +365,14 @@ async function create_car_generator1_inner() {
       }
     }
 
-
-
-
-
   }
 }
-
-
-
-
-async function create_car_generator2() {
-
-
-
-  // SCRIPT_NAME IMPGEN2
-}
-
-
 
 async function create_car_generator2_inner() {
   // SCM GOTO → create_car_generator2_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(1000);
-
 
     if ($.import_car_generator2_created == 0) {
       if ($.sabretur_car_been_created == 1) {
@@ -522,32 +394,14 @@ async function create_car_generator2_inner() {
       }
     }
 
-
-
-
-
   }
 }
-
-
-
-
-async function create_car_generator3() {
-
-
-
-  // SCRIPT_NAME IMPGEN3
-}
-
-
 
 async function create_car_generator3_inner() {
   // SCM GOTO → create_car_generator3_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(1000);
-
 
     if ($.import_car_generator3_created == 0) {
       if ($.sandking_car_been_created == 1) {
@@ -569,32 +423,14 @@ async function create_car_generator3_inner() {
       }
     }
 
-
-
-
-
   }
 }
-
-
-
-
-async function create_car_generator4() {
-
-
-
-  // SCRIPT_NAME IMPGEN4
-}
-
-
 
 async function create_car_generator4_inner() {
   // SCM GOTO → create_car_generator4_inner lowered to endless loop
   while (true) {
 
-
     await asyncWait(1000);
-
 
     if ($.import_car_generator4_created == 0) {
       if ($.hotring_car_been_created == 1) {
@@ -616,16 +452,10 @@ async function create_car_generator4_inner() {
       }
     }
 
-
-
   }
 }
 
-
-
-
 async function check_if_import_slot_filled() {
-
 
   if ($.collect_all_cars1.hasSlotBeenFilled(1) && $.whiteboard_slot1 == 0) {
     $.whiteboard_garage_slots_filled++;
@@ -634,14 +464,12 @@ async function check_if_import_slot_filled() {
     $.whiteboard_slot1 = 1;
   }
 
-
   if ($.collect_all_cars1.hasSlotBeenFilled(2) && $.whiteboard_slot2 == 0) {
     $.whiteboard_garage_slots_filled++;
     $.score_off_2 = ScriptObject.CreateNoOffset(lh_strikethrough, -981.519, -841.222, 8.216);
     $.score_off_2.dontRemove();
     $.whiteboard_slot2 = 1;
   }
-
 
   if ($.collect_all_cars1.hasSlotBeenFilled(3) && $.whiteboard_slot3 == 0) {
     $.whiteboard_garage_slots_filled++;
@@ -650,7 +478,6 @@ async function check_if_import_slot_filled() {
     $.whiteboard_slot3 = 1;
   }
 
-
   if ($.collect_all_cars1.hasSlotBeenFilled(4) && $.whiteboard_slot4 == 0) {
     $.whiteboard_garage_slots_filled++;
     $.score_off_4 = ScriptObject.CreateNoOffset(lh_strikethrough, -981.519, -841.222, 7.901);
@@ -658,14 +485,12 @@ async function check_if_import_slot_filled() {
     $.whiteboard_slot4 = 1;
   }
 
-
   if ($.collect_all_cars1.hasSlotBeenFilled(5) && $.whiteboard_slot5 == 0) {
     $.whiteboard_garage_slots_filled++;
     $.score_off_5 = ScriptObject.CreateNoOffset(lh_strikethrough, -981.519, -841.222, 7.740);
     $.score_off_5.dontRemove();
     $.whiteboard_slot5 = 1;
   }
-
 
   if ($.collect_all_cars1.hasSlotBeenFilled(6) && $.whiteboard_slot6 == 0) {
     $.whiteboard_garage_slots_filled++;
@@ -675,11 +500,7 @@ async function check_if_import_slot_filled() {
   }
 }
 
-
-
-
 async function clean_up_import_varibles() {
-
 
   $.whiteboard_slot1 = 0;
   $.whiteboard_slot2 = 0;
@@ -691,11 +512,7 @@ async function clean_up_import_varibles() {
   $.changed_whiteboard_garage = 0;
 }
 
-
-
-
 async function delete_import_signs() {
-
 
   $.score_off_1.delete();
   $.score_off_2.delete();
@@ -718,7 +535,6 @@ export async function import_() {
   // VAR_INT deluxo_prize_car sabretur_prize_car sandking_prize_car hotring_prize_car
   // VAR_INT deluxo_car_been_created sabretur_car_been_created sandking_car_been_created hotring_car_been_created
 
-
   $.whiteboard_garage_slots_filled = 0;
   $.changed_whiteboard_garage = 0;
   $.deluxo_car_been_created = 0;
@@ -726,13 +542,10 @@ export async function import_() {
   $.sandking_car_been_created = 0;
   $.hotring_car_been_created = 0;
 
-
   // SCRIPT_NAME import
-
 
   // SET_DEATHARREST_STATE(false /* OFF */);
 
   //IMPORT EXPORT GARAGE1***************************************************************************************
-
 
 }

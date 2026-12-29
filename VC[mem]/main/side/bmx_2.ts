@@ -12,7 +12,6 @@ import { $, FAIL } from "../../utils";
 
 async function body() {
 
-
   if ($.flag_bmx_2_passed == 0) {
     Stat.RegisterMissionGiven();
   }
@@ -22,19 +21,15 @@ async function body() {
 
   //PRINT_BIG (BMX_2) 5000 2
 
-
   await asyncWait(0);
 
   //Set Variables
 
-
   $.counter_laps = 0;
   $.counter_gates = 19;
 
-
   $.timer_4x4 = 0;
   $.time_lapsed = 0;
-
 
   $.record_temp = 0;
   $.flag_new_bmx_record_set = 0;
@@ -48,98 +43,77 @@ async function body() {
 
   //Set Coords
 
-
   $.x_1 = -456.0;
   $.y_1 = 1417.9;
   $.z_1 = 14.24;
-
 
   $.x_2 = -467.8;
   $.y_2 = 1398.7;
   $.z_2 = 8.15;
 
-
   $.x_3 = -488.4;
   $.y_3 = 1425.9;
   $.z_3 = 14.5;
-
 
   $.x_4 = -516.8;
   $.y_4 = 1409.1;
   $.z_4 = 12.6;
 
-
   $.x_5 = -529.6;
   $.y_5 = 1430.0;
   $.z_5 = 9.6;
-
 
   $.x_6 = -556.4;
   $.y_6 = 1422.7;
   $.z_6 = 10.0;
 
-
   $.x_7 = -533.55;
   $.y_7 = 1455.6;
   $.z_7 = 10.3;
-
 
   $.x_8 = -560.0;
   $.y_8 = 1460.0;
   $.z_8 = 10.3;
 
-
   $.x_9 = -528.5;
   $.y_9 = 1476.9;
   $.z_9 = 10.5;
-
 
   $.x_10 = -535.0;
   $.y_10 = 1500.0;
   $.z_10 = 9.8;
 
-
   $.x_11 = -502.4;
   $.y_11 = 1474.6;
   $.z_11 = 11.3;
-
 
   $.x_12 = -500.6;
   $.y_12 = 1507.1;
   $.z_12 = 9.8;
 
-
   $.x_13 = -472.2;
   $.y_13 = 1490.5;
   $.z_13 = 11.0;
-
 
   $.x_14 = -499.3;
   $.y_14 = 1447.5;
   $.z_14 = 15.5;
 
-
   $.x_15 = -450.2;
   $.y_15 = 1481.4;
   $.z_15 = 9.8;
-
-
 
   $.x_16 = -440.6;
   $.y_16 = 1455.42;
   $.z_16 = 9.8;
 
-
-
   $.x_17 = -429.0;
   $.y_17 = 1491.8;
   $.z_17 = 10.1;
 
-
   $.x_18 = -418.0;
   $.y_18 = 1432.1;
   $.z_18 = 10.0;
-
 
   $.x_19 = -445.0;
   $.y_19 = 1439.5;
@@ -176,10 +150,8 @@ async function body() {
 
 async function mulch() {
 
-
   $.time_start = Clock.GetGameTimer();
   $.blip_19 = Blip.AddForCoord($.x_19, $.y_19, $.z_19);
-
 
   if ($.counter_bmx_2_reward > 0) {
     Streaming.RequestModel(barrel4);
@@ -206,7 +178,6 @@ async function mulch() {
 
   }
 
-
   if ($.counter_bmx_2_reward > 2) {
     Streaming.RequestModel(RANCHER);
     Streaming.RequestModel(GDb);
@@ -221,9 +192,6 @@ async function mulch() {
     $.irrate_bloke.giveWeapon(4 /* WEAPONTYPE_NIGHTSTICK */, 0);
     $.irrate_bloke.setObjKillPlayerAnyMeans($.player1);
   }
-
-
-
 
   while ($.counter_laps < 2) {
     await asyncWait(0);
@@ -259,7 +227,6 @@ async function mulch() {
           $.blip_19 = Blip.AddForCoord($.x_19, $.y_19, $.z_19);
         }
       }
-
 
     }
     if ($.counter_gates == 2) {
@@ -449,13 +416,9 @@ async function mulch() {
       return FAIL("mission_failed");
     }
 
-
     // SCM label continue_race
 
-
-
   }
-
 
   if ($.counter_laps == 2) {
     $.time_lapsed = $.time_lapsed / 1000;
@@ -481,28 +444,17 @@ async function mulch() {
   }
 }
 
-
 // --------------------------Mission failed-----------------------------------------------
 
-
 async function onFailed() {
-
-
 
   Text.PrintBig("M_FAIL", 5000, 1);
   Text.PrintNow("BMXFAIL", 5000, 1);
 }
 
-
-
-
-
-
 // -------------------------Mission passed-------------------------------------------------
 
-
 async function mission_bmx_2_passed() {
-
 
   $.bmx_2_reward = $.counter_bmx_2_reward * 100;
   //PRINT_WITH_NUMBER_NOW (BMX_REC) record_bmx_2 5000 1
@@ -511,7 +463,6 @@ async function mission_bmx_2_passed() {
   $.player1.clearWantedLevel();
   $.player1.addScore($.bmx_2_reward);
   //REGISTER_bmx_2_TIME record_bmx_2
-
 
   if ($.flag_bmx_2_passed == 0) {
     Stat.RegisterOddjobMissionPassed();
@@ -523,19 +474,13 @@ async function mission_bmx_2_passed() {
   //START_NEW_SCRIPT multistorey_mission_loop
 }
 
-
-
-
 // mission cleanup
 
-
 async function cleanup() {
-
 
   Camera.RestoreJumpcut();
   Hud.SwitchWidescreen(false /* off */);
   $.player1.setControl(true /* on */);
-
 
   $.blip_1.remove();
   $.blip_2.remove();
@@ -569,34 +514,17 @@ async function cleanup() {
   $.barrel_3.delete();
   $.barrel_4.delete();
 
-
   Weather.Release();
-
 
   Hud.ClearTimer($.$id.time_lapsed);
   ONMISSION = 0;
   //flag_player_on_4x4_mission = 0
 
-
   Mission.Finish();
 }
 
-
-
-
-
-
 async function time_malarkey() {
   $.bmx2_minutes = 0;
-}
-
-async function time_coctus() {
-  if ($.time_lapsed > 59) {
-    $.time_lapsed = $.time_lapsed - 60;
-    ++$.bmx2_minutes;
-    return await time_coctus();
-  }
-  Text.PrintWith2NumbersNow("NEW_REC", $.bmx2_minutes, $.time_lapsed, 5000, 1);
 }
 
 export default async function () {

@@ -7,14 +7,11 @@ let hostage_casualties, flag_hostage1, flag_hostage2, flag_hostage3, flag_hostag
 
 async function mission_start_bankjob4() {
 
-
   // SCRIPT_NAME bankjo4
-
 
   ONMISSION = 1;
   Text.LoadMissionText("BANKJ4");
   Shortcut.SetDropoffPointForMission(512.591, -74.900, 9.573, 189.24);
-
 
   $.flag_player_in_malibu = 0;
   Stat.RegisterMissionGiven();
@@ -24,14 +21,12 @@ async function mission_start_bankjob4() {
 
   $.audio_slot = 1;
 
-
   $.flag_player_in_car = 0;
   $.flag_arrived_in_car = 0;
   $.flag_intro = 0;
   $.flag_hilary_gone = 0;
   $.flag_player_gun = 0;
   $.flag_bank_mission_failed = 0;
-
 
   $.flag_player_leader_phil = 0;
   $.flag_player_leader_hilary = 0;
@@ -41,16 +36,13 @@ async function mission_start_bankjob4() {
 
   $.bank_job_counter = 0;
 
-
   $.flag_blip_on_phil = 0;
   $.flag_blip_on_hilary = 0;
   $.flag_blip_on_cam = 0;
   $.flag_blip_on_getaway_car = 0;
 
-
   $.locate_dome_flag = 0;
   $.flag_area_check_1 = 0;
-
 
   $.flag_phil_at_bank = 0;
   $.flag_hilary_at_bank = 0;
@@ -61,9 +53,7 @@ async function mission_start_bankjob4() {
   //flag_babble = 0
   //flag_bobble = 0
 
-
   $.flag_change_waitstate = 0;
-
 
   $.flag_cop_4 = 0;
   $.flag_cop_5 = 0;
@@ -71,26 +61,21 @@ async function mission_start_bankjob4() {
   $.flag_cop_7 = 0;
   //flag_launch_cops_1 = 0
 
-
   $.flag_surveilance = 0;
   $.flag_surv_cam = 0;
   $.flag_surveilance_trigger = 0;
 
-
   $.flag_switcharoo = 0;
-
 
   $.counter_conv1 = 0;
   $.counter_conv2 = 0;
   $.counter_conv3 = 0;
   //counter_conv4 = 0
 
-
   $.counter_temp1 = 0;
   $.counter_temp2 = 0;
   $.counter_temp3 = 0;
   $.counter_temp4 = 0;
-
 
   $.flag_dialogue = 0;
   $.flag_conv3 = 0;
@@ -104,9 +89,7 @@ async function mission_start_bankjob4() {
   $.flag_cam_dead = 0;
   $.phils_target = 0;
 
-
   $.flag_cam_dead = 0;
-
 
   hostage_casualties = 0;
   flag_hostage1 = 0;
@@ -122,15 +105,12 @@ async function mission_start_bankjob4() {
   flag_hostage11 = 0;
   $.flag_launch_hostage_attack = 0;
 
-
   $.flag_cam_downstairs = 0;
   //flag_player_in_bank = 0
-
 
   $.flag_car_warp = 0;
 
   // ****************************************START OF CUTSCENE********************************
-
 
   Streaming.Switch(false /* OFF */);
 
@@ -140,57 +120,41 @@ async function mission_start_bankjob4() {
   World.SetCarDensityMultiplier(0.0);
   Streaming.LoadScene(481.03, -64.21, 8.98);
 
-
-
   Streaming.LoadSpecialCharacter(1, "CSplay");
   Streaming.LoadSpecialCharacter(2, "CSken");
   Streaming.LoadSpecialCharacter(3, "CSphil");
   Streaming.LoadSpecialCharacter(4, "CShlary");
   Streaming.LoadSpecialCharacter(5, "CScamj");
 
-
   Streaming.LoadSpecialModel(CUTOBJ01, "gcfan");
   Streaming.LoadSpecialModel(CUTOBJ02, "clchr");
 
-
-
   Streaming.LoadAllModelsNow();
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5))) {
     await asyncWait(0);
 
-
   }
-
 
   while (!(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
     await asyncWait(0);
 
-
   }
-
 
   Camera.SetNearClip(0.1);
 
-
   Cutscene.Load("bank_4");
 
-
   Cutscene.SetOffset(476.972, -65.499, 8.943);
-
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
   $.cs_player.setAnim("CSplay");
 
-
   $.cs_ken = CutsceneObject.Create(SPECIAL02);
   $.cs_ken.setAnim("CSken");
 
-
   $.cs_phil = CutsceneObject.Create(SPECIAL03);
   $.cs_phil.setAnim("CSphil");
-
 
   $.cs_hilary = CutsceneObject.Create(SPECIAL04);
   $.cs_hilary.setAnim("CShlary");
@@ -198,16 +162,13 @@ async function mission_start_bankjob4() {
   //CREATE_CUTSCENE_OBJECT SPECIAL05 cs_cam
   //SET_CUTSCENE_ANIM cs_cam CScamj
 
-
   $.cs_cam = CutsceneObject.Create(SPECIAL05);
   $.cs_cam.setAnim("CScamj");
-
 
   Cutscene.SetAnimToLoop("gcfan");
   $.cs_clubfan = CutsceneObject.Create(CUTOBJ01);
   $.cs_clubfan.setAnim("gcfan");
   Cutscene.SetAnimToLoop("gcfan");
-
 
   $.cs_clubchair = CutsceneObject.Create(CUTOBJ02);
   $.cs_clubchair.setAnim("clchr");
@@ -220,141 +181,107 @@ async function mission_start_bankjob4() {
 
   //SET_CUTSCENE_OFFSET 476.972 -65.499 8.943
 
-
   Camera.SetNearClip(0.1);
-
 
   World.ClearArea(495.12, -83.39, 9.02, 1.0, true /* TRUE */);
 
-
   $.player1.setCoordinates(495.12, -83.39, 9.02);
-
 
   $.player1.setHeading(223.21);
 
-
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   World.SwitchRubbish(false /* OFF */);
   Streaming.Switch(true /* ON */);
   Cutscene.Start();
 
-
-
   // Displays cutscene text
 
-
   $.cs_time = Cutscene.GetTime();
-
 
   while ($.cs_time < 3659) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_A", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 7265) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_B", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 11744) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_C", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 16951) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_D", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 18806) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_E", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 24030) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_F", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 28243) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_G", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 34410) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_H", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 39555) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_I", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 46880) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_J", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 49700) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_K", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 52105) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("BNK4_L", 10000, 1); // Mission brief
-
 
   while ($.cs_time < 55224) {
     await asyncWait(0);
@@ -362,32 +289,22 @@ async function mission_start_bankjob4() {
   }
   Text.ClearPrints();
 
-
   while ($.cs_time < 59584) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
-
-
   Camera.DoFade(1500, 0 /* FADE_OUT */);
 
-
-
   Text.ClearPrints();
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
-
   World.SwitchRubbish(true /* ON */);
   Cutscene.Clear();
   Camera.SetBehindPlayer();
-
 
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
@@ -395,15 +312,11 @@ async function mission_start_bankjob4() {
   Streaming.UnloadSpecialCharacter(4);
   Streaming.UnloadSpecialCharacter(5);
 
-
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
 
   //SET_AREA_VISIBLE VIS_MAIN_MAP
 
-
-
   // ****************************************END OF CUTSCENE**********************************
-
 
   Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
   World.ClearExtraColors(false /* FALSE */);
@@ -411,7 +324,6 @@ async function mission_start_bankjob4() {
   Path.SwitchPedRoadsOff(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
   Clock.SetTimeOfDay(8, 30);
   World.SetCarDensityMultiplier(1.0);
-
 
   Streaming.RequestModel(m4);
   Streaming.RequestModel(mp5lng);
@@ -421,7 +333,6 @@ async function mission_start_bankjob4() {
   //LOAD_ALL_MODELS_NOW
 
   Streaming.LoadScene(496.5, -84.0, 9.8);
-
 
   while (!(Streaming.HasModelLoaded(m4)) || !(Streaming.HasModelLoaded(mp5lng)) || !(Streaming.HasModelLoaded(python)) || !(Streaming.HasModelLoaded(TAXI))) {
     await asyncWait(0);
@@ -439,31 +350,25 @@ async function mission_start_bankjob4() {
   ENDWHILE
   */
 
-
   World.ClearArea(496.5, -84.0, 9.8, 10.0, true /* TRUE */);
   $.getaway_car = Car.Create(TAXI, 496.5, -84.0, 9.8);
   $.getaway_car.setHeading(137.0);
   $.getaway_car.addUpsidedownCheck();
 
-
   Streaming.LoadSpecialCharacter(1, "igphil");
   Streaming.LoadSpecialCharacter(2, "ighlary");
   Streaming.LoadSpecialCharacter(3, "igmike");
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
     await asyncWait(0);
   }
 
-
   $.player1.setControl(false /* OFF */);
   Camera.SetInFrontOfPlayer();
   //GIVE_WEAPON_TO_PLAYER player1 WEAPONTYPE_MP5 120
 
-
   $.player1.setCoordinates(491.6465, -80.4476, 10.4539);
   $.player1.setHeading(225.0);
-
 
   $.phil = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL01, 490.6913, -79.4378, 10.4539);
   //CREATE_CHAR PEDTYPE_CIVMALE SPECIAL01 490.6913 -79.4378 10.4539 phil
@@ -477,7 +382,6 @@ async function mission_start_bankjob4() {
   //SET_CHAR_THREAT_SEARCH phil THREAT_COP
   //SET_CHAR_RUNNING phil TRUE
 
-
   $.hilary = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL02, 490.0092, -80.1343, 10.4539);
   //CREATE_CHAR PEDTYPE_CIVMALE SPECIAL02 490.0092 -80.1343 10.4539 hilary
 
@@ -487,7 +391,6 @@ async function mission_start_bankjob4() {
   $.hilary.setSuffersCriticalHits(false /* FALSE */);
   //SET_CHAR_USE_RANDOM_COMMENTS hilary FALSE
   //SET_CHAR_RUNNING hilary TRUE
-
 
   $.cam = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL03, 491.3710, -78.7345, 10.4539);
   //CREATE_CHAR PEDTYPE_CIVMALE SPECIAL03 491.3710 -78.7345 10.4539 cam
@@ -499,63 +402,48 @@ async function mission_start_bankjob4() {
   //SET_CHAR_USE_RANDOM_COMMENTS cam FALSE
   //SET_CHAR_RUNNING cam TRUE
 
-
-
-
   $.mission_blip = Blip.AddForCoord(-833.0, -348.0, 11.0);
   $.locate_dome_flag = 1;
   $.flag_area_check_1 = 1;
 
-
   Camera.DoFade(750, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
   $.player1.setControl(true /* ON */);
   Audio.SetRadioChannel(6, -1);
   Text.PrintBig("BEACH3", 3000, 2); //"Vice Point"
 
-
   Audio.LoadMissionAudio(2, "BNK4_3A" as any);
-
 
   $.timer_intro_start = Clock.GetGameTimer();
   return await bank_job_loop1();
 }
 
-
-
 async function bank_job_loop1() {
   // SCM GOTO → bank_job_loop1 lowered to endless loop
   while (true) {
 
-
     await asyncWait(0);
 
     //SET_PLAYER_HEALTH player1 100 // test stuff!!!!!
-
 
     await car_check();  // SCM GOSUB car_check
     await phil_check();  // SCM GOSUB phil_check
     await cam_check();  // SCM GOSUB cam_check
     await hilary_check();  // SCM GOSUB hilary_check
 
-
     if ($.counter_conv1 < 7) {
       await bank_job_timer();  // SCM GOSUB bank_job_timer
       await Conversation_1();  // SCM GOSUB Conversation_1
     }
 
-
     if ($.counter_conv2 == 1) {
       await bank_job_timer();  // SCM GOSUB bank_job_timer
       await Conversation_2();  // SCM GOSUB Conversation_2
     }
-
 
     if (!(Car.IsDead($.getaway_car))) {
       if (!($.player1.isInCar($.getaway_car)) && $.flag_switcharoo == 1) {
@@ -574,8 +462,6 @@ async function bank_job_loop1() {
       }
     }
 
-
-
     if (!(Car.IsDead($.getaway_car))) {
       if ($.flag_conv3 == 0 && !($.getaway_car.isHealthGreater(800))) {
         $.audio_slot = 2;
@@ -587,13 +473,11 @@ async function bank_job_loop1() {
       }
     }
 
-
     if (!(Car.IsDead($.getaway_car))) {
       if ($.flag_conv3 == 1 && !($.getaway_car.isHealthGreater(650))) {
         await Conversation_3();  // SCM GOSUB Conversation_3
       }
     }
-
 
     if ($.flag_blip_on_phil == 1 || $.flag_blip_on_hilary == 1 || $.flag_blip_on_cam == 1) {
       $.locate_dome_flag = 0;
@@ -653,19 +537,15 @@ async function bank_job_loop1() {
       }
     }
 
-
     if ($.flag_bank_mission_failed == 1) {
       return FAIL("mission_failed");
     }
-
 
   }
   return await biffa();
 }
 
-
 /////////////////////// First Arrival at Bank /////////////////////////////
-
 
 async function biffa() {
   $.flag_area_check_1 = 0;
@@ -684,15 +564,12 @@ $.world_z = _res70.z;
   $.cam_x = $.cam_x + 7.0;
   $.world_z = $.world_z + 2.5;
 
-
   if (!(Char.IsDead($.hilary))) {
     $.hilary.leaveGroup();
   }
 
-
   Camera.SetFixedPosition($.cam_x, $.cam_y, $.world_z, 0.0, 0.0, 0.0);
   //STORE_CAR_PLAYER_IS_IN player1 getaway_car
-
 
   const _res71 = $.getaway_car.getOffsetInWorldCoords(0.0, -3.5, 0.0);
 $.warp_x = _res71.x;
@@ -725,10 +602,7 @@ $.player_z = _res75.z;
   return await biffa_loop();
 }
 
-
-
 async function biffa_loop() {
-
 
   await asyncWait(0);
   if ($.flag_intro == 0) {
@@ -755,9 +629,7 @@ async function biffa_loop() {
     $.flag_intro = 1;
   }
 
-
   await bank_job_timer();  // SCM GOSUB bank_job_timer
-
 
   if ($.flag_intro == 1) {
     if (!(Char.IsDead($.hilary))) {
@@ -772,7 +644,6 @@ async function biffa_loop() {
       }
     }
   }
-
 
   if ($.intro_time_lapsed > 2000 && $.flag_intro == 2) {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_5" as any);
@@ -800,7 +671,6 @@ async function biffa_loop() {
     await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
     $.flag_intro = 3;
   }
-
 
   if ($.intro_time_lapsed > 4000 && $.flag_intro == 3) {
     if (!(Char.IsDead($.scplayer)) && $.scplayer.locateOnFoot2D($.world_x, $.world_y, 3.0, 3.0, false /* FALSE */)) {
@@ -830,7 +700,6 @@ async function biffa_loop() {
     }
   }
 
-
   if ($.flag_intro == 4 && $.intro_time_lapsed > 2000) {
     if (!(Car.IsDead($.getaway_car))) {
       $.getaway_car.popBootUsingPhysics();
@@ -838,11 +707,9 @@ async function biffa_loop() {
     }
   }
 
-
   if ($.flag_intro == 5 && $.intro_time_lapsed > 4000) {
     $.flag_intro = 6;
   }
-
 
   if ($.flag_intro == 6 && $.intro_time_lapsed > 5000) {
     if (!(Car.IsDead($.getaway_car))) {
@@ -862,7 +729,6 @@ $.world_z = _res76.z;
     $.flag_intro = 7;
   }
 
-
   if ($.flag_intro == 7 && $.intro_time_lapsed > 7000) {
     if (!(Car.IsDead($.getaway_car)) && !(Char.IsDead($.hilary))) {
       if (!($.hilary.isInCar($.getaway_car))) {
@@ -876,7 +742,6 @@ $.world_z = _res76.z;
     $.flag_intro = 8;
   }
 
-
   if ($.flag_intro == 8 && $.intro_time_lapsed > 8000) {
     $.player1.setControl(true /* ON */);
     Hud.SwitchWidescreen(false /* OFF */);
@@ -884,12 +749,10 @@ $.world_z = _res76.z;
     $.flag_intro = 9;
   }
 
-
   if (!($.flag_intro == 9)) {
     // SCM GOTO → biffa_loop (not lowered; manual jump required)
     return await biffa_loop();
   }
-
 
   $.flag_hilary_gone = 1;
   //ADD_ROUTE_POINT RouteIndex X Y Z
@@ -897,13 +760,10 @@ $.world_z = _res76.z;
 
   $.flag_player_in_car = 0;
 
-
   $.player1.setControl(true /* ON */);
-
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-894.0, -331.2, 12.45);
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.followPlayer($.player1);
@@ -925,28 +785,20 @@ $.world_z = _res76.z;
     }
   }
 
-
   // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO CHANGE OF CLOTHES 000000000000000000000000000000000000
   // 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 
-
-
   Text.ClearPrints();
-
 
   $.player1.setControl(false /* OFF */);
   Hud.SwitchWidescreen(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
 
-
   $.scplayer.setObjGotoCoordOnFoot(-893.9, -324.6);
-
 
   Camera.SetFadingColor(0, 0, 1);
 
-
   Camera.DoFade(750, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
@@ -963,32 +815,25 @@ $.world_z = _res76.z;
       }
     }
 
-
   }
 
-
   World.ClearArea(-894.0, -331.2, 12.45, 10.0, true /* TRUE */);
-
 
   $.scplayer.setCoordinates(-893.9, -327.2, 12.45);
   $.scplayer.setHeading(175.0);
   $.phil.delete();
   $.cam.delete();
 
-
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(3);
-
 
   Streaming.LoadSpecialCharacter(1, "igphil3");
   Streaming.LoadSpecialCharacter(3, "igmike2");
   Streaming.LoadAllModelsNow();
 
-
   while (!(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(1))) {
     await asyncWait(0);
   }
-
 
   $.phil = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL01, -894.1, -325.0, 12.45);
   $.phil.setHeading(175.0);
@@ -1001,7 +846,6 @@ $.world_z = _res76.z;
 
   //SET_PLAYER_AS_LEADER phil player1
 
-
   $.cam = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL03, -894.1, -324.5, 12.45);
   $.cam.setHeading(175.0);
   $.cam.clearThreatSearch();
@@ -1011,7 +855,6 @@ $.world_z = _res76.z;
   $.cam.setHealth(200);
   $.cam.setNeverTargeted(true /* TRUE */);
   //SET_PLAYER_AS_LEADER cam player1
-
 
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.undress("player7");
@@ -1039,8 +882,6 @@ $.world_z = _res76.z;
     $.scplayer.giveWeapon(18 /* WEAPONTYPE_PYTHON */, 24);
   }
 
-
-
   $.audio_slot = 1;
   Audio.LoadMissionAudio($.audio_slot, "BNK4_94" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
@@ -1048,11 +889,9 @@ $.world_z = _res76.z;
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   Text.ClearPrints();
 
-
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.setObjGotoCoordOnFoot(-894.2, -330.25);
   }
-
 
   Camera.SetFixedPosition(-894.05, -331.06, 13.3, 0.0, 0.0, 0.0);
   const _res77 = $.player1.getCoordinates();
@@ -1062,9 +901,7 @@ $.world_z = _res77.z;
   $.world_z = $.world_z + 0.8;
   Camera.PointAtPoint($.world_x, $.world_y, $.world_z, 2 /* JUMP_CUT */);
 
-
   Camera.DoFade(750, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
@@ -1076,8 +913,6 @@ $.world_z = _res78.z;
     Camera.PointAtPoint($.world_x, $.world_y, $.world_z, 2 /* JUMP_CUT */);
   }
 
-
-
   if (!(Char.IsDead($.cam))) {
     $.cam.setObjGotoCoordOnFoot(-894.7, -328.0);
   }
@@ -1085,11 +920,9 @@ $.world_z = _res78.z;
     $.phil.setObjGotoCoordOnFoot(-893.25, -329.5);
   }
 
-
   $.timer_intro_start = Clock.GetGameTimer();
   return await bank_job_loop1();
   await bank_job_timer();  // SCM GOSUB bank_job_timer
-
 
   while ($.intro_time_lapsed < 7000) {
     await asyncWait(0);
@@ -1102,12 +935,10 @@ $.world_z = _res79.z;
     await bank_job_timer();  // SCM GOSUB bank_job_timer
   }
 
-
   Camera.RestoreJumpcut();
   $.player1.setControl(true /* ON */);
   Hud.SwitchWidescreen(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-
 
   if (!(Char.IsDead($.phil))) {
     $.phil.followPlayer($.player1);
@@ -1117,8 +948,6 @@ $.world_z = _res79.z;
   }
   return await bank_job_loop3();
 }
-
-
 
 async function bank_job_loop3() {
   while (!($.player1.locateOnFoot3D(-896.0, -341.0, 12.5, 2.0, 2.0, 3.0, true /* TRUE */))) {
@@ -1140,35 +969,29 @@ async function bank_job_loop3() {
     }
   }
 
-
   Camera.DoFade(1000, 0 /* FADE_OUT */);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
 
   Streaming.RequestModel(WFYBU);
   Streaming.RequestModel(HFYBU);
   Streaming.RequestModel(WMORI);
   //REQUEST_MODEL faketarget
 
-
   while (!(Streaming.HasModelLoaded(WFYBU)) || !(Streaming.HasModelLoaded(HFYBU)) || !(Streaming.HasModelLoaded(WMORI))) {
     //OR NOT HAS_MODEL_LOADED faketarget
     await asyncWait(0);
   }
 
-
   Streaming.RequestModel(GDa);
   Streaming.RequestModel(GDb);
   //REQUEST_MODEL faketarget
-
 
   while (!(Streaming.HasModelLoaded(GDa)) || !(Streaming.HasModelLoaded(GDb))) {
     //OR NOT HAS_MODEL_LOADED faketarget
     await asyncWait(0);
   }
-
 
   $.cashier1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYBU, -904.7, -328.6, 12.49);
   $.cashier1.setHeading(190.0);
@@ -1176,13 +999,11 @@ async function bank_job_loop3() {
   $.cashier1.setPersonality(20 /* PEDSTAT_GEEK_GIRL */);
   $.cashier1.setNeverTargeted(true /* TRUE */);
 
-
   $.cashier2 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYBU, -910.1, -328.6, 12.49);
   $.cashier2.setHeading(190.0);
   $.cashier2.clearThreatSearch();
   $.cashier2.setPersonality(20 /* PEDSTAT_GEEK_GIRL */);
   $.cashier2.setNeverTargeted(true /* TRUE */);
-
 
   $.cashier3 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYBU, -912.5, -328.6, 12.49);
   $.cashier3.setHeading(190.0);
@@ -1190,13 +1011,11 @@ async function bank_job_loop3() {
   $.cashier3.setPersonality(19 /* PEDSTAT_SENSIBLE_GIRL */);
   $.cashier3.setNeverTargeted(true /* TRUE */);
 
-
   $.cashier4 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYBU, -907.5, -353.6, 12.49);
   $.cashier4.setHeading(10.0);
   $.cashier4.clearThreatSearch();
   $.cashier4.setPersonality(20 /* PEDSTAT_GEEK_GIRL */);
   $.cashier4.setNeverTargeted(true /* TRUE */);
-
 
   $.cashier5 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYBU, -910.2, -353.6, 12.49);
   $.cashier5.setHeading(10.0);
@@ -1204,13 +1023,11 @@ async function bank_job_loop3() {
   $.cashier5.setPersonality(19 /* PEDSTAT_SENSIBLE_GIRL */);
   $.cashier5.setNeverTargeted(true /* TRUE */);
 
-
   $.cashier6 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYBU, -915.3, -353.6, 12.49);
   $.cashier6.setHeading(10.0);
   $.cashier6.clearThreatSearch();
   $.cashier6.setPersonality(20 /* PEDSTAT_GEEK_GIRL */);
   $.cashier6.setNeverTargeted(true /* TRUE */);
-
 
   $.cashier7 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYBU, -920.36, -343.7, 14.6);
   $.cashier7.setHeading(65.0);
@@ -1218,13 +1035,11 @@ async function bank_job_loop3() {
   $.cashier7.setPersonality(19 /* PEDSTAT_SENSIBLE_GIRL */);
   $.cashier7.setNeverTargeted(true /* TRUE */);
 
-
   $.cashier8 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMORI, -921.76, -345.15, 12.49);
   $.cashier8.setHeading(310.0);
   $.cashier8.clearThreatSearch();
   $.cashier8.setPersonality(13 /* PEDSTAT_SENSIBLE_GUY */);
   $.cashier8.setNeverTargeted(true /* TRUE */);
-
 
   $.bank_cop_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -917.3, -340.0, 12.49);
   $.bank_cop_1.clearThreatSearch();
@@ -1232,13 +1047,11 @@ async function bank_job_loop3() {
   $.bank_cop_1.setIdle();
   $.bank_cop_1.setNeverTargeted(true /* TRUE */);
 
-
   $.bank_cop_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDb, -908.0, -347.77, 12.49);
   $.bank_cop_2.clearThreatSearch();
   $.bank_cop_2.setHeading(270.0);
   $.bank_cop_2.setIdle();
   $.bank_cop_2.setNeverTargeted(true /* TRUE */);
-
 
   $.bank_cop_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -919.14, -336.0, 12.49);
   $.bank_cop_3.clearThreatSearch();
@@ -1246,7 +1059,6 @@ async function bank_job_loop3() {
   $.bank_cop_3.setStayInSamePlace(true /* TRUE */);
   $.bank_cop_3.setNeverTargeted(true /* TRUE */);
   //CHAR_WANDER_DIR bank_cop_3 -1
-
 
   // SCM GOTO → selkirk (not lowered; manual jump required)
   return await selkirk();
@@ -1259,11 +1071,9 @@ async function bank_job_loop3() {
 
 async function selkirk() {
 
-
   $.flag_waitstate_1 = 25;
   $.flag_waitstate_2 = 19;
   $.flag_waitstate_3 = 21;
-
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-896.5, -341.0, 12.5);
@@ -1271,22 +1081,17 @@ async function selkirk() {
   //ADD_SPHERE -896.5 -341.0 13.4 2.0 mission_blob
   //flag_bank_job = 1
 
-
-
   Streaming.SetAreaVisible(3 /* VIS_BANK */);
   World.SwitchRubbish(false /* OFF */);
   Streaming.LoadScene(-903.0, -341.0, 13.4);
   $.flag_player_in_bank = 1;
   World.SetExtraColors(4, false /* FALSE */);
 
-
   Text.ClearPrints();
   //REMOVE_SPHERE mission_blob
   //flag_bank_job = 0
 
   $.flag_player_in_bank = 1;
-
-
 
   $.player1.setControl(false /* OFF */);
   Hud.SwitchWidescreen(true /* ON */);
@@ -1297,9 +1102,7 @@ async function selkirk() {
   World.ClearArea(-890.0, -340.0, 11.0, 10.0, false /* FALSE */);
   //ADD_PEDS_IN_AREA_TO_COLL -911.8 -341.0 15.0 hostage_collective
 
-
   Camera.SetNearClip(0.1);
-
 
   if (!(Char.IsDead($.phil))) {
     $.phil.leaveGroup();
@@ -1308,9 +1111,7 @@ async function selkirk() {
     $.cam.leaveGroup();
   }
 
-
   await gob_shite();  // SCM GOSUB gob_shite
-
 
   $.flag_intro = 0;
   $.audio_slot = 1;
@@ -1319,15 +1120,11 @@ async function selkirk() {
 
 //flag_player_on_bank_mission = 0
 
-
 async function tha_inner() {
-
 
   await asyncWait(0);
 
-
   await wait_state_loop();  // SCM GOSUB wait_state_loop
-
 
   if ($.flag_intro == 0) {
     $.timer_intro_start = Clock.GetGameTimer();
@@ -1356,9 +1153,7 @@ async function tha_inner() {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_6" as any);
   }
 
-
   await bank_job_timer();  // SCM GOSUB bank_job_timer
-
 
   await phil_death_check();  // SCM GOSUB phil_death_check
   await cam_death_check();  // SCM GOSUB cam_death_check
@@ -1366,7 +1161,6 @@ async function tha_inner() {
     // SCM GOTO → botty_head (not lowered; manual jump required)
     return await botty_head();
   }
-
 
   if ($.intro_time_lapsed > 1000 && $.flag_intro == 1) {
     if (!(Char.IsDead($.bank_cop_3)) && !(Char.IsDead($.phil))) {
@@ -1426,7 +1220,6 @@ async function tha_inner() {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_8" as any);
     $.flag_intro = 4;
   }
-
 
   if ($.intro_time_lapsed > 4000 && $.flag_intro == 4) {
     $.flag_intro = 5;
@@ -1498,7 +1291,6 @@ async function tha_inner() {
     }
     $.flag_intro = 8;
   }
-
 
   if ($.intro_time_lapsed > 9000 && $.flag_intro == 8) {
     if (!(Char.IsDead($.bank_cop_3))) {
@@ -1602,7 +1394,6 @@ async function tha_inner() {
     $.flag_intro = 9;
   }
 
-
   if ($.intro_time_lapsed > 11500 && $.flag_intro == 9) {
     Camera.SetFixedPosition(-917.8, -329.8, 15.8, 0.0, 0.0, 0.0);
     Camera.PointAtChar($.scplayer, 15 /* FIXED */, 2 /* JUMP_CUT */);
@@ -1614,7 +1405,6 @@ async function tha_inner() {
     $.flag_intro = 10;
   }
 
-
   if ($.intro_time_lapsed > 12000 && $.flag_intro == 10) {
     await audio_bank_loading();  // SCM GOSUB audio_bank_loading
     Text.PrintNow("BNK4_10", 5000, 1);
@@ -1622,7 +1412,6 @@ async function tha_inner() {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_11" as any);
     $.flag_intro = 11;
   }
-
 
   if ($.intro_time_lapsed > 14000 && $.flag_intro == 11) {
     /*
@@ -1672,8 +1461,6 @@ async function tha_inner() {
     return await tha_inner();
   }
 
-
-
   $.scplayer.setObjNoObj();
   $.scplayer.stopLooking();
   $.scplayer.setIdle();
@@ -1701,11 +1488,8 @@ async function botty_head() {
     return FAIL("mission_failed");
   }
 
-
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-938.56, -351.5, 16.8);
-
-
 
   $.bank_cop_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -961.75, -329.1, 14.6); // managers office & surveillance room
   $.bank_cop_4.clearThreatSearch();
@@ -1716,7 +1500,6 @@ async function botty_head() {
 
   $.bank_cop_4.giveWeapon(25 /* WEAPONTYPE_MP5 */, 9999);
 
-
   $.bank_cop_5 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDb, -956.75, -340.4, 14.6); // managers office & surveillance room
   $.bank_cop_5.clearThreatSearch();
   $.bank_cop_5.setThreatSearch(1 /* THREAT_PLAYER1 */);
@@ -1726,7 +1509,6 @@ async function botty_head() {
 
   $.bank_cop_5.giveWeapon(25 /* WEAPONTYPE_MP5 */, 9999);
 
-
   $.bank_cop_7 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -935.73, -348.3, 16.8); // by the lift
   $.bank_cop_7.clearThreatSearch();
   $.bank_cop_7.setThreatSearch(1 /* THREAT_PLAYER1 */);
@@ -1735,7 +1517,6 @@ async function botty_head() {
   //CHAR_SET_IDLE bank_cop_5
 
   $.bank_cop_7.giveWeapon(25 /* WEAPONTYPE_MP5 */, 9999);
-
 
   $.bank_cop_8 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDb, -943.0, -343.9, 6.3); // bank vault
   $.bank_cop_8.clearThreatSearch();
@@ -1748,11 +1529,9 @@ async function botty_head() {
 
   $.bank_cop_8.giveWeapon(25 /* WEAPONTYPE_MP5 */, 9999);
 
-
   Path.AddRoutePoint(1, -943.0, -343.9, 6.3);
   Path.AddRoutePoint(1, -934.8, -343.9, 6.3);
   //ADD_ROUTE_POINT 1 -934.8 -351.7 6.3
-
 
   $.bank_cop_8.setObjFollowRoute(1, 3 /* FOLLOW_ROUTE_LOOP */);
   //SET_CHAR_USE_PEDNODE_SEEK bank_cop_8 FALSE
@@ -1767,7 +1546,6 @@ async function botty_head() {
   //	WAIT 0
   //ENDWHILE
 
-
   $.lift_door_1 = ScriptObject.Create(bnk_lft_door1, -936.964, -349.488, 3.235);
   $.lift_door_2 = ScriptObject.Create(bnk_lft_door2, -936.964, -353.369, 3.235);
 
@@ -1775,7 +1553,6 @@ async function botty_head() {
 
   $.bank_health = Pickup.Create(health, 3 /* PICKUP_ONCE */, -959.3, -335.97, 15.59);
   $.bank_armour = Pickup.Create(bodyarmour, 3 /* PICKUP_ONCE */, -956.7, -337.64, 15.6);
-
 
   while (!($.player1.locateOnFoot3D(-938.56, -351.5, 16.8, 1.5, 1.5, 1.5, true /* TRUE */))) {
     await asyncWait(0);
@@ -1853,15 +1630,12 @@ async function botty_head() {
       return FAIL("mission_failed");
     }
 
-
   }
 
   // ************************************** PLAYER GOING DOWN IN LIFT ***********************************
 
-
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.leaveGroup();
@@ -1871,8 +1645,6 @@ async function botty_head() {
   }
   return await cunty();
 }
-
-
 
 async function cunty() {
   if (!(Char.IsDead($.cam))) {
@@ -1900,7 +1672,6 @@ async function cunty() {
     return FAIL("mission_failed");
   }
 
-
   if (!(Char.IsDead($.cam))) {
     $.cam.setStayInSamePlace(true /* TRUE */);
     $.cam.setObjNoObj();
@@ -1908,13 +1679,9 @@ async function cunty() {
   return await aaarrrgghh();
 }
 
-
-
 async function aaarrrgghh() {
 
-
   await going_down_pt1();  // SCM GOSUB going_down_pt1
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.setCoordinates(-939.1, -351.12, 6.23);
@@ -1922,17 +1689,13 @@ async function aaarrrgghh() {
     $.cam.followPlayer($.player1);
   }
 
-
   if (!(Char.IsDead($.bank_cop_8))) {
     $.bank_cop_8.setCoordinates(-943.0, -343.9, 6.3);
     $.bank_cop_8.setObjFollowRoute(1, 3 /* FOLLOW_ROUTE_LOOP */);
     $.bank_cop_8.setThreatSearch(1 /* THREAT_PLAYER1 */);
   }
 
-
   await going_down_pt2();  // SCM GOSUB going_down_pt2
-
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.setStayInSamePlace(false /* FALSE */);
@@ -1940,13 +1703,10 @@ async function aaarrrgghh() {
 
   // ***************************************************************************************************
 
-
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-944.5, -341.58, 6.3);
 
-
   $.flag_cam_downstairs = 1;
-
 
   while (!(Char.IsDead($.bank_cop_8))) {
     await asyncWait(0);
@@ -1959,7 +1719,6 @@ async function aaarrrgghh() {
     await hostage_checker();  // SCM GOSUB hostage_checker
   }
 
-
   while (!($.player1.locateOnFoot3D(-944.5, -341.58, 6.3, 1.0, 1.0, 1.5, true /* TRUE */))) {
     await asyncWait(0);
     await cam_death_check();  // SCM GOSUB cam_death_check
@@ -1971,23 +1730,18 @@ async function aaarrrgghh() {
     await hostage_checker();  // SCM GOSUB hostage_checker
   }
 
-
   $.mission_blip.remove();
 
   // ************************** CAM INSPECTS VAULT ********************************
-
 
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
   Hud.SwitchWidescreen(true /* ON */);
 
-
   $.scplayer.turnToFaceCoord(-944.5, -344.12, 8.0);
-
 
   Camera.SetFixedPosition(-940.2, -343.6, 8.6, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-944.5, -343.8, 7.45, 2 /* JUMP_CUT */);
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.leaveGroup();
@@ -1995,8 +1749,6 @@ async function aaarrrgghh() {
   }
   return await labia();
 }
-
-
 
 async function labia() {
   if (!(Char.IsDead($.cam))) {
@@ -2025,17 +1777,11 @@ async function labia() {
     return FAIL("mission_failed");
   }
 
-
-
-
-
   if (!(Char.IsDead($.cam))) {
     $.cam.setHeading(90.0);
     $.cam.setCrouch(true /* TRUE */, 300000);
     $.scplayer.turnToFaceChar($.cam);
   }
-
-
 
   $.audio_slot = 1;
   Audio.LoadMissionAudio($.audio_slot, "BK4_12a" as any);
@@ -2043,30 +1789,25 @@ async function labia() {
   Text.PrintNow("BK4_12A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_12b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_12B", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BK4_12c" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_12C", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   if (!(Char.IsDead($.cam))) {
     $.cam.setCrouch(false /* FALSE */, 0);
   }
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_13" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_13", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   Text.ClearPrints();
-
 
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
@@ -2077,7 +1818,6 @@ async function labia() {
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-964.0, -335.0, 14.6);
-
 
   while (!($.player1.locateOnFoot3D(-939.84, -351.73, 6.23, 1.5, 1.5, 1.5, false /* FALSE */))) {
     await asyncWait(0);
@@ -2091,11 +1831,9 @@ async function labia() {
 
   // ********************************* PLAYER GOING UP IN LIFT TO FIND BANK MANAGER **********************
 
-
   await going_up();  // SCM GOSUB going_up
   await wait_state_loop();  // SCM GOSUB wait_state_loop
   // ******************************************************************************************************
-
 
   while (!($.player1.locateOnFoot3D(-964.0, -337.0, 14.6, 3.0, 3.0, 3.0, false /* FALSE */))) {
     await asyncWait(0);
@@ -2123,12 +1861,10 @@ async function labia() {
       $.flag_dialogue = 1;
     }
 
-
   }
   $.flag_dialogue = 0;
 
   // ********************** PLAYER GETS MANAGER ********************************
-
 
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
@@ -2139,13 +1875,11 @@ async function labia() {
     Camera.PointAtChar($.bank_manager, 15 /* FIXED */, 1 /* INTERPOLATION */);
   }
 
-
   $.audio_slot = 1;
   Audio.LoadMissionAudio($.audio_slot, "BNK4_16" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_16", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setCrouch(false /* FALSE */, 0);
@@ -2154,37 +1888,31 @@ async function labia() {
     $.bank_manager.setWaitState(17, 300000);
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_17" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_17", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   Text.ClearPrints();
 
-
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setWaitState(0, 0);
     $.bank_manager.followPlayer($.player1);
   }
-
 
   $.scplayer.setObjNoObj();
   $.scplayer.stopLooking();
   $.scplayer.setIdle();
   $.scplayer.clearWaitState();
 
-
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
   Hud.SwitchWidescreen(false /* OFF */);
   Camera.Restore();
 
-
   // ************* PLAYER MUST TAKE MANAGER TO VAULT ****************************
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-944.36, -342.0, 6.3);
-
 
   while (!($.player1.locateOnFoot3D(-938.56, -351.5, 16.8, 1.5, 1.5, 1.5, true /* TRUE */))) {
     await asyncWait(0);
@@ -2210,10 +1938,8 @@ async function labia() {
 
   // ************************************** PLAYER GOING DOWN IN LIFT WITH MANAGER ***********************************
 
-
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-
 
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.leaveGroup();
@@ -2221,8 +1947,6 @@ async function labia() {
   }
   return await ooooogggg();
 }
-
-
 
 async function ooooogggg() {
   if (!(Char.IsDead($.bank_manager))) {
@@ -2252,15 +1976,12 @@ async function ooooogggg() {
     return FAIL("mission_failed");
   }
 
-
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setStayInSamePlace(true /* TRUE */);
     $.bank_manager.setObjNoObj();
   }
 
-
   await going_down_pt1();  // SCM GOSUB going_down_pt1
-
 
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setCoordinates(-939.1, -351.12, 6.23);
@@ -2268,17 +1989,13 @@ async function ooooogggg() {
     $.bank_manager.followPlayer($.player1);
   }
 
-
   await going_down_pt2();  // SCM GOSUB going_down_pt2
-
 
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setStayInSamePlace(false /* FALSE */);
   }
 
-
   // ***************************************************************************************************
-
 
   while (!($.player1.locateOnFoot3D(-944.5, -341.58, 6.3, 1.0, 1.0, 1.5, true /* TRUE */))) {
     await asyncWait(0);
@@ -2291,12 +2008,9 @@ async function ooooogggg() {
     await hostage_checker();  // SCM GOSUB hostage_checker
   }
 
-
   // ************** MANAGER, CAM AND PLAYER AT VAULT *************************************************
 
-
   $.mission_blip.remove();
-
 
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
@@ -2304,16 +2018,13 @@ async function ooooogggg() {
 
   //TURN_CHAR_TO_FACE_COORD scplayer -944.5 -344.12	8.0
 
-
   Camera.SetFixedPosition(-940.2, -343.6, 8.6, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-944.5, -343.8, 7.45, 2 /* JUMP_CUT */);
-
 
   if (!(Char.IsDead($.cam)) && !(Char.IsDead($.bank_manager))) {
     $.cam.turnToFaceChar($.bank_manager);
     $.cam.lookAtCharAlways($.bank_manager);
   }
-
 
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.leaveGroup();
@@ -2322,9 +2033,6 @@ async function ooooogggg() {
   }
   return await aaaagggg();
 }
-
-
-
 
 async function aaaagggg() {
   if (!(Char.IsDead($.bank_manager))) {
@@ -2353,8 +2061,6 @@ async function aaaagggg() {
     return FAIL("mission_failed");
   }
 
-
-
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setStayInSamePlace(true /* TRUE */);
     $.bank_manager.setHeading(90.0);
@@ -2366,14 +2072,11 @@ async function aaaagggg() {
 
   }
 
-
-
   $.audio_slot = 1;
   Audio.LoadMissionAudio($.audio_slot, "BK4_19a" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_19A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BK4_19b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
@@ -2381,7 +2084,6 @@ async function aaaagggg() {
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
   //DELETE_CHAR bank_manager
-
 
   if (!(Char.IsDead($.cam)) && !(Char.IsDead($.scplayer)) && !(Char.IsDead($.bank_manager))) {
     $.cam.turnToFaceChar($.scplayer);
@@ -2404,12 +2106,10 @@ $.world_z = _res80.z;
 
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_20a" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_20A", 10000, 1); // Hell, I can bypass the time lock,
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if (!(Char.IsDead($.cam)) && !(Char.IsDead($.bank_manager))) {
     $.cam.stopLooking();
@@ -2418,12 +2118,10 @@ $.world_z = _res80.z;
     $.cam.lookAtCharAlways($.bank_manager);
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_20b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_20B", 10000, 1); // Then we just need your key code and we're good!
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if (!(Char.IsDead($.cam)) && !(Char.IsDead($.scplayer))) {
     $.cam.stopLooking();
@@ -2431,7 +2129,6 @@ $.world_z = _res80.z;
     //CHAR_LOOK_AT_CHAR_ALWAYS cam scplayer
     $.cam.setWaitState(0, 0); // NONE
   }
-
 
   if (!(Char.IsDead($.scplayer))) {
     const _res81 = $.scplayer.getCoordinates();
@@ -2444,11 +2141,8 @@ $.world_z = _res81.z;
     $.bank_manager.setCoordinates(-942.37, -345.2, 6.23);
   }
 
-
   Camera.PointAtPoint($.world_x, $.world_y, $.world_z, 1 /* INTERPOLATION */);
   //SET_CHAR_WAIT_STATE bank_manager 19 300000 // CHAT
-
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_21" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
@@ -2468,7 +2162,6 @@ $.world_z = _res81.z;
   POINT_CAMERA_AT_POINT world_x world_y world_z INTERPOLATION
   //SET_CHAR_WAIT_STATE bank_manager 19 300000 // CHAT
 
-
   LOAD_MISSION_AUDIO audio_slot BK4_23b
   GOSUB audio_bank_loading
   PRINT_NOW ( BK4_23a ) 10000 1//rhubarb rhubarb
@@ -2481,24 +2174,20 @@ $.world_z = _res81.z;
   POINT_CAMERA_AT_POINT world_x world_y world_z INTERPOLATION
   */
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_24a" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_24A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   Text.ClearPrints();
 
-
   $.scplayer.setObjNoObj();
   $.scplayer.stopLooking();
   $.scplayer.setIdle();
   $.scplayer.clearWaitState();
 
-
   if (!(Char.IsDead($.bank_manager))) {
     $.bank_manager.setCoordinates(-943.0, -343.6, 6.23);
   }
-
 
   Camera.RestoreJumpcut();
   //SET_NEAR_CLIP 0.1
@@ -2507,12 +2196,10 @@ $.world_z = _res81.z;
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
   Hud.SwitchWidescreen(false /* OFF */);
 
-
   $.mission_blip.remove();
   //IF NOT IS_CHAR_DEAD phil
   //	ADD_BLIP_FOR_CHAR phil mission_blip
   //ENDIF
-
 
   while (!($.player1.locateOnFoot3D(-939.84, -351.73, 6.23, 1.5, 1.5, 1.5, false /* FALSE */))) {
     await asyncWait(0);
@@ -2527,13 +2214,10 @@ $.world_z = _res81.z;
 
   // ********************************* PLAYER GOING UP IN LIFT TO CHECK ON PHIL **********************
 
-
   await going_up();  // SCM GOSUB going_up
-
 
   await wait_state_loop();  // SCM GOSUB wait_state_loop
   // ******************************************************************************************************
-
 
   while (!($.player1.locateOnFoot3D(-922.3, -348.3, 17.8, 3.0, 3.0, 3.0, false /* FALSE */))) {
     await asyncWait(0);
@@ -2551,9 +2235,7 @@ $.world_z = _res81.z;
 
   // *********************** ALARM GOES OFF, PHIL SHOOTS GUARD **********************************************
 
-
   $.player1.alterWantedLevelNoDrop(3);
-
 
   $.bank_alarm = Sound.AddContinuous(-916.0, -340.0, 15.0, 0 /* SOUND_BANK_ALARM_LOOP */);
   Audio.LoadMissionAudio($.audio_slot, "BK4_24b" as any);
@@ -2562,18 +2244,15 @@ $.world_z = _res81.z;
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   Text.ClearPrints();
 
-
   $.target_ped = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -920.6, -340.0, 13.4);
   $.target_ped.setHealth(50);
   $.target_ped.setHeading(270.0);
   $.target_ped.setObjRunToCoord(-902.0, -340.0);
 
-
   if (!(Char.IsDead($.phil))) {
     $.phil.setObjKillCharOnFoot($.target_ped);
     $.phil.setAccuracy(80);
   }
-
 
   while (!(Char.IsDead($.target_ped))) {
     await asyncWait(0);
@@ -2588,22 +2267,18 @@ $.world_z = _res81.z;
     await hostage_checker();  // SCM GOSUB hostage_checker
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_25" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_25", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_27" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_27", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-907.8, -345.87, 12.4);
-
 
   while (!($.player1.locateOnFoot3D(-907.8, -345.87, 12.4, 1.5, 1.5, 1.5, true /* TRUE */))) {
     await asyncWait(0);
@@ -2631,12 +2306,9 @@ $.world_z = _res81.z;
 
   // ****************************** PLAYER IN POSITION ******************************************************
 
-
   if (!(Char.IsDead($.phil))) {
     $.phil.leaveGroup();
   }
-
-
 
   $.mission_blip.remove();
   /*
@@ -2648,40 +2320,31 @@ $.world_z = _res81.z;
   $.target_ped = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, -897.0, -341.1, 12.4);
   $.target_ped.setStayInSamePlace(true /* TRUE */);
 
-
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.setObjAimGunAtChar($.target_ped);
   }
-
-
 
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
   Hud.SwitchWidescreen(true /* ON */);
 
-
-
   Camera.SetFixedPosition(-914.5, -347.25, 15.0, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-902.2, -341.9, 12.69, 2 /* JUMP_CUT */);
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_28" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_28", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   if (!(Char.IsDead($.phil))) {
     Camera.SetFixedPosition(-915.8, -335.0, 13.8, 0.0, 0.0, 0.0);
     Camera.PointAtChar($.phil, 15 /* FIXED */, 2 /* JUMP_CUT */);
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_29" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_29", 10000, 1); //surrounded, ha hah ah .
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_30" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
@@ -2691,7 +2354,6 @@ $.world_z = _res81.z;
   }
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   if (!(Char.IsDead($.cam))) {
     $.cam.setCoordinates(-920.0, -347.0, 16.8);
     $.cam.setHeading(290.0);
@@ -2700,68 +2362,56 @@ $.world_z = _res81.z;
     $.flag_cam_downstairs = 0;
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_31b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_31A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Camera.SetFixedPosition(-905.76, -345.84, 14.0, 0.0, 0.0, 0.0);
   Camera.PointAtChar($.scplayer, 15 /* FIXED */, 2 /* JUMP_CUT */);
-
 
   Audio.LoadMissionAudio($.audio_slot, "BK4_34a" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_34A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Camera.SetFixedPosition(-914.5, -347.25, 15.0, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-902.2, -341.9, 12.69, 2 /* JUMP_CUT */);
-
 
   Audio.LoadMissionAudio($.audio_slot, "BK4_34b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_34B", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   if (!(Char.IsDead($.phil))) {
     Camera.SetFixedPosition(-915.8, -335.0, 13.8, 0.0, 0.0, 0.0);
     Camera.PointAtChar($.phil, 15 /* FIXED */, 2 /* JUMP_CUT */);
   }
-
 
   Audio.LoadMissionAudio($.audio_slot, "BK4_35a" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_35A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Audio.LoadMissionAudio($.audio_slot, "BK4_35b" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BK4_35B", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.setObjNoObj();
     Camera.SetBehindPlayer();
   }
 
-
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
   Hud.SwitchWidescreen(false /* OFF */);
   Camera.RestoreJumpcut();
 
-
   if (!(Char.IsDead($.phil))) {
     $.phil.setObjNoObj();
     $.phil.setThreatSearch(64 /* THREAT_COP */);
   }
-
 
   $.target_ped.delete();
   $.bank_manager.delete();
@@ -2769,7 +2419,6 @@ $.world_z = _res81.z;
 
   $.flag_phil_warp = 0;
   //REMOVE_SOUND bank_alarm
-
 
   if (!(Char.IsDead($.phil))) {
     $.phil.setObjNoObj();
@@ -2779,15 +2428,12 @@ $.world_z = _res81.z;
     $.phil.setHeedThreats(true /* TRUE */);
   }
 
-
   Streaming.RequestModel(swat);
   Streaming.RequestModel(gasgrenade);
-
 
   while (!(Streaming.HasModelLoaded(swat)) || !(Streaming.HasModelLoaded(gasgrenade))) {
     await asyncWait(0);
   }
-
 
   $.flag_waitstate_1 = 0;
   $.flag_waitstate_2 = 0;
@@ -2801,7 +2447,6 @@ $.world_z = _res81.z;
   await wait_state_loop();  // SCM GOSUB wait_state_loop
   //GOSUB flee_bank
 
-
   /*
   -899.214 -333.656 21.233  grill_1
   -899.214 -348.466 21.233  grill_2
@@ -2814,26 +2459,20 @@ $.world_z = _res81.z;
   $.grill_1.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_1 0.0 0.0 -0.1
 
-
   $.grill_2.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_2 0.0 0.0 -0.1
-
 
   $.grill_3.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_3 0.0 0.0 -0.1
 
-
   $.grill_4.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_4 0.0 0.0 -0.1
-
 
   $.grill_5.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_5 0.0 0.0 -0.1
 
-
   $.grill_6.setDynamic(true /* TRUE */);
   //ADD_TO_OBJECT_VELOCITY grill_6 0.0 0.0 -0.1
-
 
   $.grill_1.setCollision(true /* TRUE */);
   $.grill_2.setCollision(true /* TRUE */);
@@ -2842,21 +2481,16 @@ $.world_z = _res81.z;
   $.grill_5.setCollision(true /* TRUE */);
   $.grill_6.setCollision(true /* TRUE */);
 
-
   $.audio_slot = 2;
   Audio.LoadMissionAudio($.audio_slot, "bloroof" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   $.audio_slot = 1;
 
-
-
   Path.RemoveRoute(1);
   Path.RemoveRoute(2);
 
-
   TIMERA = 0;
-
 
   while ($.player1.isPlaying()) {
     //AND flag_cam_at_target < 2
@@ -2918,7 +2552,6 @@ $.world_z = _res81.z;
         }
       }
     }
-
 
     if ($.flag_grill_collision < 2) {
       const _res82 = $.grill_3.getCoordinates();
@@ -3100,12 +2733,9 @@ $.player_z = _res84.z;
   return await outside_the_bank();
 }
 
-
-
 // *********************************** MAKE BREAK FOR THE DOOR !!! *******************************************
 // 88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
 // ***********************************************************************************************************
-
 
 async function outside_the_bank() {
 
@@ -3117,34 +2747,27 @@ async function outside_the_bank() {
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
   Hud.SwitchWidescreen(true /* ON */);
 
-
   await exit_bank();  // SCM GOSUB exit_bank
 
   // ******************************************************* OUTSIDE *******************************************
   // 88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
   // ***********************************************************************************************************
 
-
   Path.SwitchPedRoadsOff(-956.0, -355.0, 5.0, -898.0, -328.0, 25.0); //bank interior
   Path.SwitchPedRoadsOff(-877.0, -368.0, 5.0, -832.0, -317.0, 25.0); //side walks outside bank
 
-
   $.mission_blip.remove();
   //REMOVE_SPHERE mission_blob
-
-
 
   World.ClearArea(-863.0, -340.9, 12.19, 30.0, true /* TRUE */);
   await delete_routine();  // SCM GOSUB delete_routine
   Camera.SetFixedPosition(-889.57, -341.42, 15.0, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-894.3, -346.0, 13.4, 2 /* JUMP_CUT */);
 
-
   $.scplayer.setCoordinates(-892.1, -349.47, 12.0);
   $.scplayer.setHeading(12.0);
   $.scplayer.setCrouch(true /* TRUE */, 999999);
   $.flag_player_in_bank = 0;
-
 
   if (!(Char.IsDead($.phil))) {
     $.phil.setObjNoObj();
@@ -3163,17 +2786,14 @@ async function outside_the_bank() {
     $.flag_cam_dead = 1;
   }
 
-
   Streaming.RequestModel(ENFORCER);
   while (!(Streaming.HasModelLoaded(ENFORCER))) {
     await asyncWait(0);
   }
 
-
   if (!(Char.IsDead($.phil))) {
     Camera.PointAtChar($.phil, 15 /* FIXED */, 2 /* JUMP_CUT */);
   }
-
 
   $.bank_cop_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -875.9, -334.0, 10.3);
   $.bank_cop_1.clearThreatSearch();
@@ -3185,8 +2805,6 @@ async function outside_the_bank() {
   //SET_CHAR_THREAT_SEARCH bank_cop_1 THREAT_PLAYER1
   //SET_CHAR_HEED_THREATS bank_cop_1 TRUE
 
-
-
   $.bank_cop_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -876.39, -347.45, 10.3);
   $.bank_cop_2.clearThreatSearch();
   $.bank_cop_2.setHeading(130.0);
@@ -3197,7 +2815,6 @@ async function outside_the_bank() {
   //SET_CHAR_THREAT_SEARCH bank_cop_2 THREAT_PLAYER1
   //SET_CHAR_HEED_THREATS bank_cop_2 TRUE
 
-
   $.bank_cop_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -864.6, -341.0, 9.9);
   $.bank_cop_3.clearThreatSearch();
   $.bank_cop_3.setHeading(95.0);
@@ -3206,7 +2823,6 @@ async function outside_the_bank() {
   $.bank_cop_3.setStayInSamePlace(true /* TRUE */);
   //SET_CHAR_THREAT_SEARCH bank_cop_3 THREAT_PLAYER1
   //SET_CHAR_HEED_THREATS bank_cop_3 TRUE
-
 
   $.bank_cop_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -868.4, -339.98, 9.9);
   $.bank_cop_4.clearThreatSearch();
@@ -3217,7 +2833,6 @@ async function outside_the_bank() {
   $.bank_cop_4.setStayInSamePlace(true /* TRUE */);
   //SET_CHAR_THREAT_SEARCH bank_cop_4 THREAT_PLAYER1
   //SET_CHAR_HEED_THREATS bank_cop_4 TRUE
-
 
   $.bank_cop_5 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -856.3, -294.7, 10.1);
   $.bank_cop_5.clearThreatSearch();
@@ -3230,7 +2845,6 @@ async function outside_the_bank() {
   $.bank_cop_5.setThreatSearch(1 /* THREAT_PLAYER1 */);
   $.bank_cop_5.setHeedThreats(true /* TRUE */);
 
-
   $.bank_cop_6 = Char.Create(4 /* PEDTYPE_CIVMALE */, swat, -852.1, -304.3, 10.1);
   $.bank_cop_6.clearThreatSearch();
   $.bank_cop_6.setHeading(140.0);
@@ -3242,32 +2856,26 @@ async function outside_the_bank() {
   $.bank_cop_6.setThreatSearch(1 /* THREAT_PLAYER1 */);
   $.bank_cop_6.setHeedThreats(true /* TRUE */);
 
-
   $.cop_car1 = Car.Create(ENFORCER, -870.0, -344.5, 10.2);
   $.cop_car1.setHeading(124.0);
   $.cop_car1.lockDoors(1 /* CARLOCK_UNLOCKED */);
-
 
   $.cop_car2 = Car.Create(ENFORCER, -869.43, -336.3, 10.2);
   $.cop_car2.setHeading(43.0);
   $.cop_car2.lockDoors(1 /* CARLOCK_UNLOCKED */);
 
-
   $.cop_car3 = Car.Create(ENFORCER, -852.73, -298.3, 10.2);
   $.cop_car3.setHeading(30.0);
   $.cop_car3.lockDoors(1 /* CARLOCK_UNLOCKED */);
 
-
   Camera.SetFadingColor(0, 0, 1);
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
   //flag_bank_job = 0
-
 
   if ($.flag_cam_dead == 1) {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_36" as any);
@@ -3281,13 +2889,10 @@ async function outside_the_bank() {
     await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   }
 
-
-
   Audio.LoadMissionAudio($.audio_slot, "BNK_39" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK_39", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Camera.SetFixedPosition(-888.25, -341.4, 13.9, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-863.0, -340.9, 12.19, 2 /* JUMP_CUT */);
@@ -3307,7 +2912,6 @@ async function outside_the_bank() {
   ENDIF
   */
 
-
   if (!(Car.IsDead($.getaway_car))) {
     $.getaway_car.setCoordinates(-884.1, -311.3, 10.8);
     $.getaway_car.setHeading(180.0);
@@ -3315,22 +2919,16 @@ async function outside_the_bank() {
     $.getaway_car.lockDoors(1 /* CARLOCK_UNLOCKED */);
   }
 
-
   $.hilary.delete();
 
-
-
   Streaming.UnloadSpecialCharacter(2);
-
 
   Streaming.LoadSpecialCharacter(2, "ighlry2");
   Streaming.LoadAllModelsNow();
 
-
   while (!(Streaming.HasSpecialCharacterLoaded(2))) {
     await asyncWait(0);
   }
-
 
   if (!(Car.IsDead($.getaway_car))) {
     $.hilary = Char.CreateInsideCar($.getaway_car, 4 /* PEDTYPE_CIVMALE */, SPECIAL02);
@@ -3344,10 +2942,8 @@ async function outside_the_bank() {
     $.getaway_car.setForwardSpeed(30.0);
   }
 
-
   Camera.SetFixedPosition(-873.12, -348.1, 13.96, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-879.4, -341.7, 10.75, 2 /* JUMP_CUT */);
-
 
   while (!(Car.IsDead($.getaway_car))) {
     if ($.getaway_car.locate3D(-884.8, -334.2, 10.0, 3.0, 3.0, 3.0, false /* FALSE */)) {
@@ -3359,23 +2955,18 @@ async function outside_the_bank() {
   return await skid_stop();
 }
 
-
-
 async function skid_stop() {
   $.getaway_car.setTempAction(0 /* TEMPACT_NONE */, 0);
   $.getaway_car.setTempAction(3 /* TEMPACT_HANDBRAKETURNLEFT */, 3000);
-
 
   TIMERA = 0;
   while (TIMERA < 1000) {
     await asyncWait(0);
   }
 
-
   if (!(Char.IsDead($.hilary)) && !(Car.IsDead($.getaway_car))) {
     $.hilary.setObjLeaveCar($.getaway_car);
   }
-
 
   while (!(Char.IsDead($.hilary))) {
     if ($.hilary.isOnFoot()) {
@@ -3393,10 +2984,7 @@ async function skid_stop() {
   return await covering_fire();
 }
 
-
-
 async function covering_fire() {
-
 
   if (!(Car.IsDead($.getaway_car))) {
     const _res85 = $.getaway_car.getOffsetInWorldCoords(-2.0, 3.5, -0.2);
@@ -3405,20 +2993,16 @@ $.warp_y = _res85.y;
 $.warp_z = _res85.z;
   }
 
-
   Camera.SetFixedPosition($.warp_x, $.warp_y, $.warp_z, 0.0, 0.0, 0.0);
-
 
   if (!(Char.IsDead($.hilary))) {
     Camera.PointAtChar($.hilary, 15 /* FIXED */, 2 /* JUMP_CUT */);
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_42" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_42", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if (!(Char.IsDead($.bank_cop_1)) && !(Char.IsDead($.hilary))) {
     $.hilary.setHealth(100);
@@ -3426,24 +3010,19 @@ $.warp_z = _res85.z;
     $.hilary.setObjKillCharAnyMeans($.bank_cop_1);
   }
 
-
   TIMERA = 0;
   while (TIMERA < 2000) {
     await asyncWait(0);
   }
 
-
   if (!(Char.IsDead($.hilary))) {
     $.hilary.explodeHead();
   }
-
 
   TIMERA = 0;
   while (TIMERA < 1000) {
     await asyncWait(0);
   }
-
-
 
   $.scplayer.setCrouch(false /* FALSE */, 0);
   $.player1.setControl(true /* ON */);
@@ -3456,9 +3035,7 @@ $.warp_z = _res85.z;
   // ***************************************************************************************************
   // ***************************************************************************************************
 
-
   Audio.SetRadioChannel(6, -1);
-
 
   if (!(Char.IsDead($.phil))) {
     $.phil.setCrouch(false /* FALSE */, 0);
@@ -3468,14 +3045,12 @@ $.warp_z = _res85.z;
     $.phil.setRunning(true /* TRUE */);
   }
 
-
   if (!(Char.IsDead($.hilary))) {
     $.hilary.setObjNoObj();
     $.hilary.setThreatSearch(64 /* THREAT_COP */);
     $.hilary.setHeedThreats(true /* TRUE */);
     $.hilary.followPlayer($.player1);
   }
-
 
   if (!(Char.IsDead($.cam))) {
     $.cam.setObjNoObj();
@@ -3485,9 +3060,7 @@ $.warp_z = _res85.z;
     $.cam.setRunning(true /* TRUE */);
   }
 
-
   $.flag_blip_on_phil = 0;
-
 
   if (!(Char.IsDead($.bank_cop_1))) {
     $.bank_cop_1.setStayInSamePlace(false /* FALSE */);
@@ -3503,20 +3076,16 @@ $.warp_z = _res85.z;
     $.bank_cop_4.setStayInSamePlace(false /* FALSE */);
   }
 
-
   $.getaway_car.markAsNoLongerNeeded();
   return await get_a_car_you_prat();
 }
-
 
 //DELETE_OBJECT cams_door
 //CREATE_OBJECT_NO_OFFSET dk_camjonesdoor -837.134 -901.672 12.03 cams_door
 //CREATE_OBJECT_NO_OFFSET dk_camjonesdoor -837.134 -901.672 15.03 cams_door
 //DONT_REMOVE_OBJECT cams_door
 
-
 async function get_a_car_you_prat() {
-
 
   while ($.flag_blip_on_phil == 1) {
     await asyncWait(0);
@@ -3532,14 +3101,10 @@ async function get_a_car_you_prat() {
   return await lose_wanted_level();
 }
 
-
-
 async function lose_wanted_level() {
-
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-871.57, -118.5, 10.0);
-
 
   while ($.player1.isWantedLevelGreater(0)) {
     await asyncWait(0);
@@ -3563,16 +3128,12 @@ async function lose_wanted_level() {
   return await get_to_cams();
 }
 
-
-
 async function get_to_cams() {
-
 
   $.mission_blip.remove();
   $.mission_blip = Blip.AddForCoord(-832.2, -901.0, 10.0);
 
   //SET_OBJECT_COORDINATES cams_door -837.134 -901.672 15.03
-
 
   while (!($.player1.isWantedLevelGreater(0))) {
     await asyncWait(0);
@@ -3596,15 +3157,11 @@ async function get_to_cams() {
     }
   }
 
-
   // SCM GOTO → lose_wanted_level (not lowered; manual jump required)
   return await lose_wanted_level();
 }
 
-
-
 async function home_and_dry() {
-
 
   while ($.player1.isPlaying()) {
     await asyncWait(0);
@@ -3633,27 +3190,13 @@ async function home_and_dry() {
   return await home_free();
 }
 
-
-
 async function home_free() {
 
-
   $.mission_blip.remove();
-
-
 
   return await mission_bankjob4_passed();
 }
 
-
-
-
-
-
-
-
-
-
 // +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
 //      +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
 // +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
@@ -3668,23 +3211,16 @@ async function home_free() {
 //      +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
 // +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
 //      +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++    +++++++
-
-
-
-
 
 async function mission_bankjob4_failed() {
   Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
 
-
   Camera.SetFadingColor(0, 0, 1);
   Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
-
 
   while ($.player1.isInArea3D(-852.8, -915.0, 10.0, -837.5, -897.2, 13.0, false /* FALSE */)) {
     await asyncWait(0);
   }
-
 
   if ($.player1.isPlaying() && $.flag_player_in_bank == 1) {
     //flag_bank_job = 1
@@ -3697,66 +3233,50 @@ async function mission_bankjob4_failed() {
   }
 }
 
-
-
 // mission bankjob4 passed
 
-
 async function mission_bankjob4_passed() {
-
 
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
   Hud.SwitchWidescreen(true /* ON */);
 
-
   if ($.player1.isInAnyCar() && !(Car.IsDead($.getaway_car))) {
     $.scplayer.setObjLeaveCar($.getaway_car);
   }
 
-
   Audio.SetRadioChannel(3, -1);
   Audio.SetMusicDoesFade(false /* FALSE */);
 
-
   Camera.SetFadingColor(0, 0, 1);
 
-
   Camera.DoFade(1500, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
     $.cams_door.slide(-837.134, -901.672, 12.03, 0.0, 0.0, 0.025, false /* FALSE */);
   }
 
-
   Camera.SetFixedPosition(-827.5, -894.2, 22.5, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-833.15, -899.4, 17.6, 2 /* JUMP_CUT */);
 
-
   Camera.DoFade(500, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
   $.phil.delete();
   $.cam.delete();
-
 
   Text.PrintWithNumberBig("M_PASS", 50000, 5000, 1); //"Mission Passed"
   $.player1.addScore(50000);
   Audio.PlayMissionPassedTune(1);
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_44" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_44", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   if ($.flag_cam_dead == 1) {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_45" as any);
@@ -3773,36 +3293,29 @@ async function mission_bankjob4_passed() {
     await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
   }
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK4_48" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_48", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK4_49" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK4_49", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Audio.LoadMissionAudio($.audio_slot, "BNK450A" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK450A", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
-
 
   Audio.LoadMissionAudio($.audio_slot, "BNK450B" as any);
   await audio_bank_loading();  // SCM GOSUB audio_bank_loading
   Text.PrintNow("BNK450B", 10000, 1); //rhubarb rhubarb
   await has_audio_finished_bank();  // SCM GOSUB has_audio_finished_bank
 
-
   Camera.SetFadingColor(0, 0, 1);
 
-
   Camera.DoFade(500, 0 /* FADE_OUT */);
-
 
   Streaming.RequestModel(od_clubout_dy);
   Streaming.RequestModel(od_clubout_nt);
@@ -3819,77 +3332,61 @@ async function mission_bankjob4_passed() {
   Streaming.RequestModel(spad_buildnew);
   Streaming.RequestModel(veg_palmbig14);
 
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
-
 
   while (!(Streaming.HasModelLoaded(od_clubout_dy))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(od_clubout_nt))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(od_clubneon))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(od_clubdoors))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(od_clbdr_close))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(od_clbdr_open))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(veg_palmkbb11))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(odnroad01_nt))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(odnroad01_dy))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(od_clubback))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(miamiodnroadxa))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(lodd_build2))) {
     await asyncWait(0);
   }
 
-
   while (!(Streaming.HasModelLoaded(spad_buildnew))) {
     await asyncWait(0);
   }
-
 
   while (!(Streaming.HasModelLoaded(veg_palmbig14))) {
     await asyncWait(0);
@@ -3901,22 +3398,17 @@ async function mission_bankjob4_passed() {
   Camera.SetFixedPosition(513.5, -44.5, 22.0, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(502.0, -60.5, 14.0, 2 /* JUMP_CUT */);
 
-
   $.bankjob_contact_blip.remove();
   $.bankjob_contact_blip = Blip.AddShortRangeSpriteForCoord($.bankbuyx, $.bankbuyy, $.bankbuyz, $.the_bankjob_blip);
   $.malibu_cash_pickup = Pickup.CreateProtection($.bankbuyx, $.bankbuyy, $.bankbuyz, $.malibu_revenue, $.malibu_revenue);
 
-
   Clock.SetTimeOfDay(21, 30);
 
-
   Camera.DoFade(1000, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
 
   TIMERA = 0;
   while (TIMERA < 2000) {
@@ -3925,19 +3417,15 @@ async function mission_bankjob4_passed() {
   Text.PrintBig("ASSET_A", 10000, 6); //BANK HEIST ASSET COMPLETED!
   Text.PrintWithNumberNow("ASSET_B", $.malibu_revenue, 10000, 1);
 
-
   Camera.SetFixedPosition(493.6, -87.0, 10.8, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(492.6, -77.4, 13.2, 2 /* JUMP_CUT */);
-
 
   TIMERA = 0;
   while (TIMERA < 1500) {
     await asyncWait(0);
   }
 
-
   Camera.PointAtPoint($.bankbuyx, $.bankbuyy, $.bankbuyz, 1 /* INTERPOLATION */);
-
 
   TIMERA = 0;
   while (TIMERA < 1000) {
@@ -3946,26 +3434,20 @@ async function mission_bankjob4_passed() {
 
   //PLAY_MISSION_PASSED_TUNE 1
 
-
   TIMERA = 0;
   while (TIMERA < 5000) {
     await asyncWait(0);
   }
 
-
   Camera.DoFade(500, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
   Streaming.LoadScene(-833.6, -908.5, 11.11);
 
-
   World.ClearArea(-833.6, -908.5, 11.11, 2.0, true /* TRUE */);
-
 
   if ($.player1.isInAnyCar()) {
     $.player1.warpFromCarToCoord(-833.6, -908.5, 11.11);
@@ -3973,7 +3455,6 @@ async function mission_bankjob4_passed() {
   else {
     $.player1.setCoordinates(-833.6, -908.5, 11.11);
   }
-
 
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.undress("player2");
@@ -3983,33 +3464,25 @@ async function mission_bankjob4_passed() {
     }
   }
 
-
   $.player1.setHeading(345.0);
-
 
   $.cams_door.setCoordinates(-837.134, -901.672, 12.03);
 
-
   Camera.RestoreJumpcut();
-
 
   Text.ClearPrints();
 
-
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
 
   Audio.SetMusicDoesFade(true /* TRUE */);
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
   $.player1.setMood(3 /* PLAYER_MOOD_WISECRACKING */, 60000);
   Hud.SwitchWidescreen(false /* OFF */);
-
 
   Stat.RegisterMissionPassed("BANK_4");
   $.malibu_asset_acquired = 1;
@@ -4018,15 +3491,12 @@ async function mission_bankjob4_passed() {
   $.player1.clearWantedLevel();
   Stat.PlayerMadeProgress(1);
 
-
   $.clothes_pickup13 = Pickup.CreateClothes(465.3, -57.4, 15.7, 7);
   $.jason_knife = Pickup.Create(knifecur, 2 /* PICKUP_ON_STREET */, 468.5, -54.2, 15.7);
   $.clothes13_created = 1;
-  void cloth9(); 
-  // START_NEW_SCRIPT ambient_bank_loop 
+  void cloth9();
+  // START_NEW_SCRIPT ambient_bank_loop
 }
-
-
 
 // ***********************************************************************************************************************************
 // ***********************************************************************************************************************************
@@ -4041,8 +3511,6 @@ async function mission_bankjob4_passed() {
 // ***********************************************************************************************************************************
 // ***********************************************************************************************************************************
 // ***********************************************************************************************************************************
-
-
 
 async function exit_bank() {
   Camera.DoFade(1500, 0 /* FADE_OUT */);
@@ -4062,9 +3530,6 @@ async function exit_bank() {
   Camera.SetInFrontOfPlayer();
 }
 
-
-
-
 async function hilary_car_check() {
   if (Char.IsDead($.hilary)) {
     Text.PrintNow("H_DEAD", 5000, 1); //Hilary's dead!
@@ -4076,9 +3541,6 @@ async function hilary_car_check() {
     $.flag_bank_mission_failed = 1;
   }
 }
-
-
-
 
 async function car_check() {
   if ($.flag_hilary_gone == 0) {
@@ -4115,10 +3577,6 @@ $.player_z = _res86.z;
     }
   }
 }
-
-
-
-
 
 async function phil_check() {
   if (!(Car.IsDead($.getaway_car))) {
@@ -4171,10 +3629,6 @@ async function phil_check() {
   }
 }
 
-
-
-
-
 async function cam_check() {
   if (!(Car.IsDead($.getaway_car))) {
     if (Char.IsDead($.cam)) {
@@ -4226,12 +3680,7 @@ async function cam_check() {
   }
 }
 
-
-
-
-
 async function hilary_check() {
-
 
   if ($.flag_hilary_gone == 0 && !(Car.IsDead($.getaway_car))) {
     if (Char.IsDead($.hilary)) {
@@ -4283,25 +3732,6 @@ async function hilary_check() {
   }
 }
 
-
-
-
-
-async function plinkety_plonk() {
-  if ($.flag_blip_on_phil == 1 || $.flag_blip_on_hilary == 1 || $.flag_blip_on_cam == 1) {
-    $.locate_dome_flag = 0;
-  }
-  else {
-    if ($.flag_player_in_car == 1) {
-      if ($.locate_dome_flag == 0) {
-        $.mission_blip = Blip.AddForCoord(-896.5, -341.0, 13.4);
-        $.locate_dome_flag = 1;
-      }
-    }
-  }
-}
-
-
 // OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----
 // ----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO
 // OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----OOOO----
@@ -4315,13 +3745,10 @@ async function plinkety_plonk() {
 
 // mission cleanup
 
-
 async function mission_cleanup_bankjob4() {
   $.timer_mobile_start = Clock.GetGameTimer();
 
-
   await asyncWait(5);
-
 
   $.mission_blip.remove();
   $.phil_blip.remove();
@@ -4330,12 +3757,9 @@ async function mission_cleanup_bankjob4() {
   $.blip_getaway_car.remove();
   //REMOVE_SPHERE mission_blob
 
-
   Path.RemoveRoute(1);
   Path.RemoveRoute(2);
   $.bank_alarm.remove();
-
-
 
   if (!(Char.IsDead($.scplayer))) {
     $.scplayer.setObjNoObj();
@@ -4346,10 +3770,8 @@ async function mission_cleanup_bankjob4() {
   }
   Camera.RestoreJumpcut();
 
-
   $.cams_door.setCoordinates(-837.134, -901.672, 12.03);
   Path.SwitchPedRoadsOn(-877.0, -368.0, 5.0, -832.0, -317.0, 25.0); //side walks outside bank
-
 
   Audio.SetMusicDoesFade(true /* TRUE */);
   World.ClearExtraColors(false /* FALSE */);
@@ -4373,7 +3795,6 @@ async function mission_cleanup_bankjob4() {
   Streaming.MarkModelAsNoLongerNeeded(HFYBU);
   Streaming.MarkModelAsNoLongerNeeded(WMORI);
 
-
   Streaming.MarkModelAsNoLongerNeeded(od_clubout_dy);
   Streaming.MarkModelAsNoLongerNeeded(od_clubout_nt);
   Streaming.MarkModelAsNoLongerNeeded(od_clubneon);
@@ -4389,16 +3810,12 @@ async function mission_cleanup_bankjob4() {
   Streaming.MarkModelAsNoLongerNeeded(spad_buildnew);
   Streaming.MarkModelAsNoLongerNeeded(veg_palmbig14);
 
-
-
   $.phil.removeElegantly();
   $.cam.removeElegantly();
   $.hilary.removeElegantly();
   $.bank_manager.removeElegantly();
 
-
   $.retirement.remove();
-
 
   $.bank_cop_1.markAsNoLongerNeeded();
   $.bank_cop_2.markAsNoLongerNeeded();
@@ -4410,8 +3827,6 @@ async function mission_cleanup_bankjob4() {
   $.cop_car2.markAsNoLongerNeeded();
   $.cop_car3.markAsNoLongerNeeded();
   $.getaway_car.markAsNoLongerNeeded();
-
-
 
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
@@ -4432,30 +3847,25 @@ async function mission_cleanup_bankjob4() {
   $.grill_1.dontRemove();
   $.grill_1.setAreaVisible(3 /* VIS_BANK */);
 
-
   $.grill_2 = ScriptObject.CreateNoOffset(BNK_GRILL01, -899.214, -348.466, 21.03);
   $.grill_2.setDynamic(false /* FALSE */);
   $.grill_2.dontRemove();
   $.grill_2.setAreaVisible(3 /* VIS_BANK */);
-
 
   $.grill_3 = ScriptObject.CreateNoOffset(BNK_GRILL01, -907.307, -336.618, 23.7);
   $.grill_3.setDynamic(false /* FALSE */);
   $.grill_3.dontRemove();
   $.grill_3.setAreaVisible(3 /* VIS_BANK */);
 
-
   $.grill_4 = ScriptObject.CreateNoOffset(BNK_GRILL01, -907.307, -345.504, 23.7);
   $.grill_4.setDynamic(false /* FALSE */);
   $.grill_4.dontRemove();
   $.grill_4.setAreaVisible(3 /* VIS_BANK */);
 
-
   $.grill_5 = ScriptObject.CreateNoOffset(BNK_GRILL01, -915.401, -336.6184, 23.7);
   $.grill_5.setDynamic(false /* FALSE */);
   $.grill_5.dontRemove();
   $.grill_5.setAreaVisible(3 /* VIS_BANK */);
-
 
   $.grill_6 = ScriptObject.CreateNoOffset(BNK_GRILL01, -915.401, -345.50, 23.7);
   $.grill_6.setDynamic(false /* FALSE */);
@@ -4467,12 +3877,8 @@ async function mission_cleanup_bankjob4() {
 
   ONMISSION = 0;
 
-
-
   Mission.Finish();
 }
-
-
 
 async function delete_routine() {
   $.bank_windows.delete();
@@ -4493,7 +3899,6 @@ async function delete_routine() {
 
   //MARK_CAR_AS_NO_LONGER_NEEDED getaway_car
 
-
   $.bank_cop_1.delete();
   $.bank_cop_2.delete();
   $.bank_cop_3.delete();
@@ -4503,31 +3908,22 @@ async function delete_routine() {
   $.bank_cop_7.delete();
   $.bank_cop_8.delete();
 
-
   $.target_ped1.delete();
   $.target_ped2.delete();
   $.target_ped3.delete();
   $.target_ped4.delete();
 
-
   $.bank_health.remove();
   $.bank_armour.remove();
-
 
   $.lift_door_1.delete();
   $.lift_door_2.delete();
 }
 
-
-
 async function bank_job_timer() {
   $.timer_intro_now = Clock.GetGameTimer();
   $.intro_time_lapsed = $.timer_intro_now - $.timer_intro_start;
 }
-
-
-
-
 
 async function audio_bank_loading() {
   while (!(Audio.HasMissionAudioLoaded($.audio_slot))) {
@@ -4545,11 +3941,6 @@ async function audio_bank_loading() {
   Audio.PlayMissionAudio($.audio_slot);
 }
 
-
-
-
-
-
 async function has_audio_finished_bank() {
   while (!(Audio.HasMissionAudioFinished($.audio_slot))) {
     await asyncWait(0);
@@ -4566,13 +3957,7 @@ async function has_audio_finished_bank() {
   Text.ClearPrints();
 }
 
-
-
-
-
-
 async function wait_state_loop() {
-
 
   if ($.flag_change_waitstate == 0) {
     if (!(Char.IsDead($.cashier1))) {
@@ -4633,14 +4018,10 @@ async function wait_state_loop() {
       }
     }
 
-
     $.flag_change_waitstate = 1;
-
 
   }
 }
-
-
 
 async function hostage_checker() {
   if (Char.IsDead($.cashier1) && flag_hostage1 == 0) {
@@ -4675,7 +4056,6 @@ async function hostage_checker() {
     ++hostage_casualties;
     flag_hostage8 = 1;
   }
-
 
   if (Char.IsDead($.bank_cop_3) && flag_hostage9 == 0) {
     ++hostage_casualties;
@@ -4731,8 +4111,6 @@ async function hostage_checker() {
   }
 }
 
-
-
 async function hostage_attack() {
   if (!(Char.IsDead($.var_hostage))) {
     $.hostage_int = Math.RandomIntInRange(0, 2);
@@ -4753,19 +4131,12 @@ async function hostage_attack() {
   }
 }
 
-
-
 async function gob_shite() {
   $.phil_blip.remove();
   $.cam_blip.remove();
 }
 
-
-
-
-
 async function stairs_cam() {
-
 
   if ($.player1.isInArea3D(-926.3, -330.0, 12.4, -929.0, -327.67, 15.0, false /* FALSE */)) {
     //flag_launch_cops_1 = 1
@@ -4829,10 +4200,6 @@ async function stairs_cam() {
   */
 }
 
-
-
-
-
 async function cam_death_check() {
   if (Char.IsDead($.cam)) {
     $.flag_bank_mission_failed = 1;
@@ -4840,18 +4207,12 @@ async function cam_death_check() {
   }
 }
 
-
-
-
-
 async function phil_death_check() {
   if (Char.IsDead($.phil)) {
     Text.PrintNow("P_DEAD", 5000, 1);
     $.flag_bank_mission_failed = 1;
   }
 }
-
-
 
 async function phil_death_check_2() {
   if (!(Char.IsDead($.phil))) {
@@ -4879,9 +4240,6 @@ async function phil_death_check_2() {
   }
 }
 
-
-
-
 async function banK_manager_death_check() {
   if (Char.IsDead($.bank_manager)) {
     Text.PrintNow("BM_DEAD", 5000, 1);
@@ -4889,10 +4247,7 @@ async function banK_manager_death_check() {
   }
 }
 
-
-
 async function surveilance() {
-
 
   if ($.player1.locateOnFoot3D(-954.5, -341.87, 14.6, 1.5, 1.5, 2.0, false /* FALSE */)) {
     if ($.flag_surveilance_trigger == 0) {
@@ -4980,22 +4335,14 @@ async function surveilance() {
   }
 }
 
-
-
-
-
 async function wanted_malarkey() {
   if ($.flag_launch_hostage_attack == 0) {
     $.player1.clearWantedLevel();
   }
 }
 
-
-
-
 async function Conversation_1() {
   $.audio_slot = 1;
-
 
   if ($.counter_conv1 == 0) {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_1" as any);
@@ -5075,10 +4422,6 @@ async function Conversation_1() {
   }
 }
 
-
-
-
-
 async function Conversation_2() {
   $.audio_slot = 1;
   if ($.intro_time_lapsed > 40000 && $.counter_conv2 > 0) {
@@ -5110,20 +4453,13 @@ async function Conversation_2() {
   }
 }
 
-
-
-
-
-
 async function Conversation_3() {
   $.audio_slot = 1;
-
 
   $.counter_temp1 = $.counter_conv1;
   $.counter_conv1 = 10;
   $.counter_temp2 = $.counter_conv2;
   $.counter_conv2 = 10;
-
 
   if ($.counter_conv3 == 7) {
     Audio.LoadMissionAudio($.audio_slot, "BNK4_3U" as any);
@@ -5187,9 +4523,6 @@ async function Conversation_3() {
   }
 }
 
-
-
-
 async function gas_canisters() {
   $.var_gas = $.gas_1;
   await gas_generator();  // SCM GOSUB gas_generator
@@ -5205,15 +4538,12 @@ async function gas_canisters() {
   await gas_generator();  // SCM GOSUB gas_generator
 }
 
-
-
 async function gas_generator() {
   const _res87 = $.var_gas.getCoordinates();
 $.gas_x = _res87.x;
 $.gas_y = _res87.y;
 $.gas_z = _res87.z;
   //ADD_MOVING_PARTICLE_EFFECT POBJECT_DRY_ICE gas_x gas_y gas_z 0.0 0.0 0.0 0.3 0 0 0 200
-
 
   const _res88 = $.var_gas.getOffsetInWorldCoords(0.0, 0.0, 0.2);
 $.gas_world_x = _res88.x;
@@ -5229,17 +4559,13 @@ $.gas_world_z = _res88.z;
 
 //ADD_MOVING_PARTICLE_EFFECT MovingParticleType X Y Z XSpeed YSpeed ZSpeed Radius R G B Time
 
-
 async function going_up() {
   $.player1.setControl(false /* OFF */);
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
 
-
   Camera.SetFadingColor(0, 0, 1);
 
-
   Camera.DoFade(1500, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
@@ -5247,15 +4573,11 @@ async function going_up() {
     $.lift_door_2.slide(-936.964, -352.169, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
   }
 
-
-
   $.player1.setCoordinates(-938.56, -351.5, 16.8);
   $.player1.setHeading(280.0);
   Camera.SetInFrontOfPlayer();
 
-
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
@@ -5263,45 +4585,34 @@ async function going_up() {
     $.lift_door_2.slide(-936.964, -353.369, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
   }
 
-
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
 }
 
-
-
 async function going_down_pt1() {
   Camera.SetFadingColor(0, 0, 1);
 
-
   Camera.DoFade(1500, 0 /* FADE_OUT */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
     $.lift_door_1.slide(-936.964, -350.688, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
     $.lift_door_2.slide(-936.964, -352.169, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
   }
-
-
 
   $.player1.setCoordinates(-937.84, -351.73, 6.23);
   $.player1.setHeading(280.0);
   Camera.SetInFrontOfPlayer();
 }
 
-
-
 async function going_down_pt2() {
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
     $.lift_door_1.slide(-936.964, -349.488, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
     $.lift_door_2.slide(-936.964, -353.369, 3.235, 0.0, 0.025, 0.0, false /* FALSE */);
   }
-
 
   $.player1.setControl(true /* ON */);
   Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
@@ -5404,9 +4715,6 @@ async function going_down_pt2() {
   ENDIF
   RETURN
   */
-
-
-
 
 }
 

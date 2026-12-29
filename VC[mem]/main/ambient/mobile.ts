@@ -2,22 +2,6 @@
 
 import { $ } from "../../utils";
 
-async function mission_start_cell_phone() {
-
-
-
-
-  // START_NEW_SCRIPT cell_phone 
-
-
-  // MissionBoundary
-}
-
-
-
-
-
-
 export async function startMobile() {
   if ($.call_delay == 0) {
     $.call_delay = 20000;
@@ -25,17 +9,14 @@ export async function startMobile() {
   return await cell_phone_inner();
 }
 
-
 // TEST! TEST! TEST! TEST! TEST! TEST! TEST! TEST! TEST! TEST! TEST!
 //CREATE_CLOTHES_PICKUP 96.8 -1473.5 10.4 7 clothes_pickup13
 //clothes13_created = 1
 //START_NEW_SCRIPT cloth9
 // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 
-
 async function cell_phone_inner() {
   cell_loop: while (true) {
-
 
     await asyncWait(0);
     // ***************** SET TEST FLAGS ***********************
@@ -81,10 +62,7 @@ async function cell_phone_inner() {
 
     //flag_phil_mission2_passed = 1	// MOB_36
 
-
-
     // *******************************************************8
-
 
     if (ONMISSION == 0 && $.flag_mobile_timer == 0) {
       $.timer_mobile_start = Clock.GetGameTimer();
@@ -94,7 +72,6 @@ async function cell_phone_inner() {
     // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
     //PRINT_WITH_NUMBER_NOW REWARD timer_mobile_diff 500 1 //TEST !!!!!!
     // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-
 
     if ($.flag_lawyer_mission2_passed == 1) {
       if ($.player1.isPlaying()) {
@@ -124,8 +101,6 @@ async function cell_phone_inner() {
             if ($.player1.locateOnFoot3D($.boatbuyx, $.boatbuyy, $.boatbuyz, 4.0, 4.0, 4.0, false /* FALSE */)) {
               continue cell_loop;
             }
-
-
 
             // LEO'S PARTNER CALLS LEO'S PHONE -----------------------------------------------------
             if ($.flag_mob_52 == 0) {
@@ -179,7 +154,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
             if ($.flag_general_mission5_passed == 1) {
               $.flag_colonel_left_town = 1;
             }
@@ -227,7 +201,7 @@ async function cell_phone_inner() {
                 }
                 if ($.flag_player_answered_phone == 1) {
                   $.flag_mob_24 = 1;
-                  // START_NEW_SCRIPT general_mission1_loop 
+                  // START_NEW_SCRIPT general_mission1_loop
                   $.general_contact_blip.remove();
                   $.general_contact_blip = Blip.AddSpriteForContactPoint($.generalx, $.generaly, $.generalz, 6 /* RADAR_SPRITE_CORTEZ */);
                   //FLASH_RADAR_BLIP general_contact_blip
@@ -258,7 +232,7 @@ async function cell_phone_inner() {
                 }
                 if ($.flag_player_answered_phone == 1) {
                   $.flag_mob_70 = 1;
-                  // START_NEW_SCRIPT general_mission4_loop 
+                  // START_NEW_SCRIPT general_mission4_loop
                   $.general_contact_blip.remove();
                   $.general_contact_blip = Blip.AddSpriteForContactPoint($.generalx, $.generaly, $.generalz, 6 /* RADAR_SPRITE_CORTEZ */);
                 }
@@ -266,7 +240,6 @@ async function cell_phone_inner() {
                 await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
                 continue cell_loop;
               }
-
 
               // COLONEL ASKS PLAYER FOR HELP ----------------------------------------------
               if ($.flag_mob_25 == 0 && $.flag_general_mission4_passed == 1 && $.flag_general_mission5_passed == 0 && $.flag_kent_mission1_passed == 1) {
@@ -294,7 +267,7 @@ async function cell_phone_inner() {
                 }
                 if ($.flag_player_answered_phone == 1) {
                   $.flag_mob_25 = 1;
-                  // START_NEW_SCRIPT general_mission5_loop 
+                  // START_NEW_SCRIPT general_mission5_loop
                   $.general_contact_blip.remove();
                   $.general_contact_blip = Blip.AddSpriteForContactPoint($.generalx, $.generaly, $.generalz, 6 /* RADAR_SPRITE_CORTEZ */);
                 }
@@ -303,10 +276,8 @@ async function cell_phone_inner() {
                 continue cell_loop;
               }
 
-
             }
             else {
-
 
               // KENT PAUL PHONES ABOUT SHAGGING MERCEDES ****************************************************
 
@@ -351,7 +322,6 @@ async function cell_phone_inner() {
                 await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
                 continue cell_loop;
               }
-
 
               // CORTEZ ASKS ABOUT MERCEDES -----------------------------------------------------
               if ($.flag_mob_71 == 0 && $.flag_mob_18 == 1 && $.flag_finale_mission2_passed == 1) {
@@ -426,11 +396,7 @@ async function cell_phone_inner() {
                 continue cell_loop;
               }
 
-
-
             }
-
-
 
             // ******************** DIAZ OFFERS PLAYER WORK - OPEN CONTACT POINT ***********************************
             if ($.flag_baron_mission5_passed == 1) {
@@ -476,17 +442,13 @@ async function cell_phone_inner() {
                   $.star_gate_2.dontRemove();
                   $.baron_contact_blip.remove();
                   $.baron_contact_blip = Blip.AddSpriteForContactPoint($.baronx, $.barony, $.baronz, $.the_baron_blip);
-                  // START_NEW_SCRIPT baron_mission1_loop 
+                  // START_NEW_SCRIPT baron_mission1_loop
                 }
                 // SCM label mob_62_plonk
                 await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
                 continue cell_loop;
               }
             }
-
-
-
-
 
             // PAUL WARNS PLAYER ABOUT MOB HIT --------------------------------------------------------
             if ($.flag_mob_20 == 0 && $.flag_general_mission5_passed == 1) {
@@ -527,8 +489,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
-
             //KENT WARNS PLAYER. 'RESCUE BUDDY'------------------------------------------------------------------
             if ($.flag_mob_01 == 0 && $.flag_mob_46 == 1 && $.flag_baron_mission4_passed == 1 && $.flag_general_mission4_passed == 1) {
               //AND flag_sergio_mission1_passed = 1
@@ -554,15 +514,13 @@ async function cell_phone_inner() {
                 $.flag_mob_01 = 1;
                 $.kent_contact_blip.remove();
                 $.kent_contact_blip = Blip.AddSpriteForContactPoint(491.0, -77.7, 10.4, $.the_kent_blip);
-                // START_NEW_SCRIPT kent_mission1_loop 
+                // START_NEW_SCRIPT kent_mission1_loop
                 $.flag_kent_mission_active = 1;
               }
               // SCM label mob_01_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             // LAWYER PHONES PLAYER. 'CAP THE COLLECTOR' --------------------------------------------------------
             if ($.flag_mob_02 == 0 && $.flag_counter_mission2_passed == 1 && $.flag_protect_mission3_passed == 1 && $.counter_60_percent > 6) {
@@ -589,7 +547,7 @@ async function cell_phone_inner() {
                 $.printworks_cash_pickup.remove();
                 $.counter_contact_blip.remove();
                 $.counter_contact_blip = Blip.AddSpriteForContactPoint($.counterx, $.countery, $.counterz, $.the_counter_blip);
-                // START_NEW_SCRIPT finale_mission1_loop 
+                // START_NEW_SCRIPT finale_mission1_loop
               }
               // SCM label mob_02_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
@@ -623,14 +581,12 @@ async function cell_phone_inner() {
               if ($.flag_player_answered_phone == 1) {
                 $.flag_mob_68 = 1;
                 $.rock_contact_blip = Blip.AddSpriteForContactPoint($.rockx, $.rocky, $.rockz, $.the_rock_blip);
-                // START_NEW_SCRIPT rock_mission1_loop 
+                // START_NEW_SCRIPT rock_mission1_loop
               }
               // SCM label mob_68_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             // KENT ASKS PLAYER FOR GIG SECURITY -OPEN BIKER GANG MISSIONS ---------------------------------------
             if ($.flag_mob_04 == 0 && $.flag_rock_mission1_passed == 1) {
@@ -659,14 +615,12 @@ async function cell_phone_inner() {
               if ($.flag_player_answered_phone == 1) {
                 $.flag_mob_04 = 1;
                 $.bikers_contact_blip = Blip.AddSpriteForContactPoint($.bikersx, $.bikersy, $.bikersz, $.the_biker_blip);
-                // START_NEW_SCRIPT bikers_mission1_loop 
+                // START_NEW_SCRIPT bikers_mission1_loop
               }
               // SCM label mob_04_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             // BIKER MISSIONS COMPLETED, MITCH WILL DO GIG SECURITY ----------------------------------------------
             if ($.flag_mob_05 == 0 && $.flag_bikers_mission3_passed == 1) {
@@ -702,7 +656,6 @@ async function cell_phone_inner() {
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
 
             // MITCH THANKS PLAYER FOR THE GIG --------------------------------------------------------
             if ($.flag_mob_26 == 0 && $.flag_rock_mission3_passed == 1) {
@@ -743,9 +696,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
-
-
             // UMBERTO OFFERS PLAYER WORK -OPEN CUBAN CONTACT POINT ------------------------------------------
             if ($.flag_mob_09 == 0 && $.flag_sergio_mission3_passed == 1) {
               //RING_PLAYER_PHONE TRUE
@@ -782,7 +732,7 @@ async function cell_phone_inner() {
                 $.flag_mob_09 = 1;
                 $.cuban_contact_blip.remove();
                 $.cuban_contact_blip = Blip.AddSpriteForContactPoint($.cubanx, $.cubany, $.cubanz, $.the_cuban_blip);
-                // START_NEW_SCRIPT cuban_mission1_loop 
+                // START_NEW_SCRIPT cuban_mission1_loop
               }
               // SCM label mob_09_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
@@ -845,7 +795,6 @@ async function cell_phone_inner() {
             ENDIF
             */
 
-
             // AUNTIE POULET CONTACTS PLAYER -HAITIAN CONTACT POINT OPENED --------------------------------------
             if ($.flag_mob_06 == 0 && $.flag_cuban_mission1_passed == 1) {
               //RING_PLAYER_PHONE TRUE
@@ -869,7 +818,7 @@ async function cell_phone_inner() {
               if ($.flag_player_answered_phone == 1) {
                 $.flag_mob_06 = 1;
                 $.haitian_contact_blip = Blip.AddSpriteForContactPoint($.haitianx, $.haitiany, $.haitianz, $.the_haitian_blip);
-                // START_NEW_SCRIPT haitian_mission1_loop 
+                // START_NEW_SCRIPT haitian_mission1_loop
               }
               // SCM label mob_06_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
@@ -904,8 +853,6 @@ async function cell_phone_inner() {
                 }
               }
             }
-
-
 
             // LAWYER GIVES PLAYER ASSET COMPLETE ADVICE -----------------------------------------------------
             if ($.flag_mob_08 == 0 && $.flag_first_asset_complete == 1) {
@@ -954,7 +901,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
             /*
             // STEVE TELLS PLAYER ABOUT STUNT MISSION --------------------------------------------------------
             IF flag_mob_10 = 0
@@ -1001,7 +947,6 @@ async function cell_phone_inner() {
             ENDIF
             */
 
-
             // AVERY GIVES PLAYER PROPERTY ADVICE -----------------------------------------------------
             if ($.flag_mob_11 == 0 && $.flag_protect_mission1_passed == 1 && $.flag_lawyer_mission4_passed == 1) {
               //RING_PLAYER_PHONE TRUE
@@ -1043,8 +988,6 @@ async function cell_phone_inner() {
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             // PAUL TELLS PLAYER ABOUT SWAT RETIREMENT FUND AT THE BANK -----------------------------------------------------
             if ($.flag_mob_14 == 0 && $.flag_first_asset_complete == 1) {
@@ -1098,9 +1041,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
-
-
             // UMBERTO THANKS PLAYER FOR HELP -----------------------------------------------------
             if ($.flag_mob_30 == 0 && $.flag_cuban_mission4_passed == 1) {
               //RING_PLAYER_PHONE TRUE
@@ -1143,7 +1083,6 @@ async function cell_phone_inner() {
               continue cell_loop;
             }
 
-
             // PHIL INVITES PLAYER OVER (TRIGGER 1st MISSION) ----------------------------------------------
             if ($.flag_mob_34 == 0 && $.flag_bankjob_mission4_passed == 1) {
               //RING_PLAYER_PHONE TRUE
@@ -1171,14 +1110,12 @@ async function cell_phone_inner() {
               if ($.flag_player_answered_phone == 1) {
                 $.flag_mob_34 = 1;
                 $.phil_contact_blip = Blip.AddSpriteForContactPoint($.philx, $.phily, $.philz, $.the_phil_blip);
-                // START_NEW_SCRIPT phil_mission1_loop 
+                // START_NEW_SCRIPT phil_mission1_loop
               }
               // SCM label mob_34_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             // PHIL ASKS PLAYER OVER FOR DRINK (TRIGGER 2nd MISSION) ----------------------------------------------
             if ($.flag_mob_33 == 0 && $.flag_phil_mission1_passed == 1) {
@@ -1207,14 +1144,12 @@ async function cell_phone_inner() {
               if ($.flag_player_answered_phone == 1) {
                 $.flag_mob_33 = 1;
                 $.phil_contact_blip = Blip.AddSpriteForContactPoint($.philx, $.phily, $.philz, $.the_phil_blip);
-                // START_NEW_SCRIPT phil_mission2_loop 
+                // START_NEW_SCRIPT phil_mission2_loop
               }
               // SCM label mob_33_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             /*
             // PHIL THANKS PLAYER ----------------------------------------------
@@ -1255,8 +1190,6 @@ async function cell_phone_inner() {
             GOSUB mobile_message_cleanup
             ENDIF
             */
-
-
 
             // PHIL THANKS PLAYER (VERSION)----------------------------------------------
             if ($.flag_mob_36 == 0 && $.flag_phil_mission2_passed == 1) {
@@ -1453,8 +1386,6 @@ async function cell_phone_inner() {
                 continue cell_loop;
               }
 
-
-
               // SONNY HASSLES PLAYER FOR HIS MONEY (2) -----------------------------------------------------
               if ($.flag_mob_41 == 0 && $.flag_mob_40 == 1) {
                 if ($.flag_baron_mission5_passed == 1) {
@@ -1509,8 +1440,6 @@ async function cell_phone_inner() {
                 }
               }
 
-
-
               // SONNY HASSLES PLAYER FOR HIS MONEY (3) -----------------------------------------------------
               if ($.flag_mob_42 == 0 && $.flag_mob_41 == 1) {
                 if ($.flag_counter_mission1_passed == 1 || $.flag_porn_mission1_passed == 1) {
@@ -1551,8 +1480,6 @@ async function cell_phone_inner() {
                   continue cell_loop;
                 }
               }
-
-
 
               // LAWYER: SONNY HAS BEEN THREATWENING HIM (4) -----------------------------------------------------
               if ($.flag_mob_43 == 0 && $.flag_mob_42 == 1) {
@@ -1612,7 +1539,6 @@ async function cell_phone_inner() {
               // --------------------------------- LANCE HASSLES PLAYER 1 & 2 -----------------------------------------------
               //     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
               // oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-
 
               if ($.flag_mob_45 == 0 && $.flag_protect_mission2_passed == 1) {
                 //RING_PLAYER_PHONE TRUE
@@ -1688,7 +1614,6 @@ async function cell_phone_inner() {
                 continue cell_loop;
               }
 
-
               if ($.flag_mob_72 == 0 && $.flag_protect_mission3_passed == 1) {
                 //RING_PLAYER_PHONE TRUE
                 await mobile_rings();  // SCM GOSUB mobile_rings
@@ -1735,7 +1660,6 @@ async function cell_phone_inner() {
                 continue cell_loop;
               }
 
-
               // LANCE HASSLES PLAYER (3) -----------------------------------------------------
               if ($.flag_mob_47 == 0 && $.flag_finale_mission1_passed == 1) {
                 //RING_PLAYER_PHONE TRUE
@@ -1752,13 +1676,12 @@ async function cell_phone_inner() {
                   $.flag_mob_47 = 1;
                   $.protect_contact_blip.remove();
                   $.protect_contact_blip = Blip.AddSpriteForContactPoint(-378.3, -579.8, 24.5, $.the_protection_blip);
-                  // START_NEW_SCRIPT finale_mission2_loop 
+                  // START_NEW_SCRIPT finale_mission2_loop
                 }
                 // SCM label mob_47_plonk
                 await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
                 continue cell_loop;
               }
-
 
             }
             else {
@@ -1942,7 +1865,6 @@ async function cell_phone_inner() {
             //     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
             // oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
 
-
             // ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS -------
             // ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS -------
             // ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS ------- ASSASSIN MISSIONS -------
@@ -1965,14 +1887,12 @@ async function cell_phone_inner() {
                 $.flag_mob_99 = 1;
                 $.assasin_contact_blip.remove();
                 $.assasin_contact_blip = Blip.AddSpriteForContactPoint($.ass_1_x, $.ass_1_y, $.ass_1_z, $.the_assasin_blip);
-                // START_NEW_SCRIPT assin_mission1_loop 
+                // START_NEW_SCRIPT assin_mission1_loop
               }
               // SCM label mob_99_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
-
 
             if ($.flag_general_mission2_passed == 1 && $.flag_assin_mission1_passed == 1 && $.flag_mob_99 == 1 && $.flag_mob_98 == 0) {
               //RING_PLAYER_PHONE TRUE
@@ -1989,13 +1909,12 @@ async function cell_phone_inner() {
                 $.flag_mob_98 = 1;
                 $.assasin_contact_blip.remove();
                 $.assasin_contact_blip = Blip.AddSpriteForContactPoint($.ass_2_x, $.ass_2_y, $.ass_2_z, $.the_assasin_blip);
-                // START_NEW_SCRIPT assin_mission2_loop 
+                // START_NEW_SCRIPT assin_mission2_loop
               }
               // SCM label mob_98_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
 
             if ($.flag_baron_mission3_passed == 1 && $.flag_assin_mission2_passed == 1 && $.flag_mob_98 == 1 && $.flag_mob_97 == 0) {
               //RING_PLAYER_PHONE TRUE
@@ -2012,13 +1931,12 @@ async function cell_phone_inner() {
                 $.flag_mob_97 = 1;
                 $.assasin_contact_blip.remove();
                 $.assasin_contact_blip = Blip.AddSpriteForContactPoint($.ass_3_x, $.ass_3_y, $.ass_3_z, $.the_assasin_blip);
-                // START_NEW_SCRIPT assin_mission3_loop 
+                // START_NEW_SCRIPT assin_mission3_loop
               }
               // SCM label mob_97_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
 
             if ($.flag_protect_mission1_passed == 1 && $.flag_assin_mission3_passed == 1 && $.flag_mob_97 == 1 && $.flag_mob_96 == 0) {
               //RING_PLAYER_PHONE TRUE
@@ -2035,13 +1953,12 @@ async function cell_phone_inner() {
                 $.flag_mob_96 = 1;
                 $.assasin_contact_blip.remove();
                 $.assasin_contact_blip = Blip.AddSpriteForContactPoint($.ass_4_x, $.ass_4_y, $.ass_4_z, $.the_assasin_blip);
-                // START_NEW_SCRIPT assin_mission4_loop 
+                // START_NEW_SCRIPT assin_mission4_loop
               }
               // SCM label mob_96_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
               continue cell_loop;
             }
-
 
             if ($.flag_bankjob_mission2_passed == 1 && $.flag_assin_mission4_passed == 1 && $.flag_mob_96 == 1 && $.flag_mob_95 == 0) {
               //RING_PLAYER_PHONE TRUE
@@ -2058,7 +1975,7 @@ async function cell_phone_inner() {
                 $.flag_mob_95 = 1;
                 $.assasin_contact_blip.remove();
                 $.assasin_contact_blip = Blip.AddSpriteForContactPoint($.ass_5_x, $.ass_5_y, $.ass_5_z, $.the_assasin_blip);
-                // START_NEW_SCRIPT assin_mission5_loop 
+                // START_NEW_SCRIPT assin_mission5_loop
               }
               // SCM label mob_95_plonk
               await mobile_message_cleanup();  // SCM GOSUB mobile_message_cleanup
@@ -2066,7 +1983,6 @@ async function cell_phone_inner() {
             }
 
             /*
-
 
             // RANDOM CALLS TO LEO'S PHONE ------------------------------------------------------------------
 
@@ -2104,30 +2020,17 @@ async function cell_phone_inner() {
       }
     }
 
-
   }
 }
-
-
-
-
-
-
-
 
 async function mobile_timer() {
   $.timer_mobile_now = Clock.GetGameTimer();
   $.timer_mobile_diff = $.timer_mobile_now - $.timer_mobile_start;
 }
 
-
-
-
-
 async function mobile_rings() {
   $.audio_slot_mobile = 1;
   $.ring_a_ding_ding = 0;
-
 
   Text.PrintHelpForever("ANSWER");
   ONMISSION = 1;
@@ -2204,11 +2107,6 @@ async function imploding_head() {
   }
 }
 
-
-
-
-
-
 async function loading_and_playing_audio() {
   while (!(Audio.HasMissionAudioLoaded($.audio_slot_mobile))) {
     await asyncWait(0);
@@ -2234,10 +2132,6 @@ async function loading_and_playing_audio() {
   Audio.PlayMissionAudio($.audio_slot_mobile);
 }
 
-
-
-
-
 async function has_audio_finished() {
   while (!(Audio.HasMissionAudioFinished($.audio_slot_mobile))) {
     await asyncWait(0);
@@ -2262,10 +2156,6 @@ async function has_audio_finished() {
   }
 }
 
-
-
-
-
 async function death_checker() {
   if (!($.player1.isPlaying())) {
     $.flag_player_answered_phone = 2;
@@ -2286,12 +2176,6 @@ async function death_checker() {
     }
   }
 }
-
-
-
-
-
-
 
 async function mobile_message_cleanup() {
   $.flag_cell_nation = 0;

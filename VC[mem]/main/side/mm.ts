@@ -22,7 +22,6 @@ async function mission_start_mm() {
   $.cars_created = 16;
   $.mm_cars_killed = 0;
 
-
   if ($.mm_attempt == 0) {
     $.mm_best_time = 1;
     $.mm_longest_time = 60;
@@ -39,13 +38,11 @@ async function mission_start_mm() {
   $.zero4 = 0;
   $.letting_cars_do_stuff = 0;
 
-
   $.mm_audio_flag = 0;
   $.mm_sound1 = 0;
   $.mm_sound_playing = 0;
   $.mm_cuntie = 0;
   $.mm_adding_health = 0;
-
 
   $.random_car_node_x = 0.0;
   $.random_car_node_y = 0.0;
@@ -55,11 +52,9 @@ async function mission_start_mm() {
   $.player_y = 0.0;
   $.player_z = 0.0;
 
-
   $.plyr_rndx = 0.0;
   $.plyr_rndy = 0.0;
   $.plyr_rndz = 0.0;
-
 
   if (ONMISSION == 0) {
     $.plyr_checkpoint_blip = Blip.AddForCoord($.plyr_rndx, $.plyr_rndy, $.plyr_rndz);
@@ -70,11 +65,9 @@ async function mission_start_mm() {
   Streaming.RequestModel(bloodra);
   Streaming.RequestModel(WMYCR);
 
-
   while (!(Streaming.HasModelLoaded(bloodrb)) || !(Streaming.HasModelLoaded(bloodra)) || !(Streaming.HasModelLoaded(WMYCR))) {
     await asyncWait(0);
   }
-
 
   Restart.OverrideNext(-1102.4, 1331.2, 19.0, 271.2);
 
@@ -84,13 +77,11 @@ async function mission_start_mm() {
   Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
   $.player1.clearWantedLevel();
 
-
   Streaming.SetAreaVisible(15 /* VIS_BLOOD */);
   World.SwitchRubbish(false /* OFF */);
   World.SetCarDensityMultiplier(0.0);
   World.SetPedDensityMultiplier(0.0);
   $.player1.shutUp(true /* TRUE */);
-
 
   Streaming.LoadScene(-1379.3, 1000.0, 251.5);
 
@@ -103,7 +94,6 @@ async function mission_start_mm() {
     $.player1.setCoordinates(-1280.960, 994.86, 261.8);
   }
 
-
   $.mmplayer_car = Car.Create(bloodra, -1280.960, 994.86, 261.8);
   $.mmplayer_car.lockDoors(4 /* CARLOCK_LOCKED_PLAYER_INSIDE */);
   $.player1.warpIntoCar($.mmplayer_car);
@@ -113,7 +103,6 @@ async function mission_start_mm() {
   World.SetExtraColors(10, false /* FALSE */);
   $.mmplayer_car.setUpsidedownNotDamaged(true /* TRUE */);
   $.mmplayer_car.setHealth(1249);
-
 
   $.random_car_node_x = -1285.77;
   $.random_car_node_y = 1014.54;
@@ -130,7 +119,6 @@ async function mission_start_mm() {
   $.mm_car1.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car1.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car1 750
-
 
   $.random_car_node_x = -1299.50;
   $.random_car_node_y = 1030.74;
@@ -149,7 +137,6 @@ async function mission_start_mm() {
   $.mm_car2.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car2 750
 
-
   $.random_car_node_x = -1319.30;
   $.random_car_node_y = 1042.82;
   $.random_car_node_z = 263.0;
@@ -165,7 +152,6 @@ async function mission_start_mm() {
   $.mm_car3.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car3.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car3 750
-
 
   $.random_car_node_x = -1349.33;
   $.random_car_node_y = 1054.47;
@@ -183,7 +169,6 @@ async function mission_start_mm() {
   $.mm_car4.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car4 750
 
-
   $.random_car_node_x = -1384.33;
   $.random_car_node_y = 1058.55;
   $.random_car_node_z = 263.0;
@@ -199,7 +184,6 @@ async function mission_start_mm() {
   $.mm_car5.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car5.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car5 750
-
 
   $.random_car_node_x = -1293.77;
   $.random_car_node_y = 958.96;
@@ -218,7 +202,6 @@ async function mission_start_mm() {
   $.mm_car6.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car6 750
 
-
   $.random_car_node_x = -1418.77;
   $.random_car_node_y = 1057.54;
   $.random_car_node_z = 263.0;
@@ -234,7 +217,6 @@ async function mission_start_mm() {
   $.mm_car7.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car7.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car7 750
-
 
   $.random_car_node_x = -1460.3;
   $.random_car_node_y = 1050.3;
@@ -252,7 +234,6 @@ async function mission_start_mm() {
   $.mm_car8.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car8 750
 
-
   $.random_car_node_x = -1499.77;
   $.random_car_node_y = 1029.54;
   $.random_car_node_z = 263.0;
@@ -268,7 +249,6 @@ async function mission_start_mm() {
   $.mm_car9.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car9.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car9 750
-
 
   $.random_car_node_x = -1513.77;
   $.random_car_node_y = 986.54;
@@ -286,7 +266,6 @@ async function mission_start_mm() {
   $.mm_car10.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car10 750
 
-
   $.random_car_node_x = -1496.77;
   $.random_car_node_y = 959.54;
   $.random_car_node_z = 263.0;
@@ -302,7 +281,6 @@ async function mission_start_mm() {
   $.mm_car11.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car11.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car11 750
-
 
   $.random_car_node_x = -1461.84;
   $.random_car_node_y = 938.32;
@@ -320,7 +298,6 @@ async function mission_start_mm() {
   $.mm_car12.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car12 750
 
-
   $.random_car_node_x = -1424.36;
   $.random_car_node_y = 931.29;
   $.random_car_node_z = 261.0;
@@ -336,7 +313,6 @@ async function mission_start_mm() {
   $.mm_car13.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car13.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car13 750
-
 
   $.random_car_node_x = -1363.77;
   $.random_car_node_y = 932.44;
@@ -354,7 +330,6 @@ async function mission_start_mm() {
   $.mm_car14.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car14 750
 
-
   $.random_car_node_x = -1332.77;
   $.random_car_node_y = 940.30;
   $.random_car_node_z = 263.0;
@@ -371,7 +346,6 @@ async function mission_start_mm() {
   $.mm_car15.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car15 750
 
-
   $.random_car_node_x = -1443.29;
   $.random_car_node_y = 933.86;
   $.random_car_node_z = 261.0;
@@ -387,7 +361,6 @@ async function mission_start_mm() {
   $.mm_car16.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
   $.mm_car16.setUpsidedownNotDamaged(true /* TRUE */);
   //SET_CAR_HEALTH mm_car16 750
-
 
   $.mm_car1.setCruiseSpeed(0.0);
   $.mm_car2.setCruiseSpeed(0.0);
@@ -410,10 +383,8 @@ async function mission_start_mm() {
 
   Hud.SwitchWidescreen(true /* ON */);
 
-
   Camera.SetFixedPosition(-1266.5, 1042.8, 278.3, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-1339.9, 1009.8, 252.0, 2 /* JUMP_CUT */);
-
 
   Camera.SetFadingColor(0, 0, 0);
   await asyncWait(500);
@@ -426,9 +397,7 @@ async function mission_start_mm() {
   }
   TIMERA = 0;
 
-
   Text.PrintNow("BLOD_01", 5000, 1); //Drive through the checkpoints to increase your overall time.
-
 
   while (TIMERA < 5000) {
     await asyncWait(0);
@@ -445,14 +414,11 @@ async function mission_start_mm() {
     }
   }
   TIMERA = 0;
-
 
   Camera.SetFixedPosition(-1468.7, 948.8, 262.9, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-1459.5, 942.2, 261.6, 2 /* JUMP_CUT */);
 
-
   Text.PrintNow("BLOD_02", 5000, 1); //You will lose if your overall time reaches zero.
-
 
   while (TIMERA < 5000) {
     await asyncWait(0);
@@ -470,13 +436,10 @@ async function mission_start_mm() {
   }
   TIMERA = 0;
 
-
   Camera.SetFixedPosition(-1262.7, 997.2, 266.8, 0.0, 0.0, 0.0);
   Camera.PointAtPoint(-1277.6, 996.0, 263.6, 2 /* JUMP_CUT */);
 
-
   Text.PrintNow("BLOD_03", 5000, 1); //Get your overall time above the Target Time to win!
-
 
   while (TIMERA < 5000) {
     await asyncWait(0);
@@ -496,8 +459,6 @@ async function mission_start_mm() {
   return await skip_mm_initial_cutscene();
 }
 
-
-
 async function skip_mm_initial_cutscene() {
   Text.ClearPrints();
   Camera.RestoreJumpcut();
@@ -505,32 +466,24 @@ async function skip_mm_initial_cutscene() {
   Hud.SwitchWidescreen(false /* OFF */);
   // ******************************************END OF PLAYER GETTING INTO BOAT*********************************************
 
-
-
   Text.PrintBig("RACE2", 1100, 4); //"THREE"
   Sound.AddOneOffSound(0.0, 0.0, 0.0, 7 /* SOUND_RACE_START_3 */);
   await asyncWait(1000);
   Text.PrintBig("RACE3", 1100, 4); //"TWO"
   Sound.AddOneOffSound(0.0, 0.0, 0.0, 8 /* SOUND_RACE_START_2 */);
 
-
   await asyncWait(1000);
   Text.PrintBig("RACE4", 1100, 4); //"ONE"
   Sound.AddOneOffSound(0.0, 0.0, 0.0, 9 /* SOUND_RACE_START_1 */);
-
 
   await asyncWait(1000);
   Text.PrintBig("RACE5", 800, 4); //"GO!"
   Sound.AddOneOffSound(0.0, 0.0, 0.0, 10 /* SOUND_RACE_START_GO */);
 
-
   await asyncWait(800);
-
 
   Text.ClearPrints();
   $.player1.setControl(true /* ON */);
-
-
 
   if (!(Car.IsDead($.mm_car1))) {
     $.mm_car1.setCruiseSpeed(100.0);
@@ -635,39 +588,29 @@ async function skip_mm_initial_cutscene() {
     }
   }
 
-
   Hud.DisplayTimer($.$id.mm_countdown, 1 /* TIMER_DOWN */);
   //DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING time_to_beat/*mm_cars_killed*/ COUNTER_DISPLAY_NUMBER 2 ( BLOD_08 )
 
   Hud.DisplayNthCounterWithString($.mm_car_health_divided, 1 /* COUNTER_DISPLAY_BAR */, 1, "BLOD_04");
 
-
   $.rnd_float1x = Math.RandomFloatInRange(-1530.0, -1384.0);
   $.rnd_float1y = Math.RandomFloatInRange(995.0, 923.0);
-
 
   $.rnd_float2x = Math.RandomFloatInRange(-1530.0, -1384.0);
   $.rnd_float2y = Math.RandomFloatInRange(995.0, 1056.0);
 
-
   $.rnd_float3x = Math.RandomFloatInRange(-1265.0, -1384.0);
   $.rnd_float3y = Math.RandomFloatInRange(995.0, 923.0);
 
-
   $.rnd_float4x = Math.RandomFloatInRange(-1265.0, -1384.0);
   $.rnd_float4y = Math.RandomFloatInRange(995.0, 1056.0);
-
-
 
   await cunty_hoarz();  // SCM GOSUB cunty_hoarz
 
   //starting the fight
 
-
-
   TIMERA = 0;
   TIMERB = 0;
-
 
   while ($.mm_countdown > 0) {
     await asyncWait(0);
@@ -682,7 +625,6 @@ async function skip_mm_initial_cutscene() {
     if ($.mm_countdown > $.time_to_beat) {
       return await mission_passed_mm();
     }
-
 
     //playing sound
     if ($.mm_sound_playing == 1) {
@@ -716,7 +658,6 @@ async function skip_mm_initial_cutscene() {
       }
     }
 
-
     //making sure counter cant be 0
     if ($.mm_cars_killed < 0) {
       $.mm_cars_killed = 0;
@@ -745,7 +686,6 @@ $.player_z = _res331.z;
         }
       }
     }
-
 
     //waiting for cars to finish initial forward burst
     if (TIMERB > 5000) {
@@ -799,8 +739,6 @@ $.player_z = _res331.z;
         $.zero_where_player = 6;
       }
 
-
-
       //top right of bloodring
       if ($.zero_where_player == 2) {
         if (!(Car.IsDead($.mm_car5))) {
@@ -840,8 +778,6 @@ $.player_z = _res331.z;
         }
         $.zero_where_player = 6;
       }
-
-
 
       //Bottom Left of bloodring
       if ($.zero_where_player == 3) {
@@ -883,8 +819,6 @@ $.player_z = _res331.z;
         $.zero_where_player = 6;
       }
 
-
-
       //Bottom Right of bloodring
       if ($.zero_where_player == 4) {
         if (!(Car.IsDead($.mm_car13))) {
@@ -925,8 +859,6 @@ $.player_z = _res331.z;
         }
         $.zero_where_player = 6;
       }
-
-
 
       //checking on cars
       if (!(Car.IsDead($.mm_car1))) {
@@ -1294,8 +1226,6 @@ $.player_z = _res347.z;
       }
     }
 
-
-
     //checking cars status
     if (Car.IsDead($.mm_car1)) {
       $.cars_created--;
@@ -1362,16 +1292,12 @@ $.player_z = _res347.z;
       $.mm_cars_killed++;
     }
 
-
-
     //building new cars
     if ($.cars_created < 16) {
       await create_cars_mm();  // SCM GOSUB create_cars_mm
     }
 
-
   }
-
 
   $.player1.setControl(false /* OFF */);
   Camera.SetFadingColor(0, 0, 0);
@@ -1380,21 +1306,15 @@ $.player_z = _res347.z;
     await asyncWait(0);
   }
 
-
   Text.PrintNow("TAXI2", 5000, 1); //You're out of time
   return FAIL("mission_failed");
 }
-
-
 
 // Mission failed
 
 async function mission_failed_mm() {
   Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
 }
-
-
-
 
 // mission passed
 
@@ -1404,12 +1324,10 @@ async function mission_passed_mm() {
     await asyncWait(0);
   }
 
-
   Audio.LoadMissionAudio(2, "airhrnr" as any);
   while (!(Audio.HasMissionAudioLoaded(2))) {
     await asyncWait(0);
   }
-
 
   Audio.PlayMissionAudio(1);
   Audio.PlayMissionAudio(2);
@@ -1421,7 +1339,6 @@ async function mission_passed_mm() {
   $.player1.setControl(false /* OFF */);
   Hud.SwitchWidescreen(true /* ON */);
   Audio.PlayMissionPassedTune(1);
-
 
   if (!(Car.IsDead($.mm_car1))) {
     $.mm_car1.freezePosition(true /* TRUE */);
@@ -1472,10 +1389,8 @@ async function mission_passed_mm() {
     $.mm_car16.freezePosition(true /* TRUE */);
   }
 
-
   Text.PrintBig("BLOD_10", 6000, 5); //WINNER!!
   Text.PrintWithNumberBig("BLOD_09", 1000, 6000, 6); //$~1~
-
 
   $.player1.addScore(1000);
   $.mm_longest_time = $.time_to_beat;
@@ -1484,73 +1399,9 @@ async function mission_passed_mm() {
   $.mm_best_time++;
   Stat.SetLongestTimeInBloodRing($.mm_longest_time);
 
-
   TIMERA = 0;
   Text.UseCommands(true /* TRUE */);
 }
-
-async function bitches() {
-  // SCM GOTO → bitches lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-
-
-    if (TIMERA < 5000) {
-      await texty_wexty();  // SCM GOSUB texty_wexty
-      Text.SetColor(0, 0, 0, 255);
-      Text.DisplayWithNumber(32.0, 302.0, "BLOD_07", $.mm_longest_time); //NEW Best Time: ~1~Seconds
-      await texty_wexty();  // SCM GOSUB texty_wexty
-      Text.SetColor(255, 128, 0, 255);
-      Text.DisplayWithNumber(30.0, 300.0, "BLOD_07", $.mm_longest_time); //NEW Best Time: ~1~Seconds
-      //IF mm_cars_killed > 0
-      await texty_wexty();  // SCM GOSUB texty_wexty
-      Text.SetColor(0, 0, 0, 255);
-      Text.DisplayWithNumber(32.0, 317.0, "BLOD_08", $.mm_cars_killed); //Cars Destroyed: ~1~
-      await texty_wexty();  // SCM GOSUB texty_wexty
-      Text.SetColor(255, 128, 0, 255);
-      Text.DisplayWithNumber(30.0, 315.0, "BLOD_08", $.mm_cars_killed); //Cars Destroyed: ~1~
-      //ENDIF
-
-    }
-    else {
-      return await bitches_hoars();
-    }
-  }
-}
-
-async function bitches_hoars() {
-
-
-  $.time_to_beat += 60000;
-  // ******************************************END OF PLAYER GETTING INTO BOAT*********************************************
-
-  Camera.SetFadingColor(0, 0, 0);
-  Camera.DoFade(1000, 0 /* FADE_OUT */);
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Hud.SwitchWidescreen(false /* OFF */);
-
-
-  Restart.CancelOverride();
-  $.player1.setFreeHealthCare(false /* FALSE */);
-  Text.ClearPrints();
-  $.player1.clearWantedLevel();
-
-
-  if ($.mm_mission_passed_once == 0) {
-    $.gen_car125.switch(101);
-    $.gen_car126.switch(101);
-    Stat.PlayerMadeProgress(1);
-    Stat.RegisterOddjobMissionPassed();
-    $.mm_mission_passed_once = 1;
-  }
-}
-
-
-
 
 // mission cleanup
 
@@ -1576,7 +1427,6 @@ async function mission_cleanup_mm() {
   $.player1.shutUp(false /* FALSE */);
   Game.SetIsInStadium(false /* FALSE */);
 
-
   if ($.player1.isPlaying()) {
     Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
     Streaming.LoadScene(-1101.0, 1331.0, 19.1);
@@ -1594,12 +1444,8 @@ async function mission_cleanup_mm() {
     $.player1.setControl(true /* ON */);
   }
 
-
   Mission.Finish();
 }
-
-
-
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1607,7 +1453,6 @@ async function create_cars_mm() {
   ///////////////////////////////////////////////////////////////////////////////////////////
 
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car1)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1632,9 +1477,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car2)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1659,9 +1502,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car3)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1686,9 +1527,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car4)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1713,9 +1552,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car5)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1740,9 +1577,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car6)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1768,9 +1603,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car7)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1795,9 +1628,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car8)) {
     if ($.player1.isInArea2D(-1530.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1822,9 +1653,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car9)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1849,9 +1678,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car10)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1876,9 +1703,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car11)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1903,9 +1728,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car12)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 923.0, false /* FALSE */)) {
@@ -1930,9 +1753,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car13)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1957,9 +1778,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car14)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -1984,9 +1803,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car15)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -2011,9 +1828,7 @@ async function create_cars_mm() {
     $.cars_created++;
   }
 
-
   await random_garages();  // SCM GOSUB random_garages
-
 
   if (Car.IsDead($.mm_car16)) {
     if ($.player1.isInArea2D(-1265.0, 995.0, -1384.0, 1076.0, false /* FALSE */)) {
@@ -2052,14 +1867,11 @@ async function random_garages() {
   await asyncWait(0);
   Fx.DrawCorona($.plyr_rndx, $.plyr_rndy, $.plyr_rndz, 5.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 150, 150, 0);
 
-
   //playing sound
 
   if ($.mm_sound_playing == 1) {
     await mm_sound();  // SCM GOSUB mm_sound
   }
-
-
 
   if ($.random_garage == 1) {
     if (!(World.IsPointObscuredByAMissionEntity(-1461.84, 938.32, 261.00, 5.0, 5.0, 5.0))) {
@@ -2134,7 +1946,6 @@ async function mm_sound() {
         $.mm_sound1 = 1;
       }
     }
-
 
     if ($.mm_sound1 == 1) {
       Audio.LoadMissionAudio(1, "race1" as any);
@@ -2221,14 +2032,9 @@ async function mm_sound() {
       $.mm_audio_flag = 1;
     }
 
-
     $.mm_cuntie = $.mm_sound1;
 
-
-
-
   }
-
 
   if ($.mm_audio_flag == 1) {
     if (Audio.HasMissionAudioLoaded(1)) {
@@ -2236,12 +2042,10 @@ async function mm_sound() {
     }
   }
 
-
   if ($.mm_audio_flag == 2) {
     Audio.PlayMissionAudio(1);
     $.mm_audio_flag = 3;
   }
-
 
   if ($.mm_audio_flag == 3) {
     if (Audio.HasMissionAudioFinished(1)) {
@@ -2249,33 +2053,11 @@ async function mm_sound() {
     }
   }
 
-
   if ($.mm_audio_flag == 4) {
     $.mm_audio_flag = 0;
     $.mm_sound_playing = 0;
   }
   ///////////////////////////////////////////////////////////////////////////////////////////
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-async function texty_wexty() {
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  Text.SetJustify(true /* ON */);
-  Text.SetRightJustify(false /* OFF */);
-  Text.SetWrapX(500.0);
-  Text.SetProportional(true /* ON */);
-  Text.SetCenter(false /* OFF */);
-  Text.SetBackground(false /* OFF */);
-  Text.SetScale(0.6, 1.6);
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  return;
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
 }
 
 export default async function () {

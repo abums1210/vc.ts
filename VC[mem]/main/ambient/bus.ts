@@ -5,7 +5,6 @@ import { $ } from "../../utils";
 export async function startBus() {
   bus_loop: while (true) {
 
-
   if ($.bus_created == 0) {
     await asyncWait(500);
     $.move_bus++;
@@ -26,8 +25,6 @@ export async function startBus() {
   //DISPLAY_NTH_ONSCREEN_COUNTER bus_created COUNTER_DISPLAY_NUMBER 2
   //test_counter = 1
   //ENDIF
-
-
 
   if (ONMISSION == 0) {
     $.stop_check_on_mission = 0;
@@ -270,7 +267,6 @@ export async function startBus() {
         }
       }
 
-
     }
     else {
       if ($.flag_player_in_stripclub == 1 || $.flag_player_in_hotel == 1 || $.flag_player_in_malibu == 1 || $.flag_player_in_mall == 1 || $.flag_player_in_bank == 1) {
@@ -279,7 +275,6 @@ export async function startBus() {
       if ($.flag_player_in_shooting_range == 1 || $.flag_player_in_cop_shop == 1) {
         await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
       }
-
 
       //BEACH ROUTE
       if ($.where_bus == 1) {
@@ -344,7 +339,6 @@ export async function startBus() {
         }
       }
 
-
       //MAINLAND ROUTE
       if ($.where_bus == 2) {
         if ($.player1.isPlaying()) {
@@ -404,18 +398,11 @@ export async function startBus() {
     }
   }
 
-
     }
-
-
 
   // MissionBoundary
 
-
-
 }
-
-
 
 async function creating_bus() {
   if ($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */)) {
@@ -441,8 +428,6 @@ async function creating_bus() {
     }
   }
 }
-
-
 
 async function setting_speed() {
   if (!(Car.IsDead($.bus1))) {
@@ -517,325 +502,9 @@ async function setting_speed() {
   }
 }
 
-
-
-async function moving_bus() {
-  if ($.player1.isPlaying()) {
-    if (!(Car.IsDead($.bus1))) {
-      if (!(Char.IsDead($.bus_driver))) {
-        if ($.bus_driver.isSittingInCar($.bus1)) {
-          const _res111 = $.bus1.getCoordinates();
-$.busx = _res111.x;
-$.busy = _res111.y;
-$.busz = _res111.z;
-          if ($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */)) {
-            if ($.bus_position == 1) {
-              if ($.bus1.locate2D($.bus_coordx1, $.bus_coordy1, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 2) {
-              if ($.bus1.locate2D($.bus_coordx2, $.bus_coordy2, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 3) {
-              if ($.bus1.locate2D($.bus_coordx3, $.bus_coordy3, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 4) {
-              if ($.bus1.locate2D($.bus_coordx4, $.bus_coordy4, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 5) {
-              if ($.bus1.locate2D($.bus_coordx5, $.bus_coordy5, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 6) {
-              if ($.bus1.locate2D($.bus_coordx6, $.bus_coordy6, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 7) {
-              if ($.bus1.locate2D($.bus_coordx7, $.bus_coordy7, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 8) {
-              if ($.bus1.locate2D($.bus_coordx8, $.bus_coordy8, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 9) {
-              if ($.bus1.locate2D($.bus_coordx9, $.bus_coordy9, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 10) {
-              if ($.bus1.locate2D($.bus_coordx10, $.bus_coordy10, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 11) {
-              if ($.bus1.locate2D($.bus_coordx11, $.bus_coordy11, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 12) {
-              if ($.bus1.locate2D($.bus_coordx12, $.bus_coordy12, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 13) {
-              if ($.bus1.locate2D($.bus_coordx13, $.bus_coordy13, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 14) {
-              if ($.bus1.locate2D($.bus_coordx14, $.bus_coordy14, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 15) {
-              if ($.bus1.locate2D($.bus_coordx15, $.bus_coordy15, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 16) {
-              if ($.bus1.locate2D($.bus_coordx16, $.bus_coordy16, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-            if ($.bus_position == 17) {
-              if ($.bus1.locate2D($.bus_coordx17, $.bus_coordy17, 3.0, 3.0, false /* FALSE */)) {
-                await guys_getting_off_bus();  // SCM GOSUB guys_getting_off_bus
-                return await setting_speed();
-              }
-            }
-          }
-          else {
-            await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-          }
-        }
-        else {
-          await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-        }
-      }
-      else {
-        await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-      }
-    }
-    else {
-      await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-    }
-  }
-  else {
-    await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-  }
-}
-
-
-
-async function guys_getting_off_bus() {
-
-  //PRINT UG 1000 1 // Si, men?
-
-
-
-  $.bus1.setCruiseSpeed(0.0);
-  $.bus_position++;
-  $.random_busped1 = Char.CreateRandomAsPassenger($.bus1, 1);
-  if (!(Char.IsDead($.random_busped1))) {
-    $.random_busped1.setObjLeaveCar($.bus1);
-  }
-  await asyncWait(4700);
-  if (ONMISSION == 0) {
-    if ($.player1.isPlaying()) {
-      if (!(Car.IsDead($.bus1))) {
-        const _res112 = $.bus1.getOffsetInWorldCoords(0.0, -20.0, 0.0);
-$.ped_walkx = _res112.x;
-$.ped_walky = _res112.y;
-$.busz = _res112.z;
-        const _res113 = $.bus1.getCoordinates();
-$.busx = _res113.x;
-$.busy = _res113.y;
-$.busz = _res113.z;
-        if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */))) {
-          return await finish_early();
-        }
-      }
-    }
-    else {
-      return await finish_early();
-    }
-    if (!(Char.IsDead($.random_busped1))) {
-      $.random_busped1.setObjGotoCoordOnFoot($.ped_walkx, $.ped_walky);
-    }
-  }
-  else {
-    return await finish_early();
-  }
-
-
-  await asyncWait(1300);
-  if (ONMISSION == 0) {
-    if ($.player1.isPlaying()) {
-      if (!(Car.IsDead($.bus1))) {
-        const _res114 = $.bus1.getOffsetInWorldCoords(0.0, -10.0, 0.0);
-$.ped_walkx = _res114.x;
-$.ped_walky = _res114.y;
-$.busz = _res114.z;
-        $.random_busped2 = Char.CreateRandomAsPassenger($.bus1, 2);
-        const _res115 = $.bus1.getCoordinates();
-$.busx = _res115.x;
-$.busy = _res115.y;
-$.busz = _res115.z;
-        if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */))) {
-          return await finish_early();
-        }
-      }
-    }
-    else {
-      return await finish_early();
-    }
-    if (!(Char.IsDead($.random_busped2))) {
-      $.random_busped2.setObjLeaveCar($.bus1);
-    }
-  }
-  else {
-    return await finish_early();
-  }
-  await asyncWait(4700);
-  if (ONMISSION == 0) {
-    if (!(Char.IsDead($.random_busped2))) {
-      $.random_busped2.setObjGotoCoordOnFoot($.ped_walkx, $.ped_walky);
-    }
-  }
-  else {
-    return await finish_early();
-  }
-  await asyncWait(1300);
-  if (ONMISSION == 0) {
-    if ($.player1.isPlaying()) {
-      if (!(Car.IsDead($.bus1))) {
-        $.random_busped3 = Char.CreateRandomAsPassenger($.bus1, 3);
-        const _res116 = $.bus1.getCoordinates();
-$.busx = _res116.x;
-$.busy = _res116.y;
-$.busz = _res116.z;
-        if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */))) {
-          return await finish_early();
-        }
-      }
-    }
-    else {
-      return await finish_early();
-    }
-    if (!(Char.IsDead($.random_busped3))) {
-      $.random_busped3.setObjLeaveCar($.bus1);
-    }
-  }
-  else {
-    return await finish_early();
-  }
-  await asyncWait(4700);
-  if (ONMISSION == 0) {
-    if (!(Char.IsDead($.random_busped3))) {
-      $.random_busped3.setObjGotoCoordOnFoot($.ped_walkx, $.ped_walky);
-    }
-    if ($.player1.isPlaying()) {
-      if (!(Car.IsDead($.bus1))) {
-        const _res117 = $.bus1.getCoordinates();
-$.busx = _res117.x;
-$.busy = _res117.y;
-$.busz = _res117.z;
-        if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */))) {
-          return await finish_early();
-        }
-      }
-    }
-    else {
-      return await finish_early();
-    }
-  }
-  else {
-    return await finish_early();
-  }
-  await asyncWait(3300);
-  if (ONMISSION == 0) {
-    if ($.player1.isPlaying()) {
-      if (!(Car.IsDead($.bus1))) {
-        const _res118 = $.bus1.getCoordinates();
-$.busx = _res118.x;
-$.busy = _res118.y;
-$.busz = _res118.z;
-        if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */))) {
-          return await finish_early();
-        }
-      }
-    }
-    else {
-      return await finish_early();
-    }
-  }
-  else {
-    return await finish_early();
-  }
-  await asyncWait(5000);
-}
-
-async function finish_early() {
-  if ($.where_bus == 1) {
-    if ($.bus_position > 17) {
-      $.bus_position = 1;
-    }
-  }
-  if ($.where_bus == 2) {
-    if ($.bus_position > 13) {
-      $.bus_position = 1;
-    }
-  }
-  $.random_busped1.markAsNoLongerNeeded();
-  $.random_busped2.markAsNoLongerNeeded();
-  $.random_busped3.markAsNoLongerNeeded();
-  $.bus_can_go = 0;
-
-  //PRINT OOOG 1000 1 // Si, men?
-}
-
-
-
 async function deleting_bus_stuff() {
 
-
-
-
   //PRINT OFF 1000 1 // Si, men?
-
-
-
-
-
-
 
   if (!(Car.IsDead($.bus1))) {
     if ($.player1.isPlaying()) {

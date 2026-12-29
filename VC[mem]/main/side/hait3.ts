@@ -4,13 +4,9 @@ import { $, FAIL } from "../../utils";
 
 async function mission_start_haitian3() {
 
-
   Stat.RegisterMissionGiven();
 
-
   ONMISSION = 1;
-
-
 
   $.flag_player_spotted_hait3 = 0;
 
@@ -22,308 +18,221 @@ async function mission_start_haitian3() {
 
   // fight 1
 
-
   $.flag_fight1_over_hait3 = 0;
 
   // Cuban1
 
-
   $.flag_cuban1_dead_hait3 = 0;
-
 
   $.flag_cuban1_got_ai_hait3 = 0;
 
   // Cuban2
 
-
   $.flag_cuban2_dead_hait3 = 0;
-
 
   $.flag_cuban2_got_ai_hait3 = 0;
 
   // Cuban3
 
-
   $.flag_cuban3_dead_hait3 = 0;
-
 
   $.flag_cuban3_got_ai_hait3 = 0;
 
   // Cuban4
 
-
   $.flag_cuban4_dead_hait3 = 0;
-
 
   $.flag_cuban4_got_ai_hait3 = 0;
 
   // Cuban5
 
-
   $.flag_cuban5_dead_hait3 = 0;
-
 
   $.flag_cuban5_got_ai_hait3 = 0;
 
   // Cuban6
 
-
   $.flag_cuban6_dead_hait3 = 0;
-
 
   $.flag_cuban6_got_ai_hait3 = 0;
 
   // Cuban7
 
-
   $.flag_cuban7_dead_hait3 = 0;
-
 
   $.flag_cuban7_got_ai_hait3 = 0;
 
   // Cuban8
 
-
   $.flag_cuban8_dead_hait3 = 0;
-
 
   $.flag_cuban8_got_ai_hait3 = 0;
 
   // Cuban9
 
-
   $.flag_cuban9_dead_hait3 = 0;
-
 
   $.flag_cuban9_got_ai_hait3 = 0;
 
   // Cuban10
 
-
   $.flag_cuban10_dead_hait3 = 0;
-
 
   $.flag_cuban10_got_ai_hait3 = 0;
 
   // Haitian1
 
-
   $.flag_haitian1_dead_hait3 = 0;
-
 
   $.flag_haitian1_got_ai_hait3 = 0;
 
   // Haitian2
 
-
   $.flag_haitian2_dead_hait3 = 0;
-
 
   $.flag_haitian1_got_ai_hait3 = 0;
 
   // Haitian 3
 
-
   $.flag_haitian3_dead_hait3 = 0;
-
 
   $.flag_haitian3_got_ai_hait3 = 0;
 
   // Haitian4
 
-
   $.flag_haitian4_dead_hait3 = 0;
-
 
   $.flag_haitian4_got_ai_hait3 = 0;
 
   // Haitian5
 
-
   $.flag_haitian5_dead_hait3 = 0;
-
 
   $.flag_haitian5_got_ai_hait3 = 0;
 
   // Haitian6
 
-
   $.flag_haitian6_dead_hait3 = 0;
-
 
   $.flag_haitian6_got_ai_hait3 = 0;
 
   // Haitian7
 
-
   $.flag_haitian7_dead_hait3 = 0;
-
 
   $.flag_haitian7_got_ai_hait3 = 0;
 
   // Haitian8
 
-
   $.flag_haitian8_dead_hait3 = 0;
-
 
   $.flag_haitian8_got_ai_hait3 = 0;
 
   // Haitian9
 
-
   $.flag_haitian9_dead_hait3 = 0;
-
 
   $.flag_haitian9_got_ai_hait3 = 0;
 
   // Haitian10
 
-
   $.flag_haitian10_dead_hait3 = 0;
-
 
   $.flag_haitian10_got_ai_hait3 = 0;
 
   // Ambush stuff
 
-
   $.flag_ambush1_created_hait3 = 0;
-
 
   $.flag_ambush2_created_hait3 = 0;
 
-
   $.truck1_dead_hait3 = 0;
-
 
   $.truck1_x_hait3 = -924.912;
 
-
   $.truck1_y_hait3 = 35.082;
-
 
   $.truck1_z_hait3 = 9.54;
 
-
   $.truck1_dest_x_hait3 = -896.317;
-
 
   $.truck1_dest_y_hait3 = 34.08;
 
-
   $.truck1_dest_z_hait3 = 9.54;
-
 
   $.ambush_driver1_dead_hait3 = 0;
 
-
   $.ambush_driver1_target_hait3 = 0 as any;
-
 
   $.ambush_cuban1_dead_hait3 = 0;
 
-
   $.ambush_cuban1_target_hait3 = 0 as any;
-
 
   $.ambush_cuban2_dead_hait3 = 0;
 
-
   $.ambush_cuban2_target_hait3 = 0 as any;
-
 
   $.ambush_cuban3_dead_hait3 = 0;
 
-
   $.ambush_cuban3_target_hait3 = 0 as any;
-
 
   $.ambush_cuban4_dead_hait3 = 0;
 
-
   $.ambush_cuban4_target_hait3 = 0 as any;
-
 
   $.ambush_cuban5_dead_hait3 = 0;
 
-
   $.ambush_cuban5_target_hait3 = 0 as any;
-
 
   $.ambush_cuban6_dead_hait3 = 0;
 
-
   $.ambush_cuban6_target_hait3 = 0 as any;
-
 
   $.ambush_cuban7_dead_hait3 = 0;
 
-
   $.ambush_cuban7_target_hait3 = 0 as any;
-
 
   $.ambush_cuban8_dead_hait3 = 0;
 
-
   $.ambush_cuban8_target_hait3 = 0 as any;
-
 
   $.ambush_cuban9_dead_hait3 = 0;
 
-
   $.ambush_cuban9_target_hait3 = 0 as any;
-
 
   $.fight1_x_hait3 = -899.655;
 
-
   $.fight1_y_hait3 = 44.99;
-
 
   $.fight1_z_hait3 = 9.076;
 
-
   $.flag_truck1_in_position_hait3 = 0;
-
 
   $.driver1_goto_position_hait3 = 0;
 
-
   $.cuban1_goto_position_hait3 = 0;
-
 
   $.cuban2_goto_position_hait3 = 0;
 
-
   $.cuban3_goto_position_hait3 = 0;
-
 
   $.cuban4_goto_position_hait3 = 0;
 
-
   $.cuban5_goto_position_hait3 = 0;
-
 
   $.cuban6_goto_position_hait3 = 0;
 
-
   $.cuban7_goto_position_hait3 = 0;
 
-
   $.cuban8_goto_position_hait3 = 0;
-
 
   $.cuban9_goto_position_hait3 = 0;
 
   // Guys dieing stuff
 
-
   $.flag_guys_can_die_hait3 = 0;
 
-
   $.all_peds_can_die_hait3 = 0;
-
 
   $.counter_peds_got_ai_hait3 = 0;
 
@@ -357,148 +266,99 @@ async function mission_start_haitian3() {
 
   // Choosing next target stuff
 
-
   $.gosub_cuban1_x_hait3 = 0.0;
-
 
   $.gosub_cuban1_y_hait3 = 0.0;
 
-
   $.gosub_cuban1_z_hait3 = 0.0;
-
 
   $.gosub_haitian1_x_hait3 = 0.0;
 
-
   $.gosub_haitian1_y_hait3 = 0.0;
-
 
   $.gosub_haitian1_z_hait3 = 0.0;
 
-
   $.closest_dist_hait3 = 0.0;
-
 
   $.closest_haitian_hait3 = 0 as any;
 
-
   $.closest_cuban_hait3 = 0 as any;
-
 
   $.distance_check_targ_hait3 = 0 as any;
 
-
   $.targ_hat_x_hait3 = 0.0;
-
 
   $.targ_hat_y_hait3 = 0.0;
 
-
   $.targ_hat_z_hait3 = 0.0;
-
 
   $.current_dist_hait3 = 0.0;
 
-
   $.closest_dist_hait3 = 0.0;
-
 
   $.haitian1_target_hait3 = 0 as any;
 
-
   $.haitian2_target_hait3 = 0 as any;
-
 
   $.haitian3_target_hait3 = 0 as any;
 
-
   $.haitian4_target_hait3 = 0 as any;
-
 
   $.haitian5_target_hait3 = 0 as any;
 
-
   $.haitian6_target_hait3 = 0 as any;
-
 
   $.haitian7_target_hait3 = 0 as any;
 
-
   $.haitian8_target_hait3 = 0 as any;
-
 
   $.haitian9_target_hait3 = 0 as any;
 
-
   $.haitian10_target_hait3 = 0 as any;
-
 
   $.cuban1_target_hait3 = 0 as any;
 
-
   $.cuban2_target_hait3 = 0 as any;
-
 
   $.cuban3_target_hait3 = 0 as any;
 
-
   $.cuban4_target_hait3 = 0 as any;
-
 
   $.cuban5_target_hait3 = 0 as any;
 
-
   $.cuban6_target_hait3 = 0 as any;
-
 
   $.cuban7_target_hait3 = 0 as any;
 
-
   $.cuban8_target_hait3 = 0 as any;
-
 
   $.cuban9_target_hait3 = 0 as any;
 
-
   $.cuban10_target_hait3 = 0 as any;
-
 
   $.targ_cub_x_hait3 = 0.0;
 
-
   $.targ_cub_y_hait3 = 0.0;
-
 
   $.targ_cub_z_hait3 = 0.0;
 
   // Player warning stuff
 
-
   $.player_had_warning_message_hait3 = 0;
-
 
   $.player_spotted_melee_hait3 = 0;
 
-
   $.frame_counter_hait3 = 0;
-
 
   $.flag_death_timer_hait3 = 0;
 
-
   await asyncWait(0);
-
 
   Text.LoadMissionText("HAIT3");
 
-
   Shortcut.SetDropoffPointForMission(-957.904, 122.843, 8.278, 356.948);
 
-
-
-
   // ****************************************START OF CUTSCENE********************************
-
 
   $.ambush_driver1_blip_hait3 = Blip.AddForCoord($.fight1_x_hait3, $.fight1_y_hait3, $.fight1_z_hait3);
   $.ambush_driver1_blip_hait3.remove();
@@ -541,66 +401,48 @@ async function mission_start_haitian3() {
   $.cuban10_blip_hait3 = Blip.AddForCoord($.fight1_x_hait3, $.fight1_y_hait3, $.fight1_z_hait3);
   $.cuban10_blip_hait3.remove();
 
-
   Streaming.LoadSpecialCharacter(1, "CSplay");
   Streaming.LoadSpecialCharacter(2, "apoulet");
-
 
   Streaming.LoadSpecialModel(CUTOBJ01, "htable");
   Streaming.LoadSpecialModel(CUTOBJ02, "hatrifl");
 
-
   Streaming.LoadScene(-962.697, 149.793, 10.21);
-
 
   Streaming.SetAreaVisible(12 /* VIS_POLICE_STATION */);
 
-
   World.SetExtraColors(13, false /* FALSE */);
 
-
   Streaming.LoadAllModelsNow();
-
 
   while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
     await asyncWait(0);
 
-
   }
-
 
   Cutscene.Load("hat_3");
 
-
   Cutscene.SetOffset(-962.799, 148.391, 8.355);
 
-
   Camera.SetNearClip(0.1);
-
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
   $.cs_player.setAnim("CSplay");
 
-
   $.cs_apoulet = CutsceneObject.Create(SPECIAL02);
   $.cs_apoulet.setAnim("apoulet");
-
 
   $.cs_htable = CutsceneObject.Create(CUTOBJ01);
   $.cs_htable.setAnim("htable");
 
-
   $.cs_rifle = CutsceneObject.Create(CUTOBJ02);
   $.cs_rifle.setAnim("hatrifl");
-
 
   World.ClearArea(-962.53, 141.69, 8.25, 2.0, true /* TRUE */);
   $.player1.setCoordinates(-962.53, 141.69, 8.25);
   $.player1.setHeading(183.42);
 
-
   Camera.DoFade(2000, 1 /* FADE_IN */);
-
 
   World.SwitchRubbish(false /* OFF */);
   Streaming.Switch(true /* ON */);
@@ -608,234 +450,176 @@ async function mission_start_haitian3() {
 
   // Displays cutscene text
 
-
   $.cs_time = Cutscene.GetTime();
-
 
   while ($.cs_time < 1734) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_A", 10000, 1); //"Hello, hello, I uh..I'm looking for somebody around here..."
-
 
   while ($.cs_time < 6820) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_B", 10000, 1); //"You looking hungry Tommy."
-
 
   while ($.cs_time < 9485) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_C", 10000, 1); //"Do I know you?"
-
 
   while ($.cs_time < 11125) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_D", 10000, 1); //"Hush now.2
-
 
   while ($.cs_time < 12511) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_E", 10000, 1); //"One more ting an den I can let you go Tommy."
-
 
   while ($.cs_time < 15894) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_F", 10000, 1); //"My boys gone war wit dem CUBAN boys."
-
 
   while ($.cs_time < 19040) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_G", 10000, 1); //"But no guns"
-
 
   while ($.cs_time < 20758) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_H", 10000, 1); //"Hmm, but de Cubans have a surprise a comin'."
-
 
   while ($.cs_time < 23591) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_I", 10000, 1); //"While they fight in de streets, you take this rifle."
-
 
   while ($.cs_time < 28128) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_J", 10000, 1); //"No one sees you, no one hear you."
-
 
   while ($.cs_time < 32020) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_K", 10000, 1); //"Now Tommy? You do this for me, and you no longer tied to me apron strings."
-
 
   while ($.cs_time < 37941) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.PrintNow("HAM3_L", 10000, 1); //"'kay auntie."
-
 
   while ($.cs_time < 39680) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Text.ClearPrints();
-
 
   while ($.cs_time < 42464) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
   Camera.DoFade(2000, 0 /* FADE_OUT */);
 
-
   Text.ClearPrints();
-
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
   Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
 
   Streaming.LoadScene(-962.53, 141.69, 8.25);
 
-
   World.ClearExtraColors(false /* FALSE */);
-
 
   World.SwitchRubbish(true /* ON */);
   Cutscene.Clear();
   Camera.SetBehindPlayer();
-
 
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
 
-
   // ****************************************END OF CUTSCENE**********************************
-
 
   $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
 
   //Request the models for the mission
 
-
   Streaming.RequestModel(HNa); // Haitian model a
-
 
   Streaming.RequestModel(HNb); // Haitian model b
 
-
   Streaming.RequestModel(CBa); // CUBAN model a
-
 
   Streaming.RequestModel(CBb); // CUBAN model b
 
-
   Streaming.RequestModel(7 /* SNIPER */); // special choice
 
-
   Streaming.RequestModel(BURRITO);
-
 
   Streaming.RequestModel(KATANA);
 
   // Waiting for the models to load
 
-
   while (!(Streaming.HasModelLoaded(HNa)) || !(Streaming.HasModelLoaded(CBa)) || !(Streaming.HasModelLoaded(7 /* SNIPER */)) || !(Streaming.HasModelLoaded(HNb)) || !(Streaming.HasModelLoaded(CBb)) || !(Streaming.HasModelLoaded(BURRITO))) {
     await asyncWait(0);
 
-
   }
-
 
   while (!(Streaming.HasModelLoaded(KATANA))) {
     await asyncWait(0);
 
-
   }
 
-
   $.distance_check_targ_hait3 = Char.Create(7 /* PEDTYPE_GANG_CUBAN */, CBa, -886.519, 41.28, 10.55);
-
 
   $.distance_check_targ_hait3.delete();
 
   // fades the screen in
 
-
   Camera.SetFadingColor(0, 0, 0);
-
 
   await asyncWait(500);
 
-
   Camera.DoFade(1500, 1 /* FADE_IN */);
-
 
   $.player1.shutUp(true /* TRUE */);
 
-
   Game.SetWantedMultiplier(0.5); // Changes the number of points
 
-
   Text.PrintNow("HAM3_1", 5000, 1); //"We must win this battle, If all the Haitians die we lose."
-
 
   Text.Print("HAM3_5", 5000, 1); //"You must kill the Cubans from a distance, you must not be seen."
 
@@ -843,94 +627,66 @@ async function mission_start_haitian3() {
 
   // creates the peds
 
-
   $.cuban1_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, -886.519, 41.28, 10.55);
-
 
   $.cuban2_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBb, -885.463, 42.655, 9.23);
 
-
   $.cuban3_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, -905.0, 51.60, 8.89);
-
 
   $.cuban4_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBb, -906.26, 49.95, 9.02);
 
-
   $.cuban5_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, -911.60, 52.28, 9.57);
-
 
   $.cuban6_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBb, -908.00, 52.40, 9.24);
 
-
   $.cuban7_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, -906.214, 43.41, 9.54);
-
 
   $.cuban8_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBb, -906.01, 45.03, 9.41);
 
-
   $.cuban9_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, -895.35, 42.26, 9.61);
-
 
   $.cuban10_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBb, -894.96, 44.63, 9.43);
 
   ////////////////////////////////////////////////////////////////////////
 
-
   $.haitian1_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNa, -888.798, 41.597, 9.52);
-
 
   $.haitian2_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNb, -887.580, 43.48, 9.15);
 
-
   $.haitian3_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNa, -906.13, 47.765, 9.19);
-
 
   $.haitian4_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNb, -903.61, 46.140, 9.32);
 
-
   $.haitian5_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNa, -911.57, 50.46, 9.57);
-
 
   $.haitian6_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNb, -908.85, 49.48, 9.41);
 
-
   $.haitian7_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNa, -901.190, 42.70, 9.61);
-
 
   $.haitian8_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNb, -899.254, 44.676, 9.43);
 
-
   $.haitian9_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNa, -886.33, 43.70, 9.05);
 
-
   $.haitian10_hait3 = Char.Create(4 /* PEDTYPE_CIVMALE */, HNb, -886.68, 41.40, 9.51);
-
 
   if ($.flag_fight1_over_hait3 == 0) {
     $.radar_blip_coord1_hait3 = Blip.AddForCoord(-892.59, 75.3, 15.4);
     $.sphere1_hait3 = Sphere.Create(-892.59, 75.3, 15.4, 2.0);
   }
 
-
   $.player1.giveWeapon(28 /* WEAPONTYPE_SNIPERRIFLE */, 30);
 
   // waiting for the player1 to kill all the cubans at fight location one
 
-
   TIMERA = 0;
-
 
   TIMERB = 0;
 
-
   $.counter_dead_cuban = 0;
-
 
   $.counter_dead_haitian = 0;
 
-
   $.flag_fight_over_hait3 = 0;
-
 
   while ($.flag_fight_over_hait3 == 0) {
     await asyncWait(0);
@@ -956,7 +712,6 @@ async function mission_start_haitian3() {
         $.player_had_warning_message_hait3 = 1;
       }
 
-
     }
     if ($.counter_dead_haitian >= 10) {
       Text.PrintNow("HAM3_2", 5000, 1); //"You were supposed to kill the Cubans not Haitians!"
@@ -980,7 +735,6 @@ async function mission_start_haitian3() {
           Text.PrintNow("HAM3_3", 5000, 1); //"I expect the Cubans to cheat!
         }
 
-
       }
       if ($.player1.locateOnFoot3D(-892.59, 75.3, 15.4, 2.0, 2.0, 2.0, false /* FALSE */)) {
         if ($.all_peds_can_die_hait3 == 0) {
@@ -993,9 +747,7 @@ async function mission_start_haitian3() {
           $.flag_guys_can_die_hait3 = 1;
         }
 
-
       }
-
 
     }
     if ($.flag_ambush1_created_hait3 == 0) {
@@ -1003,13 +755,11 @@ async function mission_start_haitian3() {
         await ambush1_hait3();  // SCM GOSUB ambush1_hait3
       }
 
-
     }
     if ($.flag_ambush2_created_hait3 == 0) {
       if ($.counter_dead_cuban >= 12) {
         await ambush2_hait3();  // SCM GOSUB ambush2_hait3
       }
-
 
     }
     if ($.flag_ambush1_created_hait3 == 1) {
@@ -1019,32 +769,22 @@ async function mission_start_haitian3() {
       await ambush2_death_checks();  // SCM GOSUB ambush2_death_checks
     }
 
-
   }
 
-
   $.radar_blip_coord1_hait3.remove();
-
 
   return await mission_haitian3_passed();
 }
 
-
 // **************************************** Mission haitian3 failed ************************
-
 
 async function mission_haitian3_failed() {
   Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
 }
 
-
-
-
 // **************************************** mission haitian3 passed ************************
 
-
 async function mission_haitian3_passed() {
-
 
   $.flag_haitian_mission3_passed = 1;
   Audio.PlayMissionPassedTune(1);
@@ -1056,14 +796,9 @@ async function mission_haitian3_passed() {
   $.haitian_contact_blip.remove();
 }
 
-
-
-
 // ********************************** mission cleanup **************************************
 
-
 async function mission_cleanup_haitian3() {
-
 
   ONMISSION = 0;
   $.cuban1_blip_hait3.remove();
@@ -1101,14 +836,11 @@ async function mission_cleanup_haitian3() {
   Mission.Finish();
 }
 
-
 // ped ai stuff
-
 
 async function ped_ai_hait3() {
 
   // ********************************* Creates The Haitians **********************************
-
 
   if ($.flag_haitian1_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian1_hait3))) {
@@ -1122,15 +854,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian1_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian2_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian2_hait3))) {
@@ -1145,15 +873,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian2_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian3_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian3_hait3))) {
@@ -1168,15 +892,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian3_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian4_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian4_hait3))) {
@@ -1191,15 +911,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian4_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian5_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian5_hait3))) {
@@ -1214,15 +930,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian5_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian6_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian6_hait3))) {
@@ -1237,15 +949,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian6_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian7_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian7_hait3))) {
@@ -1260,15 +968,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian7_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian8_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian8_hait3))) {
@@ -1283,15 +987,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian8_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian9_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian9_hait3))) {
@@ -1306,15 +1006,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian9_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_haitian10_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.haitian10_hait3))) {
@@ -1329,17 +1025,13 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_haitian10_got_ai_hait3 = 1;
 
-
       }
 
-
     }
-
 
   }
 
   // **************************** CREATES THE CUBANS *****************************************
-
 
   if ($.flag_cuban1_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban1_hait3))) {
@@ -1355,15 +1047,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban1_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban2_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban2_hait3))) {
@@ -1379,15 +1067,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban2_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban3_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban3_hait3))) {
@@ -1403,15 +1087,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban3_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban4_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban4_hait3))) {
@@ -1427,15 +1107,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban4_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban5_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban5_hait3))) {
@@ -1451,15 +1127,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban5_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban6_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban6_hait3))) {
@@ -1475,15 +1147,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban6_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban7_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban7_hait3))) {
@@ -1499,15 +1167,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban7_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban8_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban8_hait3))) {
@@ -1523,15 +1187,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban8_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban9_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban9_hait3))) {
@@ -1547,15 +1207,11 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban9_got_ai_hait3 = 1;
 
-
       }
-
 
     }
 
-
   }
-
 
   if ($.flag_cuban10_got_ai_hait3 == 0) {
     if (!(Char.IsDead($.cuban10_hait3))) {
@@ -1571,19 +1227,14 @@ async function ped_ai_hait3() {
         ++$.counter_peds_got_ai_hait3;
         $.flag_cuban10_got_ai_hait3 = 1;
 
-
       }
 
-
     }
-
 
   }
 }
 
-
 // If the player is on the roof then the guys can now die
-
 
 async function guys_can_die_hait3() {
 
@@ -1591,115 +1242,92 @@ async function guys_can_die_hait3() {
   //	SET_CHAR_ONLY_DAMAGED_BY_PLAYER cuban1_hait3 FALSE
   //ENDIF
 
-
   if (!(Char.IsDead($.cuban2_hait3))) {
     $.cuban2_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.cuban3_hait3))) {
     $.cuban3_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.cuban4_hait3))) {
     $.cuban4_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.cuban5_hait3))) {
     $.cuban5_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.cuban6_hait3))) {
     $.cuban6_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.cuban7_hait3))) {
     $.cuban7_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.cuban8_hait3))) {
     $.cuban8_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.cuban9_hait3))) {
     $.cuban9_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.cuban10_hait3))) {
     $.cuban10_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.haitian1_hait3))) {
     $.haitian1_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.haitian2_hait3))) {
     $.haitian2_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.haitian3_hait3))) {
     $.haitian3_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.haitian4_hait3))) {
     $.haitian4_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.haitian5_hait3))) {
     $.haitian5_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.haitian6_hait3))) {
     $.haitian6_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.haitian7_hait3))) {
     $.haitian7_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.haitian8_hait3))) {
     $.haitian8_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
-
 
   if (!(Char.IsDead($.haitian9_hait3))) {
     $.haitian9_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   if (!(Char.IsDead($.haitian10_hait3))) {
     $.haitian10_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
   }
 
-
   $.all_peds_can_die_hait3 = 1;
 }
-
 
 // *****************************************************************************************
 // *************************************** CUBAN Dead Checks *******************************
 // *****************************************************************************************
 
-
 async function dead_cuban_check() {
 
   // cuban1
-
 
   if ($.frame_counter_hait3 == 0) {
     if ($.flag_cuban1_dead_hait3 == 0) {
@@ -1720,17 +1348,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban2
-
 
   if ($.frame_counter_hait3 == 1) {
     if ($.flag_cuban2_dead_hait3 == 0) {
@@ -1751,17 +1375,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban3
-
 
   if ($.frame_counter_hait3 == 2) {
     if ($.flag_cuban3_dead_hait3 == 0) {
@@ -1782,17 +1402,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban4
-
 
   if ($.frame_counter_hait3 == 3) {
     if ($.flag_cuban4_dead_hait3 == 0) {
@@ -1813,17 +1429,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban5
-
 
   if ($.frame_counter_hait3 == 4) {
     if ($.flag_cuban5_dead_hait3 == 0) {
@@ -1844,17 +1456,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban6
-
 
   if ($.frame_counter_hait3 == 5) {
     if ($.flag_cuban6_dead_hait3 == 0) {
@@ -1875,17 +1483,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban7
-
 
   if ($.frame_counter_hait3 == 6) {
     if ($.flag_cuban7_dead_hait3 == 0) {
@@ -1906,17 +1510,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban8
-
 
   if ($.frame_counter_hait3 == 7) {
     if ($.flag_cuban8_dead_hait3 == 0) {
@@ -1937,17 +1537,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban9
-
 
   if ($.frame_counter_hait3 == 8) {
     if ($.flag_cuban9_dead_hait3 == 0) {
@@ -1968,17 +1564,13 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // cuban10
-
 
   if ($.frame_counter_hait3 == 9) {
     if ($.flag_cuban10_dead_hait3 == 0) {
@@ -1999,23 +1591,16 @@ async function dead_cuban_check() {
           await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 }
 
-
-
 // Player spotted stuff
 
-
 async function player_spotted_hait3() {
-
 
   if ($.gosub_spotter_hait3.hasSpottedPlayer($.player1)) {
     if ($.player1.isShooting()) {
@@ -2027,27 +1612,20 @@ async function player_spotted_hait3() {
           $.flag_player_spotted_hait3 = 1;
         }
 
-
       }
-
 
     }
 
-
   }
 }
-
-
 
 // *****************************************************************************************
 // ************************************ Haitian Death Checks *******************************
 // *****************************************************************************************
 
-
 async function dead_haitian_check() {
 
   // Haitian1
-
 
   if ($.frame_counter_hait3 == 10) {
     if ($.flag_haitian1_dead_hait3 == 0) {
@@ -2063,17 +1641,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian2
-
 
   if ($.frame_counter_hait3 == 11) {
     if ($.flag_haitian2_dead_hait3 == 0) {
@@ -2089,17 +1663,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian3
-
 
   if ($.frame_counter_hait3 == 12) {
     if ($.flag_haitian3_dead_hait3 == 0) {
@@ -2111,23 +1681,18 @@ async function dead_haitian_check() {
       }
       else {
 
-
         if (Char.IsDead($.haitian3_target_hait3)) {
           $.gosub_haitian1_hait3 = $.haitian3_hait3;
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian4
-
 
   if ($.frame_counter_hait3 == 13) {
     if ($.flag_haitian4_dead_hait3 == 0) {
@@ -2143,17 +1708,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian5
-
 
   if ($.frame_counter_hait3 == 14) {
     if ($.flag_haitian5_dead_hait3 == 0) {
@@ -2169,17 +1730,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian6
-
 
   if ($.frame_counter_hait3 == 15) {
     if ($.flag_haitian6_dead_hait3 == 0) {
@@ -2195,17 +1752,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian7
-
 
   if ($.frame_counter_hait3 == 16) {
     if ($.flag_haitian7_dead_hait3 == 0) {
@@ -2221,17 +1774,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian8
-
 
   if ($.frame_counter_hait3 == 17) {
     if ($.flag_haitian8_dead_hait3 == 0) {
@@ -2247,17 +1796,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian9
-
 
   if ($.frame_counter_hait3 == 18) {
     if ($.flag_haitian9_dead_hait3 == 0) {
@@ -2273,17 +1818,13 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // haitian10
-
 
   if ($.frame_counter_hait3 == 19) {
     if ($.flag_haitian10_dead_hait3 == 0) {
@@ -2299,22 +1840,16 @@ async function dead_haitian_check() {
           await haitian1_attack_hait3();  // SCM GOSUB haitian1_attack_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 }
 
-
 // Creates the guys to jump into fight
 
-
 async function ambush1_hait3() {
-
 
   if ($.flag_ambush1_created_hait3 == 0) {
 
@@ -2475,16 +2010,12 @@ async function ambush1_hait3() {
     $.frame_counter_hait3 = 19;
     $.flag_ambush1_created_hait3 = 1;
 
-
   }
 }
 
-
 // ambush 2 the guys with the chainsaws running across the road
 
-
 async function ambush2_hait3() {
-
 
   if ($.flag_ambush2_created_hait3 == 0) {
 
@@ -2639,7 +2170,6 @@ async function ambush2_hait3() {
     GOTO mission_haitian3_failed
     ENDIF
 
-
     IF flag_ambush1_created_hait3 = 1
     GOSUB ambush1_death_checks
     ENDIF
@@ -2660,16 +2190,12 @@ async function ambush2_hait3() {
     $.frame_counter_hait3 = 23;
     $.flag_ambush2_created_hait3 = 1;
 
-
   }
 }
 
-
 // Checks to see if any of the guys are dead
 
-
 async function ambush1_death_checks() {
-
 
   if ($.truck1_dead_hait3 == 0) {
     if (Car.IsDead($.truck1_hait3)) {
@@ -2689,17 +2215,13 @@ async function ambush1_death_checks() {
           $.truck1_hait3.setIdle();
         }
 
-
       }
 
-
     }
-
 
   }
 
   // Driver car1
-
 
   if ($.frame_counter_hait3 == 21) {
     if ($.ambush_driver1_dead_hait3 == 0) {
@@ -2719,7 +2241,6 @@ async function ambush1_death_checks() {
                 $.ambush_driver1_hait3.setObjLeaveCar($.truck1_hait3);
               }
 
-
             }
             else {
               $.ambush_driver1_target_hait3 = $.haitian10_hait3;
@@ -2729,9 +2250,7 @@ async function ambush1_death_checks() {
               $.driver1_goto_position_hait3 = 1;
             }
 
-
           }
-
 
         }
         if ($.driver1_goto_position_hait3 == 1) {
@@ -2740,24 +2259,19 @@ async function ambush1_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_driver1_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 1
-
 
   if ($.frame_counter_hait3 == 22) {
     if ($.ambush_cuban1_dead_hait3 == 0) {
@@ -2778,18 +2292,14 @@ async function ambush1_death_checks() {
                   $.ambush_cuban1_hait3.setObjLeaveCar($.truck1_hait3);
                 }
 
-
               }
               else {
                 $.cuban1_goto_position_hait3 = 1;
               }
 
-
             }
 
-
           }
-
 
         }
         if ($.flag_truck1_in_position_hait3 == 1) {
@@ -2800,7 +2310,6 @@ async function ambush1_death_checks() {
                 $.ambush_cuban1_hait3.setObjLeaveCar($.truck1_hait3);
               }
 
-
             }
             else {
               $.ambush_cuban1_target_hait3 = $.haitian9_hait3;
@@ -2810,9 +2319,7 @@ async function ambush1_death_checks() {
               $.cuban1_goto_position_hait3 = 1;
             }
 
-
           }
-
 
         }
         if ($.cuban1_goto_position_hait3 == 1) {
@@ -2821,24 +2328,19 @@ async function ambush1_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban1_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // Cuban2
-
 
   if ($.frame_counter_hait3 == 23) {
     if ($.ambush_cuban2_dead_hait3 == 0) {
@@ -2859,7 +2361,6 @@ async function ambush1_death_checks() {
                   $.ambush_cuban2_hait3.setObjLeaveCar($.truck1_hait3);
                 }
 
-
               }
               else {
                 $.ambush_cuban2_target_hait3 = $.haitian8_hait3;
@@ -2869,12 +2370,9 @@ async function ambush1_death_checks() {
                 $.cuban2_goto_position_hait3 = 1;
               }
 
-
             }
 
-
           }
-
 
         }
         if ($.flag_truck1_in_position_hait3 == 1) {
@@ -2885,15 +2383,12 @@ async function ambush1_death_checks() {
                 $.ambush_cuban2_hait3.setObjLeaveCar($.truck1_hait3);
               }
 
-
             }
             else {
               $.cuban2_goto_position_hait3 = 1;
             }
 
-
           }
-
 
         }
         if ($.cuban2_goto_position_hait3 == 1) {
@@ -2902,24 +2397,19 @@ async function ambush1_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban2_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // Cuban3
-
 
   if ($.frame_counter_hait3 == 24) {
     if ($.ambush_cuban3_dead_hait3 == 0) {
@@ -2940,7 +2430,6 @@ async function ambush1_death_checks() {
                   $.ambush_cuban3_hait3.setObjLeaveCar($.truck1_hait3);
                 }
 
-
               }
               else {
                 $.ambush_cuban3_target_hait3 = $.haitian8_hait3;
@@ -2951,10 +2440,7 @@ async function ambush1_death_checks() {
               }
             }
 
-
-
           }
-
 
         }
         if ($.flag_truck1_in_position_hait3 == 1) {
@@ -2969,9 +2455,7 @@ async function ambush1_death_checks() {
               $.cuban3_goto_position_hait3 = 1;
             }
 
-
           }
-
 
         }
         if ($.cuban3_goto_position_hait3 == 1) {
@@ -2980,31 +2464,24 @@ async function ambush1_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban3_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 }
 
-
 // Group 2 of ambush guys
-
 
 async function ambush2_death_checks() {
 
   // CUBAN 4
-
 
   if ($.frame_counter_hait3 == 25) {
     if ($.ambush_cuban4_dead_hait3 == 0) {
@@ -3021,7 +2498,6 @@ async function ambush2_death_checks() {
             $.cuban4_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban4_goto_position_hait3 == 2) {
           $.ambush_cuban4_target_hait3 = $.haitian7_hait3;
@@ -3030,7 +2506,6 @@ async function ambush2_death_checks() {
           }
           $.cuban4_goto_position_hait3 = 3;
 
-
         }
         if ($.cuban4_goto_position_hait3 == 3) {
           if (Char.IsDead($.ambush_cuban4_target_hait3)) {
@@ -3038,24 +2513,19 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban4_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 5
-
 
   if ($.frame_counter_hait3 == 26) {
     if ($.ambush_cuban5_dead_hait3 == 0) {
@@ -3072,7 +2542,6 @@ async function ambush2_death_checks() {
             $.cuban5_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban5_goto_position_hait3 == 2) {
           $.ambush_cuban5_target_hait3 = $.haitian6_hait3;
@@ -3081,7 +2550,6 @@ async function ambush2_death_checks() {
           }
           $.cuban5_goto_position_hait3 = 3;
 
-
         }
         if ($.cuban5_goto_position_hait3 == 3) {
           if (Char.IsDead($.ambush_cuban5_target_hait3)) {
@@ -3089,24 +2557,19 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban5_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 6
-
 
   if ($.frame_counter_hait3 == 27) {
     if ($.ambush_cuban6_dead_hait3 == 0) {
@@ -3123,7 +2586,6 @@ async function ambush2_death_checks() {
             $.cuban6_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban6_goto_position_hait3 == 2) {
           $.ambush_cuban6_target_hait3 = $.haitian5_hait3;
@@ -3138,24 +2600,19 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban6_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 7
-
 
   if ($.frame_counter_hait3 == 28) {
     if ($.ambush_cuban7_dead_hait3 == 0) {
@@ -3172,7 +2629,6 @@ async function ambush2_death_checks() {
             $.cuban7_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban7_goto_position_hait3 == 2) {
           $.ambush_cuban7_target_hait3 = $.haitian4_hait3;
@@ -3181,7 +2637,6 @@ async function ambush2_death_checks() {
           }
           $.cuban7_goto_position_hait3 = 3;
 
-
         }
         if ($.cuban7_goto_position_hait3 == 3) {
           if (Char.IsDead($.ambush_cuban7_target_hait3)) {
@@ -3189,24 +2644,19 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban7_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 8
-
 
   if ($.frame_counter_hait3 == 29) {
     if ($.ambush_cuban8_dead_hait3 == 0) {
@@ -3223,7 +2673,6 @@ async function ambush2_death_checks() {
             $.cuban8_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban8_goto_position_hait3 == 2) {
           $.ambush_cuban8_target_hait3 = $.haitian3_hait3;
@@ -3238,24 +2687,19 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban8_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 
   // CUBAN 9
-
 
   if ($.frame_counter_hait3 == 30) {
     if ($.ambush_cuban9_dead_hait3 == 0) {
@@ -3272,7 +2716,6 @@ async function ambush2_death_checks() {
             $.cuban9_goto_position_hait3 = 2;
           }
 
-
         }
         if ($.cuban9_goto_position_hait3 == 2) {
           $.ambush_cuban9_target_hait3 = $.haitian2_hait3;
@@ -3281,7 +2724,6 @@ async function ambush2_death_checks() {
           }
           $.cuban9_goto_position_hait3 = 3;
 
-
         }
         if ($.cuban9_goto_position_hait3 == 3) {
           if (Char.IsDead($.ambush_cuban9_target_hait3)) {
@@ -3289,39 +2731,29 @@ async function ambush2_death_checks() {
             await cuban1_attack_hait3();  // SCM GOSUB cuban1_attack_hait3
           }
 
-
         }
         if ($.flag_player_spotted_hait3 == 0) {
           $.gosub_spotter_hait3 = $.ambush_cuban9_hait3;
           await player_spotted_hait3();  // SCM GOSUB player_spotted_hait3
         }
 
-
       }
 
-
     }
-
 
   }
 }
 
-
-
 // checks distance between two peds
 
-
 async function distance_check_for_cubans_hait3() {
-
 
   const _res274 = $.distance_check_targ_hait3.getCoordinates();
 $.targ_hat_x_hait3 = _res274.x;
 $.targ_hat_y_hait3 = _res274.y;
 $.targ_hat_z_hait3 = _res274.z;
 
-
   $.current_dist_hait3 = Math.GetDistanceBetweenCoords2D($.gosub_cuban1_x_hait3, $.gosub_cuban1_y_hait3, $.targ_hat_x_hait3, $.targ_hat_y_hait3);
-
 
   if ($.current_dist_hait3 < $.closest_dist_hait3) {
     $.closest_dist_hait3 = $.current_dist_hait3;
@@ -3329,155 +2761,124 @@ $.targ_hat_z_hait3 = _res274.z;
   }
 }
 
-
 // CUBAN attack stuff
-
 
 async function cuban1_attack_hait3() {
 
-
   $.closest_dist_hait3 = 50.0;
 
-
   $.closest_haitian_hait3 = -1 as any;
-
 
   const _res275 = $.gosub_cuban1_hait3.getCoordinates();
 $.gosub_cuban1_x_hait3 = _res275.x;
 $.gosub_cuban1_y_hait3 = _res275.y;
 $.gosub_cuban1_z_hait3 = _res275.z;
 
-
   if (!(Char.IsDead($.haitian1_hait3))) {
     $.distance_check_targ_hait3 = $.haitian1_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
-
 
   if (!(Char.IsDead($.haitian2_hait3))) {
     $.distance_check_targ_hait3 = $.haitian2_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
 
-
   if (!(Char.IsDead($.haitian3_hait3))) {
     $.distance_check_targ_hait3 = $.haitian3_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
-
 
   if (!(Char.IsDead($.haitian4_hait3))) {
     $.distance_check_targ_hait3 = $.haitian4_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
 
-
   if (!(Char.IsDead($.haitian5_hait3))) {
     $.distance_check_targ_hait3 = $.haitian5_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
-
 
   if (!(Char.IsDead($.haitian6_hait3))) {
     $.distance_check_targ_hait3 = $.haitian6_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
 
-
   if (!(Char.IsDead($.haitian7_hait3))) {
     $.distance_check_targ_hait3 = $.haitian7_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
-
 
   if (!(Char.IsDead($.haitian8_hait3))) {
     $.distance_check_targ_hait3 = $.haitian8_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
 
-
   if (!(Char.IsDead($.haitian9_hait3))) {
     $.distance_check_targ_hait3 = $.haitian9_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
-
 
   if (!(Char.IsDead($.haitian10_hait3))) {
     $.distance_check_targ_hait3 = $.haitian10_hait3;
     await distance_check_for_cubans_hait3();  // SCM GOSUB distance_check_for_cubans_hait3
   }
 
-
   if (!(+$.closest_haitian_hait3 == -1)) {
     $.gosub_cuban1_hait3.setObjKillCharOnFoot($.closest_haitian_hait3);
   }
-
 
   if ($.gosub_cuban1_hait3 == $.cuban1_hait3) {
     $.cuban1_target_hait3 = $.closest_haitian_hait3;
   }
 
-
   if ($.gosub_cuban1_hait3 == $.cuban2_hait3) {
     $.cuban2_target_hait3 = $.closest_haitian_hait3;
   }
-
 
   if ($.gosub_cuban1_hait3 == $.cuban3_hait3) {
     $.cuban3_target_hait3 = $.closest_haitian_hait3;
   }
 
-
   if ($.gosub_cuban1_hait3 == $.cuban4_hait3) {
     $.cuban4_target_hait3 = $.closest_haitian_hait3;
   }
-
 
   if ($.gosub_cuban1_hait3 == $.cuban5_hait3) {
     $.cuban5_target_hait3 = $.closest_haitian_hait3;
   }
 
-
   if ($.gosub_cuban1_hait3 == $.cuban6_hait3) {
     $.cuban6_target_hait3 = $.closest_haitian_hait3;
   }
-
 
   if ($.gosub_cuban1_hait3 == $.cuban7_hait3) {
     $.cuban7_target_hait3 = $.closest_haitian_hait3;
   }
 
-
   if ($.gosub_cuban1_hait3 == $.cuban8_hait3) {
     $.cuban8_target_hait3 = $.closest_haitian_hait3;
   }
 
-
   if ($.gosub_cuban1_hait3 == $.cuban9_hait3) {
     $.cuban9_target_hait3 = $.closest_haitian_hait3;
   }
-
 
   if ($.gosub_cuban1_hait3 == $.cuban10_hait3) {
     $.cuban10_target_hait3 = $.closest_haitian_hait3;
   }
 }
 
-
 // checks distance between two peds
 
-
 async function distance_check_for_haitians_hait3() {
-
 
   const _res276 = $.distance_check_targ_hait3.getCoordinates();
 $.targ_cub_x_hait3 = _res276.x;
 $.targ_cub_y_hait3 = _res276.y;
 $.targ_cub_z_hait3 = _res276.z;
 
-
   $.current_dist_hait3 = Math.GetDistanceBetweenCoords2D($.gosub_haitian1_x_hait3, $.gosub_haitian1_y_hait3, $.targ_cub_x_hait3, $.targ_cub_y_hait3);
-
 
   if ($.current_dist_hait3 < $.closest_dist_hait3) {
     $.closest_dist_hait3 = $.current_dist_hait3;
@@ -3485,84 +2886,68 @@ $.targ_cub_z_hait3 = _res276.z;
   }
 }
 
-
 // Haitian attack stuff
-
 
 async function haitian1_attack_hait3() {
 
-
   $.closest_dist_hait3 = 50.0;
 
-
   $.closest_cuban_hait3 = -1 as any;
-
 
   const _res277 = $.gosub_haitian1_hait3.getCoordinates();
 $.gosub_haitian1_x_hait3 = _res277.x;
 $.gosub_haitian1_y_hait3 = _res277.y;
 $.gosub_haitian1_z_hait3 = _res277.z;
 
-
   if (!(Char.IsDead($.cuban1_hait3))) {
     $.distance_check_targ_hait3 = $.cuban1_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
-
 
   if (!(Char.IsDead($.cuban2_hait3))) {
     $.distance_check_targ_hait3 = $.cuban2_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
 
-
   if (!(Char.IsDead($.cuban3_hait3))) {
     $.distance_check_targ_hait3 = $.cuban3_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
-
 
   if (!(Char.IsDead($.cuban4_hait3))) {
     $.distance_check_targ_hait3 = $.cuban4_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
 
-
   if (!(Char.IsDead($.cuban5_hait3))) {
     $.distance_check_targ_hait3 = $.cuban5_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
-
 
   if (!(Char.IsDead($.cuban6_hait3))) {
     $.distance_check_targ_hait3 = $.cuban6_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
 
-
   if (!(Char.IsDead($.cuban7_hait3))) {
     $.distance_check_targ_hait3 = $.cuban7_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
-
 
   if (!(Char.IsDead($.cuban8_hait3))) {
     $.distance_check_targ_hait3 = $.cuban8_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
 
-
   if (!(Char.IsDead($.cuban9_hait3))) {
     $.distance_check_targ_hait3 = $.cuban9_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
 
-
   if (!(Char.IsDead($.cuban10_hait3))) {
     $.distance_check_targ_hait3 = $.cuban10_hait3;
     await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
   }
-
 
   if ($.flag_ambush1_created_hait3 == 1) {
     if (!(Char.IsDead($.ambush_driver1_hait3))) {
@@ -3582,9 +2967,7 @@ $.gosub_haitian1_z_hait3 = _res277.z;
       await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
     }
 
-
   }
-
 
   if ($.flag_ambush2_created_hait3 == 1) {
     if (!(Char.IsDead($.ambush_cuban4_hait3))) {
@@ -3612,66 +2995,53 @@ $.gosub_haitian1_z_hait3 = _res277.z;
       await distance_check_for_haitians_hait3();  // SCM GOSUB distance_check_for_haitians_hait3
     }
 
-
   }
-
 
   if (!(+$.closest_cuban_hait3 == -1)) {
     $.gosub_haitian1_hait3.setObjKillCharOnFoot($.closest_cuban_hait3);
   }
 
-
   if ($.gosub_haitian1_hait3 == $.haitian1_hait3) {
     $.haitian1_target_hait3 = $.closest_cuban_hait3;
   }
-
 
   if ($.gosub_haitian1_hait3 == $.haitian2_hait3) {
     $.haitian2_target_hait3 = $.closest_cuban_hait3;
   }
 
-
   if ($.gosub_haitian1_hait3 == $.haitian3_hait3) {
     $.haitian3_target_hait3 = $.closest_cuban_hait3;
   }
-
 
   if ($.gosub_haitian1_hait3 == $.haitian4_hait3) {
     $.haitian4_target_hait3 = $.closest_cuban_hait3;
   }
 
-
   if ($.gosub_haitian1_hait3 == $.haitian5_hait3) {
     $.haitian5_target_hait3 = $.closest_cuban_hait3;
   }
-
 
   if ($.gosub_haitian1_hait3 == $.haitian6_hait3) {
     $.haitian6_target_hait3 = $.closest_cuban_hait3;
   }
 
-
   if ($.gosub_haitian1_hait3 == $.haitian7_hait3) {
     $.haitian7_target_hait3 = $.closest_cuban_hait3;
   }
-
 
   if ($.gosub_haitian1_hait3 == $.haitian8_hait3) {
     $.haitian8_target_hait3 = $.closest_cuban_hait3;
   }
 
-
   if ($.gosub_haitian1_hait3 == $.haitian9_hait3) {
     $.haitian9_target_hait3 = $.closest_cuban_hait3;
   }
-
 
   if ($.gosub_haitian1_hait3 == $.haitian10_hait3) {
     $.haitian10_target_hait3 = $.closest_cuban_hait3;
   }
 
   // ambush 1 guys created
-
 
   if ($.flag_ambush1_created_hait3 == 1) {
     if ($.gosub_haitian1_hait3 == $.ambush_driver1_hait3) {
@@ -3687,11 +3057,9 @@ $.gosub_haitian1_z_hait3 = _res277.z;
       $.ambush_cuban3_target_hait3 = $.closest_cuban_hait3;
     }
 
-
   }
 
   // ambush 2 guys created
-
 
   if ($.flag_ambush2_created_hait3 == 1) {
     if ($.gosub_haitian1_hait3 == $.ambush_cuban4_hait3) {
@@ -3713,14 +3081,10 @@ $.gosub_haitian1_z_hait3 = _res277.z;
       $.ambush_cuban9_target_hait3 = $.closest_cuban_hait3;
     }
 
-
   }
 }
 
-
-
 async function all_guys_death_check_hait3() {
-
 
   if ($.player1.isInAngledArea3D(-936.42, 109.11, 13.0, -873.118, 45.222, 18.0, 30.0, false /* FALSE */)) {
     $.player_spotted_melee_hait3 = 0;
@@ -3735,317 +3099,11 @@ async function all_guys_death_check_hait3() {
             $.player_spotted_melee_hait3 = 1;
           }
 
-
         }
-
 
       }
 
-
     }
-
-
-  }
-}
-
-
-// Sets all the guys unkillable
-
-
-async function both_sides_cant_die_hait3() {
-
-
-  if (!(Char.IsDead($.cuban1_hait3))) {
-    $.cuban1_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban2_hait3))) {
-    $.cuban2_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban3_hait3))) {
-    $.cuban3_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban4_hait3))) {
-    $.cuban4_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban5_hait3))) {
-    $.cuban5_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban6_hait3))) {
-    $.cuban6_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban7_hait3))) {
-    $.cuban7_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban8_hait3))) {
-    $.cuban8_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban9_hait3))) {
-    $.cuban9_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban10_hait3))) {
-    $.cuban10_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian1_hait3))) {
-    $.haitian1_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian2_hait3))) {
-    $.haitian2_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian3_hait3))) {
-    $.haitian3_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian4_hait3))) {
-    $.haitian4_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian5_hait3))) {
-    $.haitian5_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian6_hait3))) {
-    $.haitian6_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian7_hait3))) {
-    $.haitian7_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian8_hait3))) {
-    $.haitian8_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian9_hait3))) {
-    $.haitian9_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian10_hait3))) {
-    $.haitian10_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-
-
-  if ($.flag_ambush1_created_hait3 == 1) {
-    if (!(Char.IsDead($.ambush_driver1_hait3))) {
-      $.ambush_driver1_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban1_hait3))) {
-      $.ambush_cuban1_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban2_hait3))) {
-      $.ambush_cuban2_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban3_hait3))) {
-      $.ambush_cuban3_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-
-
-  }
-
-
-  if ($.flag_ambush2_created_hait3 == 1) {
-    if (!(Char.IsDead($.ambush_cuban4_hait3))) {
-      $.ambush_cuban4_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban5_hait3))) {
-      $.ambush_cuban5_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban6_hait3))) {
-      $.ambush_cuban6_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban7_hait3))) {
-      $.ambush_cuban7_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban8_hait3))) {
-      $.ambush_cuban8_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban9_hait3))) {
-      $.ambush_cuban9_hait3.setOnlyDamagedByPlayer(true /* TRUE */);
-    }
-
-
-  }
-}
-
-
-// All guys can die
-
-
-async function both_sides_can_die_hait3() {
-
-
-  if (!(Char.IsDead($.cuban1_hait3))) {
-    $.cuban1_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban2_hait3))) {
-    $.cuban2_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban3_hait3))) {
-    $.cuban3_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban4_hait3))) {
-    $.cuban4_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban5_hait3))) {
-    $.cuban5_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban6_hait3))) {
-    $.cuban6_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban7_hait3))) {
-    $.cuban7_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban8_hait3))) {
-    $.cuban8_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban9_hait3))) {
-    $.cuban9_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.cuban10_hait3))) {
-    $.cuban10_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian1_hait3))) {
-    $.haitian1_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian2_hait3))) {
-    $.haitian2_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian3_hait3))) {
-    $.haitian3_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian4_hait3))) {
-    $.haitian4_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian5_hait3))) {
-    $.haitian5_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian6_hait3))) {
-    $.haitian6_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian7_hait3))) {
-    $.haitian7_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian8_hait3))) {
-    $.haitian8_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian9_hait3))) {
-    $.haitian9_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if (!(Char.IsDead($.haitian10_hait3))) {
-    $.haitian10_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-  }
-
-
-  if ($.flag_ambush1_created_hait3 == 1) {
-    if (!(Char.IsDead($.ambush_driver1_hait3))) {
-      $.ambush_driver1_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-
-    //IF NOT IS_CHAR_DEAD ambush_cuban1_hait3
-    //	SET_CHAR_ONLY_DAMAGED_BY_PLAYER ambush_cuban1_hait3 FALSE
-    //	ENDIF
-
-    if (!(Char.IsDead($.ambush_cuban2_hait3))) {
-      $.ambush_cuban2_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban3_hait3))) {
-      $.ambush_cuban3_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-
-
-  }
-
-
-  if ($.flag_ambush2_created_hait3 == 1) {
-    if (!(Char.IsDead($.ambush_cuban4_hait3))) {
-      $.ambush_cuban4_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-
-    //IF NOT IS_CHAR_DEAD ambush_cuban5_hait3
-    //	SET_CHAR_ONLY_DAMAGED_BY_PLAYER ambush_cuban5_hait3 FALSE
-    //ENDIF
-
-    if (!(Char.IsDead($.ambush_cuban6_hait3))) {
-      $.ambush_cuban6_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban7_hait3))) {
-      $.ambush_cuban7_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban8_hait3))) {
-      $.ambush_cuban8_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-    if (!(Char.IsDead($.ambush_cuban9_hait3))) {
-      $.ambush_cuban9_hait3.setOnlyDamagedByPlayer(false /* FALSE */);
-    }
-
 
   }
 }
