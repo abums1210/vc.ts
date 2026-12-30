@@ -1,845 +1,421 @@
-// Generated from main/count1.sc
-
-import { $, FAIL } from "../../utils";
-
-async function mission_start_counter1() {
-
-
-  Stat.RegisterMissionGiven();
-
-
-  ONMISSION = 1;
-
-
-  $.flag_player_on_counter_1 = 1;
-
-  // target bloke
-
-
-  $.flag_player_got_info_count1 = 0;
-
-  // Guard1
-
-
-  $.flag_guard1_dead_count1 = 0;
-
-
-  $.flag_guard1_shouted_count1 = 0;
-
-
-  $.guard1_in_alert_position_count1 = 0;
-
-
-  $.flag_guard1_go_for_alert_count1 = 0;
-
-
-  $.flag_guard1_kill_player_count1 = 0;
-
-
-  $.guard1_alarm_run_count1 = 0;
-
-  // Guard2
-
-
-  $.flag_guard2_dead_count1 = 0;
-
-
-  $.guard2_in_alert_state_count1 = 0;
-
-
-  $.flag_guard2_shouted_count1 = 0;
-
-  // Guard3
-
-
-  $.flag_guard3_dead_count1 = 0;
-
-
-  $.guard3_in_alert_state_count1 = 0;
-
-
-  $.flag_guard3_shouted_count1 = 0;
-
-  // Guard4
-
-
-  $.flag_guard4_dead_count1 = 0;
-
-
-  $.guard4_in_alert_state_count1 = 0;
-
-
-  $.flag_guard4_shouted_count1 = 0;
-
-  // Guard5
-
-
-  $.flag_guard5_dead_count1 = 0;
-
-
-  $.guard5_in_alert_state_count1 = 0;
-
-
-  $.flag_guard5_shouted_count1 = 0;
-
-  // Guard6
-
-
-  $.flag_guard6_dead_count1 = 0;
-
-
-  $.guard6_in_alert_state_count1 = 0;
-
-
-  $.flag_guard6_shouted_count1 = 0;
-
-  // Guard7
-
-
-  $.flag_guard7_dead_count1 = 0;
-
-
-  $.guard7_in_alert_state_count1 = 0;
-
-
-  $.flag_guard7_shouted_count1 = 0;
-
-  // Guard8
-
-
-  $.flag_guard8_dead_count1 = 0;
-
-
-  $.guard8_in_alert_state_count1 = 0;
-
-
-  $.flag_guard8_shouted_count1 = 0;
-
-  // Guard9
-
-
-  $.flag_guard9_dead_count1 = 0;
-
-
-  $.guard9_in_alert_state_count1 = 0;
-
-
-  $.flag_guard9_shouted_count1 = 0;
-
-  // Guard10
-
-
-  $.flag_guard10_dead_count1 = 0;
-
-
-  $.guard10_in_alert_state_count1 = 0;
-
-
-  $.flag_guard10_shouted_count1 = 0;
-
-  // Guard11
-
-
-  $.flag_guard11_dead_count1 = 0;
-
-
-  $.flag_guard11_shouted_count1 = 0;
-
-
-  // General Stuff
-
-
-  $.alarm_raised_count1 = 0;
-
-
-  $.flag_all_guards_react_count1 = 0;
-
-
-  $.flag_player_been_on_boat_count1 = 0;
-
-
-  $.player_x_count1 = 0.0;
-
-
-  $.player_y_count1 = 0.0;
-
-
-  $.player_z_count1 = 0.0;
-
-  // Guard alarm creation ( If alarm raised this will create some extra guards to get the player )
-
-
-  $.total_guards_created_count1 = 0;
-
-
-  $.counter_blokes_alive_count1 = 0;
-
-
-  $.flag_created_bloke_in_area_count1 = 0;
-
-
-  $.flag_guard1_state_count1 = 0;
-
-
-  $.flag_guard2_state_count1 = 0;
-
-
-  $.flag_guard3_state_count1 = 0;
-
-
-  $.flag_guard4_state_count1 = 0;
-
-
-  $.flag_guard5_state_count1 = 0;
-
-
-  $.flag_guard6_state_count1 = 0;
-
-
-  $.flag_guard7_state_count1 = 0;
-
-
-  $.flag_guard8_state_count1 = 0;
-
-
-  $.flag_timer_started_count1 = 0;
-
-  // General Stuff
-
-
-  $.flag_had_mini_cut_count1 = 0;
-
-
-  $.flag_had_escape_message_count1 = 0;
-
-  // Timer stuff
-
-
-  $.game_time_count1 = 0;
-
-
-  $.timer_started_count1 = 0;
-
-
-  $.time_to_act_count1 = 0;
-
-
-  $.timer_guards_react_count1 = 0;
-
-
-  $.timer_alarm_guards_react_count1 = 0;
-
-
-  $.time_to_act_alarm_count1 = 0;
-
-
-  $.timer_started_alarm_count1 = 0;
-
-  // frame counter stuff
-
-
-  $.frame_counter_count1 = 0;
-
-  // Extra quick guard creation if player has got info
-
-
-  $.number_to_act_at_count1 = 0;
-
-
-  $.done_mini_cleanup_count1 = 0;
-
-
-  $.timer_shooting_started_count1 = 0;
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("COUNT1");
-
-
-  Shortcut.SetDropoffPointForMission(-1045.726, -292.454, 9.758, 97.607); // On road outside of Print Works
-
-
-
-
-  // **************************************** Cut Scene **************************************
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSkelly");
-
-
-  Streaming.SetAreaVisible(18 /* VIS_PRINT_WORKS */);
-
-
-  Streaming.LoadScene(-1070.05, -280.06, 11.09);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2))) {
-    await asyncWait(0);
-
-
+import {
+  FollowRoute,
+  Interior,
+  PedStat,
+  PedType,
+  PlayerMood,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import {
+  loadModels,
+  releaseModels,
+  runCutscene,
+  runMission,
+  setFixedCamera,
+  type Transform,
+  type Vec3,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
+
+interface ShipGuardSpec {
+  model: number;
+  pos: Vec3;
+  heading?: number;
+  weapon: WeaponType;
+  routeId?: number;
+  route?: Vec3[];
+  stayInPlace?: boolean;
+  pursuesPlayer: boolean;
+  runsForAlarm?: boolean;
+  stayAlertOnce?: boolean;
+  frameSlot: number;
+}
+
+interface ShipGuardState {
+  spec: ShipGuardSpec;
+  ped: Char;
+  dead: boolean;
+  shouted: boolean;
+  alerted: boolean;
+  goForAlert: number;
+  inAlertPos: number;
+}
+
+interface AlarmGuardSlot {
+  ped: Char | null;
+  state: number;
+}
+
+const DROPOFF: Transform = { x: -1045.726, y: -292.454, z: 9.758, heading: 97.607 };
+const ALARM_POS: Vec3 = { x: -692.33, y: -1258.94, z: 15.25 };
+const CABIN_TARGET: Vec3 = { x: -686.85, y: -1245.43, z: 30.14 };
+const ESCAPE_DROPOFF: Vec3 = { x: -1052.579, y: -282.013, z: 10.279 };
+const ALARM_SPAWN_POS: Vec3 = { x: -689.73, y: -1259.37, z: 15.24 };
+
+const LOUD_WEAPONS: WeaponType[] = [
+  WeaponType.Grenade,
+  WeaponType.DetonatorGrenade,
+  WeaponType.Molotov,
+  WeaponType.Rocket,
+  WeaponType.Pistol,
+  WeaponType.Python,
+  WeaponType.Shotgun,
+  WeaponType.Spas12,
+  WeaponType.Stubby,
+  WeaponType.Ruger,
+  WeaponType.Tec9,
+  WeaponType.M4,
+  WeaponType.Mp5,
+  WeaponType.Uzi,
+  WeaponType.UziDriveby,
+  WeaponType.Flamethrower,
+  WeaponType.M60,
+  WeaponType.Minigun,
+  WeaponType.Chainsaw,
+];
+
+const SHIP_GUARD_SPECS: ShipGuardSpec[] = [
+  {
+    model: GDa,
+    pos: { x: -662.12, y: -1326.81, z: 15.26 },
+    weapon: WeaponType.Mp5,
+    routeId: 0,
+    route: [
+      { x: -666.06, y: -1318.48, z: 15.26 },
+      { x: -673.80, y: -1302.02, z: 15.26 },
+      { x: -683.28, y: -1282.11, z: 15.26 },
+      { x: -693.41, y: -1258.63, z: 15.24 },
+      { x: -699.76, y: -1245.01, z: 15.26 },
+      { x: -693.41, y: -1258.63, z: 15.24 },
+      { x: -683.28, y: -1282.11, z: 15.26 },
+      { x: -673.80, y: -1302.02, z: 15.26 },
+      { x: -666.06, y: -1318.48, z: 15.26 },
+      { x: -662.12, y: -1326.81, z: 15.26 },
+    ],
+    pursuesPlayer: true,
+    runsForAlarm: true,
+    frameSlot: 0,
+  },
+  {
+    model: GDb,
+    pos: { x: -659.26, y: -1330.93, z: 15.26 },
+    weapon: WeaponType.Mp5,
+    routeId: 1,
+    route: [
+      { x: -653.93, y: -1342.18, z: 15.26 },
+      { x: -647.19, y: -1355.40, z: 15.27 },
+      { x: -632.47, y: -1382.57, z: 15.29 },
+      { x: -647.19, y: -1355.40, z: 15.27 },
+      { x: -653.93, y: -1342.18, z: 15.26 },
+      { x: -659.26, y: -1330.93, z: 15.26 },
+    ],
+    pursuesPlayer: true,
+    frameSlot: 1,
+  },
+  {
+    model: GDa,
+    pos: { x: -609.85, y: -1381.29, z: 15.25 },
+    weapon: WeaponType.Mp5,
+    routeId: 2,
+    route: [
+      { x: -615.43, y: -1367.41, z: 15.28 },
+      { x: -620.06, y: -1355.03, z: 15.28 },
+      { x: -635.64, y: -1363.45, z: 15.28 },
+      { x: -620.06, y: -1355.03, z: 15.28 },
+      { x: -615.43, y: -1367.41, z: 15.28 },
+      { x: -609.85, y: -1381.29, z: 15.25 },
+    ],
+    pursuesPlayer: true,
+    frameSlot: 2,
+  },
+  {
+    model: GDb,
+    pos: { x: -627.04, y: -1339.79, z: 15.27 },
+    weapon: WeaponType.Mp5,
+    routeId: 3,
+    route: [
+      { x: -630.43, y: -1333.91, z: 15.27 },
+      { x: -634.26, y: -1322.39, z: 15.27 },
+      { x: -639.33, y: -1307.99, z: 15.26 },
+      { x: -642.71, y: -1303.60, z: 15.26 },
+      { x: -639.33, y: -1307.99, z: 15.26 },
+      { x: -634.26, y: -1322.39, z: 15.27 },
+      { x: -630.43, y: -1333.91, z: 15.27 },
+      { x: -627.04, y: -1339.79, z: 15.27 },
+    ],
+    pursuesPlayer: true,
+    frameSlot: 3,
+  },
+  {
+    model: GDa,
+    pos: { x: -653.46, y: -1279.55, z: 15.26 },
+    weapon: WeaponType.Mp5,
+    routeId: 4,
+    route: [
+      { x: -656.61, y: -1271.76, z: 15.26 },
+      { x: -660.34, y: -1262.76, z: 15.26 },
+      { x: -664.83, y: -1254.11, z: 15.26 },
+      { x: -660.34, y: -1262.76, z: 15.26 },
+      { x: -656.61, y: -1271.76, z: 15.26 },
+      { x: -653.46, y: -1279.55, z: 15.26 },
+    ],
+    pursuesPlayer: true,
+    frameSlot: 4,
+  },
+  {
+    model: GDb,
+    pos: { x: -691.13, y: -1260.50, z: 31.93 },
+    heading: 180.0,
+    weapon: WeaponType.M4,
+    stayInPlace: true,
+    pursuesPlayer: false,
+    stayAlertOnce: true,
+    frameSlot: 5,
+  },
+  {
+    model: GDa,
+    pos: { x: -667.68, y: -1249.14, z: 31.93 },
+    heading: 180.0,
+    weapon: WeaponType.M4,
+    stayInPlace: true,
+    pursuesPlayer: false,
+    stayAlertOnce: true,
+    frameSlot: 6,
+  },
+  {
+    model: GDb,
+    pos: { x: -690.94, y: -1218.18, z: 15.28 },
+    weapon: WeaponType.Mp5,
+    routeId: 5,
+    route: [
+      { x: -698.00, y: -1221.23, z: 15.28 },
+      { x: -690.94, y: -1218.18, z: 15.28 },
+    ],
+    pursuesPlayer: true,
+    frameSlot: 7,
+  },
+  {
+    model: GDb,
+    pos: { x: -690.69, y: -1229.06, z: 22.46 },
+    heading: 33.0,
+    weapon: WeaponType.Mp5,
+    stayInPlace: true,
+    pursuesPlayer: false,
+    stayAlertOnce: true,
+    frameSlot: 8,
+  },
+  {
+    model: GDb,
+    pos: { x: -689.14, y: -1242.03, z: 30.14 },
+    heading: 100.0,
+    weapon: WeaponType.Mp5,
+    stayInPlace: true,
+    pursuesPlayer: false,
+    stayAlertOnce: true,
+    frameSlot: 9,
+  },
+  {
+    model: GDa,
+    pos: { x: -670.709, y: -1296.564, z: 18.940 },
+    heading: 146.102,
+    weapon: WeaponType.M4,
+    stayInPlace: true,
+    pursuesPlayer: false,
+    stayAlertOnce: false,
+    frameSlot: -1,
+  },
+];
+
+let shipGuards: ShipGuardState[] = [];
+let alarmSlots: AlarmGuardSlot[] = [];
+
+/** Check whether the player is currently aboard the cargo ship. */
+function isPlayerOnShip(): boolean {
+  return (
+    $.player1.isInAngledArea3D(-716.95, -1218.89, 2.0, -697.73, -1266.50, 50.0, 60.0, false) ||
+    $.player1.isInAngledArea3D(-697.73, -1266.50, 2.0, -616.29, -1430.59, 50.0, 60.0, false)
+  );
+}
+
+/** Sound the ship's alarm loop and alert all guards. */
+function raiseShipAlarm(): void {
+  if ($.alarm_raised_count1 !== 0) {
+    return;
   }
+  $.alarm_count1 = Sound.AddContinuous(ALARM_POS.x, ALARM_POS.y, ALARM_POS.z, ScriptSound.SoundBankAlarmLoop);
+  $.flag_all_guards_react_count1 = 1;
+  $.alarm_raised_count1 = 1;
+}
 
+/** Return true if a ped was damaged by any loud firearm or explosive. */
+function wasDamagedByLoudWeapon(ped: Char): boolean {
+  let i: number;
 
-  Cutscene.Load("cnt_1a");
-
-
-  Cutscene.SetOffset(-1064.103, -276.39, 11.066);
-
-
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_kelly = CutsceneObject.Create(SPECIAL02);
-  $.cs_kelly.setAnim("CSkelly");
-
-
-  World.ClearArea(-1059.8411, -278.7214, 10.4044, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(-1059.8411, -278.7214, 10.4044);
-  $.player1.setHeading(272.2088);
-
-  // SET_AREA_VISIBLE VIS_MAIN_MAP
-
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 11104) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (i = 0; i < LOUD_WEAPONS.length; i++) {
+    if (ped.hasBeenDamagedByWeapon(LOUD_WEAPONS[i])) {
+      return true;
+    }
   }
-
-
-  Text.PrintNow("CM1_A", 10000, 1); //"Mr. Vercetti? Hey. You bought the old print works?"
-
-
-  while ($.cs_time < 15668) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_B", 10000, 1); //"Yeah, my old man used to work on these."
-
-
-  while ($.cs_time < 18152) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_N", 10000, 1); //"I used to spend the evenings with him, cleaning the rollers... "
-
-
-  while ($.cs_time < 21286) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_C", 10000, 1); //"I was going to follow him in his trade, but..I lived a different life"
-
-
-  while ($.cs_time < 25141) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_D", 10000, 1); //"You planning on selling the old machinery, breaking it down?"
-
-
-  while ($.cs_time < 28808) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_E", 10000, 1); //"I'm thinking we might print something, A newspaper, magazine..."
-
-
-  while ($.cs_time < 31680) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_F", 10000, 1); //"Oh, crap, sonny, low grade crap. I've always fancied printing money. It ain't too hard. "
-
-
-  while ($.cs_time < 37694) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_G", 10000, 1); //"You know I've been doing it on a small scale for years. "
-
-
-  while ($.cs_time < 40520) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_H", 10000, 1); //"Really?"
-
-
-  while ($.cs_time < 41862) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_I", 10000, 1); //"Sure. But we'd need some good quality plates."
-
-
-  while ($.cs_time < 46771) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_J", 10000, 1); //"Of course! there's a counterfeiting syndicate already operating in Florida. "
-
-
-  while ($.cs_time < 51081) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_K", 10000, 1); //"A syndicate?"
-
-
-  while ($.cs_time < 51973) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_L", 10000, 1); //"Yeah. Just rumours is all I've heard."
-
-
-  while ($.cs_time < 54422) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_M", 10000, 1); //"I know a man who's good with rumours..."
-
-
-  while ($.cs_time < 56704) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 57968) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
+  return false;
+}
+
+/** Play the Printworks intro cutscene (cnt_1a) and optional taxi shortcut tutorial. */
+async function playPrintworksIntroCutscene(): Promise<void> {
+  await runCutscene({
+    name: 'cnt_1a',
+    offset: { x: -1064.103, y: -276.39, z: 11.066 },
+    areaVisible: Interior.PrintWorks,
+    sceneLoadPos: { x: -1070.05, y: -280.06, z: 11.09 },
+    playerPos: { x: -1059.8411, y: -278.7214, z: 10.4044, heading: 272.2088 },
+    fadeInMs: 2000,
+    fadeOutMs: 2000,
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CSkelly', anim: 'CSkelly' },
+    ],
+    lines: [
+      { time: 11104, key: 'CM1_A' },
+      { time: 15668, key: 'CM1_B' },
+      { time: 18152, key: 'CM1_N' },
+      { time: 21286, key: 'CM1_C' },
+      { time: 25141, key: 'CM1_D' },
+      { time: 28808, key: 'CM1_E' },
+      { time: 31680, key: 'CM1_F' },
+      { time: 37694, key: 'CM1_G' },
+      { time: 40520, key: 'CM1_H' },
+      { time: 41862, key: 'CM1_I' },
+      { time: 46771, key: 'CM1_J' },
+      { time: 51081, key: 'CM1_K' },
+      { time: 51973, key: 'CM1_L' },
+      { time: 54422, key: 'CM1_M' },
+    ],
+    endTime: 57968,
+  });
+
+  Streaming.SetAreaVisible(Interior.MainMap);
   Camera.SetBehindPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-
-
   Streaming.LoadScene(-1059.8411, -278.7214, 10.4044);
+  $.player1.setMood(PlayerMood.Calm, 60000);
+  Shortcut.SetUpTaxi(-1047.664, -298.188, 11.0, 266.280, 512.591, -74.900, 9.573, 189.24);
 
-  // *************************************** END OF CUT SCENE ********************************
-
-
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
-
-
-  Shortcut.SetUpTaxi(-1047.664, -298.188, 11.0, 266.280, 512.591, -74.900, 9.573, 189.24); // used to warp player from print works to Malibu
-
-
-  if ($.flag_had_taxi_jump_help == 0) {
-    //SWITCH_WIDESCREEN ON
-    $.player1.setControl(false /* OFF */);
-    Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
+  if ($.flag_had_taxi_jump_help === 0) {
+    $.player1.setControl(false);
+    Game.SetPoliceIgnorePlayer($.player1, true);
+    Game.SetEveryoneIgnorePlayer($.player1, true);
   }
-
-  // fades the screen in
-
 
   Camera.SetFadingColor(0, 0, 0);
-
-
   await asyncWait(500);
+  Camera.DoFade(1500, 1);
 
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-  // Waiting for the ped models to load
-
-
-  Streaming.RequestModel(GDa);
-
-
-  Streaming.RequestModel(GDb);
-
-
-  Streaming.RequestModel(mp5lng);
-
-
-  Streaming.RequestModel(M4);
-
-
-  Audio.LoadMissionAudio(2, "CNT1_1" as any); //Who are you? Oooof! Aaiieee! Not the face! Not the face!"
-
-
-  while (!(Streaming.HasModelLoaded(GDa)) || !(Streaming.HasModelLoaded(GDb)) || !(Streaming.HasModelLoaded(mp5lng)) || !(Streaming.HasModelLoaded(M4)) || !(Audio.HasMissionAudioLoaded(2))) {
+  Audio.LoadMissionAudio(2, 'CNT1_1' as any);
+  await loadModels(GDa, GDb, mp5lng, M4);
+  while (!Audio.HasMissionAudioLoaded(2)) {
     await asyncWait(0);
-
-
   }
-
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-
-
   }
 
-
-  if ($.flag_had_taxi_jump_help == 0) {
+  if ($.flag_had_taxi_jump_help === 0) {
     await asyncWait(100);
-    World.ClearArea(-1042.921, -304.553, 12.463, 1.0, false /* FALSE */);
-    Camera.SetFixedPosition(-1042.921, -304.553, 12.463, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(-1043.434, -303.718, 12.266, 2 /* JUMP_CUT */);
-    Text.PrintNow("TAXSHRT", 10000, 1); //"You can use this TAXI..."
+    World.ClearArea(-1042.921, -304.553, 12.463, 1.0, false);
+    setFixedCamera({ x: -1042.921, y: -304.553, z: 12.463 }, { x: -1043.434, y: -303.718, z: 12.266 }, SwitchType.JumpCut);
+    Text.PrintNow('TAXSHRT', 10000, TextStyle.Middle);
     TIMERA = 0;
     while (TIMERA < 6000) {
       await asyncWait(0);
-
-
     }
-    Text.ClearThisPrint("TAXSHRT");
-    Hud.SwitchWidescreen(false /* OFF */);
-    $.player1.setControl(true /* ON */);
-    Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
+    Text.ClearThisPrint('TAXSHRT');
+    Hud.SwitchWidescreen(false);
+    $.player1.setControl(true);
+    Game.SetPoliceIgnorePlayer($.player1, false);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
     Camera.SetBehindPlayer();
     Camera.RestoreJumpcut();
     $.flag_had_taxi_jump_help = 1;
   }
+}
 
+/** Drive to the Malibu Club and play the Kent Paul cutscene (cnt_1b). */
+async function goToMalibuAndPlayCutscene(): Promise<void> {
+  let startTimer: number;
 
-  Text.PrintNow("CM1_5", 5000, 1); //"Go and meet Kent Paul at the Malibu Club!"
-
-
+  Text.PrintNow('CM1_5', 5000, TextStyle.Middle);
   $.radar_blip_malibu_count1 = Blip.AddForCoord(491.0, -77.7, 10.4);
-
 
   $.malibu_doors.delete();
   $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_open, 490.34, -77.017, 11.598);
   $.flag_malibu_doors_open = 1;
   $.flag_malibu_doors_closed = 0;
 
-
-  while (!($.player1.locateAnyMeans3D(491.0, -77.7, 10.4, 3.0, 3.0, 3.0, true /* TRUE */))) {
+  while (!$.player1.locateAnyMeans3D(491.0, -77.7, 10.4, 3.0, 3.0, 3.0, true)) {
     await asyncWait(0);
-
-
   }
 
-
-  $.player1.setControl(false /* OFF */);
-
-
+  $.player1.setControl(false);
   $.radar_blip_malibu_count1.remove();
-
-
   Camera.SetFadingColor(0, 0, 0);
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1500, 0);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-
-
   }
 
-
-  $.breakout_timer_start = Clock.GetGameTimer();
-
-
-  $.breakout_diff = 0;
-
-
-  while (!($.player1.canStartMission()) && $.breakout_diff < 5000) {
+  startTimer = Clock.GetGameTimer();
+  while (!$.player1.canStartMission() && Clock.GetGameTimer() - startTimer < 5000) {
     await asyncWait(0);
-    $.breakout_timer = Clock.GetGameTimer();
-    $.breakout_diff = $.breakout_timer - $.breakout_timer_start;
-
-
   }
-
 
   $.player1.makeSafeForCutscene();
+  World.SwitchRubbish(false);
+  Streaming.Switch(false);
+  World.SetExtraColors(1, false);
 
-
-  World.SwitchRubbish(false /* OFF */);
-
-
-  Streaming.Switch(false /* OFF */);
-
-  // **************************************** CUT SCENE TWO **********************************
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSkent");
-  Streaming.LoadSpecialCharacter(3, "floozya");
-
-
-  Streaming.SetAreaVisible(17 /* VIS_MALIBU_CLUB */);
-
-
-  Streaming.LoadScene(470.495, -57.014, 10.04);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  World.SetExtraColors(1, false /* FALSE */);
-
-
-  Cutscene.Load("cnt_1b");
-
-
-  Cutscene.SetOffset(476.972, -65.499, 8.943);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_kent = CutsceneObject.Create(SPECIAL02);
-  $.cs_kent.setAnim("CSkent");
-
-
-  $.cs_floozya = CutsceneObject.Create(SPECIAL03);
-  $.cs_floozya.setAnim("floozya");
-
-
-  World.ClearArea(493.1, -82.4, 9.8, 1.0, true /* TRUE */);
-
-
+  World.ClearArea(493.1, -82.4, 9.8, 1.0, true);
   if ($.player1.isInAnyCar()) {
     $.car2_count1 = $.scplayer.storeCarIsIn();
-    if (!(Car.IsDead($.car2_count1))) {
+    if (!Car.IsDead($.car2_count1)) {
       $.car2_count1.setCoordinates(496.3, -82.8, 9.0);
       $.car2_count1.setHeading(116.6);
     }
     $.scplayer.warpFromCarToCoord(493.1, -82.4, 9.8);
-    $.player1.setHeading(220.0);
-  }
-  else {
+  } else {
     $.player1.setCoordinates(493.1, -82.4, 9.8);
-    $.player1.setHeading(220.0);
   }
-
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 7872) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2A", 10000, 1); //"Look at the arse on that.
-
-
-  while ($.cs_time < 12284) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2B", 10000, 1); //"Awright girl, it's your loss mate init!"
-
-
-  while ($.cs_time < 14399) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2C", 10000, 1); //"Awright me ol'china, how's it hangin?"
-
-
-  while ($.cs_time < 17102) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2D", 10000, 1); //"What do you know about counterfeiting?"
-
-
-  while ($.cs_time < 18528) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2E", 10000, 1); //"Oh I'm fine Paul, how 'bout you?"
-
-
-  while ($.cs_time < 20285) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2F", 10000, 1); //"Come 'ere!"
-
-
-  while ($.cs_time < 21336) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2G", 10000, 1); //"Awright! Awright! Awright!! You're obviously a busy man."
-
-
-  while ($.cs_time < 24945) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2H", 10000, 1); //"All I know about dodgy readys is the Triads supply the plates."
-
-
-  while ($.cs_time < 31191) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2I", 10000, 1); //"They've got a shipping company down the docks,"
-
-
-  while ($.cs_time < 33488) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2J", 10000, 1); //"the boss man would know when the plates are coming in next!"
-
-
-  while ($.cs_time < 37791) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2K", 10000, 1); //"Thanks PAul."
-
-
-  while ($.cs_time < 40783) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2L", 10000, 1); //"What's the matter wiht you, you maniac!
-
-
-  while ($.cs_time < 43496) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CM1_2M", 10000, 1); //"Give me another drink, lively!"
-
-
-  while ($.cs_time < 45120) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 47160) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
+  $.player1.setHeading(220.0);
+
+  await runCutscene({
+    name: 'cnt_1b',
+    offset: { x: 476.972, y: -65.499, z: 8.943 },
+    areaVisible: Interior.MalibuClub,
+    sceneLoadPos: { x: 470.495, y: -57.014, z: 10.04 },
+    fadeInMs: 2000,
+    fadeOutMs: 2000,
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CSkent', anim: 'CSkent' },
+      { slot: 3, specialId: SPECIAL03, model: 'floozya', anim: 'floozya' },
+    ],
+    lines: [
+      { time: 7872, key: 'CM1_2A' },
+      { time: 12284, key: 'CM1_2B' },
+      { time: 14399, key: 'CM1_2C' },
+      { time: 17102, key: 'CM1_2D' },
+      { time: 18528, key: 'CM1_2E' },
+      { time: 20285, key: 'CM1_2F' },
+      { time: 21336, key: 'CM1_2G' },
+      { time: 24945, key: 'CM1_2H' },
+      { time: 31191, key: 'CM1_2I' },
+      { time: 33488, key: 'CM1_2J' },
+      { time: 37791, key: 'CM1_2K' },
+      { time: 40783, key: 'CM1_2L' },
+      { time: 43496, key: 'CM1_2M' },
+    ],
+    endTime: 47160,
+  });
 
   $.malibu_doors.delete();
   $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_close, 490.34, -77.017, 11.598);
@@ -849,565 +425,392 @@ async function mission_start_counter1() {
   $.flag_player_on_counter_1 = 0;
   $.flag_player_in_malibu = 0;
 
-
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintBig("BEACH3", 3000, 2); //"Vice Point"
-
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
-
-  World.ClearExtraColors(false /* FALSE */);
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
+  Text.PrintBig('BEACH3', 3000, TextStyle.BottomRight);
+  Streaming.SetAreaVisible(Interior.MainMap);
+  World.ClearExtraColors(false);
   Camera.SetBehindPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-
-
   Streaming.LoadScene(493.1, -82.4, 9.8);
-
-  // ************************************* END OF CUTSCENE TWO *******************************
-
-
-  $.player1.setMood(2 /* PLAYER_MOOD_ANGRY */, 60000);
-
-  // fades the screen in
-
+  $.player1.setMood(PlayerMood.Angry, 60000);
 
   Camera.SetFadingColor(0, 0, 0);
-
-
   await asyncWait(500);
+  Camera.DoFade(1500, 1);
+}
 
+/** Stream ship collision and spawn all 11 security guards and patrol routes. */
+async function spawnShipGuards(): Promise<void> {
+  let i: number, j: number, spec: ShipGuardSpec, ped: Char, pt: Vec3;
 
-  Camera.DoFade(1500, 1 /* FADE_IN */);
+  Text.PrintNow('CM1_1', 5000, TextStyle.Middle);
+  Text.Print('CM1_2', 5000, TextStyle.Middle);
+  $.radar_blip_target_count1 = Blip.AddForCoord(CABIN_TARGET.x, CABIN_TARGET.y, CABIN_TARGET.z);
+  $.sphere_count1 = Sphere.Create(CABIN_TARGET.x, CABIN_TARGET.y, CABIN_TARGET.z, 1.5);
 
-
-  Text.PrintNow("CM1_1", 5000, 1); //"Get to the Charted Libertine Lines boat at the docks!"
-
-
-  Text.Print("CM1_2", 5000, 1); //"The Shipping officer will have the required information!"
-
-  // Waiting for the ship collision to be loaded
-
-
-  $.radar_blip_target_count1 = Blip.AddForCoord(-686.85, -1245.43, 30.14);
-
-
-  $.sphere_count1 = Sphere.Create(-686.85, -1245.43, 30.14, 1.5);
-
-
-  $.ground_z = 0.0000;
-
-
+  $.ground_z = 0.0;
   while ($.ground_z < 10.0) {
     await asyncWait(0);
-    $.ground_z = World.GetGroundZFor3DCoord(-686.85, -1245.43, 30.14);
-
-
+    $.ground_z = World.GetGroundZFor3DCoord(CABIN_TARGET.x, CABIN_TARGET.y, CABIN_TARGET.z);
   }
 
-  // creates guard1 patrols on left hand side of boat along by the gang planks
-
-
-  $.guard1_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -662.12, -1326.81, 15.26);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard1_count1.clearThreatSearch();
-
-
-  $.guard1_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard1_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(0, -666.06, -1318.48, 15.26);
-
-
-  Path.AddRoutePoint(0, -673.80, -1302.02, 15.26);
-
-
-  Path.AddRoutePoint(0, -683.28, -1282.11, 15.26);
-
-
-  Path.AddRoutePoint(0, -693.41, -1258.63, 15.24);
-
-
-  Path.AddRoutePoint(0, -699.76, -1245.01, 15.26);
-
-
-  Path.AddRoutePoint(0, -693.41, -1258.63, 15.24);
-
-
-  Path.AddRoutePoint(0, -683.28, -1282.11, 15.26);
-
-
-  Path.AddRoutePoint(0, -673.80, -1302.02, 15.26);
-
-
-  Path.AddRoutePoint(0, -666.06, -1318.48, 15.26);
-
-
-  Path.AddRoutePoint(0, -662.12, -1326.81, 15.26);
-
-
-  $.guard1_count1.setObjFollowRoute(0, 3 /* FOLLOW_ROUTE_LOOP */);
-
-  // creates guard2 in left hand side of boat beside gang plank player uses. Follows route 1
-
-
-  $.guard2_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -659.26, -1330.93, 15.26);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard2_count1.clearThreatSearch();
-
-
-  $.guard2_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard2_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(1, -653.93, -1342.18, 15.26);
-
-
-  Path.AddRoutePoint(1, -647.19, -1355.40, 15.27);
-
-
-  Path.AddRoutePoint(1, -632.47, -1382.57, 15.29);
-
-
-  Path.AddRoutePoint(1, -647.19, -1355.40, 15.27);
-
-
-  Path.AddRoutePoint(1, -653.93, -1342.18, 15.26);
-
-
-  Path.AddRoutePoint(1, -659.26, -1330.93, 15.26);
-
-
-  $.guard2_count1.setObjFollowRoute(1, 3 /* FOLLOW_ROUTE_LOOP */);
-
-  // creates guard3 in rigt hand side of boat follows path 2
-
-
-  $.guard3_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -609.85, -1381.29, 15.25);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard3_count1.clearThreatSearch();
-
-
-  $.guard3_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard3_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(2, -615.43, -1367.41, 15.28);
-
-
-  Path.AddRoutePoint(2, -620.06, -1355.03, 15.28);
-
-
-  Path.AddRoutePoint(2, -635.64, -1363.45, 15.28);
-
-
-  Path.AddRoutePoint(2, -620.06, -1355.03, 15.28);
-
-
-  Path.AddRoutePoint(2, -615.43, -1367.41, 15.28);
-
-
-  Path.AddRoutePoint(2, -609.85, -1381.29, 15.25);
-
-
-  $.guard3_count1.setObjFollowRoute(2, 3 /* FOLLOW_ROUTE_LOOP */);
-
-  // Guard4 patrols right hand side of the boat near the middle section follows path 3
-
-
-  $.guard4_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -627.04, -1339.79, 15.27);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard4_count1.clearThreatSearch();
-
-
-  $.guard4_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard4_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(3, -630.43, -1333.91, 15.27);
-
-
-  Path.AddRoutePoint(3, -634.26, -1322.39, 15.27);
-
-
-  Path.AddRoutePoint(3, -639.33, -1307.99, 15.26);
-
-
-  Path.AddRoutePoint(3, -642.71, -1303.60, 15.26);
-
-
-  Path.AddRoutePoint(3, -639.33, -1307.99, 15.26);
-
-
-  Path.AddRoutePoint(3, -634.26, -1322.39, 15.27);
-
-
-  Path.AddRoutePoint(3, -630.43, -1333.91, 15.27);
-
-
-  Path.AddRoutePoint(3, -627.04, -1339.79, 15.27);
-
-
-  $.guard4_count1.setObjFollowRoute(3, 3 /* FOLLOW_ROUTE_LOOP */);
-
-  // Guard5 on rigt hand side of boat closest to the main cabin bit follows route 4
-
-
-  $.guard5_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -653.46, -1279.55, 15.26);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard5_count1.clearThreatSearch();
-
-
-  $.guard5_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard5_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(4, -656.61, -1271.76, 15.26);
-
-
-  Path.AddRoutePoint(4, -660.34, -1262.76, 15.26);
-
-
-  Path.AddRoutePoint(4, -664.83, -1254.11, 15.26);
-
-
-  Path.AddRoutePoint(4, -660.34, -1262.76, 15.26);
-
-
-  Path.AddRoutePoint(4, -656.61, -1271.76, 15.26);
-
-
-  Path.AddRoutePoint(4, -653.46, -1279.55, 15.26);
-
-
-  $.guard5_count1.setObjFollowRoute(4, 3 /* FOLLOW_ROUTE_LOOP */);
-
-  // Guard6 side pod left hand side
-
-
-  $.guard6_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -691.13, -1260.50, 31.93);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard6_count1.setHeading(180.0);
-
-
-  $.guard6_count1.clearThreatSearch();
-
-
-  $.guard6_count1.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000); // sets it to infinate ammo
-
-
-  $.guard6_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  $.guard6_count1.setStayInSamePlace(true /* TRUE */);
-
-  // Guard7 side pod right hand side
-
-
-  $.guard7_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -667.68, -1249.14, 31.93);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard7_count1.setHeading(180.0);
-
-
-  $.guard7_count1.clearThreatSearch();
-
-
-  $.guard7_count1.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000); // sets it to infinate ammo
-
-
-  $.guard7_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  $.guard7_count1.setStayInSamePlace(true /* TRUE */);
-
-  // Guard8 patrols back of boat on ground follows path 5
-
-
-  $.guard8_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -690.94, -1218.18, 15.28);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard8_count1.clearThreatSearch();
-
-
-  $.guard8_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard8_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  Path.AddRoutePoint(5, -698.00, -1221.23, 15.28);
-
-
-  Path.AddRoutePoint(5, -690.94, -1218.18, 15.28);
-
-
-  $.guard8_count1.setObjFollowRoute(5, 3 /* FOLLOW_ROUTE_LOOP */);
-
-
-  // Guard9 3rd deck up stands guard does not run
-
-
-  $.guard9_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -690.69, -1229.06, 22.46);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard9_count1.setHeading(33.0);
-
-
-  $.guard9_count1.clearThreatSearch();
-
-
-  $.guard9_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard9_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  $.guard9_count1.setStayInSamePlace(true /* TRUE */);
-
-  // Guard10 2nd floor of the boat left hand side by the steps
-
-
-  $.guard10_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDb, -689.14, -1242.03, 30.14);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard10_count1.setHeading(100.0);
-
-
-  $.guard10_count1.clearThreatSearch();
-
-
-  $.guard10_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // sets it to infinate ammo
-
-
-  $.guard10_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  $.guard10_count1.setStayInSamePlace(true /* TRUE */);
-
-  // Guard11
-
-
-  $.guard11_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -670.709, -1296.564, 18.940);
-
-
-  ++$.counter_blokes_alive_count1;
-
-
-  $.guard11_count1.setHeading(146.102);
-
-
-  $.guard11_count1.clearThreatSearch();
-
-
-  $.guard11_count1.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000); // sets it to infinate ammo
-
-
-  $.guard11_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-
-
-  $.guard11_count1.setStayInSamePlace(true /* TRUE */);
-
-  // waiting for the player1 to get the information
-
+  shipGuards = [];
+  for (i = 0; i < SHIP_GUARD_SPECS.length; i++) {
+    spec = SHIP_GUARD_SPECS[i];
+    ped = Char.Create(PedType.Gang5, spec.model, spec.pos.x, spec.pos.y, spec.pos.z);
+    $.counter_blokes_alive_count1++;
+    if (spec.heading !== undefined) {
+      ped.setHeading(spec.heading);
+    }
+    ped.clearThreatSearch();
+    ped.giveWeapon(spec.weapon, 30000);
+    ped.setThreatSearch(1);
+    if (spec.stayInPlace) {
+      ped.setStayInSamePlace(true);
+    }
+    if (spec.route && spec.routeId !== undefined) {
+      for (j = 0; j < spec.route.length; j++) {
+        pt = spec.route[j];
+        Path.AddRoutePoint(spec.routeId, pt.x, pt.y, pt.z);
+      }
+      ped.setObjFollowRoute(spec.routeId, FollowRoute.Loop);
+    }
+    shipGuards.push({
+      spec,
+      ped,
+      dead: false,
+      shouted: false,
+      alerted: false,
+      goForAlert: 0,
+      inAlertPos: 0,
+    });
+  }
+
+  alarmSlots = [];
+  for (i = 0; i < 8; i++) {
+    alarmSlots.push({ ped: null, state: 0 });
+  }
+}
+
+/** Update a single ship guard's death, loud-weapon detection, and alert reaction. */
+function tickSingleShipGuard(guard: ShipGuardState): void {
+  if (guard.dead) {
+    return;
+  }
+
+  if (Char.IsDead(guard.ped)) {
+    $.counter_blokes_alive_count1--;
+    if ($.timer_shooting_started_count1 === 0 && wasDamagedByLoudWeapon(guard.ped)) {
+      $.timer_shooting_started_count1 = 1;
+    }
+    guard.ped.markAsNoLongerNeeded();
+    guard.dead = true;
+    return;
+  }
+
+  if ($.flag_player_been_on_boat_count1 !== 1) {
+    return;
+  }
+  if (
+    !guard.ped.hasSpottedPlayer($.player1) &&
+    !guard.ped.canSeeDeadChar(PedType.Gang5) &&
+    $.alarm_raised_count1 !== 1 &&
+    $.flag_all_guards_react_count1 !== 1
+  ) {
+    return;
+  }
+
+  if ($.alarm_raised_count1 === 0) {
+    if (!guard.shouted) {
+      Text.PrintNow('CM1_3', 5000, TextStyle.Middle);
+      if (!guard.spec.runsForAlarm) {
+        $.guard1_alarm_run_count1 = 1;
+      }
+      $.flag_all_guards_react_count1 = 1;
+      guard.shouted = true;
+    }
+
+    if (guard.spec.runsForAlarm) {
+      if (guard.inAlertPos === 0 || $.guard1_alarm_run_count1 === 1) {
+        if (guard.goForAlert === 0) {
+          guard.ped.followPath(-697.39, -1250.62, 15.24, 0.5, 1);
+          guard.goForAlert = 1;
+        }
+        if (guard.goForAlert === 1 && guard.ped.locateOnFoot2D(-697.39, -1250.62, 1.0, 1.0, false)) {
+          raiseShipAlarm();
+          guard.ped.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1);
+          guard.ped.setThreatSearch(1);
+          guard.ped.setObjKillPlayerOnFoot($.player1);
+          $.flag_all_guards_react_count1 = 1;
+          guard.inAlertPos = 1;
+          guard.goForAlert = 2;
+        }
+      }
+      return;
+    }
+  }
+
+  if (guard.spec.pursuesPlayer) {
+    guard.ped.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1);
+    guard.ped.setObjKillPlayerOnFoot($.player1);
+  } else if (guard.spec.stayAlertOnce && !guard.alerted) {
+    guard.ped.setObjKillPlayerOnFoot($.player1);
+    guard.alerted = true;
+  }
+}
+
+/** Spawn reinforcement guards from the ship's interior and manage their AI. */
+function tickAlarmReinforcements(): void {
+  let i: number, slotIdx: number, guard: AlarmGuardSlot;
+
+  if ($.alarm_raised_count1 !== 1) {
+    return;
+  }
+  if ($.flag_timer_started_count1 === 0) {
+    TIMERB = 0;
+    $.flag_timer_started_count1 = 1;
+  }
+
+  if ($.total_guards_created_count1 <= 40 && $.counter_blokes_alive_count1 < 6) {
+    if ($.flag_created_bloke_in_area_count1 === 2) {
+      TIMERB = 0;
+      $.flag_created_bloke_in_area_count1 = 0;
+    }
+    if (
+      !World.IsAreaOccupied(-693.25, -1257.23, 14.0, -685.06, -1261.67, 17.0, false, true, true, false, false) &&
+      TIMERB >= 3000 &&
+      $.flag_created_bloke_in_area_count1 === 0
+    ) {
+      $.guard_number_count1 = -1 as any;
+      for (i = 0; i < alarmSlots.length; i++) {
+        if (alarmSlots[i].state === 0 || alarmSlots[i].state === 2) {
+          World.ClearArea(ALARM_SPAWN_POS.x, ALARM_SPAWN_POS.y, ALARM_SPAWN_POS.z, 1.0, false);
+          alarmSlots[i].ped = Char.Create(PedType.Gang5, GDa, ALARM_SPAWN_POS.x, ALARM_SPAWN_POS.y, ALARM_SPAWN_POS.z);
+          alarmSlots[i].state = 1;
+          $.guard_number_count1 = alarmSlots[i].ped as Char;
+          break;
+        }
+      }
+      if (!Char.IsDead($.guard_number_count1) && +$.guard_number_count1 !== -1) {
+        $.guard_number_count1.setPersonality(PedStat.ToughGuy);
+        $.guard_number_count1.setHeading(204.71);
+        $.guard_number_count1.setObjRunToCoord(-688.40, -1262.07);
+        $.counter_blokes_alive_count1++;
+        $.total_guards_created_count1++;
+        $.flag_created_bloke_in_area_count1 = 1;
+      }
+    }
+  }
+
+  if ($.flag_created_bloke_in_area_count1 === 1) {
+    if (Char.IsDead($.guard_number_count1)) {
+      $.flag_created_bloke_in_area_count1 = 2;
+    } else if ($.guard_number_count1.locateOnFoot2D(-688.40, -1262.07, 1.0, 1.0, false)) {
+      $.guard_number_count1.giveWeapon(WeaponType.Mp5, 30000);
+      $.guard_number_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1);
+      $.guard_number_count1.setObjKillPlayerOnFoot($.player1);
+      $.flag_created_bloke_in_area_count1 = 2;
+    }
+  }
+
+  slotIdx = $.frame_counter_count1 - 10;
+  if (slotIdx >= 0 && slotIdx < alarmSlots.length) {
+    guard = alarmSlots[slotIdx];
+    if (guard.state === 1 && guard.ped) {
+      if (Char.IsDead(guard.ped)) {
+        guard.ped.removeElegantly();
+        $.counter_blokes_alive_count1--;
+        guard.state = 2;
+      } else {
+        guard.ped.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1);
+        guard.ped.setObjKillPlayerOnFoot($.player1);
+      }
+    }
+  }
+}
+
+/** Run per-frame guard checks and alarm reinforcement ticks. */
+function tickGuardsAndAlarm(): void {
+  let i: number;
+
+  for (i = 0; i < shipGuards.length; i++) {
+    if (shipGuards[i].spec.frameSlot === $.frame_counter_count1 || shipGuards[i].spec.frameSlot === -1) {
+      tickSingleShipGuard(shipGuards[i]);
+    }
+  }
+  tickAlarmReinforcements();
+}
+
+/** Keep guard timers and reinforcement AI ticking during the cabin interrogation cutscene. */
+function tickDuringMiniCut(): void {
+  $.game_time_count1 = Clock.GetGameTimer();
+  if ($.flag_all_guards_react_count1 === 1) {
+    if ($.timer_guards_react_count1 === 0) {
+      $.timer_started_count1 = $.game_time_count1;
+      $.timer_guards_react_count1 = 1;
+    }
+    if ($.timer_guards_react_count1 === 1 && $.game_time_count1 - $.timer_started_count1 >= 1000) {
+      $.timer_guards_react_count1 = 2;
+    }
+    if ($.timer_alarm_guards_react_count1 === 0) {
+      $.timer_started_alarm_count1 = $.game_time_count1;
+      $.timer_guards_react_count1 = 1;
+    }
+    if ($.timer_alarm_guards_react_count1 === 1 && $.game_time_count1 - $.timer_started_alarm_count1 >= 1000) {
+      $.timer_alarm_guards_react_count1 = 2;
+    }
+  }
+  tickGuardsAndAlarm();
+}
+
+/** Play the brief cabin interrogation cutscene once the player reaches the officer's room. */
+async function playCabinInterrogationCutscene(): Promise<void> {
+  Hud.SwitchWidescreen(true);
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  $.scplayer = $.player1.getChar();
+
+  World.ClearArea(-684.90, -1248.98, 30.14, 2.0, false);
+  World.ClearArea(CABIN_TARGET.x, CABIN_TARGET.y, CABIN_TARGET.z, 2.0, false);
+  setFixedCamera({ x: -691.09, y: -1242.906, z: 31.45 }, { x: -690.182, y: -1243.30, z: 31.46 }, SwitchType.JumpCut);
+
+  $.scplayer.setObjGotoCoordOnFoot(-684.90, -1248.98);
+  TIMERA = 0;
+  while (!$.scplayer.locateOnFoot2D(-684.90, -1248.98, 0.5, 0.5, false)) {
+    await asyncWait(0);
+    tickDuringMiniCut();
+    if (TIMERA >= 6000 && !$.scplayer.locateOnFoot2D(-684.90, -1248.98, 0.5, 0.5, false)) {
+      $.scplayer.setCoordinates(-684.90, -1248.98, 30.14);
+    }
+  }
+
+  Audio.PlayMissionAudio(2);
+  Text.PrintNow('CNT1_1', 5000, TextStyle.Middle);
+  Audio.LoadMissionAudio(1, 'CNT1_2' as any);
+  while (!Audio.HasMissionAudioFinished(2)) {
+    await asyncWait(0);
+    tickDuringMiniCut();
+  }
+  Text.ClearThisPrint('CNT1_1');
+
+  while (!Audio.HasMissionAudioLoaded(1)) {
+    await asyncWait(0);
+    tickDuringMiniCut();
+  }
+  Audio.PlayMissionAudio(1);
+  Text.PrintNow('CNT1_2', 5000, TextStyle.Middle);
+  while (!Audio.HasMissionAudioFinished(1)) {
+    await asyncWait(0);
+    tickDuringMiniCut();
+  }
+  Text.ClearThisPrint('CNT1_2');
+
+  $.scplayer.setCoordinates(-685.59, -1247.87, 30.14);
+  $.scplayer.setHeading(32.24);
+  World.ClearArea(CABIN_TARGET.x, CABIN_TARGET.y, CABIN_TARGET.z, 2.0, false);
+  World.ClearArea(-684.90, -1248.98, 30.14, 2.0, false);
+  $.scplayer.setObjGotoCoordOnFoot(CABIN_TARGET.x, CABIN_TARGET.y);
+
+  TIMERB = 0;
+  while (!$.scplayer.locateOnFoot2D(CABIN_TARGET.x, CABIN_TARGET.y, 0.5, 0.5, false)) {
+    await asyncWait(0);
+    tickDuringMiniCut();
+    if (TIMERB >= 4000 && !$.scplayer.locateOnFoot2D(CABIN_TARGET.x, CABIN_TARGET.y, 0.5, 0.5, false)) {
+      $.scplayer.setCoordinates(CABIN_TARGET.x, CABIN_TARGET.y, 30.14);
+    }
+  }
+
+  Hud.SwitchWidescreen(false);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Camera.SetInFrontOfPlayer();
+  Camera.RestoreJumpcut();
+  $.flag_had_mini_cut_count1 = 1;
+}
+
+/** Release all ship and alarm guards once the player leaves the dockyard. */
+function releaseShipGuards(): void {
+  let i: number;
+
+  $.alarm_count1?.remove();
+  for (i = 0; i < shipGuards.length; i++) {
+    shipGuards[i].ped.markAsNoLongerNeeded();
+  }
+  for (i = 0; i < alarmSlots.length; i++) {
+    alarmSlots[i].ped?.markAsNoLongerNeeded();
+  }
+  $.done_mini_cleanup_count1 = 1;
+}
+
+/** Infiltrate the ship, interrogate the officer, and escape off the boat. */
+async function infiltrateShipAndEscape(): Promise<void> {
+  let pos: Vec3;
 
   while ($.flag_had_escape_message_count1 < 2) {
     await asyncWait(0);
-    ++$.frame_counter_count1;
-    if ($.frame_counter_count1 > 17) {
-      $.frame_counter_count1 = 0;
-    }
-    if ($.flag_had_escape_message_count1 >= 1) {
-      if (!($.player1.isInAngledArea3D(-716.95, -1218.89, 2.0, -697.73, -1266.50, 50.0, 60.0, false /* FALSE */)) && !($.player1.isInAngledArea3D(-697.73, -1266.50, 2.0, -616.29, -1430.59, 50.0, 60.0, false /* FALSE */))) {
-        if ($.done_mini_cleanup_count1 == 0) {
-          await mini_cleanup_count1();  // SCM GOSUB mini_cleanup_count1
-        }
+    $.frame_counter_count1 = ($.frame_counter_count1 + 1) % 18;
 
-
+    if ($.flag_had_escape_message_count1 >= 1 && !isPlayerOnShip()) {
+      if ($.done_mini_cleanup_count1 === 0) {
+        releaseShipGuards();
       }
-
-
+      $.flag_had_escape_message_count1 = 2;
     }
+
     $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_had_escape_message_count1 == 1) {
-      if ($.player1.isInAngledArea3D(-716.95, -1218.89, 2.0, -697.73, -1266.50, 50.0, 60.0, false /* FALSE */) || $.player1.isInAngledArea3D(-697.73, -1266.50, 2.0, -616.29, -1430.59, 50.0, 60.0, false /* FALSE */)) {
-        $.flag_had_escape_message_count1 = 1;
-      }
-      else {
-        $.flag_had_escape_message_count1 = 2;
-      }
+    pos = $.player1.getCoordinates();
+    $.player_x_count1 = pos.x;
+    $.player_y_count1 = pos.y;
+    $.player_z_count1 = pos.z;
 
-
-    }
-
-
-    const _res159 = $.player1.getCoordinates();
-$.player_x_count1 = _res159.x;
-$.player_y_count1 = _res159.y;
-$.player_z_count1 = _res159.z;
-    if ($.player1.isInAngledArea3D(-716.95, -1218.89, 2.0, -697.73, -1266.50, 50.0, 60.0, false /* FALSE */) || $.player1.isInAngledArea3D(-697.73, -1266.50, 2.0, -616.29, -1430.59, 50.0, 60.0, false /* FALSE */)) {
+    if (isPlayerOnShip()) {
       $.flag_player_been_on_boat_count1 = 1;
     }
-    if ($.flag_player_got_info_count1 == 0) {
 
-      //	IF LOCATE_STOPPED_PLAYER_ON_FOOT_2D player1 -686.85 -1245.43 0.5 0.5 FALSE
-      if ($.player1.locateOnFoot2D(-686.85, -1245.43, 0.5, 0.5, false /* FALSE */)) {
-        $.sphere_count1.remove();
-        $.radar_blip_target_count1.remove();
-        $.flag_player_got_info_count1 = 1;
-      }
-
-
+    if ($.flag_player_got_info_count1 === 0 && $.player1.locateOnFoot2D(CABIN_TARGET.x, CABIN_TARGET.y, 0.5, 0.5, false)) {
+      $.sphere_count1.remove();
+      $.radar_blip_target_count1.remove();
+      $.flag_player_got_info_count1 = 1;
     }
-    if ($.flag_player_got_info_count1 == 1) {
-      if ($.flag_had_mini_cut_count1 == 0) {
-        await mini_cut_count1();  // SCM GOSUB mini_cut_count1
+
+    if ($.flag_player_got_info_count1 === 1) {
+      if ($.flag_had_mini_cut_count1 === 0) {
+        await playCabinInterrogationCutscene();
+      } else if ($.flag_had_escape_message_count1 === 0) {
+        Text.PrintNow('CM1_6', 5000, TextStyle.Middle);
+        $.player1.alterWantedLevelNoDrop(2);
+        $.radar_blip_escape_count1 = Blip.AddForCoord(ESCAPE_DROPOFF.x, ESCAPE_DROPOFF.y, ESCAPE_DROPOFF.z);
+        raiseShipAlarm();
+        $.flag_had_escape_message_count1 = 1;
       }
-      else {
-        if ($.flag_had_escape_message_count1 == 0) {
-          Text.PrintNow("CM1_6", 5000, 1); //"Escape from the boat to safety!"
-          $.player1.alterWantedLevelNoDrop(2);
-          $.radar_blip_escape_count1 = Blip.AddForCoord(-1052.579, -282.013, 10.279);
-          if ($.alarm_raised_count1 == 0) {
-            $.alarm_count1 = Sound.AddContinuous(-692.33, -1258.94, 15.25, 0 /* SOUND_BANK_ALARM_LOOP */);
-            $.flag_all_guards_react_count1 = 1;
-            $.alarm_raised_count1 = 1;
-          }
-          $.flag_had_escape_message_count1 = 1;
-
-
-        }
-
-
-      }
-
-
     }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.timer_shooting_started_count1 == 1) {
+
+    tickGuardsAndAlarm();
+
+    if ($.timer_shooting_started_count1 === 1) {
       TIMERA = 0;
       $.timer_shooting_started_count1 = 2;
+    } else if ($.timer_shooting_started_count1 === 2 && TIMERA >= 30000) {
+      raiseShipAlarm();
     }
-    if ($.timer_shooting_started_count1 == 2) {
-      if (TIMERA >= 30000) {
-        if ($.alarm_raised_count1 == 0) {
-          $.alarm_count1 = Sound.AddContinuous(-692.33, -1258.94, 15.25, 0 /* SOUND_BANK_ALARM_LOOP */);
-          $.flag_all_guards_react_count1 = 1;
-          $.alarm_raised_count1 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // Extra guard creation stuff
-
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
   }
+}
 
-
+/** Return to the Printworks and play the arrival cutscene. */
+async function deliverInfoToPrintworks(): Promise<void> {
   $.blob_flag = 1;
-
-
-  while (!($.player1.locateStoppedAnyMeans3D(-1052.579, -282.013, 10.279, 3.0, 3.0, 3.0, Boolean($.blob_flag)))) {
+  while (!$.player1.locateStoppedAnyMeans3D(ESCAPE_DROPOFF.x, ESCAPE_DROPOFF.y, ESCAPE_DROPOFF.z, 3.0, 3.0, 3.0, Boolean($.blob_flag))) {
     await asyncWait(0);
-
-
   }
-
-
   $.radar_blip_escape_count1.remove();
 
+  Hud.SwitchWidescreen(true);
+  $.player1.setControl(false);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
 
-  Hud.SwitchWidescreen(true /* ON */);
-  $.player1.setControl(false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-
-
-  World.ClearArea(-1063.095, -286.610, 14.163, 1.0, false /* FALSE */);
-  Camera.SetFixedPosition(-1063.095, -286.610, 14.163, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1062.265, -286.498, 13.616, 2 /* JUMP_CUT */);
-
+  World.ClearArea(-1063.095, -286.610, 14.163, 1.0, false);
+  setFixedCamera({ x: -1063.095, y: -286.610, z: 14.163 }, { x: -1062.265, y: -286.498, z: 13.616 }, SwitchType.JumpCut);
 
   if ($.player1.isInAnyCar()) {
     $.car_count1 = $.player1.storeCarIsIn();
@@ -1415,101 +818,67 @@ $.player_z_count1 = _res159.z;
     while ($.player1.isInCar($.car_count1)) {
       await asyncWait(0);
       if (Car.IsDead($.car_count1)) {
-        return FAIL("mission_failed");
+        return FAIL('mission_failed');
       }
-
-
     }
-
-
   }
-
 
   $.scplayer.setObjGotoCoordOnFoot(-1061.465, -287.322);
-
-
   TIMERA = 0;
   TIMERB = 0;
-
-
   while (TIMERA < 4000) {
     await asyncWait(0);
-
-
   }
-
 
   Camera.RestoreJumpcut();
   $.scplayer.setIdle();
   $.player1.setCoordinates(-1059.214, -285.815, 10.22);
   $.player1.setHeading(289.0);
   Camera.SetInFrontOfPlayer();
-  Hud.SwitchWidescreen(false /* OFF */);
-
-
+  Hud.SwitchWidescreen(false);
   await asyncWait(300);
 
-
-  $.player1.setControl(true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-
-
-  return await mission_counter1_passed();
-}
-
-
-
-// ****************************************** Mission Failed *******************************
-
-
-async function mission_counter1_failed() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
-
-
-
-
-
-// *************************************** Mission Passed **********************************
-
-
-async function mission_counter1_passed() {
-
-
+  $.player1.setControl(true);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
   $.flag_counter_mission1_passed = 1;
-  Stat.RegisterMissionPassed("CNT_1");
-  Stat.PlayerMadeProgress(1);
-  Audio.PlayMissionPassedTune(1);
-  $.player1.clearWantedLevel();
-  Text.PrintWithNumberBig("M_PASS", 2000, 5000, 1); //"Mission Passed!"
-  $.player1.addScore(2000);
-  // START_NEW_SCRIPT counter_mission2_loop 
 }
 
+async function body(): Promise<void> {
+  $.flag_player_on_counter_1 = 1;
+  $.flag_player_got_info_count1 = 0;
+  $.alarm_raised_count1 = 0;
+  $.flag_all_guards_react_count1 = 0;
+  $.flag_player_been_on_boat_count1 = 0;
+  $.total_guards_created_count1 = 0;
+  $.counter_blokes_alive_count1 = 0;
+  $.flag_created_bloke_in_area_count1 = 0;
+  $.flag_timer_started_count1 = 0;
+  $.flag_had_mini_cut_count1 = 0;
+  $.flag_had_escape_message_count1 = 0;
+  $.timer_guards_react_count1 = 0;
+  $.timer_alarm_guards_react_count1 = 0;
+  $.frame_counter_count1 = 0;
+  $.done_mini_cleanup_count1 = 0;
+  $.timer_shooting_started_count1 = 0;
+  $.guard1_alarm_run_count1 = 0;
+  shipGuards = [];
+  alarmSlots = [];
 
+  await playPrintworksIntroCutscene();
+  await goToMalibuAndPlayCutscene();
+  await spawnShipGuards();
+  await infiltrateShipAndEscape();
+  await deliverInfoToPrintworks();
+}
 
+function cleanup(): void {
+  let i: number;
 
-// *************************************** Mission Cleanup *********************************
-
-
-async function mission_cleanup_counter1() {
-
-
-  ONMISSION = 0;
-
-
-  Path.RemoveRoute(0);
-  Path.RemoveRoute(1);
-  Path.RemoveRoute(2);
-  Path.RemoveRoute(3);
-  Path.RemoveRoute(4);
-  Path.RemoveRoute(5);
-
-
-  $.malibu_doors.delete();
+  for (i = 0; i < 6; i++) {
+    Path.RemoveRoute(i);
+  }
+  $.malibu_doors?.delete();
   $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_close, 490.34, -77.017, 11.598);
   $.malibu_doors.dontRemove();
   $.flag_malibu_doors_closed = 1;
@@ -1517,1507 +886,27 @@ async function mission_cleanup_counter1() {
   $.flag_player_on_counter_1 = 0;
   $.flag_player_in_malibu = 0;
 
-
   Shortcut.ClearTaxi();
-  Streaming.MarkModelAsNoLongerNeeded(GDa);
-  Streaming.MarkModelAsNoLongerNeeded(GDb);
-  Streaming.MarkModelAsNoLongerNeeded(mp5lng);
-  Streaming.MarkModelAsNoLongerNeeded(M4);
-  $.radar_blip_escape_count1.remove();
-  $.sphere_count1.remove();
-  $.alarm_count1.remove();
-  $.radar_blip_target_count1.remove();
-  $.radar_blip_malibu_count1.remove();
+  releaseModels(GDa, GDb, mp5lng, M4);
+  $.radar_blip_escape_count1?.remove();
+  $.sphere_count1?.remove();
+  $.alarm_count1?.remove();
+  $.radar_blip_target_count1?.remove();
+  $.radar_blip_malibu_count1?.remove();
   $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
 }
 
-
-
-
-async function guard_checks_count1() {
-
-  // guard1
-
-
-  if ($.frame_counter_count1 == 0) {
-    if ($.flag_guard1_dead_count1 == 0) {
-      if (Char.IsDead($.guard1_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard1_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard1_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard1_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard1_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard1_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard1_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard1_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard1_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard1_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard1_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard1_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard1_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard1_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard1_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard1_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard1_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard1_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard1_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard1_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard1_count1.markAsNoLongerNeeded();
-        $.flag_guard1_dead_count1 = 1;
-
-
-      }
-      else {
-
-        //	GET_CHAR_HEALTH guard1_count1 guard1_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard1_count1.hasSpottedPlayer($.player1) || $.guard1_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard1_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard1_shouted_count1 = 1;
-              }
-              if ($.guard1_in_alert_position_count1 == 0 || $.guard1_alarm_run_count1 == 1) {
-                if ($.flag_guard1_go_for_alert_count1 == 0) {
-                  $.guard1_count1.followPath(-697.39, -1250.62, 15.24, 0.5, 1 /* RUN */);
-                  $.flag_guard1_go_for_alert_count1 = 1;
-                }
-                if ($.flag_guard1_go_for_alert_count1 == 1) {
-                  if ($.guard1_count1.locateOnFoot2D(-697.39, -1250.62, 1.0, 1.0, false /* FALSE */)) {
-                    if ($.alarm_raised_count1 == 0) {
-                      $.alarm_count1 = Sound.AddContinuous(-692.33, -1258.94, 15.25, 0 /* SOUND_BANK_ALARM_LOOP */);
-                      $.alarm_raised_count1 = 1;
-                    }
-                    $.guard1_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-                    $.guard1_count1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-                    $.guard1_count1.setObjKillPlayerOnFoot($.player1);
-                    $.flag_all_guards_react_count1 = 1;
-                    $.guard1_in_alert_position_count1 = 1;
-                    $.flag_guard1_go_for_alert_count1 = 2;
-                  }
-
-
-                }
-
-
-              }
-
-
-            }
-            else {
-              if ($.flag_guard1_kill_player_count1 == 0) {
-                $.guard1_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-                $.guard1_count1.setObjKillPlayerOnFoot($.player1);
-                $.flag_guard1_kill_player_count1 = 1;
-              }
-
-              //	IF timer_guards_react_count1 = 2
-              $.guard1_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard1_count1.setObjKillPlayerOnFoot($.player1);
-              //	ENDIF
-
-
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // guard2
-
-
-  if ($.frame_counter_count1 == 1) {
-    if ($.flag_guard2_dead_count1 == 0) {
-      if (Char.IsDead($.guard2_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard2_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard2_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard2_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard2_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard2_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard2_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard2_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard2_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard2_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard2_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard2_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard2_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard2_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard2_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard2_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard2_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard2_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard2_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard2_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard2_count1.markAsNoLongerNeeded();
-        $.flag_guard2_dead_count1 = 1;
-      }
-      else {
-
-        //GET_CHAR_HEALTH guard2_count1 guard2_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard2_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard2_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard2_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard2_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard2_in_alert_state_count1 == 0) {
-              $.guard2_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard2_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard2_in_alert_state_count1 = 1;
-            }
-
-            //IF timer_guards_react_count1 = 2
-            $.guard2_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-            $.guard2_count1.setObjKillPlayerOnFoot($.player1);
-            //	ENDIF
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard 3
-
-
-  if ($.frame_counter_count1 == 2) {
-    if ($.flag_guard3_dead_count1 == 0) {
-      if (Char.IsDead($.guard3_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard3_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard3_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard3_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard3_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard3_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard3_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard3_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard3_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard3_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard3_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard3_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard3_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard3_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard3_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard3_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard3_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard3_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard3_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard3_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard3_count1.markAsNoLongerNeeded();
-        $.flag_guard3_dead_count1 = 1;
-
-
-      }
-      else {
-
-        //GET_CHAR_HEALTH guard3_count1 guard3_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard3_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard3_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard3_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard3_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard3_in_alert_state_count1 == 0) {
-              $.guard3_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard3_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard3_in_alert_state_count1 = 1;
-            }
-
-            //	IF timer_guards_react_count1 = 2
-            $.guard3_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-            $.guard3_count1.setObjKillPlayerOnFoot($.player1);
-            //	ENDIF
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard4
-
-
-  if ($.frame_counter_count1 == 3) {
-    if ($.flag_guard4_dead_count1 == 0) {
-      if (Char.IsDead($.guard4_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard4_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard4_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard4_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard4_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard4_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard4_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard4_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard4_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard4_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard4_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard4_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard4_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard4_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard4_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard4_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard4_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard4_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard4_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard4_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard4_count1.markAsNoLongerNeeded();
-        $.flag_guard4_dead_count1 = 1;
-      }
-      else {
-
-        //	GET_CHAR_HEALTH guard4_count1 guard4_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard4_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard4_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard4_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard4_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard4_in_alert_state_count1 == 0) {
-              $.guard4_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard4_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard4_in_alert_state_count1 = 1;
-            }
-
-            //	IF timer_guards_react_count1 = 2
-            $.guard4_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-            $.guard4_count1.setObjKillPlayerOnFoot($.player1);
-            //ENDIF
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard5
-
-
-  if ($.frame_counter_count1 == 4) {
-    if ($.flag_guard5_dead_count1 == 0) {
-      if (Char.IsDead($.guard5_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard5_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard5_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard5_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard5_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard5_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard5_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard5_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard5_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard5_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard5_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard5_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard5_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard5_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard5_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard5_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard5_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard5_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard5_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard5_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard5_count1.markAsNoLongerNeeded();
-        $.flag_guard5_dead_count1 = 1;
-      }
-      else {
-
-        //GET_CHAR_HEALTH guard5_count1 guard5_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard5_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard5_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard5_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard5_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard5_in_alert_state_count1 == 0) {
-              $.guard5_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard5_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard5_in_alert_state_count1 = 1;
-            }
-
-            //	IF timer_guards_react_count1 = 2
-            $.guard5_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-            $.guard5_count1.setObjKillPlayerOnFoot($.player1);
-            //	ENDIF
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // guard6
-
-
-  if ($.frame_counter_count1 == 5) {
-    if ($.flag_guard6_dead_count1 == 0) {
-      if (Char.IsDead($.guard6_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard6_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard6_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard6_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard6_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard6_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard6_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard6_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard6_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard6_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard6_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard6_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard6_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard6_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard6_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard6_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard6_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard6_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard6_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard6_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard6_count1.markAsNoLongerNeeded();
-        $.flag_guard6_dead_count1 = 1;
-      }
-      else {
-
-        //	GET_CHAR_HEALTH guard6_count1 guard6_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard6_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard6_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard6_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard6_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard6_in_alert_state_count1 == 0) {
-              $.guard6_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard6_in_alert_state_count1 = 1;
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // guard7
-
-
-  if ($.frame_counter_count1 == 6) {
-    if ($.flag_guard7_dead_count1 == 0) {
-      if (Char.IsDead($.guard7_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard7_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard7_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard7_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard7_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard7_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard7_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard7_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard7_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard7_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard7_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard7_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard7_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard7_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard7_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard7_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard7_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard7_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard7_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard7_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard7_count1.markAsNoLongerNeeded();
-        $.flag_guard7_dead_count1 = 1;
-      }
-      else {
-
-        //GET_CHAR_HEALTH guard7_count1 guard7_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard7_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard7_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard7_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard7_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard7_in_alert_state_count1 == 0) {
-              $.guard7_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard7_in_alert_state_count1 = 1;
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard8
-
-
-  if ($.frame_counter_count1 == 7) {
-    if ($.flag_guard8_dead_count1 == 0) {
-      if (Char.IsDead($.guard8_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard8_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard8_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard8_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard8_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard8_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard8_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard8_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard8_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard8_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard8_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard8_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard8_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard8_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard8_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard8_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard8_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard8_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard8_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard8_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard8_count1.markAsNoLongerNeeded();
-        $.flag_guard8_dead_count1 = 1;
-      }
-      else {
-
-        //	GET_CHAR_HEALTH guard8_count1 guard8_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard8_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard8_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard8_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard8_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard8_in_alert_state_count1 == 0) {
-              $.guard8_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-              $.guard8_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard8_in_alert_state_count1 = 1;
-            }
-
-            //	IF timer_guards_react_count1 = 2
-            $.guard8_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-            $.guard8_count1.setObjKillPlayerOnFoot($.player1);
-            //	ENDIF
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard9
-
-
-  if ($.frame_counter_count1 == 8) {
-    if ($.flag_guard9_dead_count1 == 0) {
-      if (Char.IsDead($.guard9_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard9_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard9_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard9_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard9_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard9_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard9_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard9_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard9_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard9_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard9_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard9_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard9_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard9_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard9_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard9_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard9_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard9_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard9_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard9_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard9_count1.markAsNoLongerNeeded();
-        $.flag_guard9_dead_count1 = 1;
-      }
-      else {
-
-        //GET_CHAR_HEALTH guard9_count1 guard9_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard9_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard9_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard9_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard9_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard9_in_alert_state_count1 == 0) {
-              $.guard9_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard9_in_alert_state_count1 = 1;
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // guard10
-
-
-  if ($.frame_counter_count1 == 9) {
-    if ($.flag_guard10_dead_count1 == 0) {
-      if (Char.IsDead($.guard10_count1)) {
-        --$.counter_blokes_alive_count1;
-        if ($.timer_shooting_started_count1 == 0) {
-          if ($.guard10_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard10_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard10_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard10_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard10_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard10_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard10_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard10_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard10_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard10_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard10_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard10_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard10_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard10_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard10_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard10_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard10_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard10_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-          if ($.guard10_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-            $.timer_shooting_started_count1 = 1;
-          }
-
-
-        }
-        $.guard10_count1.markAsNoLongerNeeded();
-        $.flag_guard10_dead_count1 = 1;
-      }
-      else {
-
-        //	GET_CHAR_HEALTH guard10_count1 guard10_health_count1
-
-        if ($.flag_player_been_on_boat_count1 == 1) {
-          if ($.guard10_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard10_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-            if ($.alarm_raised_count1 == 0) {
-              if ($.flag_guard10_shouted_count1 == 0) {
-                Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-                $.guard1_alarm_run_count1 = 1;
-                $.flag_all_guards_react_count1 = 1;
-                $.flag_guard10_shouted_count1 = 1;
-              }
-
-
-            }
-            if ($.guard10_in_alert_state_count1 == 0) {
-              $.guard10_count1.setObjKillPlayerOnFoot($.player1);
-              $.guard10_in_alert_state_count1 = 1;
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Guard11
-
-
-  if ($.flag_guard11_dead_count1 == 0) {
-    if (Char.IsDead($.guard11_count1)) {
-      --$.counter_blokes_alive_count1;
-      if ($.timer_shooting_started_count1 == 0) {
-        if ($.guard11_count1.hasBeenDamagedByWeapon(12 /* WEAPONTYPE_GRENADE */) || $.guard11_count1.hasBeenDamagedByWeapon(13 /* WEAPONTYPE_DETONATOR_GRENADE */) || $.guard11_count1.hasBeenDamagedByWeapon(15 /* WEAPONTYPE_MOLOTOV */) || $.guard11_count1.hasBeenDamagedByWeapon(16 /* WEAPONTYPE_ROCKET */) || $.guard11_count1.hasBeenDamagedByWeapon(17 /* WEAPONTYPE_PISTOL */) || $.guard11_count1.hasBeenDamagedByWeapon(18 /* WEAPONTYPE_PYTHON */)) {
-          $.timer_shooting_started_count1 = 1;
-        }
-        if ($.guard11_count1.hasBeenDamagedByWeapon(19 /* WEAPONTYPE_SHOTGUN */) || $.guard11_count1.hasBeenDamagedByWeapon(20 /* WEAPONTYPE_SPAS12_SHOTGUN */) || $.guard11_count1.hasBeenDamagedByWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */) || $.guard11_count1.hasBeenDamagedByWeapon(27 /* WEAPONTYPE_RUGER */) || $.guard11_count1.hasBeenDamagedByWeapon(22 /* WEAPONTYPE_TEC9 */) || $.guard11_count1.hasBeenDamagedByWeapon(26 /* WEAPONTYPE_M4 */)) {
-          $.timer_shooting_started_count1 = 1;
-        }
-        if ($.guard11_count1.hasBeenDamagedByWeapon(25 /* WEAPONTYPE_MP5 */) || $.guard11_count1.hasBeenDamagedByWeapon(23 /* WEAPONTYPE_UZI */) || $.guard11_count1.hasBeenDamagedByWeapon(42 /* WEAPONTYPE_UZI_DRIVEBY */) || $.guard11_count1.hasBeenDamagedByWeapon(31 /* WEAPONTYPE_FLAMETHROWER */) || $.guard11_count1.hasBeenDamagedByWeapon(32 /* WEAPONTYPE_M60 */) || $.guard11_count1.hasBeenDamagedByWeapon(33 /* WEAPONTYPE_MINIGUN */)) {
-          $.timer_shooting_started_count1 = 1;
-        }
-        if ($.guard11_count1.hasBeenDamagedByWeapon(11 /* WEAPONTYPE_CHAINSAW */)) {
-          $.timer_shooting_started_count1 = 1;
-        }
-
-
-      }
-      $.guard11_count1.markAsNoLongerNeeded();
-      $.flag_guard11_dead_count1 = 1;
-
-
-    }
-    else {
-
-      //	GET_CHAR_HEALTH guard11_count1 guard11_health_count1
-
-      if ($.flag_player_been_on_boat_count1 == 1) {
-        if ($.guard11_count1.canSeeDeadChar(11 /* PEDTYPE_GANG_SECURITY */) || $.guard11_count1.hasSpottedPlayer($.player1) || $.alarm_raised_count1 == 1 || $.flag_all_guards_react_count1 == 1) {
-          if ($.alarm_raised_count1 == 0) {
-            if ($.flag_guard11_shouted_count1 == 0) {
-              Text.PrintNow("CM1_3", 5000, 1); //"Intruder alert raise the alarm!"
-              $.guard1_alarm_run_count1 = 1;
-              $.flag_all_guards_react_count1 = 1;
-              $.flag_guard11_shouted_count1 = 1;
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  //IF timer_guards_react_count1 = 2
-  //	timer_guards_react_count1 = 0
-  //ENDIF
-}
-
-
-// If the alarm has been raised this will create guys from the ships interior
-
-
-async function alarm_guard_creation_count1() {
-
-
-  if ($.total_guards_created_count1 <= 40) {
-    if ($.counter_blokes_alive_count1 < 6) {
-      if ($.flag_created_bloke_in_area_count1 == 2) {
-        TIMERB = 0;
-        $.flag_created_bloke_in_area_count1 = 0;
-      }
-      if (!(World.IsAreaOccupied(-693.25, -1257.23, 14.0, -685.06, -1261.67, 17.0, false /* FALSE */, true /* TRUE */, true /* TRUE */, false /* FALSE */, false /* FALSE */))) {
-
-        //IF flag_had_escape_message_count1 = 0
-        //	number_to_act_at_count1 = 7000
-        //ELSE
-        $.number_to_act_at_count1 = 3000;
-        //ENDIF
-
-        if (TIMERB >= $.number_to_act_at_count1) {
-
-
-          if ($.flag_created_bloke_in_area_count1 == 0) {
-            $.guard_number_count1 = -1 as any;
-            if ($.flag_guard1_state_count1 == 0 || $.flag_guard1_state_count1 == 2) {
-              World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-              $.created_guard1_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-              $.guard_number_count1 = $.created_guard1_count1;
-              $.flag_guard1_state_count1 = 1;
-            }
-            else {
-              if ($.flag_guard2_state_count1 == 0 || $.flag_guard2_state_count1 == 2) {
-                World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                $.created_guard2_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                $.guard_number_count1 = $.created_guard2_count1;
-                $.flag_guard2_state_count1 = 1;
-              }
-              else {
-                if ($.flag_guard3_state_count1 == 0 || $.flag_guard3_state_count1 == 2) {
-                  World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                  $.created_guard3_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                  $.guard_number_count1 = $.created_guard3_count1;
-                  $.flag_guard3_state_count1 = 1;
-                }
-                else {
-                  if ($.flag_guard4_state_count1 == 0 || $.flag_guard4_state_count1 == 2) {
-                    World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                    $.created_guard4_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                    $.guard_number_count1 = $.created_guard4_count1;
-                    $.flag_guard4_state_count1 = 1;
-                  }
-                  else {
-                    if ($.flag_guard5_state_count1 == 0 || $.flag_guard5_state_count1 == 2) {
-                      World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                      $.created_guard5_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                      $.guard_number_count1 = $.created_guard5_count1;
-                      $.flag_guard5_state_count1 = 1;
-                    }
-                    else {
-                      if ($.flag_guard6_state_count1 == 0 || $.flag_guard6_state_count1 == 2) {
-                        World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                        $.created_guard6_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                        $.guard_number_count1 = $.created_guard6_count1;
-                        $.flag_guard6_state_count1 = 1;
-                      }
-                      else {
-                        if ($.flag_guard7_state_count1 == 0 || $.flag_guard7_state_count1 == 2) {
-                          World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                          $.created_guard7_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                          $.guard_number_count1 = $.created_guard7_count1;
-                          $.flag_guard7_state_count1 = 1;
-                        }
-                        else {
-                          if ($.flag_guard8_state_count1 == 0 || $.flag_guard8_state_count1 == 2) {
-                            World.ClearArea(-689.73, -1259.37, 15.24, 1.0, false /* FALSE */);
-                            $.created_guard8_count1 = Char.Create(11 /* PEDTYPE_GANG_SECURITY */, GDa, -689.73, -1259.37, 15.24);
-                            $.guard_number_count1 = $.created_guard8_count1;
-                            $.flag_guard8_state_count1 = 1;
-                          }
-
-
-                        }
-
-
-                      }
-
-
-                    }
-
-
-                  }
-
-
-                }
-
-
-              }
-
-
-            }
-            if (!(Char.IsDead($.guard_number_count1))) {
-              if (!(+$.guard_number_count1 == -1)) {
-                $.guard_number_count1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-                $.guard_number_count1.setHeading(204.71);
-                $.guard_number_count1.setObjRunToCoord(-688.40, -1262.07);
-                ++$.counter_blokes_alive_count1;
-                ++$.total_guards_created_count1;
-                $.flag_created_bloke_in_area_count1 = 1;
-              }
-
-
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-}
-
-
-// Checks to see if the created guards are in the correct area and gives them AI
-
-
-async function guard_AI_count1() {
-
-
-  if ($.flag_created_bloke_in_area_count1 == 1) {
-    if (!(Char.IsDead($.guard_number_count1))) {
-      if ($.guard_number_count1.locateOnFoot2D(-688.40, -1262.07, 1.0, 1.0, false /* FALSE */)) {
-        $.guard_number_count1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // Set to infinate ammo
-        $.guard_number_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.guard_number_count1.setObjKillPlayerOnFoot($.player1);
-        $.flag_created_bloke_in_area_count1 = 2;
-      }
-
-
-    }
-    else {
-      $.flag_created_bloke_in_area_count1 = 2;
-    }
-
-
-  }
-}
-
-
-// Guard death checks
-
-
-async function alarm_guard_death_check_count1() {
-
-
-  if ($.frame_counter_count1 == 10) {
-    if ($.flag_guard1_state_count1 == 1) {
-      if (Char.IsDead($.created_guard1_count1)) {
-        $.created_guard1_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard1_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard1_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard1_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 11) {
-    if ($.flag_guard2_state_count1 == 1) {
-      if (Char.IsDead($.created_guard2_count1)) {
-        $.created_guard2_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard2_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard2_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard2_count1.setObjKillPlayerOnFoot($.player1);
-        //ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 12) {
-    if ($.flag_guard3_state_count1 == 1) {
-      if (Char.IsDead($.created_guard3_count1)) {
-        $.created_guard3_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard3_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard3_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard3_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 13) {
-    if ($.flag_guard4_state_count1 == 1) {
-      if (Char.IsDead($.created_guard4_count1)) {
-        $.created_guard4_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard4_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard4_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard4_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 14) {
-    if ($.flag_guard5_state_count1 == 1) {
-      if (Char.IsDead($.created_guard5_count1)) {
-        $.created_guard5_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard5_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard5_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard5_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 15) {
-    if ($.flag_guard6_state_count1 == 1) {
-      if (Char.IsDead($.created_guard6_count1)) {
-        $.created_guard6_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard6_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard6_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard6_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 16) {
-    if ($.flag_guard7_state_count1 == 1) {
-      if (Char.IsDead($.created_guard7_count1)) {
-        $.created_guard7_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard7_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard7_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard7_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.frame_counter_count1 == 17) {
-    if ($.flag_guard8_state_count1 == 1) {
-      if (Char.IsDead($.created_guard8_count1)) {
-        $.created_guard8_count1.removeElegantly();
-        --$.counter_blokes_alive_count1;
-        $.flag_guard8_state_count1 = 2;
-      }
-      else {
-
-        //	IF timer_alarm_guards_react_count1 = 2
-        $.created_guard8_count1.followPath($.player_x_count1, $.player_y_count1, $.player_z_count1, 0.5, 1 /* RUN */);
-        $.created_guard8_count1.setObjKillPlayerOnFoot($.player1);
-        //	ENDIF
-
-
-      }
-
-
-    }
-
-
-  }
-
-  //IF timer_alarm_guards_react_count1 = 2
-  //	timer_alarm_guards_react_count1 = 0
-  //ENDIF
-}
-
-
-// Mini Cutscene with player entering the cabin
-
-
-async function mini_cut_count1() {
-
-
-  Hud.SwitchWidescreen(true /* ON */);
-  $.player1.setControl(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  $.scplayer = $.player1.getChar();
-
-
-  World.ClearArea(-684.90, -1248.98, 30.14, 2.0, false /* FALSE */);
-  World.ClearArea(-686.85, -1245.43, 30.14, 2.0, false /* FALSE */);
-
-
-  Camera.SetFixedPosition(-691.09, -1242.906, 31.45, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-690.182, -1243.30, 31.46, 2 /* JUMP_CUT */);
-
-
-  $.scplayer.setObjGotoCoordOnFoot(-684.90, -1248.98);
-
-
-  TIMERA = 0;
-
-
-  while (!($.scplayer.locateOnFoot2D(-684.90, -1248.98, 0.5, 0.5, false /* FALSE */))) {
-    await asyncWait(0);
-    $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_all_guards_react_count1 == 1) {
-      if ($.timer_guards_react_count1 == 0) {
-        $.timer_started_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_guards_react_count1 == 1) {
-        $.time_to_act_count1 = $.game_time_count1 - $.timer_started_count1;
-        if ($.time_to_act_count1 >= 1000) {
-          $.timer_guards_react_count1 = 2;
-        }
-
-
-      }
-      if ($.timer_alarm_guards_react_count1 == 0) {
-        $.timer_started_alarm_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_alarm_guards_react_count1 == 1) {
-        $.time_to_act_alarm_count1 = $.game_time_count1 - $.timer_started_alarm_count1;
-        if ($.time_to_act_alarm_count1 >= 1000) {
-          $.timer_alarm_guards_react_count1 = 2;
-        }
-
-
-      }
-
-
-    }
-    if (TIMERA >= 6000) {
-      if (!($.scplayer.locateOnFoot2D(-684.90, -1248.98, 0.5, 0.5, false /* FALSE */))) {
-        $.scplayer.setCoordinates(-684.90, -1248.98, 30.14);
-      }
-
-
-    }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
-  }
-
-
-  Audio.PlayMissionAudio(2); // ( CNT1_1 ) NOT THE FACE
-
-
-  Text.PrintNow("CNT1_1", 5000, 1); //"Not the Face Arg!!"
-
-
-  Audio.LoadMissionAudio(1, "CNT1_2" as any); //"Ok, I talk! I talk!"
-
-
-  while (!(Audio.HasMissionAudioFinished(2))) {
-    //OR NOT HAS_MISSION_AUDIO_LOADED 1
-
-    await asyncWait(0);
-    $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_all_guards_react_count1 == 1) {
-      if ($.timer_guards_react_count1 == 0) {
-        $.timer_started_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_guards_react_count1 == 1) {
-        $.time_to_act_count1 = $.game_time_count1 - $.timer_started_count1;
-        if ($.time_to_act_count1 >= 1000) {
-          $.timer_guards_react_count1 = 2;
-        }
-
-
-      }
-      if ($.timer_alarm_guards_react_count1 == 0) {
-        $.timer_started_alarm_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_alarm_guards_react_count1 == 1) {
-        $.time_to_act_alarm_count1 = $.game_time_count1 - $.timer_started_alarm_count1;
-        if ($.time_to_act_alarm_count1 >= 1000) {
-          $.timer_alarm_guards_react_count1 = 2;
-        }
-
-
-      }
-
-
-    }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
-  }
-
-
-  Text.ClearThisPrint("CNT1_1");
-
-
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
-    $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_all_guards_react_count1 == 1) {
-      if ($.timer_guards_react_count1 == 0) {
-        $.timer_started_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_guards_react_count1 == 1) {
-        $.time_to_act_count1 = $.game_time_count1 - $.timer_started_count1;
-        if ($.time_to_act_count1 >= 1000) {
-          $.timer_guards_react_count1 = 2;
-        }
-
-
-      }
-      if ($.timer_alarm_guards_react_count1 == 0) {
-        $.timer_started_alarm_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_alarm_guards_react_count1 == 1) {
-        $.time_to_act_alarm_count1 = $.game_time_count1 - $.timer_started_alarm_count1;
-        if ($.time_to_act_alarm_count1 >= 1000) {
-          $.timer_alarm_guards_react_count1 = 2;
-        }
-
-
-      }
-
-
-    }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
-  }
-
-
-  Audio.PlayMissionAudio(1); // ( CNT1_2 )
-
-
-  Text.PrintNow("CNT1_2", 5000, 1); //"Okay okay I will give you the info!"
-
-
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-    $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_all_guards_react_count1 == 1) {
-      if ($.timer_guards_react_count1 == 0) {
-        $.timer_started_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_guards_react_count1 == 1) {
-        $.time_to_act_count1 = $.game_time_count1 - $.timer_started_count1;
-        if ($.time_to_act_count1 >= 1000) {
-          $.timer_guards_react_count1 = 2;
-        }
-
-
-      }
-      if ($.timer_alarm_guards_react_count1 == 0) {
-        $.timer_started_alarm_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_alarm_guards_react_count1 == 1) {
-        $.time_to_act_alarm_count1 = $.game_time_count1 - $.timer_started_alarm_count1;
-        if ($.time_to_act_alarm_count1 >= 1000) {
-          $.timer_alarm_guards_react_count1 = 2;
-        }
-
-
-      }
-
-
-    }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
-  }
-
-
-  Text.ClearThisPrint("CNT1_2");
-
-
-  $.scplayer.setCoordinates(-685.59, -1247.87, 30.14);
-
-
-  $.scplayer.setHeading(32.24);
-
-
-  World.ClearArea(-686.85, -1245.43, 30.14, 2.0, false /* FALSE */);
-  World.ClearArea(-684.90, -1248.98, 30.14, 2.0, false /* FALSE */);
-
-
-  $.scplayer.setObjGotoCoordOnFoot(-686.85, -1245.43);
-
-
-  TIMERB = 0;
-
-
-  while (!($.scplayer.locateOnFoot2D(-686.85, -1245.43, 0.5, 0.5, false /* FALSE */))) {
-    await asyncWait(0);
-    $.game_time_count1 = Clock.GetGameTimer();
-    if ($.flag_all_guards_react_count1 == 1) {
-      if ($.timer_guards_react_count1 == 0) {
-        $.timer_started_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_guards_react_count1 == 1) {
-        $.time_to_act_count1 = $.game_time_count1 - $.timer_started_count1;
-        if ($.time_to_act_count1 >= 1000) {
-          $.timer_guards_react_count1 = 2;
-        }
-
-
-      }
-      if ($.timer_alarm_guards_react_count1 == 0) {
-        $.timer_started_alarm_count1 = $.game_time_count1;
-        $.timer_guards_react_count1 = 1;
-      }
-      if ($.timer_alarm_guards_react_count1 == 1) {
-        $.time_to_act_alarm_count1 = $.game_time_count1 - $.timer_started_alarm_count1;
-        if ($.time_to_act_alarm_count1 >= 1000) {
-          $.timer_alarm_guards_react_count1 = 2;
-        }
-
-
-      }
-
-
-    }
-    if (TIMERB >= 4000) {
-      if (!($.scplayer.locateOnFoot2D(-686.85, -1245.43, 0.5, 0.5, false /* FALSE */))) {
-        $.scplayer.setCoordinates(-686.85, -1245.43, 30.14);
-      }
-
-
-    }
-    await guard_checks_count1();  // SCM GOSUB guard_checks_count1
-    if ($.alarm_raised_count1 == 1) {
-      if ($.flag_timer_started_count1 == 0) {
-        TIMERB = 0;
-        $.flag_timer_started_count1 = 1;
-      }
-      await alarm_guard_creation_count1();  // SCM GOSUB alarm_guard_creation_count1
-      await guard_AI_count1();  // SCM GOSUB guard_AI_count1
-      await alarm_guard_death_check_count1();  // SCM GOSUB alarm_guard_death_check_count1
-
-
-    }
-
-
-  }
-
-
-  Hud.SwitchWidescreen(false /* OFF */);
-  $.player1.setControl(true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Camera.SetInFrontOfPlayer();
-  Camera.RestoreJumpcut();
-  $.flag_had_mini_cut_count1 = 1;
-}
-
-
-// Gets rid off all the guys on the boat
-
-
-async function mini_cleanup_count1() {
-
-
-  $.alarm_count1.remove();
-
-
-  $.guard1_count1.markAsNoLongerNeeded();
-  $.guard2_count1.markAsNoLongerNeeded();
-  $.guard3_count1.markAsNoLongerNeeded();
-  $.guard4_count1.markAsNoLongerNeeded();
-  $.guard5_count1.markAsNoLongerNeeded();
-  $.guard6_count1.markAsNoLongerNeeded();
-  $.guard7_count1.markAsNoLongerNeeded();
-  $.guard8_count1.markAsNoLongerNeeded();
-  $.guard9_count1.markAsNoLongerNeeded();
-  $.guard10_count1.markAsNoLongerNeeded();
-  $.guard11_count1.markAsNoLongerNeeded();
-
-
-  $.created_guard1_count1.markAsNoLongerNeeded();
-  $.created_guard2_count1.markAsNoLongerNeeded();
-  $.created_guard3_count1.markAsNoLongerNeeded();
-  $.created_guard4_count1.markAsNoLongerNeeded();
-  $.created_guard5_count1.markAsNoLongerNeeded();
-  $.created_guard6_count1.markAsNoLongerNeeded();
-  $.created_guard7_count1.markAsNoLongerNeeded();
-  $.created_guard8_count1.markAsNoLongerNeeded();
-
-
-  $.done_mini_cleanup_count1 = 1;
-}
-
-export default async function () {
-  try {
-    await mission_start_counter1();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/count1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_counter1_failed();
-  } finally {
-    await mission_cleanup_counter1();
-  }
+export default async function (): Promise<void> {
+  await runMission(
+    {
+      name: 'assets/count1.ts',
+      textTable: 'COUNT1',
+      dropoff: DROPOFF,
+      reward: 2000,
+      passedKey: 'CNT_1',
+      progress: 1,
+    },
+    body,
+    cleanup
+  );
 }

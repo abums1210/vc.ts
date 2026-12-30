@@ -1,469 +1,121 @@
-// Generated from main/taxicut.sc
+import { Fade, Property, SwitchType } from "../../../.config/vc.enums.mts";
+import { loadModels, loadSpecialChars, releaseModels, transform, unloadSpecialChars, vec3, waitForFade } from "../../core/index.mts";
+import { $ } from "../../utils";
 
-import { $, FAIL } from "../../utils";
+let csDisp: CutsceneObject, csCdrivra: CutsceneObject, csCdrivrb: CutsceneObject;
+let kaufmanCab: Car;
 
-let cs_disp, cs_cdrivra, cs_cdrivrb: CutsceneObject;
-let kaufman_cab: Car;
+const TAXI_CUTSCENE_LINES: Array<[number, string]> = [
+  [10228, "TAXC_A"], [11538, "TAXC_B"], [15232, "TAXC_C"], [19887, "TAXC_D"],
+  [22198, "TAXC_E"], [27570, "TAXC_F"], [30477, "TAXC_G"], [33933, "TAXC_H"],
+  [36327, "TAXC_I"], [38262, "TAXC_J"], [43042, "TAXC_K"], [45254, "TAXC_L"],
+  [46583, "TAXC_M"], [48993, "TAXC_N"], [51083, "TAXC_O"], [52858, "TAXC_P"],
+  [55674, "TAXC_Q"], [57991, "TAXC_R"], [59837, "TAXC_S"], [62496, "TAXC_T"],
+  [64179, "TAXC_U"], [65671, "TAXC_V"], [68752, "TAXC_W"], [70262, "TAXC_X"],
+  [71555, "TAXC_Y"], [73865, "TAXC_Z"], [76173, "TAXC_A1"],
+];
 
-async function mission_start_taxi_cut() {
-
+async function runBuyKaufmanCabs(): Promise<void> {
+  let i: number;
 
   ONMISSION = 1;
-  //skip_flag = 0
-
-
   $.taxi_closed.delete();
-
-
-  // SCRIPT_NAME TAXCUT
-
-
   await asyncWait(0);
 
-
   Text.LoadMissionText("TAXICUT");
-
-
-  if (ONMISSION == 0) {
-    $.taxibuy_blip = Blip.AddShortRangeSpriteForContactPoint($.taxibuyx, $.taxibuyy, $.taxibuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-  }
-
-
-  Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-  $.player1.setControl(false /* OFF */);
-  //SET_PLAYER_VISIBLE player1 FALSE
-
-  Streaming.Switch(false /* OFF */);
-  //SET_INTRO_IS_PLAYING TRUE
-
-  //SET_DEATHARREST_STATE OFF
-
-
-  World.SwitchRubbish(false /* OFF */);
-
-
-
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  $.player1.setControl(false);
+  Streaming.Switch(false);
+  World.SwitchRubbish(false);
   Cutscene.DisableShadows();
 
-  //SET_AREA_VISIBLE VIS_taxi_cut
+  await loadModels(KAUFMAN);
+  World.ClearArea(-1001.7, 198.8, 11.4, 4.0, true);
+  kaufmanCab = Car.Create(KAUFMAN, -1001.7, 198.8, 11.3);
+  kaufmanCab.setHeading(180.0);
 
-  Streaming.RequestModel(KAUFMAN);
-
-
-  while (!(Streaming.HasModelLoaded(KAUFMAN))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  World.ClearArea(-1001.7, 198.8, 11.4, 4.0, true /* TRUE */);
-
-
-  kaufman_cab = Car.Create(KAUFMAN, -1001.7, 198.8, 11.3);
-  kaufman_cab.setHeading(180.0);
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSdoris");
-  Streaming.LoadSpecialCharacter(3, "cdrivra");
-  Streaming.LoadSpecialCharacter(4, "cdrivrb");
-
-
+  await loadSpecialChars([[1, "CSplay"], [2, "CSdoris"], [3, "cdrivra"], [4, "cdrivrb"]]);
   Streaming.LoadAllModelsNow();
-
-  //LOAD_SCENE -1001.1 202.1 11.4
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4))) {
-    await asyncWait(0);
-
-
-  }
-
 
   Cutscene.Load("tax_1");
   Cutscene.SetOffset(-1002.4, 202.0, 10.4);
   Camera.SetNearClip(0.1);
 
-
   $.cs_player = CutsceneObject.Create(SPECIAL01);
   $.cs_player.setAnim("CSplay");
+  csDisp = CutsceneObject.Create(SPECIAL02);
+  csDisp.setAnim("CSdoris");
+  csCdrivra = CutsceneObject.Create(SPECIAL03);
+  csCdrivra.setAnim("cdrivra");
+  csCdrivrb = CutsceneObject.Create(SPECIAL04);
+  csCdrivrb.setAnim("cdrivrb");
 
-
-  cs_disp = CutsceneObject.Create(SPECIAL02);
-  cs_disp.setAnim("CSdoris");
-
-
-  cs_cdrivra = CutsceneObject.Create(SPECIAL03);
-  cs_cdrivra.setAnim("cdrivra");
-
-
-  cs_cdrivrb = CutsceneObject.Create(SPECIAL04);
-  cs_cdrivrb.setAnim("cdrivrb");
-
-
-  World.ClearArea(-999.1, 193.0, 10.4, 1.0, true /* TRUE */);
+  World.ClearArea(-999.1, 193.0, 10.4, 1.0, true);
   $.player1.setCoordinates(-999.1, 193.0, 10.4);
   $.player1.setHeading(80.0);
 
-
   await asyncWait(700);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
 
-  // Displays cutscene text
-
-
   $.cs_time = Cutscene.GetTime();
-
-
-
-  while ($.cs_time < 10228) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (i = 0; i < TAXI_CUTSCENE_LINES.length; i++) {
+    while ($.cs_time < TAXI_CUTSCENE_LINES[i][0]) {
+      await asyncWait(0);
+      $.cs_time = Cutscene.GetTime();
+    }
+    Text.PrintNow(TAXI_CUTSCENE_LINES[i][1], 10000, 1);
   }
-
-
-  Text.PrintNow("TAXC_A", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 11538) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_B", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 15232) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_C", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 19887) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_D", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 22198) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_E", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 27570) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_F", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 30477) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_G", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 33933) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_H", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 36327) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_I", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 38262) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_J", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 43042) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_K", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 45254) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_L", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 46583) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_M", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 48993) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_N", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 51083) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_O", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 52858) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_P", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 55674) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_Q", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 57991) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_R", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 59837) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_S", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 62496) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_T", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 64179) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_U", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 65671) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_V", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 68752) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_W", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 70262) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_X", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 71555) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_Y", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 73865) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_Z", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 76173) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("TAXC_A1", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 77173) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
 
   while ($.cs_time < 81852) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1500, Fade.Out);
   Text.ClearPrints();
+  await waitForFade();
 
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
-  //SET_CAMERA_IN_FRONT_OF_PLAYER
-  //SET_AREA_VISIBLE VIS_MAIN_MAP
-
   Streaming.LoadScene(-999.1, 193.0, 10.4);
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.MarkModelAsNoLongerNeeded(KAUFMAN);
-
-
+  unloadSpecialChars(1, 2, 3, 4);
+  releaseModels(KAUFMAN);
   $.flag_taxicut_mission1_passed = 1;
 
-
-
   await asyncWait(1000);
-
-
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  $.player1.setControl(false /* OFF */);
-  Streaming.LoadScene(-1017.904, 207.165, 15.090);
-  Camera.SetFixedPosition(-1018.540, 207.931, 15.185, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1017.904, 207.165, 15.090, 2 /* JUMP_CUT */);
+  Hud.SwitchWidescreen(true);
+  Camera.DoFade(1500, Fade.In);
+  $.player1.setControl(false);
+  Streaming.LoadScene(-1017.904, 207.165, 15.09);
+  Camera.SetFixedPosition(-1018.54, 207.931, 15.185, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1017.904, 207.165, 15.09, SwitchType.JumpCut);
   Audio.PlayMissionPassedTune(1);
 
-
-  Text.PrintWithNumberBig("TAXIBUY", $.taxibuy_price, 7000, 6); //
+  Text.PrintWithNumberBig("TAXIBUY", $.taxibuy_price, 7000, 6);
   Stat.AddMoneySpentOnProperty($.taxibuy_price);
-  Stat.SetPropertyAsOwned(5 /* PROP_TAXICO */);
-
-
+  Stat.SetPropertyAsOwned(Property.Taxico);
   await asyncWait(7000);
 
-
   ONMISSION = 0;
-
-
   $.timer_mobile_start = Clock.GetGameTimer();
-
-
   $.taxibuy_blip.remove();
   $.taxiwar_contact_blip.remove();
   $.taxiwar_contact_blip = Blip.AddSpriteForContactPoint($.taxiwarx, $.taxiwary, $.taxiwarz, $.the_taxiwar_blip);
 
-
-  // START_NEW_SCRIPT taxiwar_save_loop 
   Stat.PlayerMadeProgress(1);
   Camera.RestoreJumpcut();
-
-
-  Zone.SetPedInfo("KAUFCAB", 1 /* DAY */, 13, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
-  Zone.SetPedInfo("KAUFCAB", 0 /* NIGHT */, 10, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
-  Path.SwitchPedRoadsOn(-1012.06, 181.561, 0.0, -982.06, 216.561, 30.0); //TAXIFIRM
-
-
+  Zone.SetPedInfo("KAUFCAB", 1, 13, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
+  Zone.SetPedInfo("KAUFCAB", 0, 10, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
+  Path.SwitchPedRoadsOn(-1012.06, 181.561, 0.0, -982.06, 216.561, 30.0);
   Mission.Finish();
-  // MissionBoundary
 }
 
-export default async function () {
+export default async function (): Promise<void> {
   try {
-    await mission_start_taxi_cut();
+    await runBuyKaufmanCabs();
   } catch (e) {
     // no failed handler
   }

@@ -1,1849 +1,675 @@
-// Generated from main/bankj3.sc
-
-import { $, FAIL } from "../../utils";
-
-async function mission_start_bankjob3() {
-
-
-  Stat.RegisterMissionGiven();
-
-
-  ONMISSION = 1;
-
-
-  $.flag_player_in_malibu = 0;
-
-
-  $.gosub_cpcounter_bankjob3 = 0;
-  $.player1_cpcounter_bankjob3 = 0;
-  $.racer1_cpcounter_bankjob3 = 0;
-  $.racer1_locate_size_bankjob3 = 7.0;
-
-
-  $.flag_had_cops_message_bankjob3 = 0;
-
-
-  $.flag_load_audio_bankjob3 = 0;
-
-
-  $.flag_car_rev_cleared_bankjob3 = 0;
-
-
-  $.flag_had_car_message_bank3 = 0;
-
-
-  $.race_timer_bankjob3 = 0;
-
-  // Timer Stuff
-
-
-  $.race_timer_mins_bankjob3 = 0;
-
-
-  $.race_timer_seconds2_bankjob3 = 0;
-
-
-  $.race_timer_seconds_bankjob3 = 0;
-
-  // Used to set car back to default distance
-
-
-  $.flag_car_line_dist_bankjob3 = 0;
-
-
-  $.temp_int_bank3 = 0;
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("BANKJ3");
-  Audio.LoadMissionAudio(1, "mono13" as any);
-
-
-  Shortcut.SetDropoffPointForMission(512.591, -74.900, 9.573, 189.24);
-
-
-
-
-  // ****************************************START OF CUTSCENE********************************
-  // Player is talking about needing a getaway driver, Phil says that he knows someone
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSken");
-  Streaming.LoadSpecialCharacter(3, "CSphil");
-  Streaming.LoadSpecialModel(CUTOBJ01, "gcfan");
-  Streaming.LoadSpecialModel(CUTOBJ02, "clchr");
-  Streaming.LoadSpecialModel(CUTOBJ03, "colphon");
-
-
-  Streaming.SetAreaVisible(17 /* VIS_MALIBU_CLUB */);
-
-
-  Streaming.LoadScene(481.03, -64.21, 8.98);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02)) || !(Streaming.HasModelLoaded(CUTOBJ03))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Cutscene.Load("bank_3a");
-
-
-  Cutscene.SetOffset(476.972, -65.499, 8.943);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("CSken");
-
-
-  $.cs_phil = CutsceneObject.Create(SPECIAL03);
-  $.cs_phil.setAnim("CSphil");
-
-
-  $.cs_clubfan = CutsceneObject.Create(CUTOBJ01);
-  Cutscene.SetAnimToLoop("gcfan");
-  $.cs_clubfan.setAnim("gcfan");
-
-
-  $.cs_clubchair = CutsceneObject.Create(CUTOBJ02);
-  $.cs_clubchair.setAnim("clchr");
-
-
-  $.cs_phone = CutsceneObject.Create(CUTOBJ03);
-  $.cs_phone.setAnim("colphon");
-
-
-  World.ClearArea(493.1, -82.4, 9.8, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(493.1, -82.4, 9.8);
-  $.player1.setHeading(220.0);
-
-
-  Camera.DoFade(3000, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 2827) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_A", 10000, 1); // "Things are coming together perfectly."
-
-
-  while ($.cs_time < 4964) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_B", 10000, 1); // "What's the plan, Tommy? Que pasa, amigo?"
-
-
-  while ($.cs_time < 7438) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_C", 10000, 1); //"the plan is you keep that like a moron. Anyhow we need a driver."
-
-
-  while ($.cs_time < 12291) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_D", 10000, 1); //"Tommy I'll do it. I can drive"
-
-
-  while ($.cs_time < 14893) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_E", 10000, 1); //"You want Hilary, mister. Not some smart talking law school chump."
-
-
-  while ($.cs_time < 19162) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_F", 10000, 1); //"Hilary is the real deal. He must drink petrol. You ain't never seen anyone so fast. I'll give him a call."
-
-
-  while ($.cs_time < 26056) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_G", 10000, 1); //"Hey Hil, it's Phil, how's it going. No don't talk. We'll reminisce later. You want to do me a favour?"
-
-
-  while ($.cs_time < 34674) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_H", 10000, 1); //"I got me a guy from up north, no I don't think he was in the service, but he wants a driver."
-
-
-  while ($.cs_time < 40799) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_I", 10000, 1); //"For a bit of action. Okay I understand."
-
-
-  while ($.cs_time < 46343) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_J", 10000, 1); //"What'd he say?"
-
-
-  while ($.cs_time < 47448) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_K", 10000, 1); //"Well he'll do it, no problem. Well, there might be a little problem, see he has abandonment issues."
-
-
-  while ($.cs_time < 52709) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_L", 10000, 1); //"Seems he won't work for anyone who can't beat him. Something to do with his momma."
-
-
-  while ($.cs_time < 56624) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_M", 10000, 1); //"Anyway, he wants to race you first, said he'd meet you outside."
-
-
-  while ($.cs_time < 59809) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  await asyncWait(1000);
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (Audio.HasMissionAudioLoaded(1)) {
-      Audio.PlayMissionAudio(1);
-    }
-
-
-  }
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintBig("BEACH3", 3000, 2); //"Vice Point"
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
+import {
+  BlipColor,
+  BlipDisplay,
+  CarLock,
+  CoronaType,
+  DrivingMode,
+  FlareType,
+  Interior,
+  PedType,
+  PlayerMood,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  TimerDirection,
+} from '../../../.config/vc.enums.mts';
+import {
+  clearMissionAudio,
+  loadMissionAudio,
+  loadModels,
+  loadSpecialChars,
+  releaseModels,
+  runCutscene,
+  setFixedCamera,
+  unloadSpecialChars,
+  type Vec3,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
+
+const RACE_CHECKPOINTS: Vec3[] = [
+  { x: 479.06, y: -174.68, z: 9.0 },
+  { x: 477.68, y: -213.29, z: 10.77 },
+  { x: 458.74, y: -315.75, z: 9.08 },
+  { x: 418.92, y: -397.27, z: 8.95 },
+  { x: 230.78, y: -697.36, z: 9.28 },
+  { x: 71.23, y: -1006.72, z: 9.31 },
+  { x: 171.8, y: -1132.57, z: 9.28 },
+  { x: 160.03, y: -1331.92, z: 9.28 },
+  { x: 38.84, y: -1473.71, z: 9.3 },
+  { x: -54.79, y: -1560.57, z: 9.28 },
+  { x: -190.29, y: -1215.46, z: 9.31 },
+  { x: -88.78, y: -936.21, z: 9.31 },
+  { x: 124.88, y: -800.59, z: 9.31 },
+  { x: 183.11, y: -496.49, z: 9.9 },
+  { x: 277.36, y: -176.64, z: 10.3 },
+  { x: 446.8, y: 68.27, z: 10.16 },
+  { x: 489.63, y: 67.13, z: 10.0 },
+  { x: 517.55, y: -74.78, z: 9.59 },
+];
+
+const PLAYER_START: Vec3 = { x: 483.19, y: -149.436, z: 9.0 };
+const HILARY_START: Vec3 = { x: 479.09, y: -149.436, z: 9.0 };
+
+/** Play the Malibu Club planning cutscene (bank_3a) and Hilary's challenge (bank_3b). */
+async function playMalibuAndHilaryCutscenes(): Promise<void> {
+  await runCutscene({
+    name: 'bank_3a',
+    offset: { x: 476.972, y: -65.499, z: 8.943 },
+    areaVisible: Interior.MalibuClub,
+    sceneLoadPos: { x: 481.03, y: -64.21, z: 8.98 },
+    playerPos: { x: 493.1, y: -82.4, z: 9.8, heading: 220.0 },
+    fadeInMs: 3000,
+    fadeOutMs: 2000,
+    postAudio: 'mono13',
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CSken', anim: 'CSken' },
+      { slot: 3, specialId: SPECIAL03, model: 'CSphil', anim: 'CSphil' },
+    ],
+    objects: [
+      { cutObjId: CUTOBJ01, model: 'gcfan', anim: 'gcfan', loop: true },
+      { cutObjId: CUTOBJ02, model: 'clchr', anim: 'clchr' },
+      { cutObjId: CUTOBJ03, model: 'colphon', anim: 'colphon' },
+    ],
+    lines: [
+      { time: 2827, key: 'BJM3_A' },
+      { time: 4964, key: 'BJM3_B' },
+      { time: 7438, key: 'BJM3_C' },
+      { time: 12291, key: 'BJM3_D' },
+      { time: 14893, key: 'BJM3_E' },
+      { time: 19162, key: 'BJM3_F' },
+      { time: 26056, key: 'BJM3_G' },
+      { time: 34674, key: 'BJM3_H' },
+      { time: 40799, key: 'BJM3_I' },
+      { time: 46343, key: 'BJM3_J' },
+      { time: 47448, key: 'BJM3_K' },
+      { time: 52709, key: 'BJM3_L' },
+      { time: 56624, key: 'BJM3_M' },
+    ],
+    endTime: 59809,
+  });
+
+  Text.PrintBig('BEACH3', 3000, TextStyle.BottomRight);
   World.SetCarDensityMultiplier(1.0);
   Camera.SetBehindPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ03);
-
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
-
-  World.ClearExtraColors(false /* FALSE */);
-
-
+  Streaming.SetAreaVisible(Interior.MainMap);
+  World.ClearExtraColors(false);
   Streaming.LoadScene(449.89, -116.18, 9.74);
-
-
   $.flag_player_in_malibu = 0;
-
-  // ****************************************END OF CUTSCENE**********************************
-
 
   Path.SwitchRoadsOff(439.691, -319.016, 8.0, 533.378, 139.155, 14.0);
   World.ClearAreaOfCars(439.691, -319.016, 8.0, 533.378, 139.155, 14.0);
   World.ClearAreaOfChars(439.691, -319.016, 8.0, 533.378, 139.155, 14.0);
 
-  // ********************************** CUT SCENE TWO ****************************************
+  await runCutscene({
+    name: 'bank_3b',
+    offset: HILARY_START,
+    sceneLoadPos: HILARY_START,
+    playerPos: { x: 449.89, y: -116.18, z: 9.74, heading: 310.41 },
+    fadeInMs: 2000,
+    fadeOutMs: 2000,
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CShlary', anim: 'CShlary' },
+    ],
+    objects: [{ cutObjId: CUTOBJ01, model: 'hlrycar', anim: 'hlrycar' }],
+    lines: [
+      { time: 4501, key: 'BJM3_2A' },
+      { time: 7978, key: 'BJM3_2B' },
+      { time: 9549, key: 'BJM3_2C' },
+      { time: 11840, key: 'BJM3_2D' },
+      { time: 17081, key: 'BJM3_2E' },
+    ],
+    endTime: 24056,
+  });
 
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CShlary");
-  Streaming.LoadSpecialModel(CUTOBJ01, "hlrycar");
-
-
-  Streaming.LoadScene(479.090, -149.436, 9.00);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasModelLoaded(CUTOBJ01))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Cutscene.Load("bank_3b");
-
-
-  Cutscene.SetOffset(479.090, -149.436, 9.00); // Same as car position
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_hilary = CutsceneObject.Create(SPECIAL02);
-  $.cs_hilary.setAnim("CShlary");
-
-
-  $.cs_hilcar = CutsceneObject.Create(CUTOBJ01);
-  $.cs_hilcar.setAnim("hlrycar");
-
-
-  World.ClearArea(449.89, -116.18, 9.74, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(449.89, -116.18, 9.74);
-  $.player1.setHeading(310.41);
-
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 4501) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_2A", 10000, 1); //"You Tommy? Of course you're Tommy, I mean,"
-
-
-  while ($.cs_time < 7978) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_2B", 10000, 1); //"Why else would someone want to speak to me.
-
-
-  while ($.cs_time < 9549) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_2C", 10000, 1); //"OK. consider it this way.
-
-
-  while ($.cs_time < 11840) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_2D", 10000, 1); //"I'll drive for you, if and only if you can drive properly.
-
-
-  while ($.cs_time < 17081) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BJM3_2E", 10000, 1); //"Leave me alone, and I'll never forgive you.
-
-
-  while ($.cs_time < 20480) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 24056) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
   Camera.SetBehindPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-
-
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-
-  // ******************************** END OF CUTSCENE TWO ************************************
-
-
-  $.player1.setMood(1 /* PLAYER_MOOD_PISSED_OFF */, 60000);
-
-  // **************************************** Race Coordinates *******************************
-
-  // starting position of racer1
-
-
-  $.racer1_stuck_x_bankjob3 = 479.090;
-  $.racer1_stuck_y_bankjob3 = -149.436;
-  $.racer1_stuck_z_bankjob3 = 9.00;
-
-  // sets all the cars to face the correct way
-
-
-  $.racer1_headings_bankjob3 = 185.022;
-
-  // Check points in the race
-
-
-  $.total_checkpoints_bankjob3 = 18;
-
-  // Player start point
-
-
-  $.player1_start_x_bankjob3 = 483.190;
-  $.player1_start_y_bankjob3 = -149.436;
-  $.player1_start_z_bankjob3 = 9.00;
-
-  // Check point 1
-
-
-  $.cp1_x_bankjob3 = 479.06;
-  $.cp1_y_bankjob3 = -174.68;
-  $.cp1_z_bankjob3 = 9.00;
-
-  // Checkpoint 2
-
-
-  $.cp2_x_bankjob3 = 477.68;
-  $.cp2_y_bankjob3 = -213.29;
-  $.cp2_z_bankjob3 = 10.77;
-
-  // Checkpoint 3
-
-
-  $.cp3_x_bankjob3 = 458.74;
-  $.cp3_y_bankjob3 = -315.75;
-  $.cp3_z_bankjob3 = 9.08;
-
-  // Check point 4
-
-
-  $.cp4_x_bankjob3 = 418.92;
-  $.cp4_y_bankjob3 = -397.27;
-  $.cp4_z_bankjob3 = 8.95;
-
-  // Check point 5
-
-
-  $.cp5_x_bankjob3 = 230.78;
-  $.cp5_y_bankjob3 = -697.36;
-  $.cp5_z_bankjob3 = 9.28;
-
-  // Check point 6
-
-
-  $.cp6_x_bankjob3 = 71.23;
-  $.cp6_y_bankjob3 = -1006.72;
-  $.cp6_z_bankjob3 = 9.31;
-
-  // Check point 7
-
-
-  $.cp7_x_bankjob3 = 171.80;
-  $.cp7_y_bankjob3 = -1132.57;
-  $.cp7_z_bankjob3 = 9.28;
-
-  // Check point 8
-
-
-  $.cp8_x_bankjob3 = 160.03;
-  $.cp8_y_bankjob3 = -1331.92;
-  $.cp8_z_bankjob3 = 9.28;
-
-  // Check point 9
-
-
-  $.cp9_x_bankjob3 = 38.84;
-  $.cp9_y_bankjob3 = -1473.71;
-  $.cp9_z_bankjob3 = 9.30;
-
-  // Check point 10
-
-
-  $.cp10_x_bankjob3 = -54.79;
-  $.cp10_y_bankjob3 = -1560.57;
-  $.cp10_z_bankjob3 = 9.28;
-
-  // Check point 11
-
-
-  $.cp11_x_bankjob3 = -190.29;
-  $.cp11_y_bankjob3 = -1215.46;
-  $.cp11_z_bankjob3 = 9.31;
-
-  // Check point 12
-
-
-  $.cp12_x_bankjob3 = -88.78;
-  $.cp12_y_bankjob3 = -936.21;
-  $.cp12_z_bankjob3 = 9.31;
-
-  // Check point 13
-
-
-  $.cp13_x_bankjob3 = 124.88;
-  $.cp13_y_bankjob3 = -800.59;
-  $.cp13_z_bankjob3 = 9.31;
-
-  // Check point 14
-
-
-  $.cp14_x_bankjob3 = 183.11;
-  $.cp14_y_bankjob3 = -496.49;
-  $.cp14_z_bankjob3 = 9.90;
-
-  // Check point 15
-
-
-  $.cp15_x_bankjob3 = 277.36;
-  $.cp15_y_bankjob3 = -176.64;
-  $.cp15_z_bankjob3 = 10.30;
-
-  // Check point 16
-
-
-  $.cp16_x_bankjob3 = 446.80;
-  $.cp16_y_bankjob3 = 68.27;
-  $.cp16_z_bankjob3 = 10.16;
-
-  // Check point 17
-
-
-  $.cp17_x_bankjob3 = 489.63;
-  $.cp17_y_bankjob3 = 67.13;
-  $.cp17_z_bankjob3 = 10.00;
-
-  // Check point 18
-
-
-  $.cp18_x_bankjob3 = 517.55;
-  $.cp18_y_bankjob3 = -74.78;
-  $.cp18_z_bankjob3 = 9.59;
-
-
-  World.SetCarDensityMultiplier(0.3); // Normal is 1.0
-
-  // Waiting for models to load
-
-
-  Streaming.RequestModel(SABRETUR);
-
-
-  Streaming.RequestModel(SENTINEL);
-
-
-  Streaming.LoadSpecialCharacter(3, "ighlary");
-
-
-  Audio.LoadMissionAudio(1, "carrev" as any); // car rev
-
-
-  Audio.LoadMissionAudio(2, "BNK3_3a" as any); // POLICE radio
-
-
-  while (!(Streaming.HasModelLoaded(SABRETUR)) || !(Streaming.HasModelLoaded(SENTINEL)) || !(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  World.ClearArea(526.20, -76.85, 10.78, 5.0, true /* TRUE */); //will delete all projectiles in the world
-
-  // Creates car 1
-
-
-  $.racer1_bankjob3 = Car.Create(SABRETUR, $.racer1_stuck_x_bankjob3, $.racer1_stuck_y_bankjob3, $.racer1_stuck_z_bankjob3);
-  $.racer1_bankjob3.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.racer1_bankjob3.setProofs(true /* TRUE */, true /* TRUE */, true /* TRUE */, false /* FALSE */, true /* TRUE */);
-  $.racer1_bankjob3.setWatertight(true /* TRUE */);
-  $.racer1_bankjob3.setStrong(true /* TRUE */);
-  $.racer1_bankjob3.setTraction(1.5);
-  $.racer1_bankjob3.setUpsidedownNotDamaged(true /* TRUE */);
-  $.racer1_bankjob3.setStraightLineDistance(200);
-
-
-  $.driver_bankjob3 = Char.CreateInsideCar($.racer1_bankjob3, 4 /* PEDTYPE_CIVMALE */, SPECIAL03);
-  $.driver_bankjob3.clearThreatSearch();
-  $.driver_bankjob3.setCantBeDraggedOut(true /* TRUE */);
-
-
-  $.racer1_bankjob3.setHeading($.racer1_headings_bankjob3);
-  $.racer1_bankjob3.setIdle();
-  $.racer1_bankjob3.setDrivingStyle(2);
-  $.racer1_bankjob3.setCruiseSpeed(45.0);
-  $.racer1_bankjob3.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.player_race_car_bank3 = Car.Create(SENTINEL, $.player1_start_x_bankjob3, $.player1_start_y_bankjob3, $.player1_start_z_bankjob3);
-  $.player_race_car_bank3.setHeading($.racer1_headings_bankjob3);
-  $.scplayer.warpIntoCar($.player_race_car_bank3);
-
-
-  World.ClearArea(473.713, -149.895, 10.546, 1.0, false /* FALSE */);
-  Camera.SetFixedPosition(473.713, -149.895, 10.546, 0.0, 0.0, 0.0); // WILL HVE TO COME OUT AGAIN IF SCRIPT CHANGES
-  Camera.PointAtPoint(474.708, -149.824, 10.479, 2 /* JUMP_CUT */);
-  $.player1.setControl(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-
-
-  if (!(Char.IsDead($.driver_bankjob3))) {
-    $.driver_bankjob3.lookAtCharAlways($.scplayer);
-    $.scplayer.lookAtCharAlways($.driver_bankjob3);
-  }
-  else {
-    Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-    return FAIL("mission_failed");
-  }
-
-  // fades the screen in
-
-
-  Camera.SetFadingColor(0, 0, 0);
-
-
-  await asyncWait(500);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-    if (Car.IsDead($.racer1_bankjob3)) {
-      return FAIL("mission_failed");
-    }
-    if (Char.IsDead($.driver_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-      return FAIL("mission_failed");
-      if (!(Car.IsDead($.racer1_bankjob3))) {
-        $.racer1_bankjob3.setIdle();
-      }
-
-
-    }
-    $.car_health_bankjob3 = $.racer1_bankjob3.getHealth();
-    if ($.car_health_bankjob3 < 1000 || $.racer1_bankjob3.isTireBurst(4 /* ANY_WHEEL */)) {
-      $.car_health_bankjob3 = 9;
-      // SCM GOTO → race_start_bankjob3 (not lowered; manual jump required)
-      return await race_start_bankjob3();
-    }
-    if (Car.IsDead($.player_race_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
-  }
-
-  // waiting for the player1 to get to the starting grid
-
-
-  while (!($.player1.locateStoppedInCar3D($.player1_start_x_bankjob3, $.player1_start_y_bankjob3, $.player1_start_z_bankjob3, 2.0, 2.0, 2.0, true /* TRUE */)) || $.player1.isInAnyBoat() || $.player1.isInFlyingVehicle()) {
-    await asyncWait(0);
-    if ($.player1.locateAnyMeans3D($.player1_start_x_bankjob3, $.player1_start_y_bankjob3, $.player1_start_z_bankjob3, 2.0, 2.0, 2.0, false /* FALSE */)) {
-      if ($.player1.isInAnyBoat() || $.player1.isInFlyingVehicle()) {
-        if ($.flag_had_car_message_bank3 == 0) {
-          Text.PrintNow("BJM3_4", 5000, 1); //"You need a car to take part."
-          $.flag_had_car_message_bank3 = 1;
-        }
-
-
-      }
-      else {
-        if ($.player1.locateStoppedOnFoot3D($.player1_start_x_bankjob3, $.player1_start_y_bankjob3, $.player1_start_z_bankjob3, 2.0, 2.0, 2.0, false /* FALSE */)) {
-          if ($.flag_had_car_message_bank3 == 0) {
-            Text.PrintNow("BJM3_4", 5000, 1); //"You need a car to take part."
-            $.flag_had_car_message_bank3 = 1;
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    else {
-      $.flag_had_car_message_bank3 = 0;
-    }
-    if (Car.IsDead($.racer1_bankjob3)) {
-      return FAIL("mission_failed");
-    }
-    if (Char.IsDead($.driver_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-      return FAIL("mission_failed");
-    }
-    $.car_health_bankjob3 = $.racer1_bankjob3.getHealth();
-    if ($.car_health_bankjob3 < 1000 || $.racer1_bankjob3.isTireBurst(4 /* ANY_WHEEL */)) {
-      $.car_health_bankjob3 = 9;
-      // SCM GOTO → race_start_bankjob3 (not lowered; manual jump required)
-      return await race_start_bankjob3();
-    }
-
-
-  }
-  return await race_start_bankjob3();
+  $.player1.setMood(PlayerMood.PissedOff, 60000);
 }
 
-
-
-async function race_start_bankjob3() {
-
-
-  Audio.PlayMissionAudio(1); // CARREV
-
-
-  if ($.car_health_bankjob3 == 9) {
-    Text.PrintBig("RACE1", 1200, 4); // "3..2..1.. GO GO GO!"
-    Camera.RestoreJumpcut();
+/** Check Hilary/Sabre survival and jump-start condition on the grid. */
+function checkGridStatus(): boolean {
+  if (Car.IsDead($.racer1_bankjob3) || Car.IsDead($.player_race_car_bank3)) {
+    return FAIL('mission_failed');
   }
-  else {
-    $.player1.setControl(false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-    Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-    Text.PrintBig("RACE2", 1500, 4); //"3"
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 7 /* SOUND_RACE_START_3 */);
+  if (Char.IsDead($.driver_bankjob3)) {
+    Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  $.car_health_bankjob3 = $.racer1_bankjob3.getHealth();
+  if ($.car_health_bankjob3 < 1000 || $.racer1_bankjob3.isTireBurst(4)) {
+    $.car_health_bankjob3 = 9;
+    return true;
+  }
+  return false;
+}
+
+/** Spawn Hilary's Sabre Turbo and player's Sentinel on the starting grid. */
+async function setupStartingGrid(): Promise<void> {
+  World.SetCarDensityMultiplier(0.3);
+  await Promise.all([
+    loadModels(SABRETUR, SENTINEL),
+    loadSpecialChars([[3, 'ighlary']]),
+    loadMissionAudio(1, 'carrev'),
+    loadMissionAudio(2, 'BNK3_3a'),
+  ]);
+
+  World.ClearArea(526.2, -76.85, 10.78, 5.0, true);
+  $.racer1_bankjob3 = Car.Create(SABRETUR, HILARY_START.x, HILARY_START.y, HILARY_START.z);
+  $.racer1_bankjob3.lockDoors(CarLock.Locked);
+  $.racer1_bankjob3.setProofs(true, true, true, false, true);
+  $.racer1_bankjob3.setWatertight(true);
+  $.racer1_bankjob3.setStrong(true);
+  $.racer1_bankjob3.setTraction(1.5);
+  $.racer1_bankjob3.setUpsidedownNotDamaged(true);
+  $.racer1_bankjob3.setStraightLineDistance(200);
+
+  $.driver_bankjob3 = Char.CreateInsideCar($.racer1_bankjob3, PedType.CivMale, SPECIAL03);
+  $.driver_bankjob3.clearThreatSearch();
+  $.driver_bankjob3.setCantBeDraggedOut(true);
+
+  $.racer1_bankjob3.setHeading(185.022);
+  $.racer1_bankjob3.setIdle();
+  $.racer1_bankjob3.setDrivingStyle(DrivingMode.AvoidCars);
+  $.racer1_bankjob3.setCruiseSpeed(45.0);
+  $.racer1_bankjob3.setOnlyDamagedByPlayer(true);
+
+  $.player_race_car_bank3 = Car.Create(SENTINEL, PLAYER_START.x, PLAYER_START.y, PLAYER_START.z);
+  $.player_race_car_bank3.setHeading(185.022);
+  $.scplayer.warpIntoCar($.player_race_car_bank3);
+
+  World.ClearArea(473.713, -149.895, 10.546, 1.0, false);
+  setFixedCamera({ x: 473.713, y: -149.895, z: 10.546 }, { x: 474.708, y: -149.824, z: 10.479 }, SwitchType.JumpCut);
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+
+  if (!Char.IsDead($.driver_bankjob3)) {
+    $.driver_bankjob3.lookAtCharAlways($.scplayer);
+    $.scplayer.lookAtCharAlways($.driver_bankjob3);
+  } else {
+    Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+
+  Camera.SetFadingColor(0, 0, 0);
+  await asyncWait(500);
+  Camera.DoFade(1500, 1);
+
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+    if (checkGridStatus()) {
+      return;
+    }
+  }
+
+  while (!$.player1.locateStoppedInCar3D(PLAYER_START.x, PLAYER_START.y, PLAYER_START.z, 2.0, 2.0, 2.0, true) || $.player1.isInAnyBoat() || $.player1.isInFlyingVehicle()) {
+    await asyncWait(0);
+    if ($.player1.locateAnyMeans3D(PLAYER_START.x, PLAYER_START.y, PLAYER_START.z, 2.0, 2.0, 2.0, false)) {
+      if ($.player1.isInAnyBoat() || $.player1.isInFlyingVehicle() || $.player1.locateStoppedOnFoot3D(PLAYER_START.x, PLAYER_START.y, PLAYER_START.z, 2.0, 2.0, 2.0, false)) {
+        if ($.flag_had_car_message_bank3 === 0) {
+          Text.PrintNow('BJM3_4', 5000, TextStyle.Middle);
+          $.flag_had_car_message_bank3 = 1;
+        }
+      }
+    } else {
+      $.flag_had_car_message_bank3 = 0;
+    }
+    if (checkGridStatus()) {
+      return;
+    }
+  }
+}
+
+/** Play the 3-2-1-GO countdown or instant start if Hilary's car was hit. */
+async function playCountdown(): Promise<void> {
+  Audio.PlayMissionAudio(1);
+  if ($.car_health_bankjob3 === 9) {
+    Text.PrintBig('RACE1', 1200, TextStyle.MiddleSmaller);
+    Camera.RestoreJumpcut();
+  } else {
+    $.player1.setControl(false);
+    Game.SetEveryoneIgnorePlayer($.player1, true);
+    Game.SetPoliceIgnorePlayer($.player1, true);
+
+    Text.PrintBig('RACE2', 1500, TextStyle.MiddleSmaller);
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundRaceStart3);
     await asyncWait(1500);
-    World.ClearArea(481.704, -155.509, 10.900, 1.0, false /* FALSE */);
-    Camera.SetFixedPosition(481.704, -155.509, 10.900, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(481.675, -154.522, 10.741, 2 /* JUMP_CUT */);
-    Text.PrintBig("RACE3", 1500, 4); //"2"
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 8 /* SOUND_RACE_START_2 */);
+
+    World.ClearArea(481.704, -155.509, 10.9, 1.0, false);
+    setFixedCamera({ x: 481.704, y: -155.509, z: 10.9 }, { x: 481.675, y: -154.522, z: 10.741 }, SwitchType.JumpCut);
+    Text.PrintBig('RACE3', 1500, TextStyle.MiddleSmaller);
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundRaceStart2);
     await asyncWait(1500);
-    World.ClearArea(487.907, -148.861, 11.167, 1.0, false /* FALSE */);
-    Camera.SetFixedPosition(487.907, -148.861, 11.167, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(486.924, -148.899, 10.98, 2 /* JUMP_CUT */);
-    Text.PrintBig("RACE4", 1500, 4); //"1"
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 9 /* SOUND_RACE_START_1 */);
+
+    World.ClearArea(487.907, -148.861, 11.167, 1.0, false);
+    setFixedCamera({ x: 487.907, y: -148.861, z: 11.167 }, { x: 486.924, y: -148.899, z: 10.98 }, SwitchType.JumpCut);
+    Text.PrintBig('RACE4', 1500, TextStyle.MiddleSmaller);
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundRaceStart1);
     await asyncWait(1500);
+
     Camera.SetBehindPlayer();
     Camera.RestoreJumpcut();
     $.scplayer.stopLooking();
-    if (!(Char.IsDead($.driver_bankjob3))) {
+    if (!Char.IsDead($.driver_bankjob3)) {
       $.driver_bankjob3.stopLooking();
+    } else {
+      Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
     }
-    else {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-      return FAIL("mission_failed");
-    }
-    Text.PrintBig("RACE5", 800, 4); //"GO"
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 10 /* SOUND_RACE_START_GO */);
+
+    Text.PrintBig('RACE5', 800, TextStyle.MiddleSmaller);
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundRaceStartGo);
     Camera.SetBehindPlayer();
     Camera.RestoreJumpcut();
-    $.player1.setControl(true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-    Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
+    $.player1.setControl(true);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
+    Game.SetPoliceIgnorePlayer($.player1, false);
   }
-
 
   if (Car.IsDead($.racer1_bankjob3)) {
-    Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-    return FAIL("mission_failed");
+    Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+}
+
+/** Update the police radio chatter and wanted level after checkpoint 4. */
+function tickPoliceRadio(): void {
+  if ($.flag_car_rev_cleared_bankjob3 === 0) {
+    clearMissionAudio(1);
+    $.flag_car_rev_cleared_bankjob3 = 1;
+  }
+  if ($.gosub_cpcounter_bankjob3 < 4) {
+    return;
   }
 
+  if ($.flag_had_cops_message_bankjob3 === 0 && Audio.HasMissionAudioLoaded(2)) {
+    $.flag_had_cops_message_bankjob3 = 1;
+  } else if ($.flag_had_cops_message_bankjob3 === 1) {
+    Audio.PlayMissionAudio(2);
+    Text.PrintNow('BNK3_3A', 5000, TextStyle.Middle);
+    $.player1.alterWantedLevelNoDrop(2);
+    $.flag_had_cops_message_bankjob3 = 2;
+  } else if ($.flag_had_cops_message_bankjob3 === 2 && Audio.HasMissionAudioFinished(2)) {
+    Text.ClearThisPrint('BNK3_3A');
+    Audio.LoadMissionAudio(1, 'BNK3_3b' as any);
+    Audio.LoadMissionAudio(2, 'BNK3_3c' as any);
+    $.flag_had_cops_message_bankjob3 = 4;
+  } else if ($.flag_had_cops_message_bankjob3 === 4 && Audio.HasMissionAudioLoaded(1)) {
+    Audio.PlayMissionAudio(1);
+    Text.PrintNow('BNK3_3B', 5000, TextStyle.Middle);
+    $.flag_had_cops_message_bankjob3 = 6;
+  } else if ($.flag_had_cops_message_bankjob3 === 6 && Audio.HasMissionAudioFinished(1)) {
+    Text.ClearThisPrint('BNK3_3B');
+    $.flag_had_cops_message_bankjob3 = 7;
+  } else if ($.flag_had_cops_message_bankjob3 === 7 && Audio.HasMissionAudioLoaded(2)) {
+    Audio.PlayMissionAudio(2);
+    Text.PrintNow('BNK3_3C', 5000, TextStyle.Middle);
+    $.flag_had_cops_message_bankjob3 = 9;
+  } else if ($.flag_had_cops_message_bankjob3 === 9 && Audio.HasMissionAudioFinished(2)) {
+    Text.ClearThisPrint('BNK3_3C');
+    Path.SwitchRoadsOn(439.691, -319.016, 8.0, 533.378, 139.155, 14.0);
+    $.flag_had_cops_message_bankjob3 = 10;
+  }
+}
 
-  $.blip_racer1_bankjob3 = Blip.AddForCarOld($.racer1_bankjob3, 0 /* RED */, 1 /* MARKER_ONLY */);
+/** Recover a stuck or flipped racer car onto an offscreen road node. */
+function relocateRacerToNode(car: Car, target: Vec3, clearArea: boolean): void {
+  let pos: Vec3, node: { nodeX: number; nodeY: number; nodeZ: number }, altNode: { x: number; y: number; z: number };
 
+  if (car.isOnScreen() || $.player1.locateAnyMeansCar3D(car, 30.0, 30.0, 30.0, false)) {
+    return;
+  }
+  pos = car.getCoordinates();
+  node = Path.GetClosestCarNode(pos.x, pos.y, pos.z);
+  if (clearArea) {
+    World.ClearArea(node.nodeX, node.nodeY, node.nodeZ, 4.0, false);
+  }
 
+  if (!World.IsPointObscuredByAMissionEntity(node.nodeX, node.nodeY, node.nodeZ, 4.0, 4.0, 3.0) && !Camera.IsPointOnScreen(node.nodeX, node.nodeY, node.nodeZ, 4.0)) {
+    car.setCoordinates(node.nodeX, node.nodeY, node.nodeZ);
+  } else {
+    altNode = Path.GetNthClosestCarNode(node.nodeX, node.nodeY, node.nodeZ, 2);
+    if (World.IsPointObscuredByAMissionEntity(altNode.x, altNode.y, altNode.z, 4.0, 4.0, 3.0) || Camera.IsPointOnScreen(altNode.x, altNode.y, altNode.z, 4.0)) {
+      return;
+    }
+    car.setCoordinates(altNode.x, altNode.y, altNode.z);
+  }
+
+  car.turnToFaceCoord(target.x, target.y);
+  car.setDrivingStyle(DrivingMode.AvoidCars);
+  car.setCruiseSpeed(45.0);
+  if ($.racer1_locate_size_bankjob3 === 7.0) {
+    car.gotoCoordinates(target.x, target.y, target.z);
+  } else {
+    car.gotoCoordinatesAccurate(target.x, target.y, target.z);
+  }
+}
+
+/** Update Hilary's car AI, rubber-banding, stuck recovery, and race position. */
+function tickHilaryAI(): void {
+  let target: Vec3, carPos: Vec3, pPos: Vec3, rDist: number, pDist: number, node: { nodeX: number; nodeY: number; nodeZ: number };
+
+  if (Char.IsDead($.driver_bankjob3)) {
+    Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  if (Car.IsDead($.racer1_bankjob3)) {
+    if (!$.racer1_bankjob3.isInWater()) {
+      $.racer1_cpcounter_bankjob3 = 0;
+    }
+    return;
+  }
+
+  target = RACE_CHECKPOINTS[$.racer1_cpcounter_bankjob3];
+  if ($.racer1_bankjob3.getHealth() < 500) {
+    $.racer1_bankjob3.setHealth(1000);
+  }
+
+  if ($.player1_cpcounter_bankjob3 === $.racer1_cpcounter_bankjob3) {
+    carPos = $.racer1_bankjob3.getCoordinates();
+    pPos = $.player1.getCoordinates();
+    rDist = Math.hypot(carPos.x - RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].x, carPos.y - RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].y);
+    pDist = Math.hypot(pPos.x - RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].x, pPos.y - RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].y);
+    if (pDist > rDist) {
+      $.position_bankjob3++;
+    }
+  } else if ($.player1_cpcounter_bankjob3 < $.racer1_cpcounter_bankjob3) {
+    $.position_bankjob3++;
+  }
+
+  if (StuckCarCheck.IsCarStuck($.racer1_bankjob3)) {
+    relocateRacerToNode($.racer1_bankjob3, target, false);
+  }
+  if ($.racer1_bankjob3.isUpsidedown()) {
+    relocateRacerToNode($.racer1_bankjob3, target, true);
+  }
+
+  if (
+    $.racer1_cpcounter_bankjob3 < $.player1_cpcounter_bankjob3 - 3 &&
+    !$.racer1_bankjob3.isOnScreen() &&
+    !World.IsPointObscuredByAMissionEntity(target.x, target.y, target.z, 4.0, 4.0, 3.0) &&
+    !Camera.IsPointOnScreen(target.x, target.y, target.z, 4.0)
+  ) {
+    $.racer1_bankjob3.setCoordinates(target.x, target.y, target.z);
+    $.racer1_bankjob3.turnToFaceCoord(RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].x, RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3].y);
+    $.racer1_bankjob3.setForwardSpeed(30.0);
+  }
+
+  $.racer1_bankjob3.setCruiseSpeed($.racer1_cpcounter_bankjob3 > $.player1_cpcounter_bankjob3 + 2 ? 35.0 : 45.0);
+
+  if ($.racer1_bankjob3.locate3D(target.x, target.y, target.z, $.racer1_locate_size_bankjob3, $.racer1_locate_size_bankjob3, $.racer1_locate_size_bankjob3, false)) {
+    $.racer1_cpcounter_bankjob3++;
+    if ($.flag_car_line_dist_bankjob3 === 0) {
+      $.racer1_bankjob3.setStraightLineDistance(20);
+      $.flag_car_line_dist_bankjob3 = 1;
+    }
+    if ($.racer1_cpcounter_bankjob3 === RACE_CHECKPOINTS.length) {
+      Text.PrintNow('RACEFA', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
+    }
+    if ($.racer1_cpcounter_bankjob3 === RACE_CHECKPOINTS.length - 1) {
+      $.racer1_locate_size_bankjob3 = 6.0;
+    }
+    target = RACE_CHECKPOINTS[$.racer1_cpcounter_bankjob3];
+    if ($.racer1_locate_size_bankjob3 === 7.0) {
+      $.racer1_bankjob3.gotoCoordinates(target.x, target.y, target.z);
+    } else {
+      $.racer1_bankjob3.gotoCoordinatesAccurate(target.x, target.y, target.z);
+    }
+  }
+
+  if ($.racer1_bankjob3.isInWater() && !$.racer1_bankjob3.isOnScreen()) {
+    carPos = $.racer1_bankjob3.getCoordinates();
+    node = Path.GetClosestCarNode(carPos.x, carPos.y, carPos.z);
+    if (!World.IsPointObscuredByAMissionEntity(node.nodeX, node.nodeY, node.nodeZ, 4.0, 4.0, 4.0) && !Camera.IsPointOnScreen(node.nodeX, node.nodeY, node.nodeZ, 3.0)) {
+      $.racer1_bankjob3.setCoordinates(node.nodeX, node.nodeY, node.nodeZ);
+      $.racer1_bankjob3.turnToFaceCoord(target.x, target.y);
+    }
+  }
+}
+
+/** Run the 18-checkpoint Vice Point street race against Hilary. */
+async function runStreetRace(): Promise<void> {
+  let cp: Vec3, nextCp: Vec3;
+
+  $.blip_racer1_bankjob3 = Blip.AddForCarOld($.racer1_bankjob3, BlipColor.Red, BlipDisplay.MarkerOnly);
   StuckCarCheck.Add($.racer1_bankjob3, 0.1, 1000);
 
-
-  await get_next_checkpoint_bankjob3();  // SCM GOSUB get_next_checkpoint_bankjob3
-
-
-  $.player1_cp_x_bankjob3 = $.gosub_cp_x_bankjob3;
-  $.player1_cp_y_bankjob3 = $.gosub_cp_y_bankjob3;
-  $.player1_cp_z_bankjob3 = $.gosub_cp_z_bankjob3;
-  $.blip_2nd_x_bankjob3 = $.gosub_cp_2nd_x_bankjob3;
-  $.blip_2nd_y_bankjob3 = $.gosub_cp_2nd_y_bankjob3;
-  $.blip_2nd_z_bankjob3 = $.gosub_cp_2nd_z_bankjob3;
-
-
-  $.racer1_cp_x_bankjob3 = $.gosub_cp_x_bankjob3;
-  $.racer1_cp_y_bankjob3 = $.gosub_cp_y_bankjob3;
-  $.racer1_cp_z_bankjob3 = $.gosub_cp_z_bankjob3;
-
-
-
-  $.blip_chase_bankjob3 = Blip.AddForCoord($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3, $.player1_cp_z_bankjob3);
-
-
-  $.second_blip_chase_bankjob3 = Blip.AddForCoordOld($.blip_2nd_x_bankjob3, $.blip_2nd_y_bankjob3, $.blip_2nd_z_bankjob3, 5 /* PURPLE */, 2 /* BLIP_ONLY */);
+  cp = RACE_CHECKPOINTS[0];
+  nextCp = RACE_CHECKPOINTS[1];
+  $.blip_chase_bankjob3 = Blip.AddForCoord(cp.x, cp.y, cp.z);
+  $.second_blip_chase_bankjob3 = Blip.AddForCoordOld(nextCp.x, nextCp.y, nextCp.z, BlipColor.Magenta, BlipDisplay.BlipOnly);
   $.second_blip_chase_bankjob3.changeScale(2);
-  $.second_blip_chase_bankjob3.dim(true /* TRUE */);
+  $.second_blip_chase_bankjob3.dim(true);
+  $.racer1_bankjob3.gotoCoordinates(cp.x, cp.y, cp.z);
 
+  Hud.DisplayTimerWithString($.$id.race_timer_bankjob3, TimerDirection.Up, 'R_TIME');
 
-  $.racer1_bankjob3.gotoCoordinates($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3);
-
-
-  Hud.DisplayTimerWithString($.$id.race_timer_bankjob3, 0 /* TIMER_UP */, "R_TIME");
-
-  // waiting for the race to be finished
-
-
-  while ($.player1_cpcounter_bankjob3 < $.total_checkpoints_bankjob3) {
+  while ($.player1_cpcounter_bankjob3 < RACE_CHECKPOINTS.length) {
     await asyncWait(0);
-    if ($.gosub_cpcounter_bankjob3 >= 4) {
-      if ($.flag_had_cops_message_bankjob3 == 0) {
-        if (Audio.HasMissionAudioLoaded(2)) {
-          $.flag_had_cops_message_bankjob3 = 1;
-        }
-
-
-      }
-      if ($.flag_had_cops_message_bankjob3 == 1) {
-        Audio.PlayMissionAudio(2);
-        Text.PrintNow("BNK3_3A", 5000, 1); //"Illegal street race in progress at Vice Point."
-        $.player1.alterWantedLevelNoDrop(2);
-        $.flag_had_cops_message_bankjob3 = 2;
-      }
-      if ($.flag_had_cops_message_bankjob3 == 2) {
-        if (Audio.HasMissionAudioFinished(2)) {
-          Text.ClearThisPrint("BNK3_3A");
-          $.flag_had_cops_message_bankjob3 = 3;
-        }
-
-
-      }
-      if ($.flag_had_cops_message_bankjob3 == 3) {
-        Audio.LoadMissionAudio(1, "BNK3_3b" as any);
-        Audio.LoadMissionAudio(2, "BNK3_3c" as any);
-        $.flag_had_cops_message_bankjob3 = 4;
-      }
-      if ($.flag_had_cops_message_bankjob3 == 4) {
-        if (Audio.HasMissionAudioLoaded(1)) {
-          $.flag_had_cops_message_bankjob3 = 5;
-        }
-
-
-      }
-      if ($.flag_had_cops_message_bankjob3 == 5) {
-        Audio.PlayMissionAudio(1);
-        Text.PrintNow("BNK3_3B", 5000, 1); //""Calling all officers."
-        $.flag_had_cops_message_bankjob3 = 6;
-      }
-      if ($.flag_had_cops_message_bankjob3 == 6) {
-        if (Audio.HasMissionAudioFinished(1)) {
-          Text.ClearThisPrint("BNK3_3B");
-          $.flag_had_cops_message_bankjob3 = 7;
-        }
-
-
-      }
-      if ($.flag_had_cops_message_bankjob3 == 7) {
-        if (Audio.HasMissionAudioLoaded(2)) {
-          $.flag_had_cops_message_bankjob3 = 8;
-        }
-
-
-      }
-      if ($.flag_had_cops_message_bankjob3 == 8) {
-        Audio.PlayMissionAudio(2);
-        Text.PrintNow("BNK3_3C", 5000, 1); //"Street racers, this is illegal and forbidden."
-        $.flag_had_cops_message_bankjob3 = 9;
-      }
-      if ($.flag_had_cops_message_bankjob3 == 9) {
-        if (Audio.HasMissionAudioFinished(2)) {
-          Text.ClearThisPrint("BNK3_3C");
-          Path.SwitchRoadsOn(439.691, -319.016, 8.0, 533.378, 139.155, 14.0); // switches on road outside of Malibu
-          $.flag_had_cops_message_bankjob3 = 10;
-        }
-
-
-      }
-
-
-    }
-    if ($.flag_car_rev_cleared_bankjob3 == 0) {
-      Audio.ClearMissionAudio(1);
-      $.flag_car_rev_cleared_bankjob3 = 1;
-    }
-    if ($.flag_had_cops_message_bankjob3 == 1) {
-      if (Audio.HasMissionAudioFinished(2)) {
-        Text.ClearThisPrint("BNK3_3A");
-        Text.ClearThisPrint("BNK3_3B");
-        Audio.ClearMissionAudio(2);
-        $.flag_had_cops_message_bankjob3 = 2;
-      }
-
-
-    }
+    tickPoliceRadio();
     $.position_bankjob3 = 0;
-    if ($.player1.locateInCar3D($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3, $.player1_cp_z_bankjob3, 6.0, 6.0, 6.0, false) && !($.player1.isInAnyBoat()) && !($.player1.isInFlyingVehicle())) {
-      ++$.player1_cpcounter_bankjob3;
-      Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */); // This might not work
+
+    cp = RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3];
+    if ($.player1.locateInCar3D(cp.x, cp.y, cp.z, 6.0, 6.0, 6.0, false) && !$.player1.isInAnyBoat() && !$.player1.isInFlyingVehicle()) {
+      $.player1_cpcounter_bankjob3++;
+      $.gosub_cpcounter_bankjob3 = $.player1_cpcounter_bankjob3;
+      Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
       $.blip_chase_bankjob3.remove();
       $.second_blip_chase_bankjob3.remove();
-      $.gosub_cpcounter_bankjob3 = $.player1_cpcounter_bankjob3;
-      await get_next_checkpoint_bankjob3();  // SCM GOSUB get_next_checkpoint_bankjob3
-      $.player1_cp_x_bankjob3 = $.gosub_cp_x_bankjob3;
-      $.player1_cp_y_bankjob3 = $.gosub_cp_y_bankjob3;
-      $.player1_cp_z_bankjob3 = $.gosub_cp_z_bankjob3;
-      $.blip_2nd_x_bankjob3 = $.gosub_cp_2nd_x_bankjob3;
-      $.blip_2nd_y_bankjob3 = $.gosub_cp_2nd_y_bankjob3;
-      $.blip_2nd_z_bankjob3 = $.gosub_cp_2nd_z_bankjob3;
-      if ($.player1_cpcounter_bankjob3 == $.total_checkpoints_bankjob3) {
-        // SCM GOTO → mini_cutscene_bankjob3 (not lowered; manual jump required)
-        return await mini_cutscene_bankjob3();
+      if ($.player1_cpcounter_bankjob3 === RACE_CHECKPOINTS.length) {
+        break;
       }
-      $.blip_chase_bankjob3 = Blip.AddForCoord($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3, $.player1_cp_z_bankjob3);
+      cp = RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3];
+      $.blip_chase_bankjob3 = Blip.AddForCoord(cp.x, cp.y, cp.z);
       if ($.player1_cpcounter_bankjob3 < 17) {
-        $.second_blip_chase_bankjob3 = Blip.AddForCoordOld($.blip_2nd_x_bankjob3, $.blip_2nd_y_bankjob3, $.blip_2nd_z_bankjob3, 5 /* PURPLE */, 2 /* BLIP_ONLY */);
-        $.second_blip_chase_bankjob3.dim(true /* ON */);
+        nextCp = RACE_CHECKPOINTS[$.player1_cpcounter_bankjob3 + 1];
+        $.second_blip_chase_bankjob3 = Blip.AddForCoordOld(nextCp.x, nextCp.y, nextCp.z, BlipColor.Magenta, BlipDisplay.BlipOnly);
+        $.second_blip_chase_bankjob3.dim(true);
         $.second_blip_chase_bankjob3.changeScale(2);
       }
     }
 
-    // Chase car 1
+    tickHilaryAI();
 
-    if (Char.IsDead($.driver_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-      return FAIL("mission_failed");
+    Text.Print($.position_bankjob3 === 0 ? 'FIRST' : 'SECOND', 100, TextStyle.Middle);
+    if ($.player1_cpcounter_bankjob3 === 17) {
+      Fx.DrawCorona(cp.x, cp.y, cp.z, 5.5, CoronaType.Circle, FlareType.None, 255, 0, 0);
+    } else {
+      Fx.DrawCorona(cp.x, cp.y, cp.z, 5.5, CoronaType.Circle, FlareType.None, 255, 137, 205);
     }
-    if (!(Car.IsDead($.racer1_bankjob3))) {
-      if (Char.IsDead($.driver_bankjob3)) {
-        Text.PrintNow("BJM3_2", 5000, 1); //"Shit Hilary has been wasted!"
-        return FAIL("mission_failed");
-      }
-      $.gosub_race_car_bankjob3 = $.racer1_bankjob3;
-      $.gosub_cpcounter_bankjob3 = $.racer1_cpcounter_bankjob3;
-      $.gosub_cp_x_bankjob3 = $.racer1_cp_x_bankjob3;
-      $.gosub_cp_y_bankjob3 = $.racer1_cp_y_bankjob3;
-      $.gosub_cp_z_bankjob3 = $.racer1_cp_z_bankjob3;
-      await car_stuck_checks_bankjob3();  // SCM GOSUB car_stuck_checks_bankjob3
-      if ($.racer1_bankjob3.locate3D($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3, $.racer1_locate_size_bankjob3, $.racer1_locate_size_bankjob3, $.racer1_locate_size_bankjob3, false)) {
-        ++$.racer1_cpcounter_bankjob3;
-        if ($.flag_car_line_dist_bankjob3 == 0) {
-          $.racer1_bankjob3.setStraightLineDistance(20);
-          $.flag_car_line_dist_bankjob3 = 1;
-        }
-        $.gosub_cpcounter_bankjob3 = $.racer1_cpcounter_bankjob3;
-        await get_next_checkpoint_bankjob3();  // SCM GOSUB get_next_checkpoint_bankjob3
-        $.racer1_cp_x_bankjob3 = $.gosub_cp_x_bankjob3;
-        $.racer1_cp_y_bankjob3 = $.gosub_cp_y_bankjob3;
-        $.racer1_cp_z_bankjob3 = $.gosub_cp_z_bankjob3;
-        if ($.racer1_cpcounter_bankjob3 == $.total_checkpoints_bankjob3) {
-          $.racer1_locate_size_bankjob3 = 6.0;
-        }
-        if ($.racer1_cpcounter_bankjob3 == $.total_checkpoints_bankjob3) {
-          Text.PrintNow("RACEFA", 5000, 1); //"~r~You failed to win the race!"
-          return FAIL("mission_failed");
-        }
-        if ($.racer1_locate_size_bankjob3 == 7.0) {
-          $.racer1_bankjob3.gotoCoordinates($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3);
-        }
-        else {
-          $.racer1_bankjob3.gotoCoordinatesAccurate($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3);
-        }
-
-
-      }
-      if ($.racer1_bankjob3.isInWater()) {
-        if (!($.racer1_bankjob3.isOnScreen())) {
-          const _res60 = $.racer1_bankjob3.getCoordinates();
-$.car_x_bankjob3 = _res60.x;
-$.car_y_bankjob3 = _res60.y;
-$.car_z_bankjob3 = _res60.z;
-          const _res61 = Path.GetClosestCarNode($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-$.car_x_bankjob3 = _res61.nodeX;
-$.car_y_bankjob3 = _res61.nodeY;
-$.car_z_bankjob3 = _res61.nodeZ;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, 4.0, 4.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 3.0))) {
-              $.racer1_bankjob3.setCoordinates($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-              $.racer1_bankjob3.turnToFaceCoord($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3);
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    else {
-      if (!($.racer1_bankjob3.isInWater())) {
-        $.racer1_cpcounter_bankjob3 = 0;
-      }
-
-
-    }
-    if ($.position_bankjob3 == 0) {
-      Text.Print("FIRST", 100, 1); //"1st"
-    }
-    if ($.position_bankjob3 == 1) {
-      Text.Print("SECOND", 100, 1); //"2nd"
-    }
-    if ($.player1_cpcounter_bankjob3 == 17) {
-      Fx.DrawCorona($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3, $.player1_cp_z_bankjob3, 5.5, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 0, 0);
-    }
-    else {
-      Fx.DrawCorona($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3, $.player1_cp_z_bankjob3, 5.5, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-
-
   }
 
-
   Hud.ClearTimer($.$id.race_timer_bankjob3);
-  return await mini_cutscene_bankjob3();
 }
 
-
-
-// mini cut-scene with driver saying he will do the job for the player1
-
-
-async function mini_cutscene_bankjob3() {
-
-
+/** Play the post-race cutscene outside Malibu and award fastest-time stats. */
+async function playFinishCutsceneAndPass(): Promise<void> {
   $.player1.clearWantedLevel();
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
   if ($.player1.isInAnyCar()) {
-    $.player1.applyBrakesToCar(true /* ON */);
+    $.player1.applyBrakesToCar(true);
     $.player_car_bank3 = $.player1.storeCarIsIn();
   }
 
-
   Camera.SetFadingColor(1, 1, 1);
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1500, 0);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-    if (Car.IsDead($.racer1_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-      return FAIL("mission_failed");
+    if (Car.IsDead($.racer1_bankjob3) || Car.IsDead($.player_car_bank3)) {
+      if (Car.IsDead($.racer1_bankjob3)) {
+        Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+      }
+      return FAIL('mission_failed');
     }
-    if (Car.IsDead($.player_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
   }
 
-
-  Camera.SetFixedPosition(515.93, -82.24, 12.87, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(515.92, -81.38, 12.55, 2 /* JUMP_CUT */);
-
-
-  World.ClearArea(513.70, -74.30, 9.58, 4.0, true /* TRUE */);
+  setFixedCamera({ x: 515.93, y: -82.24, z: 12.87 }, { x: 515.92, y: -81.38, z: 12.55 }, SwitchType.JumpCut);
+  World.ClearArea(513.7, -74.3, 9.58, 4.0, true);
   World.ClearAreaOfCars(528.63, 64.64, 8.0, 376.19, -320.62, 16.0);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
 
-
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-
-
-  $.player_car_bank3.setCoordinates(513.70, -74.30, 9.58);
+  $.player_car_bank3.setCoordinates(513.7, -74.3, 9.58);
   $.player_car_bank3.setHeading(180.0);
-
-
-  $.racer1_bankjob3.setCoordinates(517.19, -74.30, 9.58);
+  $.racer1_bankjob3.setCoordinates(517.19, -74.3, 9.58);
   $.racer1_bankjob3.setHeading(180.0);
   $.blip_racer1_bankjob3.remove();
   $.racer1_bankjob3.setCruiseSpeed(0.0);
   $.racer1_bankjob3.setIdle();
 
-
-  if ($.flag_load_audio_bankjob3 == 0) {
-    Audio.LoadMissionAudio(1, "BNK3_1" as any); // Hilary message
-    $.flag_load_audio_bankjob3 = 1;
-  }
-
-
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
-    if (Car.IsDead($.racer1_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-      return FAIL("mission_failed");
-    }
-    if (Car.IsDead($.player_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
-  }
-
-
+  await loadMissionAudio(1, 'BNK3_1');
   Camera.SetFadingColor(1, 1, 1);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
+  Camera.DoFade(1500, 1);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-    if (Car.IsDead($.racer1_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-      return FAIL("mission_failed");
+    if (Car.IsDead($.racer1_bankjob3) || Car.IsDead($.player_car_bank3)) {
+      return FAIL('mission_failed');
     }
-    if (Car.IsDead($.player_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
   }
 
-  // Make player1 and Hilary look at each other
-
-
-  if (!(Char.IsDead($.driver_bankjob3))) {
+  if (!Char.IsDead($.driver_bankjob3)) {
     $.player1.lookAtCharAlways($.driver_bankjob3);
     $.driver_bankjob3.lookAtPlayerAlways($.player1);
-  }
-  else {
-    Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-    return FAIL("mission_failed");
-  }
-
-
-  if ($.player1_cpcounter_bankjob3 == $.total_checkpoints_bankjob3) {
-    Audio.PlayMissionAudio(1); // Hilary talk stuff
-    Text.PrintNow("BNK3_1", 6000, 1); //"Ok. I'll drive for you, but please, treat me bad."
+  } else {
+    Text.PrintNow('BJM3_2', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
   }
 
-
-  while (!(Audio.HasMissionAudioFinished(1))) {
+  Audio.PlayMissionAudio(1);
+  Text.PrintNow('BNK3_1', 6000, TextStyle.Middle);
+  while (!Audio.HasMissionAudioFinished(1)) {
     await asyncWait(0);
-    if (Char.IsDead($.driver_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-      return FAIL("mission_failed");
+    if (Char.IsDead($.driver_bankjob3) || Car.IsDead($.player_car_bank3)) {
+      return FAIL('mission_failed');
     }
-    if (Car.IsDead($.racer1_bankjob3)) {
-      if (Char.IsDead($.driver_bankjob3)) {
-        Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-        return FAIL("mission_failed");
-      }
-
-
-    }
-    if (Car.IsDead($.player_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
   }
+  clearMissionAudio(1);
+  Text.ClearThisPrint('BNK3_1');
 
-
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("BNK3_1");
-
-
-  if (!(Char.IsDead($.driver_bankjob3))) {
+  if (!Char.IsDead($.driver_bankjob3)) {
     $.player1.stopLooking();
     $.driver_bankjob3.stopLooking();
   }
-  else {
-    Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-    return FAIL("mission_failed");
-  }
-
-
-  if (!(Car.IsDead($.racer1_bankjob3))) {
+  if (!Car.IsDead($.racer1_bankjob3)) {
     StuckCarCheck.Remove($.racer1_bankjob3);
     $.racer1_bankjob3.setCruiseSpeed(30.0);
     $.racer1_bankjob3.gotoCoordinates(478.26, -129.32, 9.01);
   }
 
-
-  TIMERB = 0;
   TIMERA = 0;
-
-
   while ($.driver_bankjob3.isOnScreen() && TIMERA < 3000) {
     await asyncWait(0);
-    if (Char.IsDead($.driver_bankjob3)) {
-      Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-      return FAIL("mission_failed");
+    if (Char.IsDead($.driver_bankjob3) || Car.IsDead($.player_car_bank3)) {
+      return FAIL('mission_failed');
     }
-    if (Car.IsDead($.racer1_bankjob3)) {
-      if (Char.IsDead($.driver_bankjob3)) {
-        Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-        return FAIL("mission_failed");
-      }
-
-
-    }
-    if (TIMERA >= 5000) {
-      if (!(Char.IsDead($.driver_bankjob3))) {
-        if ($.driver_bankjob3.isOnScreen()) {
-          // SCM GOTO → mini_cut2_bankjob3 (not lowered; manual jump required)
-          return await mini_cut2_bankjob3();
-        }
-
-
-      }
-      else {
-        Text.PrintNow("BJM3_2", 5000, 1); //"Hilary is dead!"
-        return FAIL("mission_failed");
-      }
-
-
-    }
-    if (Car.IsDead($.player_car_bank3)) {
-      return FAIL("mission_failed");
-    }
-
-
   }
-  return await mini_cut2_bankjob3();
-}
-
-
-
-async function mini_cut2_bankjob3() {
-
 
   $.racer1_bankjob3.setIdle();
   $.driver_bankjob3.delete();
   $.racer1_bankjob3.delete();
-
-
-  if (!(Car.IsDead($.player_car_bank3))) {
-    $.player1.applyBrakesToCar(false /* OFF */);
+  if (Car.IsDead($.player_car_bank3)) {
+    return FAIL('mission_failed');
   }
-  else {
-    return FAIL("mission_failed");
-  }
+  $.player1.applyBrakesToCar(false);
 
-
-  Hud.SwitchWidescreen(false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-  $.player1.setControl(true /* ON */);
+  Hud.SwitchWidescreen(false);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  $.player1.setControl(true);
   Camera.RestoreJumpcut();
 
-
-  return await mission_bankjob3_passed();
-}
-
-
-// ****************************************** Mission Failed *******************************
-
-
-async function mission_bankjob3_failed() {
-
-
-  Text.ClearThisPrint("FIRST");
-  Text.ClearThisPrint("SECOND");
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-
-
-  if (!(Car.IsDead($.racer1_bankjob3))) {
-    $.racer1_bankjob3.setCruiseSpeed(0.0);
-    $.racer1_bankjob3.setIdle();
-  }
-}
-
-
-// *************************************** Mission Passed **********************************
-
-
-async function mission_bankjob3_passed() {
-
-
   $.flag_bankjob_mission3_passed = 1;
-  Stat.RegisterMissionPassed("BANK_3");
+  Stat.RegisterMissionPassed('BANK_3');
   Stat.PlayerMadeProgress(1);
   Audio.PlayMissionPassedTune(1);
   $.player1.clearWantedLevel();
-
-  // Works out race time in mins and seconds
 
   $.race_timer_seconds_bankjob3 = $.race_timer_bankjob3 / 1000;
   Stat.RegisterFastestTime(1, $.race_timer_seconds_bankjob3);
   $.race_timer_mins_bankjob3 = $.race_timer_seconds_bankjob3 / 60;
   $.race_timer_seconds2_bankjob3 = $.race_timer_mins_bankjob3 * 60;
-  $.race_timer_seconds_bankjob3 = $.race_timer_seconds_bankjob3 - $.race_timer_seconds2_bankjob3;
-
+  $.race_timer_seconds_bankjob3 -= $.race_timer_seconds2_bankjob3;
 
   $.player1.addScore(3000);
-  Text.PrintWithNumberBig("M_PASS", 3000, 5000, 1); // "Mission Passed!"
-
-
-  if ($.race_timer_seconds_bankjob3 >= 10) {
-    Text.PrintWith2NumbersNow("RACETM", $.race_timer_mins_bankjob3, $.race_timer_seconds_bankjob3, 5000, 1);
-  }
-  else {
-    Text.PrintWith2NumbersNow("RACETM2", $.race_timer_mins_bankjob3, $.race_timer_seconds_bankjob3, 5000, 1);
-  }
-
-
-  // START_NEW_SCRIPT bankjob_mission4_loop 
+  Text.PrintWithNumberBig('M_PASS', 3000, 5000, TextStyle.Middle);
+  Text.PrintWith2NumbersNow(
+    $.race_timer_seconds_bankjob3 >= 10 ? 'RACETM' : 'RACETM2',
+    $.race_timer_mins_bankjob3,
+    $.race_timer_seconds_bankjob3,
+    5000,
+    TextStyle.Middle
+  );
 }
 
+async function body(): Promise<void> {
+  Stat.RegisterMissionGiven();
+  ONMISSION = 1;
+  $.flag_player_in_malibu = 0;
+  $.gosub_cpcounter_bankjob3 = 0;
+  $.player1_cpcounter_bankjob3 = 0;
+  $.racer1_cpcounter_bankjob3 = 0;
+  $.racer1_locate_size_bankjob3 = 7.0;
+  $.flag_had_cops_message_bankjob3 = 0;
+  $.flag_load_audio_bankjob3 = 0;
+  $.flag_car_rev_cleared_bankjob3 = 0;
+  $.flag_had_car_message_bank3 = 0;
+  $.race_timer_bankjob3 = 0;
+  $.flag_car_line_dist_bankjob3 = 0;
+  await asyncWait(0);
 
+  Text.LoadMissionText('BANKJ3');
+  Shortcut.SetDropoffPointForMission(512.591, -74.9, 9.573, 189.24);
 
+  await playMalibuAndHilaryCutscenes();
+  await setupStartingGrid();
+  await playCountdown();
+  await runStreetRace();
+  await playFinishCutsceneAndPass();
+}
 
-// *************************************** Mission Cleanup *********************************
-
-
-async function mission_cleanup_bankjob3() {
-
-
-  $.driver_bankjob3.removeElegantly();
-
-
-  if (!(Car.IsDead($.racer1_bankjob3))) {
-    $.racer1_bankjob3.setProofs(false /* FALSE */, false /* FALSE */, false /* FALSE */, false /* FALSE */, false /* FALSE */);
-    $.racer1_bankjob3.setWatertight(false /* FALSE */);
-    $.racer1_bankjob3.setStrong(false /* FALSE */);
-    $.racer1_bankjob3.setUpsidedownNotDamaged(false /* FALSE */);
+function cleanup(): void {
+  $.driver_bankjob3?.removeElegantly();
+  if (!Car.IsDead($.racer1_bankjob3)) {
+    $.racer1_bankjob3.setProofs(false, false, false, false, false);
+    $.racer1_bankjob3.setWatertight(false);
+    $.racer1_bankjob3.setStrong(false);
+    $.racer1_bankjob3.setUpsidedownNotDamaged(false);
   }
-
-
-  Path.SwitchRoadsOn(439.691, -319.016, 8.0, 533.378, 139.155, 14.0); // switches on road outside of Malibu
+  Path.SwitchRoadsOn(439.691, -319.016, 8.0, 533.378, 139.155, 14.0);
+  Path.SwitchRoadsOn(444.9, -203.82, 8.0, 572.14, 133.77, 20.0);
   World.SetCarDensityMultiplier(1.0);
-
-
   ONMISSION = 0;
-  World.SetCarDensityMultiplier(1.0); // Sets this back to normal
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.MarkModelAsNoLongerNeeded(SABRETUR);
-  Streaming.MarkModelAsNoLongerNeeded(SENTINEL);
-  Path.SwitchRoadsOn(444.90, -203.82, 8.0, 572.14, 133.77, 20.0);
-  $.blip_racer1_bankjob3.remove();
-  $.blip_chase_bankjob3.remove();
-  $.second_blip_chase_bankjob3.remove();
+  unloadSpecialChars(3);
+  releaseModels(SABRETUR, SENTINEL);
+  $.blip_racer1_bankjob3?.remove();
+  $.blip_chase_bankjob3?.remove();
+  $.second_blip_chase_bankjob3?.remove();
   Hud.ClearTimer($.$id.race_timer_bankjob3);
   $.timer_mobile_start = Clock.GetGameTimer();
   Mission.Finish();
 }
 
-
-// Creates the next checkpoint
-
-
-async function get_next_checkpoint_bankjob3() {
-
-
-  if ($.gosub_cpcounter_bankjob3 == 0) {
-    $.gosub_cp_x_bankjob3 = $.cp1_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp1_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp1_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp2_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp2_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp2_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 1) {
-    $.gosub_cp_x_bankjob3 = $.cp2_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp2_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp2_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp3_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp3_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp3_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 2) {
-    $.gosub_cp_x_bankjob3 = $.cp3_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp3_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp3_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp4_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp4_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp4_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 3) {
-    $.gosub_cp_x_bankjob3 = $.cp4_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp4_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp4_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp5_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp5_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp5_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 4) {
-    $.gosub_cp_x_bankjob3 = $.cp5_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp5_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp5_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp6_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp6_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp6_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 5) {
-    $.gosub_cp_x_bankjob3 = $.cp6_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp6_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp6_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp7_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp7_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp7_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 6) {
-    $.gosub_cp_x_bankjob3 = $.cp7_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp7_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp7_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp8_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp8_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp8_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 7) {
-    $.gosub_cp_x_bankjob3 = $.cp8_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp8_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp8_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp9_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp9_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp9_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 8) {
-    $.gosub_cp_x_bankjob3 = $.cp9_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp9_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp9_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp10_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp10_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp10_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 9) {
-    $.gosub_cp_x_bankjob3 = $.cp10_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp10_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp10_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp11_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp11_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp11_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 10) {
-    $.gosub_cp_x_bankjob3 = $.cp11_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp11_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp11_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp12_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp12_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp12_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 11) {
-    $.gosub_cp_x_bankjob3 = $.cp12_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp12_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp12_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp13_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp13_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp13_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 12) {
-    $.gosub_cp_x_bankjob3 = $.cp13_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp13_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp13_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp14_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp14_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp14_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 13) {
-    $.gosub_cp_x_bankjob3 = $.cp14_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp14_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp14_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp15_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp15_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp15_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 14) {
-    $.gosub_cp_x_bankjob3 = $.cp15_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp15_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp15_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp16_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp16_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp16_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 15) {
-    $.gosub_cp_x_bankjob3 = $.cp16_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp16_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp16_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp17_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp17_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp17_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 16) {
-    $.gosub_cp_x_bankjob3 = $.cp17_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp17_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp17_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp18_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp18_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp18_z_bankjob3;
-  }
-
-
-  if ($.gosub_cpcounter_bankjob3 == 17) {
-    $.gosub_cp_x_bankjob3 = $.cp18_x_bankjob3;
-    $.gosub_cp_y_bankjob3 = $.cp18_y_bankjob3;
-    $.gosub_cp_z_bankjob3 = $.cp18_z_bankjob3;
-    $.gosub_cp_2nd_x_bankjob3 = $.cp18_x_bankjob3;
-    $.gosub_cp_2nd_y_bankjob3 = $.cp18_y_bankjob3;
-    $.gosub_cp_2nd_z_bankjob3 = $.cp18_z_bankjob3;
-  }
-}
-
-
-// car stuck checks
-
-
-async function car_stuck_checks_bankjob3() {
-
-
-  $.car_health_bankjob3 = $.gosub_race_car_bankjob3.getHealth();
-
-
-  if ($.car_health_bankjob3 < 500) {
-    $.gosub_race_car_bankjob3.setHealth(1000);
-  }
-
-
-  if ($.player1_cpcounter_bankjob3 == $.gosub_cpcounter_bankjob3) {
-    const _res62 = $.gosub_race_car_bankjob3.getCoordinates();
-$.car_x_bankjob3 = _res62.x;
-$.car_y_bankjob3 = _res62.y;
-$.car_z_bankjob3 = _res62.z;
-    $.difference_x_float_d_bankjob3 = $.car_x_bankjob3 - $.player1_cp_x_bankjob3;
-    $.difference_y_float_d_bankjob3 = $.car_y_bankjob3 - $.player1_cp_y_bankjob3;
-    $.difference_x_float_d_bankjob3 = $.difference_x_float_d_bankjob3 * $.difference_x_float_d_bankjob3;
-    $.difference_y_float_d_bankjob3 = $.difference_y_float_d_bankjob3 * $.difference_y_float_d_bankjob3;
-    $.sum_difference_d_xy_bankjob3 = $.difference_x_float_d_bankjob3 + $.difference_y_float_d_bankjob3;
-    $.racer1_distance_from_cp_bankjob3 = Math.sqrt($.sum_difference_d_xy_bankjob3);
-    const _res63 = $.player1.getCoordinates();
-$.car_x_bankjob3 = _res63.x;
-$.car_y_bankjob3 = _res63.y;
-$.car_z_bankjob3 = _res63.z;
-    $.difference_x_float_d_bankjob3 = $.car_x_bankjob3 - $.player1_cp_x_bankjob3;
-    $.difference_y_float_d_bankjob3 = $.car_y_bankjob3 - $.player1_cp_y_bankjob3;
-    $.difference_x_float_d_bankjob3 = $.difference_x_float_d_bankjob3 * $.difference_x_float_d_bankjob3;
-    $.difference_y_float_d_bankjob3 = $.difference_y_float_d_bankjob3 * $.difference_y_float_d_bankjob3;
-    $.sum_difference_d_xy_bankjob3 = $.difference_x_float_d_bankjob3 + $.difference_y_float_d_bankjob3;
-    $.player11_distance_from_cp_bankjob3 = Math.sqrt($.sum_difference_d_xy_bankjob3);
-    if ($.player11_distance_from_cp_bankjob3 > $.racer1_distance_from_cp_bankjob3) {
-      ++$.position_bankjob3;
-    }
-  }
-  else {
-    if ($.player1_cpcounter_bankjob3 < $.gosub_cpcounter_bankjob3) {
-      ++$.position_bankjob3;
-    }
-  }
-
-
-  if (StuckCarCheck.IsCarStuck($.gosub_race_car_bankjob3)) {
-    if (!($.gosub_race_car_bankjob3.isOnScreen())) {
-      if (!($.player1.locateAnyMeansCar3D($.gosub_race_car_bankjob3, 30.0, 30.0, 30.0, false /* FALSE */))) {
-        const _res64 = $.gosub_race_car_bankjob3.getCoordinates();
-$.car_x_bankjob3 = _res64.x;
-$.car_y_bankjob3 = _res64.y;
-$.car_z_bankjob3 = _res64.z;
-        const _res65 = Path.GetClosestCarNode($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-$.car_x_bankjob3 = _res65.nodeX;
-$.car_y_bankjob3 = _res65.nodeY;
-$.car_z_bankjob3 = _res65.nodeZ;
-        if (!(World.IsPointObscuredByAMissionEntity($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0))) {
-            $.gosub_race_car_bankjob3.setCoordinates($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-            $.gosub_race_car_bankjob3.turnToFaceCoord($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3);
-            if ($.racer1_locate_size_bankjob3 == 7.0) {
-              $.gosub_race_car_bankjob3.setDrivingStyle(2);
-              $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-              $.gosub_race_car_bankjob3.gotoCoordinates($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-            }
-            else {
-              $.gosub_race_car_bankjob3.setDrivingStyle(2);
-              $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-              $.gosub_race_car_bankjob3.gotoCoordinatesAccurate($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-            }
-
-
-          }
-
-
-        }
-        else {
-          const _res66 = Path.GetNthClosestCarNode($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 2);
-$.car_x_bankjob3 = _res66.x;
-$.car_y_bankjob3 = _res66.y;
-$.car_z_bankjob3 = _res66.z;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, 4.0, 3.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0))) {
-              $.gosub_race_car_bankjob3.setCoordinates($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-              $.gosub_race_car_bankjob3.turnToFaceCoord($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3);
-              if ($.racer1_locate_size_bankjob3 == 7.0) {
-                $.gosub_race_car_bankjob3.setDrivingStyle(2);
-                $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-                $.gosub_race_car_bankjob3.gotoCoordinates($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-              }
-              else {
-                $.gosub_race_car_bankjob3.setDrivingStyle(2);
-                $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-                $.gosub_race_car_bankjob3.gotoCoordinatesAccurate($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-              }
-
-
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-  // Checks to see if the car has turned upside down
-
-
-  if ($.gosub_race_car_bankjob3.isUpsidedown()) {
-    if (!($.gosub_race_car_bankjob3.isOnScreen())) {
-      if (!($.player1.locateAnyMeansCar3D($.gosub_race_car_bankjob3, 30.0, 30.0, 30.0, false /* FALSE */))) {
-        const _res67 = $.gosub_race_car_bankjob3.getCoordinates();
-$.car_x_bankjob3 = _res67.x;
-$.car_y_bankjob3 = _res67.y;
-$.car_z_bankjob3 = _res67.z;
-        const _res68 = Path.GetClosestCarNode($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-$.car_x_bankjob3 = _res68.nodeX;
-$.car_y_bankjob3 = _res68.nodeY;
-$.car_z_bankjob3 = _res68.nodeZ;
-        World.ClearArea($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, false /* FALSE */);
-        if (!(World.IsPointObscuredByAMissionEntity($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0))) {
-            $.gosub_race_car_bankjob3.setCoordinates($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-            $.gosub_race_car_bankjob3.turnToFaceCoord($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3);
-            if ($.racer1_locate_size_bankjob3 == 7.0) {
-              $.gosub_race_car_bankjob3.setDrivingStyle(2);
-              $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-              $.gosub_race_car_bankjob3.gotoCoordinates($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-            }
-            else {
-              $.gosub_race_car_bankjob3.setDrivingStyle(2);
-              $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-              $.gosub_race_car_bankjob3.gotoCoordinatesAccurate($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-            }
-
-
-          }
-
-
-        }
-        else {
-          const _res69 = Path.GetNthClosestCarNode($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 2);
-$.car_x_bankjob3 = _res69.x;
-$.car_y_bankjob3 = _res69.y;
-$.car_z_bankjob3 = _res69.z;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0, 4.0, 3.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3, 4.0))) {
-              $.gosub_race_car_bankjob3.setCoordinates($.car_x_bankjob3, $.car_y_bankjob3, $.car_z_bankjob3);
-              $.gosub_race_car_bankjob3.turnToFaceCoord($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3);
-              if ($.racer1_locate_size_bankjob3 == 7.0) {
-                $.gosub_race_car_bankjob3.setDrivingStyle(2);
-                $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-                $.gosub_race_car_bankjob3.gotoCoordinates($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-              }
-              else {
-                $.gosub_race_car_bankjob3.setDrivingStyle(2);
-                $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-                $.gosub_race_car_bankjob3.gotoCoordinatesAccurate($.gosub_cp_x_bankjob3, $.gosub_cp_y_bankjob3, $.gosub_cp_z_bankjob3);
-              }
-
-
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  $.temp_int_bank3 = $.player1_cpcounter_bankjob3 - 3;
-
-
-  if ($.gosub_cpcounter_bankjob3 < $.temp_int_bank3) {
-    if (!($.gosub_race_car_bankjob3.isOnScreen())) {
-      if (!(World.IsPointObscuredByAMissionEntity($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3, 4.0, 4.0, 3.0))) {
-        if (!(Camera.IsPointOnScreen($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3, 4.0))) {
-          $.gosub_race_car_bankjob3.setCoordinates($.racer1_cp_x_bankjob3, $.racer1_cp_y_bankjob3, $.racer1_cp_z_bankjob3);
-          $.gosub_race_car_bankjob3.turnToFaceCoord($.player1_cp_x_bankjob3, $.player1_cp_y_bankjob3);
-          $.gosub_race_car_bankjob3.setForwardSpeed(30.0);
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-
-
-  $.temp_int_bank3 = $.player1_cpcounter_bankjob3 + 2;
-  if ($.gosub_cpcounter_bankjob3 > $.temp_int_bank3) {
-    $.gosub_race_car_bankjob3.setCruiseSpeed(35.0);
-  }
-  else {
-    $.gosub_race_car_bankjob3.setCruiseSpeed(45.0);
-  }
-}
-
-export default async function () {
+export default async function (): Promise<void> {
   try {
-    await mission_start_bankjob3();
+    await body();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/bankj3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_bankjob3_failed();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in assets/bankj3.ts: ' +
+          (e instanceof Error ? `${e.message}\n${e.stack || ''}` : String(e))
+      );
+    }
+    Text.ClearThisPrint('FIRST');
+    Text.ClearThisPrint('SECOND');
+    Text.PrintBig('M_FAIL', 5000, TextStyle.Middle);
+    if (!Car.IsDead($.racer1_bankjob3)) {
+      $.racer1_bankjob3.setCruiseSpeed(0.0);
+      $.racer1_bankjob3.setIdle();
+    }
   } finally {
-    await mission_cleanup_bankjob3();
+    cleanup();
   }
 }

@@ -1,617 +1,301 @@
-// Generated from main/robbing.sc
-
+import { PedStat, PedType, ScriptSound, WaitState, WeaponType } from "../../../.config/vc.enums.mts";
+import { type Vec3, loadSpecialChars, unloadSpecialChars, vec3 } from "../../core/index.mts";
 import { $ } from "../../utils";
 
-async function shopware_inner1() {
-  // SCM GOTO → shopware_inner1 lowered to endless loop
-  while (true) {
-
-    await asyncWait(0);
-
-    if ($.player1.isPlaying()) {
-      if ($.player1.isInZone("BEACH3") && $.flag_player_in_mall == 0) {
-
-        // 7-11
-        if ($.player1.locateAnyMeans3D(449.7, 781.5, 12.2, 30.0, 30.0, 30.0, false /* FALSE */)) {
-          if ($.create_shop_keeper1 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference3 = $.current_time - $.time_since_murdering_shopkeeper3;
-            if ($.time_difference3 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 450.0, 782.5, 12.2);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper1 = 1;
-          }
-          else {
-            if ($.time_difference3 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.isInArea3D(472.7, 800.4, 11.5, 438.1, 779.0, 17.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-        }
-        else {
-          if ($.create_shop_keeper1 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-        if ($.player1.isPlaying()) {
-          // Chemist
-          if ($.player1.locateAnyMeans3D(383.2, 759.7, 11.0, 30.0, 30.0, 30.0, false /* FALSE */)) {
-            if ($.create_shop_keeper2 == 0) {
-              await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-              $.time_difference4 = $.current_time - $.time_since_murdering_shopkeeper4;
-              if ($.time_difference4 > 60000) {
-                $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 383.2, 759.7, 11.0);
-                $.shop_bloke1.setHeading(180.0);
-                await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-              }
-              $.create_shop_keeper2 = 1;
-            }
-            else {
-              if ($.time_difference4 > 60000) {
-                if (!(Char.IsDead($.shop_bloke1))) {
-                  if ($.player1.locateAnyMeans3D(383.2, 759.7, 11.0, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                    await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                  }
-                }
-                else {
-                  $.player1.alterWantedLevelNoDrop(1);
-                }
-              }
-            }
-          }
-          else {
-            if ($.create_shop_keeper2 == 1) {
-              await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-            }
-          }
-        }
-        if ($.player1.isPlaying()) {
-          // Jewllers
-          if ($.player1.locateAnyMeans3D(379.9, 210.2, 10.6, 30.0, 30.0, 30.0, false /* FALSE */)) {
-            if ($.create_shop_keeper3 == 0) {
-              await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-              $.time_difference5 = $.current_time - $.time_since_murdering_shopkeeper5;
-              if ($.time_difference5 > 60000) {
-                $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 379.9, 210.2, 10.6);
-                $.shop_bloke1.setHeading(280.0);
-                await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-              }
-              $.create_shop_keeper3 = 1;
-            }
-            else {
-              if ($.time_difference5 > 60000) {
-                if (!(Char.IsDead($.shop_bloke1))) {
-                  if ($.player1.locateAnyMeans3D(379.9, 210.2, 10.6, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                    await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                  }
-                }
-                else {
-                  $.player1.alterWantedLevelNoDrop(1);
-                }
-              }
-            }
-          }
-          else {
-            if ($.create_shop_keeper3 == 1) {
-              await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-            }
-          }
-        }
-
-      }
-    }
-    else {
-      await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-    }
-
-  }
+interface RobbableShop {
+  slot: 1 | 2 | 3;
+  locatePos: Vec3;
+  locateRadius: Vec3;
+  clerkPos: Vec3;
+  clerkHeading: number | null;
+  threatArea?: { min: Vec3; max: Vec3 };
+  statFlagKey: keyof typeof $;
 }
 
-async function shopware_inner2() {
-  // SCM GOTO → shopware_inner2 lowered to endless loop
-  while (true) {
-
-    await asyncWait(0);
-
-    if ($.player1.isPlaying()) {
-      if ($.player1.isInZone("HAITI")) {
-
-        // Chemist
-        if ($.player1.locateAnyMeans3D(-846.6, -72.6, 10.8, 30.0, 30.0, 30.0, false /* FALSE */)) {
-          if ($.create_shop_keeper1 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference3 = $.current_time - $.time_since_murdering_shopkeeper3;
-            if ($.time_difference3 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -846.6, -72.6, 10.8);
-              $.shop_bloke1.setHeading(166.0);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper1 = 1;
-          }
-          else {
-            if ($.time_difference3 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.locateAnyMeans3D(-846.6, -72.6, 10.8, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-        }
-        else {
-          if ($.create_shop_keeper1 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-
-      }
-    }
-    else {
-      await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-    }
-
-  }
+interface ShopZoneGroup {
+  zone: string | null;
+  requireMall: number | null;
+  shops: RobbableShop[];
 }
 
-async function shopware_inner3() {
-  // SCM GOTO → shopware_inner3 lowered to endless loop
-  while (true) {
+const SHOP_ZONES: ShopZoneGroup[] = [
+  {
+    zone: "BEACH3",
+    requireMall: 0,
+    shops: [
+      {
+        slot: 1,
+        locatePos: vec3(449.7, 781.5, 12.2),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(450.0, 782.5, 12.2),
+        clerkHeading: null,
+        threatArea: { min: vec3(472.7, 800.4, 11.5), max: vec3(438.1, 779.0, 17.0) },
+        statFlagKey: "robbed_shop_7",
+      },
+      {
+        slot: 2,
+        locatePos: vec3(383.2, 759.7, 11.0),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(383.2, 759.7, 11.0),
+        clerkHeading: 180.0,
+        statFlagKey: "robbed_shop_6",
+      },
+      {
+        slot: 3,
+        locatePos: vec3(379.9, 210.2, 10.6),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(379.9, 210.2, 10.6),
+        clerkHeading: 280.0,
+        statFlagKey: "robbed_shop_5",
+      },
+    ],
+  },
+  {
+    zone: "HAITI",
+    requireMall: null,
+    shops: [
+      {
+        slot: 1,
+        locatePos: vec3(-846.6, -72.6, 10.8),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-846.6, -72.6, 10.8),
+        clerkHeading: 166.0,
+        statFlagKey: "robbed_shop_4",
+      },
+    ],
+  },
+  {
+    zone: "DTOWN",
+    requireMall: null,
+    shops: [
+      {
+        slot: 1,
+        locatePos: vec3(-830.4, 741.9, 10.6),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-830.4, 741.9, 10.6),
+        clerkHeading: 90.0,
+        statFlagKey: "robbed_shop_3",
+      },
+      {
+        slot: 2,
+        locatePos: vec3(-854.3, 850.0, 10.6),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-854.3, 850.0, 10.6),
+        clerkHeading: 110.0,
+        statFlagKey: "robbed_shop_2",
+      },
+    ],
+  },
+  {
+    zone: "HAVANA",
+    requireMall: null,
+    shops: [
+      {
+        slot: 1,
+        locatePos: vec3(-859.2, -632.7, 10.6),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-858.8, -632.66, 10.6),
+        clerkHeading: 193.0,
+        statFlagKey: "robbed_shop_1",
+      },
+      {
+        slot: 2,
+        locatePos: vec3(-1167.1, -615.8, 11.0),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-1167.1, -615.8, 11.0),
+        clerkHeading: 90.0,
+        statFlagKey: "robbed_shop_11",
+      },
+      {
+        slot: 3,
+        locatePos: vec3(-1192.2, -323.7, 11.1),
+        locateRadius: vec3(30.0, 30.0, 30.0),
+        clerkPos: vec3(-1192.2, -323.7, 11.1),
+        clerkHeading: 90.0,
+        statFlagKey: "robbed_shop_12",
+      },
+    ],
+  },
+  {
+    zone: null,
+    requireMall: 1,
+    shops: [
+      {
+        slot: 1,
+        locatePos: vec3(352.7, 1111.3, 24.5),
+        locateRadius: vec3(30.0, 30.0, 15.0),
+        clerkPos: vec3(352.7, 1111.3, 24.5),
+        clerkHeading: 290.0,
+        statFlagKey: "robbed_shop_8",
+      },
+      {
+        slot: 2,
+        locatePos: vec3(423.5, 1039.4, 18.1),
+        locateRadius: vec3(30.0, 30.0, 15.0),
+        clerkPos: vec3(423.5, 1039.4, 18.1),
+        clerkHeading: 136.0,
+        statFlagKey: "robbed_shop_9",
+      },
+      {
+        slot: 3,
+        locatePos: vec3(468.7, 1206.6, 19.0),
+        locateRadius: vec3(30.0, 30.0, 15.0),
+        clerkPos: vec3(468.7, 1206.6, 19.0),
+        clerkHeading: 90.0,
+        statFlagKey: "robbed_shop_10",
+      },
+    ],
+  },
+];
 
-    await asyncWait(0);
-
-    if ($.player1.isPlaying()) {
-      if ($.player1.isInZone("DTOWN")) {
-
-        // Chemist
-        if ($.player1.locateAnyMeans3D(-830.4, 741.9, 10.6, 30.0, 30.0, 30.0, false /* FALSE */)) {
-          if ($.create_shop_keeper1 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference3 = $.current_time - $.time_since_murdering_shopkeeper3;
-            if ($.time_difference3 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -830.4, 741.9, 10.6);
-              $.shop_bloke1.setHeading(90.0);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper1 = 1;
-          }
-          else {
-            if ($.time_difference3 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.locateAnyMeans3D(-830.4, 741.9, 10.6, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-        }
-        else {
-          if ($.create_shop_keeper1 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-        if ($.player1.isPlaying()) {
-          // Jewllers
-          if ($.player1.locateAnyMeans3D(-854.3, 850.0, 10.6, 30.0, 30.0, 30.0, false /* FALSE */)) {
-            if ($.create_shop_keeper2 == 0) {
-              await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-              $.time_difference4 = $.current_time - $.time_since_murdering_shopkeeper4;
-              if ($.time_difference4 > 60000) {
-                $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -854.3, 850.0, 10.6);
-                $.shop_bloke1.setHeading(110.0);
-                await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-              }
-              $.create_shop_keeper2 = 1;
-            }
-            else {
-              if ($.time_difference4 > 60000) {
-                if (!(Char.IsDead($.shop_bloke1))) {
-                  if ($.player1.locateAnyMeans3D(-854.3, 850.0, 10.6, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                    await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                  }
-                }
-                else {
-                  $.player1.alterWantedLevelNoDrop(1);
-                }
-              }
-            }
-          }
-          else {
-            if ($.create_shop_keeper2 == 1) {
-              await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-            }
-          }
-        }
-
-      }
-    }
-    else {
-      await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-    }
-
-  }
+function getSlotCreated(slot: 1 | 2 | 3): number {
+  if (slot === 1) return $.create_shop_keeper1;
+  if (slot === 2) return $.create_shop_keeper2;
+  return $.create_shop_keeper3;
 }
 
-async function shopware_inner4() {
-  // SCM GOTO → shopware_inner4 lowered to endless loop
-  while (true) {
-
-    await asyncWait(0);
-
-    if ($.player1.isPlaying()) {
-      if ($.player1.isInZone("HAVANA")) {
-
-        //Deli
-        if ($.player1.locateAnyMeans3D(-859.2, -632.7, 10.6, 30.0, 30.0, 30.0, false /* FALSE */)) {
-          if ($.create_shop_keeper1 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference3 = $.current_time - $.time_since_murdering_shopkeeper3;
-            if ($.time_difference3 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -858.8, -632.66, 10.6);
-              $.shop_bloke1.setHeading(193.0);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper1 = 1;
-          }
-          else {
-            if ($.time_difference3 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.locateAnyMeans3D(-859.2, -632.7, 10.6, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-
-        }
-        else {
-          if ($.create_shop_keeper1 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-        if ($.player1.isPlaying()) {
-          //Cuban Cafe
-          if ($.player1.isPlaying()) {
-            if ($.player1.locateAnyMeans3D(-1167.1, -615.8, 11.0, 30.0, 30.0, 30.0, false /* FALSE */)) {
-              if ($.create_shop_keeper2 == 0) {
-                await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-                $.time_difference4 = $.current_time - $.time_since_murdering_shopkeeper4;
-                if ($.time_difference4 > 60000) {
-                  $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -1167.1, -615.8, 11.0);
-                  $.shop_bloke1.setHeading(90.0);
-                  await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-                }
-                $.create_shop_keeper2 = 1;
-              }
-              else {
-                if ($.time_difference4 > 60000) {
-                  if (!(Char.IsDead($.shop_bloke1))) {
-                    if ($.player1.locateAnyMeans3D(-1167.1, -615.8, 11.0, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                      await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                    }
-                  }
-                  else {
-                    $.player1.alterWantedLevelNoDrop(1);
-                  }
-                }
-              }
-            }
-            else {
-              if ($.create_shop_keeper2 == 1) {
-                await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-              }
-            }
-          }
-        }
-        if ($.player1.isPlaying()) {
-          //Laundrete
-          if ($.player1.isPlaying()) {
-            if ($.player1.locateAnyMeans3D(-1192.2, -323.7, 11.1, 30.0, 30.0, 30.0, false /* FALSE */)) {
-              if ($.create_shop_keeper3 == 0) {
-                await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-                $.time_difference5 = $.current_time - $.time_since_murdering_shopkeeper5;
-                if ($.time_difference5 > 60000) {
-                  $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, -1192.2, -323.7, 11.1);
-                  $.shop_bloke1.setHeading(90.0);
-                  await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-                }
-                $.create_shop_keeper3 = 1;
-              }
-              else {
-                if ($.time_difference5 > 60000) {
-                  if (!(Char.IsDead($.shop_bloke1))) {
-                    if ($.player1.locateAnyMeans3D(-1192.2, -323.7, 11.1, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                      await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                    }
-                  }
-                  else {
-                    $.player1.alterWantedLevelNoDrop(1);
-                  }
-                }
-              }
-            }
-            else {
-              if ($.create_shop_keeper3 == 1) {
-                await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-              }
-            }
-          }
-        }
-
-      }
-    }
-    else {
-      await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-    }
-
-  }
+function setSlotCreated(slot: 1 | 2 | 3, value: number): void {
+  if (slot === 1) $.create_shop_keeper1 = value;
+  else if (slot === 2) $.create_shop_keeper2 = value;
+  else $.create_shop_keeper3 = value;
 }
 
-async function shopware_inner5() {
-  while (true) {
-
-  await asyncWait(0);
-
-  if ($.player1.isPlaying()) {
-    if ($.flag_player_in_mall == 1) {
-
-      // Music store
-      if ($.player1.locateAnyMeans3D(352.7, 1111.3, 24.5, 30.0, 30.0, 15.0, false /* FALSE */)) {
-        if ($.create_shop_keeper1 == 0) {
-          await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-          $.time_difference3 = $.current_time - $.time_since_murdering_shopkeeper3;
-          if ($.time_difference3 > 60000) {
-            $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 352.7, 1111.3, 24.5);
-            $.shop_bloke1.setHeading(290.0);
-            await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-          }
-          $.create_shop_keeper1 = 1;
-        }
-        else {
-          if ($.time_difference3 > 60000) {
-            if (!(Char.IsDead($.shop_bloke1))) {
-              if ($.player1.locateAnyMeans3D(352.7, 1111.3, 24.5, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-              }
-            }
-            else {
-              $.player1.alterWantedLevelNoDrop(1);
-            }
-          }
-        }
-      }
-      else {
-        if ($.create_shop_keeper1 == 1) {
-          await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-        }
-      }
-      if ($.player1.isPlaying()) {
-        // Gash
-        if ($.player1.locateAnyMeans3D(423.5, 1039.4, 18.1, 30.0, 30.0, 15.0, false /* FALSE */)) {
-          if ($.create_shop_keeper2 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference4 = $.current_time - $.time_since_murdering_shopkeeper4;
-            if ($.time_difference4 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 423.5, 1039.4, 18.1);
-              $.shop_bloke1.setHeading(136.0);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper2 = 1;
-          }
-          else {
-            if ($.time_difference4 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.locateAnyMeans3D(423.5, 1039.4, 18.1, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-        }
-        else {
-          if ($.create_shop_keeper2 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-      }
-      if ($.player1.isPlaying()) {
-        // Jewllers
-        if ($.player1.locateAnyMeans3D(468.7, 1206.6, 19.0, 30.0, 30.0, 15.0, false /* FALSE */)) {
-          if ($.create_shop_keeper3 == 0) {
-            await load_shop_keeper();  // SCM GOSUB load_shop_keeper
-            $.time_difference5 = $.current_time - $.time_since_murdering_shopkeeper5;
-            if ($.time_difference5 > 60000) {
-              $.shop_bloke1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL16, 468.7, 1206.6, 19.0);
-              $.shop_bloke1.setHeading(90.0);
-              await set_up_shopkeeper();  // SCM GOSUB set_up_shopkeeper
-            }
-            $.create_shop_keeper3 = 1;
-          }
-          else {
-            if ($.time_difference5 > 60000) {
-              if (!(Char.IsDead($.shop_bloke1))) {
-                if ($.player1.locateAnyMeans3D(468.7, 1206.6, 19.0, 8.0, 8.0, 6.0, false /* FALSE */)) {
-                  await shop_bloke_goes_radge();  // SCM GOSUB shop_bloke_goes_radge
-                }
-              }
-              else {
-                $.player1.alterWantedLevelNoDrop(1);
-              }
-            }
-          }
-        }
-        else {
-          if ($.create_shop_keeper3 == 1) {
-            await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-          }
-        }
-      }
-
-    }
-  }
-  else {
-    await cleanup_shop_robbing();  // SCM GOSUB cleanup_shop_robbing
-  }
-
-    }
-
-  //GOSUBS***************************************************************************
-
+function getSlotTimeDiff(slot: 1 | 2 | 3): number {
+  if (slot === 1) return $.time_difference3;
+  if (slot === 2) return $.time_difference4;
+  return $.time_difference5;
 }
 
-async function shop_bloke_goes_radge() {
-
-  if (!(Char.IsDead($.shop_bloke1))) {
-    if ($.player1.isTargetingChar($.shop_bloke1)) {
-      if ($.shop_bloke_hide == 0) {
-        $.shop_bloke1.stopLooking();
-        if (!(Char.IsDead($.shop_bloke1))) {
-          $.shop_bloke1.setCrouch(false /* FALSE */, 9999999);
-          $.shop_bloke1.setWaitState(0 /* WAITSTATE_FALSE */, 0);
-          $.shop_bloke1.setWaitState(17 /* WAITSTATE_PLAYANIM_HANDSUP */, 9999999);
-          const _res458 = $.shop_bloke1.getOffsetInWorldCoords(0.0, 1.2, 0.0);
-$.shop_blokex = _res458.x;
-$.shop_blokey = _res458.y;
-$.shop_blokez = _res458.z;
-        }
-        TIMERA = 0;
-        $.shop_bloke_hide = 1;
-      }
-      else {
-        if ($.shop_alarm_played == 0) {
-          if (TIMERA > 2000 && TIMERA < 6000) {
-            if ($.robbed_money1_created == 0) {
-              $.shop_blokez = $.shop_blokez + 0.15;
-              $.robbed_money1 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 50);
-              Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, 13 /* SOUND_AMMUNATION_BUY_WEAPON */);
-              await add_stat_point();  // SCM GOSUB add_stat_point
-              $.robbed_money1_created = 1;
-            }
-          }
-          if (TIMERA > 6000 && TIMERA < 10000) {
-            if ($.robbed_money2_created == 0) {
-              $.shop_blokey = $.shop_blokey + 0.1;
-              $.shop_blokex = $.shop_blokex + 0.1;
-              $.robbed_money2 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 100);
-              Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, 13 /* SOUND_AMMUNATION_BUY_WEAPON */);
-              $.player1.alterWantedLevelNoDrop(1);
-              $.robbed_money2_created = 1;
-            }
-          }
-          if (TIMERA > 10000 && TIMERA < 14000) {
-            if ($.robbed_money3_created == 0) {
-              $.shop_blokey = $.shop_blokey + 0.1;
-              $.robbed_money3 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 250);
-              Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, 13 /* SOUND_AMMUNATION_BUY_WEAPON */);
-              $.player1.alterWantedLevelNoDrop(2);
-              $.robbed_money3_created = 1;
-            }
-          }
-          if (TIMERA > 14000 && TIMERA < 20000) {
-            if ($.robbed_money4_created == 0) {
-              $.shop_blokey = $.shop_blokey + 0.1;
-              $.shop_blokex = $.shop_blokex + 0.1;
-              $.robbed_money4 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 600);
-              Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, 13 /* SOUND_AMMUNATION_BUY_WEAPON */);
-              $.player1.alterWantedLevelNoDrop(3);
-              $.robbed_money4_created = 1;
-            }
-          }
-        }
-      }
-      if ($.player1.isShooting() || $.shop_bloke1.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-        return await duck_shop_robbing();
-      }
-
-    }
-    else {
-      return await duck_shop_robbing();
-    }
+function updateSlotTimeDiff(slot: 1 | 2 | 3): number {
+  let diff: number;
+  if (slot === 1) {
+    diff = $.current_time - $.time_since_murdering_shopkeeper3;
+    $.time_difference3 = diff;
+    return diff;
   }
+  if (slot === 2) {
+    diff = $.current_time - $.time_since_murdering_shopkeeper4;
+    $.time_difference4 = diff;
+    return diff;
+  }
+  diff = $.current_time - $.time_since_murdering_shopkeeper5;
+  $.time_difference5 = diff;
+  return diff;
 }
 
-async function duck_shop_robbing() {
-      if ($.shop_bloke_hide == 0) {
-        if ($.player1.isShooting() || $.shop_bloke1.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-          $.shop_bloke_hide = 1;
-        }
-      }
-      else {
-        if (!(Char.IsDead($.shop_bloke1))) {
-          $.shop_bloke1.setWaitState(0 /* WAITSTATE_FALSE */, 0);
-          $.shop_bloke1.setCrouch(true /* TRUE */, 9999999);
-          if ($.shop_alarm_played == 0) {
-            const _res459 = $.shop_bloke1.getCoordinates();
-$.shop_blokex = _res459.x;
-$.shop_blokey = _res459.y;
-$.shop_blokez = _res459.z;
-            $.shop_alarm = Sound.AddContinuous($.shop_blokex, $.shop_blokey, $.shop_blokez, 0 /* SOUND_BANK_ALARM_LOOP */);
-            $.player1.alterWantedLevelNoDrop(2);
-            $.shop_alarm_played = 1;
-          }
-        }
-        //shop_bloke_hide = 0
-  }
-}
-
-async function load_shop_keeper() {
-
-  Streaming.LoadSpecialCharacter(16, "s_keep");
-
-  while (!(Streaming.HasSpecialCharacterLoaded(16))) {
-    await asyncWait(0);
-    Streaming.LoadSpecialCharacter(16, "s_keep");
-  }
-
+async function loadShopKeeper(): Promise<void> {
+  await loadSpecialChars([[16, "s_keep"]]);
   $.current_time = Clock.GetGameTimer();
   $.shop_bloke1.delete();
 }
 
-async function cleanup_shop_robbing() {
+function setupShopKeeper(): void {
+  $.shop_bloke1.setPersonality(PedStat.ToughGuy);
+  $.shop_bloke1.clearThreatSearch();
+  $.shop_bloke1.setStayInSamePlace(true);
+  if ($.player1.isPlaying()) {
+    $.shop_bloke1.lookAtPlayerAlways($.player1);
+  }
+}
 
-  if ($.create_shop_keeper1 == 1) {
-    if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
-      if ($.time_difference3 > 60000) {
-        $.time_since_murdering_shopkeeper3 = Clock.GetGameTimer();
-      }
+function awardRobberyProgress(shop: RobbableShop): void {
+  const store: Record<string, any> = $;
+  if (store[shop.statFlagKey] === 0) {
+    Stat.AddStoresKnockedOff(1);
+    $.robbed_every_shop++;
+    store[shop.statFlagKey] = 1;
+  }
+}
 
+function duckShopRobbing(): void {
+  let coords: Vec3;
+  if ($.shop_bloke_hide === 0) {
+    if ($.player1.isShooting() || $.shop_bloke1.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      $.shop_bloke_hide = 1;
+    }
+  } else if (!Char.IsDead($.shop_bloke1)) {
+    $.shop_bloke1.setWaitState(WaitState.False, 0);
+    $.shop_bloke1.setCrouch(true, 9999999);
+    if ($.shop_alarm_played === 0) {
+      coords = $.shop_bloke1.getCoordinates();
+      $.shop_blokex = coords.x;
+      $.shop_blokey = coords.y;
+      $.shop_blokez = coords.z;
+      $.shop_alarm = Sound.AddContinuous($.shop_blokex, $.shop_blokey, $.shop_blokez, ScriptSound.SoundBankAlarmLoop);
+      $.player1.alterWantedLevelNoDrop(2);
+      $.shop_alarm_played = 1;
     }
   }
+}
 
-  if ($.create_shop_keeper2 == 1) {
-    if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
-      if ($.time_difference4 > 60000) {
-        $.time_since_murdering_shopkeeper4 = Clock.GetGameTimer();
+function handleClerkThreatened(shop: RobbableShop): void {
+  let offset: Vec3;
+  if (Char.IsDead($.shop_bloke1)) return;
+
+  if ($.player1.isTargetingChar($.shop_bloke1)) {
+    if ($.shop_bloke_hide === 0) {
+      $.shop_bloke1.stopLooking();
+      if (!Char.IsDead($.shop_bloke1)) {
+        $.shop_bloke1.setCrouch(false, 9999999);
+        $.shop_bloke1.setWaitState(WaitState.False, 0);
+        $.shop_bloke1.setWaitState(WaitState.PlayanimHandsUp, 9999999);
+        offset = $.shop_bloke1.getOffsetInWorldCoords(0.0, 1.2, 0.0);
+        $.shop_blokex = offset.x;
+        $.shop_blokey = offset.y;
+        $.shop_blokez = offset.z;
       }
-
+      TIMERA = 0;
+      $.shop_bloke_hide = 1;
+    } else if ($.shop_alarm_played === 0) {
+      if (TIMERA > 2000 && TIMERA < 6000 && $.robbed_money1_created === 0) {
+        $.shop_blokez += 0.15;
+        $.robbed_money1 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 50);
+        Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, ScriptSound.SoundAmmunationBuyWeapon);
+        awardRobberyProgress(shop);
+        $.robbed_money1_created = 1;
+      }
+      if (TIMERA > 6000 && TIMERA < 10000 && $.robbed_money2_created === 0) {
+        $.shop_blokey += 0.1;
+        $.shop_blokex += 0.1;
+        $.robbed_money2 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 100);
+        Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, ScriptSound.SoundAmmunationBuyWeapon);
+        $.player1.alterWantedLevelNoDrop(1);
+        $.robbed_money2_created = 1;
+      }
+      if (TIMERA > 10000 && TIMERA < 14000 && $.robbed_money3_created === 0) {
+        $.shop_blokey += 0.1;
+        $.robbed_money3 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 250);
+        Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, ScriptSound.SoundAmmunationBuyWeapon);
+        $.player1.alterWantedLevelNoDrop(2);
+        $.robbed_money3_created = 1;
+      }
+      if (TIMERA > 14000 && TIMERA < 20000 && $.robbed_money4_created === 0) {
+        $.shop_blokey += 0.1;
+        $.shop_blokex += 0.1;
+        $.robbed_money4 = Pickup.CreateMoney($.shop_blokex, $.shop_blokey, $.shop_blokez, 600);
+        Sound.AddOneOffSound($.shop_blokex, $.shop_blokey, $.shop_blokez, ScriptSound.SoundAmmunationBuyWeapon);
+        $.player1.alterWantedLevelNoDrop(3);
+        $.robbed_money4_created = 1;
+      }
     }
+
+    if ($.player1.isShooting() || $.shop_bloke1.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      duckShopRobbing();
+    }
+  } else {
+    duckShopRobbing();
   }
+}
 
-  if ($.create_shop_keeper3 == 1) {
-    if (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide == 1) {
-      if ($.time_difference5 > 60000) {
-        $.time_since_murdering_shopkeeper5 = Clock.GetGameTimer();
-      }
-
-    }
+function cleanupShopRobbing(): void {
+  if ($.create_shop_keeper1 === 1 && (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide === 1)) {
+    if ($.time_difference3 > 60000) $.time_since_murdering_shopkeeper3 = Clock.GetGameTimer();
+  }
+  if ($.create_shop_keeper2 === 1 && (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide === 1)) {
+    if ($.time_difference4 > 60000) $.time_since_murdering_shopkeeper4 = Clock.GetGameTimer();
+  }
+  if ($.create_shop_keeper3 === 1 && (Char.IsDead($.shop_bloke1) || $.shop_bloke_hide === 1)) {
+    if ($.time_difference5 > 60000) $.time_since_murdering_shopkeeper5 = Clock.GetGameTimer();
   }
 
   $.create_shop_keeper1 = 0;
@@ -627,135 +311,86 @@ async function cleanup_shop_robbing() {
   $.robbed_money2.remove();
   $.robbed_money3.remove();
   $.robbed_money4.remove();
-  Streaming.UnloadSpecialCharacter(16);
+  unloadSpecialChars(16);
   $.shop_bloke1.delete();
   $.shop_alarm.remove();
 
-  if (!($.player1.isPlaying())) {
+  if (!$.player1.isPlaying()) {
     $.time_since_murdering_shopkeeper3 = -60000;
     $.time_since_murdering_shopkeeper4 = -60000;
     $.time_since_murdering_shopkeeper5 = -60000;
   }
 }
 
-async function set_up_shopkeeper() {
+async function handleShopRobbery(shop: RobbableShop): Promise<void> {
+  let timeDiff: number, inThreatRange: boolean;
 
-  $.shop_bloke1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.shop_bloke1.clearThreatSearch();
-  $.shop_bloke1.setStayInSamePlace(true /* TRUE */);
-  if ($.player1.isPlaying()) {
-    $.shop_bloke1.lookAtPlayerAlways($.player1);
+  if ($.player1.locateAnyMeans3D(
+    shop.locatePos.x, shop.locatePos.y, shop.locatePos.z,
+    shop.locateRadius.x, shop.locateRadius.y, shop.locateRadius.z,
+    false
+  )) {
+    if (getSlotCreated(shop.slot) === 0) {
+      await loadShopKeeper();
+      timeDiff = updateSlotTimeDiff(shop.slot);
+      if (timeDiff > 60000) {
+        $.shop_bloke1 = Char.Create(PedType.CivMale, SPECIAL16, shop.clerkPos.x, shop.clerkPos.y, shop.clerkPos.z);
+        if (shop.clerkHeading !== null) {
+          $.shop_bloke1.setHeading(shop.clerkHeading);
+        }
+        setupShopKeeper();
+      }
+      setSlotCreated(shop.slot, 1);
+    } else if (getSlotTimeDiff(shop.slot) > 60000) {
+      if (!Char.IsDead($.shop_bloke1)) {
+        if (shop.threatArea) {
+          inThreatRange = $.player1.isInArea3D(
+            shop.threatArea.min.x, shop.threatArea.min.y, shop.threatArea.min.z,
+            shop.threatArea.max.x, shop.threatArea.max.y, shop.threatArea.max.z,
+            false
+          );
+        } else {
+          inThreatRange = $.player1.locateAnyMeans3D(
+            shop.locatePos.x, shop.locatePos.y, shop.locatePos.z,
+            8.0, 8.0, 6.0, false
+          );
+        }
+        if (inThreatRange) {
+          handleClerkThreatened(shop);
+        }
+      } else {
+        $.player1.alterWantedLevelNoDrop(1);
+      }
+    }
+  } else if (getSlotCreated(shop.slot) === 1) {
+    cleanupShopRobbing();
   }
 }
 
-async function add_stat_point() {
+async function runShopZoneLoop(group: ShopZoneGroup): Promise<void> {
+  let i: number, zoneMatch: boolean, mallMatch: boolean;
 
-  //Deli //HAVANA
+  while (true) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) {
+      cleanupShopRobbing();
+      continue;
+    }
 
-  if ($.player1.locateAnyMeans3D(-859.2, -632.7, 10.6, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_1 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_1 = 1;
-  }
+    zoneMatch = group.zone === null || $.player1.isInZone(group.zone);
+    mallMatch = group.requireMall === null || $.flag_player_in_mall === group.requireMall;
+    if (!zoneMatch || !mallMatch) continue;
 
-  // Jewllers	//DOWNTOW
-
-  if ($.player1.locateAnyMeans3D(-854.3, 850.0, 10.6, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_2 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_2 = 1;
-  }
-
-  // Chemist //DOWNTOWN
-
-  if ($.player1.locateAnyMeans3D(-830.4, 741.9, 10.6, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_3 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_3 = 1;
-  }
-
-  // Chemist //HAITI
-
-  if ($.player1.locateAnyMeans3D(-846.6, -72.6, 10.8, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_4 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_4 = 1;
-  }
-
-  // Jewllers	//VICEPOINT
-
-  if ($.player1.locateAnyMeans3D(379.9, 210.2, 10.6, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_5 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_5 = 1;
-  }
-
-  // Chemist //VICEPOINT
-
-  if ($.player1.locateAnyMeans3D(383.2, 759.7, 11.0, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_6 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_6 = 1;
-  }
-
-  // 7-11	//VICEPOINT
-
-  if ($.player1.locateAnyMeans3D(449.7, 781.5, 12.2, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_7 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_7 = 1;
-  }
-
-  // Music store //MALL
-
-  if ($.player1.locateAnyMeans3D(352.7, 1111.3, 24.5, 30.0, 30.0, 15.0, false /* FALSE */) && $.robbed_shop_8 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_8 = 1;
-  }
-
-  // Gash	//MALL
-
-  if ($.player1.locateAnyMeans3D(423.5, 1039.4, 18.1, 30.0, 30.0, 15.0, false /* FALSE */) && $.robbed_shop_9 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_9 = 1;
-  }
-
-  // Jewllers	//MALL
-
-  if ($.player1.locateAnyMeans3D(468.7, 1206.6, 18.2, 30.0, 30.0, 15.0, false /* FALSE */) && $.robbed_shop_10 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_10 = 1;
-  }
-
-  // Cuban Cafe //HAVANA
-
-  if ($.player1.locateAnyMeans3D(-1167.5, -613.5, 11.0, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_11 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_11 = 1;
-  }
-
-  // Laundrete //HAVANA
-
-  if ($.player1.locateAnyMeans3D(-1192.2, -323.7, 11.1, 30.0, 30.0, 30.0, false /* FALSE */) && $.robbed_shop_12 == 0) {
-    Stat.AddStoresKnockedOff(1);
-    $.robbed_every_shop++;
-    $.robbed_shop_12 = 1;
+    for (i = 0; i < group.shops.length; i++) {
+      if (i > 0 && !$.player1.isPlaying()) break;
+      await handleShopRobbery(group.shops[i]);
+    }
   }
 }
 
-export async function startRobbing() {
-  // MissionBoundary
-
-  // VAR_INT time_since_murdering_shopkeeper3 time_since_murdering_shopkeeper4 time_since_murdering_shopkeeper5
-  // VAR_INT create_shop_keeper1 create_shop_keeper2 create_shop_keeper3 shop_bloke_hide robbed_every_shop
-  // VAR_INT shop_bloke1 time_difference3 time_difference4 time_difference5 robbed_money1 robbed_money2 robbed_money3 robbed_money4
-  // VAR_INT robbed_money1_created robbed_money2_created robbed_money3_created robbed_money4_created
-  // VAR_INT robbed_shop_1 robbed_shop_2 robbed_shop_3 robbed_shop_4 robbed_shop_5 robbed_shop_6 robbed_shop_7
-  // VAR_INT robbed_shop_8 robbed_shop_9 robbed_shop_10 robbed_shop_11 robbed_shop_12
+/** Initialize and run all 12 robbable store loops across 5 map zones. */
+export async function startRobbing(): Promise<void> {
+  let i: number;
 
   $.time_since_murdering_shopkeeper3 = -60000;
   $.time_since_murdering_shopkeeper4 = -60000;
@@ -781,13 +416,7 @@ export async function startRobbing() {
   $.robbed_shop_12 = 0;
   $.robbed_every_shop = 0;
 
-  // SCRIPT_NAME shops
-
-  // SET_DEATHARREST_STATE(false /* OFF */);
-
-  shopware_inner1();
-  shopware_inner2();
-  shopware_inner3();
-  shopware_inner4();
-  shopware_inner5();
+  for (i = 0; i < SHOP_ZONES.length; i++) {
+    runShopZoneLoop(SHOP_ZONES[i]);
+  }
 }

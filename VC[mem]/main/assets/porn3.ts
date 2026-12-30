@@ -1,15 +1,740 @@
-// Generated from main/porn3.sc
+import {
+  AnimGroup,
+  Button,
+  CarLock,
+  CounterDisplay,
+  DrivingMode,
+  PadId,
+  PedStat,
+  PedType,
+  PlayerMood,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  WaitState,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import {
+  clearMissionAudio,
+  loadMissionAudio,
+  loadModels,
+  loadSpecialChars,
+  releaseModels,
+  runCutscene,
+  setFixedCamera,
+  unloadSpecialChars,
+  type Vec3,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface PatrolLookoutSpec {
+  pos: Vec3;
+  routeId: number;
+  waypoints: Vec3[];
+}
 
-async function mission_start_porn3() {
-  Text.ClearThisPrint("M_FAIL");
+interface HotelRelocationSpec {
+  pos: Vec3;
+  heading: number;
+}
+
+interface FbiGuardSpec {
+  pos: Vec3;
+  heading: number;
+}
+
+interface FbiCarSpec {
+  pos: Vec3;
+  heading: number;
+}
+
+const PATROL_LOOKOUTS: PatrolLookoutSpec[] = [
+  { pos: { x: 458.8, y: 18.1, z: 32.0 }, routeId: 1, waypoints: [{ x: 458.8, y: 18.1, z: 32.0 }, { x: 472.0, y: 18.1, z: 32.0 }, { x: 458.8, y: 18.1, z: 32.0 }] },
+  { pos: { x: 458.4, y: 42.9, z: 32.0 }, routeId: 2, waypoints: [{ x: 458.4, y: 42.9, z: 32.0 }, { x: 472.0, y: 42.9, z: 32.0 }, { x: 458.4, y: 42.9, z: 32.0 }] },
+  { pos: { x: 455.0, y: 37.6, z: 33.8 }, routeId: 3, waypoints: [{ x: 455.0, y: 37.6, z: 33.8 }, { x: 455.0, y: 23.8, z: 33.8 }, { x: 455.0, y: 37.6, z: 33.8 }] },
+];
+
+const HOTEL_RELOCATIONS: HotelRelocationSpec[] = [
+  { pos: { x: 562.4, y: 29.6, z: 16.7 }, heading: 271.4 },
+  { pos: { x: 561.7, y: 27.4, z: 16.7 }, heading: 302.4 },
+  { pos: { x: 574.2, y: 24.2, z: 11.7 }, heading: 89.0 },
+  { pos: { x: 574.8, y: 26.3, z: 11.7 }, heading: 107.0 },
+];
+
+const STUDIO_FBI_GUARDS: FbiGuardSpec[] = [
+  { pos: { x: 14.3, y: 966.0, z: 9.9 }, heading: 327.1 },
+  { pos: { x: 13.2, y: 960.4, z: 9.9 }, heading: 191.9 },
+  { pos: { x: 10.1, y: 965.7, z: 9.9 }, heading: 121.8 },
+  { pos: { x: -6.9, y: 883.8, z: 9.7 }, heading: 254.8 },
+  { pos: { x: -12.6, y: 877.7, z: 9.8 }, heading: 222.4 },
+];
+
+const STUDIO_FBI_CARS: FbiCarSpec[] = [
+  { pos: { x: 15.5, y: 962.7, z: 10.0 }, heading: 352.8 },
+  { pos: { x: -5.8, y: 887.2, z: 9.8 }, heading: 187.0 },
+  { pos: { x: -8.5, y: 880.2, z: 9.8 }, heading: 311.2 },
+];
+
+const CAM_HELP_GXT: string[][] = [
+  ['POR3_08', 'POR3_08', 'POR3_08', 'POR3_09'],
+  ['POR3_10', 'POR3_10', 'POR3_11', 'POR3_10'],
+  ['POR3_12', 'POR3_12', 'POR3_13', 'POR3_14'],
+];
+
+/** Load and play a mission audio clip with subtitle, then clear both. */
+async function playDialogueLine(slot: number, clip: string, gxt: string, speaker?: Char): Promise<void> {
+  await loadMissionAudio(slot, clip);
+  Text.PrintNow(gxt, 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && (!speaker || !Char.IsDead(speaker))) {
+    await asyncWait(0);
+  }
+  clearMissionAudio(slot);
+  Text.ClearThisPrint(gxt);
+}
+
+/** Play the Film Studio intro cutscene (porn_3) and spawn initial mission actors. */
+async function playStudioIntroCutscene(): Promise<void> {
+  let i: number, j: number, spec: PatrolLookoutSpec, ped: Char;
+
+  await runCutscene({
+    name: 'porn_3',
+    offset: { x: -69.128, y: 920.965, z: 9.764 },
+    sceneLoadPos: { x: -86.0, y: 929.0, z: 9.764 },
+    playerPos: { x: -66.0, y: 933.04, z: 10.2, heading: 275.6 },
+    fadeInMs: 1500,
+    fadeOutMs: 1500,
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CSdirec', anim: 'CSdirec' },
+      { slot: 3, specialId: SPECIAL03, model: 'CSCandy', anim: 'CSCandy' },
+      { slot: 4, specialId: SPECIAL04, model: 'mporna', anim: 'mporna' },
+      { slot: 5, specialId: SPECIAL05, model: 'cmraman', anim: 'cmraman' },
+    ],
+    objects: [
+      { cutObjId: CUTOBJ01, model: 'cs_cam', anim: 'cs_cam' },
+      { cutObjId: CUTOBJ02, model: 'drchair', anim: 'drchair' },
+    ],
+    lines: [
+      { time: 5363, key: 'POR3_A' },
+      { time: 7267, key: 'POR3_B' },
+      { time: 8405, key: 'POR3_C' },
+      { time: 11940, key: 'POR3_D' },
+      { time: 17623, key: 'POR3_E' },
+      { time: 20572, key: 'POR3_F' },
+      { time: 23405, key: 'POR3_G' },
+      { time: 25472, key: 'POR3_I' },
+      { time: 29817, key: 'POR3_J' },
+      { time: 35410, key: 'POR3_K' },
+      { time: 38788, key: 'POR3_L' },
+      { time: 44773, key: 'POR3_M' },
+      { time: 47875, key: 'POR3_N' },
+      { time: 50039, key: 'POR3_O' },
+      { time: 53487, key: 'POR3_P' },
+      { time: 62879, key: 'POR3_Q' },
+      { time: 64505, key: 'POR3_R' },
+      { time: 66734, key: 'POR3_S' },
+      { time: 69061, key: 'POR3_T' },
+      { time: 72018, key: 'POR3_U' },
+      { time: 74686, key: 'POR3_V' },
+      { time: 76802, key: 'POR3_X' },
+    ],
+    endTime: 78976,
+  });
+
+  World.SetCarDensityMultiplier(0.75);
+  World.SetPedDensityMultiplier(1.0);
+  Camera.SetFadingColor(0, 0, 0);
+  await asyncWait(500);
+  Streaming.LoadScene(-67.0, 939.297, 10.94);
+  Camera.SetBehindPlayer();
+  $.player1.setMood(PlayerMood.Calm, 60000);
+
+  await loadSpecialChars([
+    [1, 'IGCandy'],
+    [2, 'IGalscb'],
+  ]);
+  Streaming.LoadAllModelsNow();
+  await loadModels(HMYRI, 46, fbi, GDa, uzi, SPARROW, STRETCH, RANCHER, m4);
+
+  $.middle_sexpad_doors.delete();
+  $.middle_sexpad_doors_open2 = ScriptObject.CreateNoOffset(spad_dr_open2, 461.961, 31.436, 31.24);
+  $.middle_sexpad_doors_open2.dontRemove();
+
+  $.photobuilding_closed.delete();
+  $.photobuilding_open = ScriptObject.CreateNoOffset(ph_build_dr_open, 569.33, 52.737, 14.616);
+  $.photobuilding_open.dontRemove();
+  $.photobuilding_open.rotate(350.0, 350.0, false);
+
+  Path.SwitchPedRoadsOff(479.9, -1.4, 11.0, 450.3, 59.5, 40.0);
+
+  $.player1.giveWeapon(WeaponType.Camera, 12);
+  $.camera_film = 12;
+
+  $.slut = Char.Create(PedType.CivFemale, SPECIAL01, -40.4, 945.0, 9.9);
+  $.slut.setAsPlayerFriend($.player1, true);
+  $.slut.setAnimGroup(AnimGroup.SexyWoman);
+  $.slut.clearThreatSearch();
+  $.slut.setHeading(296.8);
+  $.slut.setOnlyDamagedByPlayer(true);
+  $.slut.setObjGotoCoordOnFoot(9.2, 964.4);
+  $.slut_blip = Blip.AddForChar($.slut);
+  $.slut.setNeverTargeted(true);
+
+  $.stretch_limo = Car.Create(STRETCH, 18.8, 961.6, 10.6);
+  $.stretch_limo.setHeading(360.1);
+  $.stretch_limo.changeColor(34, 34);
+  $.stretch_limo.setDrivingStyle(DrivingMode.AvoidCars);
+  $.limo_driver = Char.CreateInsideCar($.stretch_limo, PedType.CivMale, HMYRI);
+  $.stretch_limo.lockDoors(CarLock.LockoutPlayerOnly);
+  $.stretch_limo.setIdle();
+  $.stretch_limo.setOnlyDamagedByPlayer(true);
+
+  $.fake_heli = Car.Create(SPARROW, -61.7, 1019.0, 9.9);
+  $.fake_heli.setHeading(356.2);
+  $.fake_heli_blip = Blip.AddForCar($.fake_heli);
+
+  Camera.DoFade(1500, 1);
+
+  $.congressman = Char.Create(PedType.CivMale, SPECIAL02, 471.3, 27.0, 29.6);
+  $.congressman.clearThreatSearch();
+  $.congressman.setStayInSamePlace(true);
+  $.congressman.setHeading(90.5);
+
+  $.lookoutleader = Char.Create(PedType.CivMale, fbi, 477.6, 30.1, 29.9);
+  $.lookoutleader.setHeading(286.6);
+  $.lookoutleader.giveWeapon(WeaponType.Uzi, 30000);
+  $.lookoutleader.clearThreatSearch();
+  $.lookoutleader.setPersonality(PedStat.ToughGuy);
+  $.lookoutleader.setHeedThreats(true);
+  $.lookoutleader.setStayInSamePlace(true);
+  $.lookoutleader.setOnlyDamagedByPlayer(true);
+
+  for (i = 0; i < PATROL_LOOKOUTS.length; i++) {
+    spec = PATROL_LOOKOUTS[i];
+    ped = Char.Create(PedType.CivMale, fbi, spec.pos.x, spec.pos.y, spec.pos.z);
+    ped.giveWeapon(WeaponType.Uzi, 30000);
+    ped.clearThreatSearch();
+    ped.setPersonality(PedStat.ToughGuy);
+    ped.setHeedThreats(true);
+    for (j = 0; j < spec.waypoints.length; j++) {
+      Path.AddRoutePoint(spec.routeId, spec.waypoints[j].x, spec.waypoints[j].y, spec.waypoints[j].z);
+    }
+    ped.setObjFollowRoute(spec.routeId, 3);
+    ped.setOnlyDamagedByPlayer(true);
+    if (i === 0) {
+      $.lookout_1 = ped;
+    } else if (i === 1) {
+      $.lookout_2 = ped;
+    } else {
+      $.lookout_3 = ped;
+    }
+  }
+
+  $.doorman_1 = Char.Create(PedType.CivMale, GDa, 474.9, 31.9, 11.0);
+  $.doorman_1.setHeading(269.6);
+  $.doorman_1.giveWeapon(WeaponType.Uzi, 30000);
+  $.doorman_1.clearThreatSearch();
+  $.doorman_1.setPersonality(PedStat.ToughGuy);
+  $.doorman_1.setHeedThreats(true);
+  $.doorman_1.setStayInSamePlace(true);
+  $.doorman_1.setOnlyDamagedByPlayer(true);
+
+  $.doorman_2 = Char.Create(PedType.CivMale, GDa, 474.9, 28.9, 11.0);
+  $.doorman_2.setHeading(269.6);
+  $.doorman_2.giveWeapon(WeaponType.Uzi, 30000);
+  $.doorman_2.clearThreatSearch();
+  $.doorman_2.setPersonality(PedStat.ToughGuy);
+  $.doorman_2.setHeedThreats(true);
+  $.doorman_2.setStayInSamePlace(true);
+  $.doorman_2.setOnlyDamagedByPlayer(true);
+
+  TIMERA = 0;
+  $.controlmode = Pad.GetControllerMode();
+}
+
+/** Swap the WK Chariot hotel sign LOD when climbing to/from the sniper vantage point. */
+function tickHotelSignSwap(): void {
+  if ($.hotel_california_flag === 0 && $.player1.locateAnyMeans3D(563.4, 26.8, 47.6, 7.0, 7.0, 7.0, false)) {
+    if (!$.player1.isDead()) {
+      World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, od_chariot, od_wtsign);
+      World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, lodchariot, lodd_buildnew);
+    }
+    $.hotel_california_flag = 1;
+  } else if ($.hotel_california_flag === 1 && $.player1.locateAnyMeans3D(561.9, 26.4, 18.1, 7.0, 7.0, 7.0, false)) {
+    if (!$.player1.isDead()) {
+      World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, od_wtsign, od_chariot);
+      World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, lodd_buildnew, lodchariot);
+    }
+    $.hotel_california_flag = 0;
+  }
+}
+
+/** Check camera film remaining and play shutter audio on shot. */
+async function tickCameraAudioAndFilm(): Promise<void> {
+  $.camera_film = $.player1.getAmmoInWeapon(WeaponType.Camera);
+  if ($.camera_film === 0) {
+    $.deadslut = 4;
+  }
+
+  if (
+    TIMERB > 280 &&
+    $.cam_audio1 === 1 &&
+    $.cam_audio2 === 1 &&
+    $.player1.isCurrentWeapon(WeaponType.Camera) &&
+    Pad.IsButtonPressed(PadId.Pad1, Button.RightShoulder1) &&
+    Pad.IsButtonPressed(PadId.Pad1, Button.Start)
+  ) {
+    Audio.PlayMissionAudio(1);
+    $.cam_audio1 = 0;
+    Audio.PlayMissionAudio(2);
+    $.cam_audio2 = 0;
+    TIMERB = 0;
+    if ($.deadslut === 4) {
+      while (!Audio.HasMissionAudioFinished(1) || !Audio.HasMissionAudioFinished(2)) {
+        await asyncWait(0);
+      }
+    }
+  }
+
+  if ($.cam_audio1 === 0) {
+    await loadMissionAudio(1, 'caml');
+    $.cam_audio1 = 1;
+  }
+  if ($.cam_audio2 === 0) {
+    await loadMissionAudio(2, 'camr');
+    $.cam_audio2 = 1;
+  }
+}
+
+/** Fail if Candy, Congressman Shrub, or any protection guard is killed/alerted. */
+function checkGuardsAndHealth(): void {
+  let guards: Char[], i: number;
+
+  if (Char.IsDead($.slut)) {
+    $.deadslut = 1;
+  }
+  if (Char.IsDead($.congressman)) {
+    $.deadslut = 2;
+  }
+  guards = [$.doorman_1, $.doorman_2, $.lookoutleader, $.lookout_1, $.lookout_2, $.lookout_3];
+  for (i = 0; i < guards.length; i++) {
+    if (Char.IsDead(guards[i])) {
+      $.deadslut = 3;
+    }
+  }
+
+  if ($.player1.isInArea3D(477.3, 14.8, 29.4, 448.6, 45.5, 38.2, false)) {
+    for (i = 0; i < guards.length; i++) {
+      if (!Char.IsDead(guards[i])) {
+        guards[i].setObjKillPlayerAnyMeans($.player1);
+      }
+    }
+    $.deadslut = 3;
+  }
+
+  if ($.deadslut === 1) {
+    Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  if ($.deadslut === 2) {
+    Text.PrintNow('POR3_02', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  if ($.deadslut === 3) {
+    Text.PrintNow('POR3_03', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  if ($.deadslut === 4) {
+    Text.PrintNow('POR3_19', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+}
+
+/** Follow Candy's Stretch limo from the studio to Congressman Shrub's hotel. */
+async function followLimoToHotel(): Promise<void> {
+  while (true) {
+    await asyncWait(0);
+
+    if ($.help_cam < 3) {
+      if (TIMERA < 7000) {
+        if ($.help_cam_msg === 0) {
+          Text.PrintHelp(CAM_HELP_GXT[$.help_cam][$.controlmode] ?? CAM_HELP_GXT[$.help_cam][0]);
+          $.help_cam_msg = 1;
+        }
+      } else {
+        $.controlmode = Pad.GetControllerMode();
+        $.help_cam++;
+        TIMERA = 0;
+        $.help_cam_msg = 0;
+      }
+    } else if ($.help_cam === 3 && TIMERA > 1000) {
+      Text.PrintNow('POR3_01', 7000, TextStyle.Middle);
+      Text.Print('POR3_20', 5000, TextStyle.Middle);
+      $.help_cam = 4;
+    }
+
+    if (Car.IsDead($.fake_heli) || $.player1.isInAnyCar()) {
+      $.fake_heli_blip.remove();
+      Text.ClearThisPrint('POR3_20');
+    }
+
+    if (Char.IsDead($.slut)) {
+      Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
+    }
+    if (Car.IsDead($.stretch_limo) || Char.IsDead($.limo_driver)) {
+      Text.PrintNow('POR3_15', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
+    }
+
+    if ($.slut_in_car === 0) {
+      if ($.slut.isInCar($.stretch_limo)) {
+        $.slut.warpFromCarToCoord(-862.0, -607.4, 11.1);
+        $.slut.delete();
+        $.slut = Char.CreateAsPassenger($.stretch_limo, PedType.CivFemale, SPECIAL01, 2);
+        $.slut.setAsPlayerFriend($.player1, true);
+        $.slut.setAnimGroup(AnimGroup.SexyWoman);
+        $.slut.clearThreatSearch();
+        $.slut.setOnlyDamagedByPlayer(true);
+        $.stretch_limo.gotoCoordinates(485.9, 31.3, 10.7);
+        $.stretch_limo.setCruiseSpeed(20.0);
+        $.slut_blip.remove();
+        $.slut_blip = Blip.AddForChar($.slut);
+        TIMERA = 0;
+        $.slut_in_car = 1;
+      } else if ($.slut.locateOnFoot2D(9.2, 964.4, 1.0, 1.0, false)) {
+        $.slut.setObjEnterCarAsPassenger($.stretch_limo);
+        $.slut.setRunning(true);
+      }
+    } else {
+      if (!$.stretch_limo.isOnScreen() && !$.player1.locateAnyMeansCar2D($.stretch_limo, 170.0, 170.0, false)) {
+        Text.PrintNow('POR3_21', 5000, TextStyle.Middle);
+        return FAIL('mission_failed');
+      }
+      if ($.stretch_limo.locate2D(485.9, 31.3, 15.0, 15.0, false)) {
+        return;
+      }
+    }
+
+    checkGuardsAndHealth();
+    tickHotelSignSwap();
+    await tickCameraAudioAndFilm();
+    checkGuardsAndHealth();
+  }
+}
+
+/** Play the cutscene of Candy arriving and meeting Congressman Shrub on the balcony. */
+async function playBalconyMeetingCutscene(): Promise<void> {
+  let pos: Vec3;
+
+  Camera.SetFadingColor(0, 0, 1);
+  Camera.DoFade(500, 0);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  if (!Car.IsDead($.stretch_limo)) {
+    $.stretch_limo.setCoordinates(485.9, 31.3, 9.8);
+    $.stretch_limo.setHeading(196.8);
+  }
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  $.cam_audio1 = 0;
+  $.cam_audio2 = 0;
+
+  if (!Car.IsDead($.fake_heli) && $.player1.isInCar($.fake_heli)) {
+    $.fake_heli.freezePosition(true);
+  }
+
+  Streaming.LoadScene(478.4, 30.4, 11.0);
+  World.ClearAreaOfCars(487.5, 24.2, 0.0, 479.3, 36.11, 15.0);
+  Camera.DoFade(500, 1);
+  setFixedCamera({ x: 473.99, y: 27.96, z: 13.03 }, { x: 484.0, y: 31.4, z: 10.1 }, SwitchType.JumpCut);
+  await asyncWait(500);
+
+  if (!Char.IsDead($.slut) && !Car.IsDead($.stretch_limo)) {
+    $.slut.setObjLeaveCar($.stretch_limo);
+  }
+  while (!Car.IsDead($.stretch_limo) && $.stretch_limo.getNumberOfPassengers() !== 0) {
+    await asyncWait(0);
+  }
+
+  if (!Char.IsDead($.slut)) {
+    if (!Car.IsDead($.stretch_limo)) {
+      $.stretch_limo.gotoCoordinates(479.0, -174.4, 9.0);
+      $.stretch_limo.setCruiseSpeed(20.0);
+    }
+    $.slut.setRunning(false);
+    $.slut.setObjGotoCoordOnFoot(475.9, 30.2);
+    TIMERA = 0;
+    while (!$.slut.locateAnyMeans2D(475.9, 30.2, 1.0, 1.0, false) && TIMERA <= 7000) {
+      await asyncWait(0);
+    }
+    $.slut.setObjWaitOnFoot();
+  }
+
+  $.slut.setCoordinates(457.6, 30.6, 30.1);
+  $.slut.setHeading(270.0);
+  setFixedCamera({ x: 471.75, y: 25.95, z: 30.53 }, { x: 429.69, y: 57.30, z: 24.51 }, SwitchType.JumpCut);
+
+  TIMERA = 0;
+  while (TIMERA <= 12000) {
+    await asyncWait(0);
+    if (Char.IsDead($.slut) || Char.IsDead($.congressman)) {
+      continue;
+    }
+    if ($.where_candy === 0) {
+      if ($.slut.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false)) {
+        $.slut.setObjWalkToChar($.congressman);
+        await playDialogueLine(1, 'PRN1_12', 'POR1_19', $.slut);
+        $.where_candy = 1;
+      } else {
+        $.slut.setObjGotoCoordOnFoot(463.8, 31.4);
+      }
+    } else if ($.where_candy === 1) {
+      if ($.slut.locateAnyMeansChar2D($.congressman, 2.0, 2.0, false)) {
+        $.slut.setObjWaitOnFoot();
+        break;
+      }
+      $.slut.setObjWalkToChar($.congressman);
+    }
+  }
+
+  if (!Char.IsDead($.congressman)) {
+    $.congressman.setWaitState(WaitState.PlayAnimChat, 10000);
+  }
+  await playDialogueLine(1, 'PORN3_1', 'POR3_04', $.congressman);
+  if (!Char.IsDead($.congressman)) {
+    $.congressman.setWaitState(WaitState.False, 10);
+  }
+
+  if (!Char.IsDead($.slut)) {
+    $.slut.setWaitState(WaitState.PlayAnimChat, 10000);
+  }
+  await playDialogueLine(2, 'PORN3_2', 'POR3_05', $.slut);
+  if (!Char.IsDead($.slut)) {
+    $.slut.setWaitState(WaitState.False, 10);
+  }
+
+  await asyncWait(1000);
+  if ($.cam_audio1 === 0) {
+    await loadMissionAudio(1, 'caml');
+    $.cam_audio1 = 1;
+  }
+  if ($.cam_audio2 === 0) {
+    await loadMissionAudio(2, 'camr');
+    $.cam_audio2 = 1;
+  }
+
+  pos = $.player1.getCoordinates();
+  Streaming.LoadScene(pos.x, pos.y, pos.z);
+  Camera.SetFadingColor(0, 0, 1);
+  Camera.DoFade(500, 0);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  if (!Car.IsDead($.fake_heli) && $.player1.isInCar($.fake_heli)) {
+    $.fake_heli.freezePosition(false);
+  }
+  Camera.RestoreJumpcut();
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  Camera.DoFade(500, 1);
+
+  if (!Char.IsDead($.congressman)) {
+    $.congressman.setCoordinates(463.3, 31.7, 29.9);
+    $.congressman.setHeading(245.8);
+    if (!Char.IsDead($.slut)) {
+      $.slut.setCoordinates(463.9, 30.3, 29.9);
+      $.slut.setHeading(44.8);
+    }
+  }
+  $.congressman.setObjNoObj();
+  $.slut.setObjNoObj();
+  Game.SetCharsChatting($.congressman, $.slut, 86400000);
+
+  $.pic_blip = Blip.AddForCoord(559.0, 17.6, 51.7);
+  Text.PrintNow('POR3_16', 7000, TextStyle.Middle);
+  Text.Print('POR3_22', 7000, TextStyle.Middle);
+  Text.Print('POR3_23', 7000, TextStyle.Middle);
+  Hud.DisplayCounterWithString($.$id.pictures_taken, CounterDisplay.Number, 'POR3_24');
+  World.SetCarDensityMultiplier(1.0);
+}
+
+/** Position a doorman or lookout inside the WK Chariot hotel to ambush the player. */
+function deployHotelGuard(ped: Char, pos: Vec3, heading: number): void {
+  if (Char.IsDead(ped)) {
+    return;
+  }
+  ped.setStayInSamePlace(true);
+  ped.setCoordinates(pos.x, pos.y, pos.z);
+  ped.setHeading(heading);
+  ped.setThreatSearch(1);
+  ped.setObjKillPlayerOnFoot($.player1);
+  ped.setAccuracy(90);
+  ped.setHealth(150);
+}
+
+/** Take 3 blackmail photographs of Congressman Shrub from across the street. */
+async function runPhotoStage(): Promise<void> {
+  while (true) {
+    await asyncWait(0);
+    if (!Char.IsDead($.congressman)) {
+      if ($.congressman.hasBeenPhotographed()) {
+        Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+        $.pictures_taken++;
+      }
+      if ($.pictures_taken > 2) {
+        Hud.ClearCounter($.$id.pictures_taken);
+        deployHotelGuard($.doorman_1, { x: 571.4, y: 49.3, z: 13.3 }, 185.6);
+        deployHotelGuard($.doorman_2, { x: 569.9, y: 49.0, z: 13.3 }, 185.6);
+        if ($.speech_played_porn3 === 0) {
+          $.cam_audio1 = 0;
+          await playDialogueLine(1, 'PORN3_3', 'POR3_06', $.slut);
+          await loadMissionAudio(1, 'caml');
+          $.cam_audio1 = 1;
+          $.pic_blip.remove();
+          $.speech_played_porn3 = 1;
+        }
+        $.slut_blip.remove();
+        $.porn_studio = Blip.AddForCoord(-52.5, 941.9, 9.9);
+        $.player1.alterWantedLevelNoDrop(5);
+        Text.PrintNow('POR3_17', 7000, TextStyle.Middle);
+        $.where_candy = 0;
+        return;
+      }
+    }
+
+    checkGuardsAndHealth();
+    await tickCameraAudioAndFilm();
+    checkGuardsAndHealth();
+    tickHotelSignSwap();
+  }
+}
+
+/** Escape back to InterGlobal Films past FBI roadblocks. */
+async function runEscapeToStudio(): Promise<void> {
+  let i: number, agent: Char, car: Car;
+
+  while (true) {
+    await asyncWait(0);
+
+    if ($.player1.locateAnyMeans3D(-52.5, 941.9, 9.9, 5.0, 5.0, 5.0, true)) {
+      return;
+    }
+
+    if ($.porn_fbi_created === 0 && $.player1.isInZone('PORNI')) {
+      $.lookoutleader.markAsNoLongerNeeded();
+      $.lookout_1.markAsNoLongerNeeded();
+      $.lookout_2.markAsNoLongerNeeded();
+      $.lookout_3.markAsNoLongerNeeded();
+      $.doorman_1.markAsNoLongerNeeded();
+      $.doorman_2.markAsNoLongerNeeded();
+
+      for (i = 0; i < STUDIO_FBI_GUARDS.length; i++) {
+        agent = Char.Create(
+          PedType.CivMale,
+          fbi,
+          STUDIO_FBI_GUARDS[i].pos.x,
+          STUDIO_FBI_GUARDS[i].pos.y,
+          STUDIO_FBI_GUARDS[i].pos.z
+        );
+        agent.setHeading(STUDIO_FBI_GUARDS[i].heading);
+        agent.giveWeapon(WeaponType.M4, 30000);
+        agent.clearThreatSearch();
+        agent.setPersonality(PedStat.ToughGuy);
+        agent.setHeedThreats(true);
+        agent.setStayInSamePlace(true);
+        agent.setThreatSearch(1);
+        agent.setObjKillPlayerOnFoot($.player1);
+        agent.setAccuracy(90);
+        agent.setHealth(150);
+      }
+      for (i = 0; i < STUDIO_FBI_CARS.length; i++) {
+        car = Car.Create(RANCHER, STUDIO_FBI_CARS[i].pos.x, STUDIO_FBI_CARS[i].pos.y, STUDIO_FBI_CARS[i].pos.z);
+        car.setHeading(STUDIO_FBI_CARS[i].heading);
+      }
+      $.porn_fbi_created = 1;
+    }
+
+    if (!Char.IsDead($.lookoutleader)) {
+      if ($.lookoutleader_moved === 0 && !$.lookoutleader.isOnScreen()) {
+        deployHotelGuard($.lookoutleader, HOTEL_RELOCATIONS[0].pos, HOTEL_RELOCATIONS[0].heading);
+        $.lookoutleader_moved = 1;
+      } else if ($.lookoutleader_moved === 1 && $.lookoutleader.isOnScreen() && $.speech_played_porn3 === 1) {
+        $.cam_audio1 = 0;
+        await playDialogueLine(1, 'PORN3_4', 'POR3_07', $.lookoutleader);
+        await loadMissionAudio(1, 'caml');
+        $.cam_audio1 = 1;
+        $.speech_played_porn3 = 2;
+      }
+    }
+
+    if (!Char.IsDead($.lookout_1) && $.lookout_1_moved === 0 && !$.lookout_1.isOnScreen()) {
+      deployHotelGuard($.lookout_1, HOTEL_RELOCATIONS[1].pos, HOTEL_RELOCATIONS[1].heading);
+      $.lookout_1_moved = 1;
+    }
+    if (!Char.IsDead($.lookout_2) && $.lookout_2_moved === 0 && !$.lookout_2.isOnScreen()) {
+      deployHotelGuard($.lookout_2, HOTEL_RELOCATIONS[2].pos, HOTEL_RELOCATIONS[2].heading);
+      $.lookout_2_moved = 1;
+    }
+    if (!Char.IsDead($.lookout_3) && $.lookout_3_moved === 0 && !$.lookout_3.isOnScreen()) {
+      deployHotelGuard($.lookout_3, HOTEL_RELOCATIONS[3].pos, HOTEL_RELOCATIONS[3].heading);
+      $.lookout_3_moved = 1;
+    }
+
+    if (!Char.IsDead($.slut)) {
+      if ($.where_candy === 0) {
+        if ($.slut.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false)) {
+          $.slut.setObjGotoCoordOnFoot(457.6, 30.6);
+          $.where_candy = 1;
+        } else {
+          $.slut.setObjGotoCoordOnFoot(463.8, 31.4);
+        }
+      } else if ($.where_candy === 1 && $.slut.locateAnyMeans2D(457.6, 30.6, 1.0, 1.0, false)) {
+        $.slut.delete();
+        $.where_candy = 2;
+      }
+    }
+
+    if (!Char.IsDead($.congressman)) {
+      if ($.where_alex === 0) {
+        if ($.congressman.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false)) {
+          $.congressman.setObjGotoCoordOnFoot(457.6, 30.6);
+          $.where_alex = 1;
+        } else {
+          $.congressman.setObjGotoCoordOnFoot(463.8, 31.4);
+        }
+      } else if ($.where_alex === 1 && $.congressman.locateAnyMeans2D(457.6, 30.6, 1.0, 1.0, false)) {
+        $.congressman.delete();
+        $.where_alex = 2;
+      }
+    }
+
+    tickHotelSignSwap();
+    await tickCameraAudioAndFilm();
+
+    if ($.where_candy !== 2 && Char.IsDead($.slut)) {
+      Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
+    }
+    if ($.where_alex !== 2 && Char.IsDead($.congressman)) {
+      Text.PrintNow('POR3_02', 5000, TextStyle.Middle);
+      $.player1.alterWantedLevelNoDrop(5);
+      return FAIL('mission_failed');
+    }
+  }
+}
+
+async function body(): Promise<void> {
+  Text.ClearThisPrint('M_FAIL');
   ONMISSION = 1;
   Stat.RegisterMissionGiven();
   await asyncWait(0);
-  Text.LoadMissionText("PORN3");
+  Text.LoadMissionText('PORN3');
   Shortcut.SetDropoffPointForMission(21.489, 966.28, 9.5, 172.7);
-  // *****************************************Set Flags/variables************************************
 
   $.locator_flag = 0;
   $.slut_in_car = 0;
@@ -27,1674 +752,97 @@ async function mission_start_porn3() {
   $.cam_audio2 = 0;
   $.porn_fbi_created = 0;
   $.pictures_taken = 0;
-  // ****************************************START OF CUTSCENE********************************
 
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSdirec");
-  Streaming.LoadSpecialCharacter(3, "CSCandy");
-  Streaming.LoadSpecialCharacter(4, "mporna");
-  Streaming.LoadSpecialCharacter(5, "cmraman");
-
-
-  Streaming.LoadSpecialModel(CUTOBJ01, "cs_cam");
-  Streaming.LoadSpecialModel(CUTOBJ02, "drchair");
-
-
-  Streaming.LoadScene(-86.0, 929.0, 9.764);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5))) {
-    await asyncWait(0);
-  }
-
-
-  while (!(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
-    await asyncWait(0);
-  }
-
-
-  Cutscene.Load("porn_3");
-  Cutscene.SetOffset(-69.128, 920.965, 9.764);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_direc = CutsceneObject.Create(SPECIAL02);
-  $.cs_direc.setAnim("CSdirec");
-
-
-  $.cs_candy = CutsceneObject.Create(SPECIAL03);
-  $.cs_candy.setAnim("CSCandy");
-
-
-  $.cs_mporna = CutsceneObject.Create(SPECIAL04);
-  $.cs_mporna.setAnim("mporna");
-
-
-  $.cs_cmraman = CutsceneObject.Create(SPECIAL05);
-  $.cs_cmraman.setAnim("cmraman");
-
-
-  $.cs_camera = CutsceneObject.Create(CUTOBJ01);
-  $.cs_camera.setAnim("cs_cam");
-
-
-  $.cs_drchair = CutsceneObject.Create(CUTOBJ02);
-  $.cs_drchair.setAnim("drchair");
-
-
-  World.ClearArea(-66.0, 933.04, 10.2, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(-66.0, 933.04, 10.2);
-  $.player1.setHeading(275.6);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 5363) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_A", 10000, 1); // Ok, what's the problem now?
-
-
-  while ($.cs_time < 7267) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_B", 10000, 1); // SSShhhh!
-
-
-  while ($.cs_time < 8405) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_C", 10000, 1); // Well after his close encounter with the nympho-invaders,
-
-
-  while ($.cs_time < 11940) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_D", 10000, 1); // our hero finds himself unable to think of anything but this huge phallic mountain -
-
-
-  while ($.cs_time < 17623) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_E", 10000, 1); // and that's when we want to do the scene with the vat of mashed potato, but then we -
-
-
-  while ($.cs_time < 20572) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_F", 10000, 1); // I don't give a crap about that,
-
-
-  while ($.cs_time < 23405) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_G", 10000, 1); // J J Just keep going, keep going, keep going
-
-
-  while ($.cs_time < 24264) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  //PRINT_NOW POR3_H 10000 1 // Hey Tommy...
-
-
-  while ($.cs_time < 25472) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_I", 10000, 1); //you mentioned something about some legal problem on the phone?
-
-
-  while ($.cs_time < 29817) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_J", 10000, 1); //Oh yeah! Congressman Alex Shrub has jumped on the pre-election bandwagon and he's going after the puritan vote.
-
-
-  while ($.cs_time < 35410) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_K", 10000, 1); //Rumours are he's going to support measures to restrict, shall we say,
-
-
-  while ($.cs_time < 38788) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_L", 10000, 1); //the more fleshy aspects of this great nation's entertainment industry.
-
-
-  while ($.cs_time < 44773) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_M", 10000, 1); //Great.
-
-
-  while ($.cs_time < 47875) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_N", 10000, 1); //Candy! You know Shrub,
-
-
-  while ($.cs_time < 50039) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_O", 10000, 1); //do you guys get up to anything kinky?
-
-
-  while ($.cs_time < 53487) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_P", 10000, 1); //Oh yeah, Oh yeah! Yes yes yes YES!
-
-
-  while ($.cs_time < 62879) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_Q", 10000, 1); //Please tell me you got that.
-
-
-  while ($.cs_time < 64505) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_R", 10000, 1); //Was that part of the uh... or was she talking to
-
-
-  while ($.cs_time < 66734) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_S", 10000, 1); //Hey, I can never tell.
-
-
-  while ($.cs_time < 69061) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_T", 10000, 1); //You're probably best following her after the shoot,
-
-
-  while ($.cs_time < 72018) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_U", 10000, 1); //see if she'll lead you to their new love nest.
-
-
-  while ($.cs_time < 74686) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_V", 10000, 1); //You got a camera?
-
-
-  while ($.cs_time < 76802) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR3_X", 10000, 1); //Get him a camera
-
-
-  while ($.cs_time < 77802) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
+  await playStudioIntroCutscene();
+  await followLimoToHotel();
+  await playBalconyMeetingCutscene();
+  await runPhotoStage();
+  await runEscapeToStudio();
 
   Text.ClearPrints();
-
-
-  while ($.cs_time < 78976) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.UnloadSpecialCharacter(5);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
-  World.SetCarDensityMultiplier(0.75);
-  World.SetPedDensityMultiplier(1.0);
-  // ******************************************END OF CUTSCENE********************************
-
-  Camera.SetFadingColor(0, 0, 0);
-  await asyncWait(500);
-  Streaming.LoadScene(-67.000, 939.297, 10.940);
-  Camera.SetBehindPlayer();
-  //------------------REQUEST_MODELS ------------------------------
-
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
-
-
-  Streaming.LoadSpecialCharacter(1, "IGCandy");
-  Streaming.LoadSpecialCharacter(2, "IGalscb");
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2))) {
-    await asyncWait(0);
-  }
-  Streaming.LoadAllModelsNow();
-
-
-  Streaming.RequestModel(HMYRI);
-  Streaming.RequestModel(46 /* camera */);
-  Streaming.RequestModel(fbi);
-  Streaming.RequestModel(GDa);
-  Streaming.RequestModel(uzi);
-
-
-  Streaming.RequestModel(SPARROW);
-  Streaming.RequestModel(STRETCH);
-  Streaming.RequestModel(RANCHER);
-  Streaming.RequestModel(m4);
-
-
-
-  while (!(Streaming.HasModelLoaded(HMYRI)) || !(Streaming.HasModelLoaded(46 /* camera */)) || !(Streaming.HasModelLoaded(fbi)) || !(Streaming.HasModelLoaded(GDa)) || !(Streaming.HasModelLoaded(uzi))) {
-    await asyncWait(0);
-  }
-
-
-  while (!(Streaming.HasModelLoaded(SPARROW)) || !(Streaming.HasModelLoaded(STRETCH)) || !(Streaming.HasModelLoaded(RANCHER)) || !(Streaming.HasModelLoaded(m4))) {
-    await asyncWait(0);
-  }
-
-  //opening sex pad roof door
-
-  $.middle_sexpad_doors.delete();
-  $.middle_sexpad_doors_open2 = ScriptObject.CreateNoOffset(spad_dr_open2, 461.961, 31.436, 31.24);
-  $.middle_sexpad_doors_open2.dontRemove();
-
-
-
-  //opening the WK chariot hotel doors
-
-  $.photobuilding_closed.delete();
-  // VAR_INT photobuilding_open
-  $.photobuilding_open = ScriptObject.CreateNoOffset(ph_build_dr_open, 569.33, 52.737, 14.616);
-  $.photobuilding_open.dontRemove();
-  $.photobuilding_open.rotate(350.0, 350.0, false /* FALSE */);
-
-
-
-  //switching peds nodes off on sex pad
-
-  Path.SwitchPedRoadsOff(479.9, -1.4, 11.0, 450.3, 59.5, 40.0); //test
-
-
-
-  //giving player weapons
-
-  $.player1.giveWeapon(36 /* WEAPONTYPE_CAMERA */, 12);
-  $.camera_film = 12;
-
-
-  //creating candy
-
-  $.slut = Char.Create(5 /* PEDTYPE_CIVFEMALE */, SPECIAL01, -40.4, 945.0, 9.9);
-  $.slut.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.slut.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
-  $.slut.clearThreatSearch();
-  $.slut.setHeading(296.8);
-  $.slut.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.slut.setObjGotoCoordOnFoot(9.2, 964.4);
-  $.slut_blip = Blip.AddForChar($.slut);
-  $.slut.setNeverTargeted(true /* TRUE */);
-
-  //creating car
-
-  $.stretch_limo = Car.Create(STRETCH, 18.8, 961.6, 10.6);
-  $.stretch_limo.setHeading(360.1);
-  $.stretch_limo.changeColor(34 /* CARCOLOUR_YELLOW5 */, 34 /* CARCOLOUR_YELLOW5 */);
-  $.stretch_limo.setDrivingStyle(2);
-  $.limo_driver = Char.CreateInsideCar($.stretch_limo, 4 /* PEDTYPE_CIVMALE */, HMYRI);
-  $.stretch_limo.lockDoors(3 /* CARLOCK_LOCKOUT_PLAYER_ONLY */);
-  $.stretch_limo.setIdle();
-  $.stretch_limo.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  //creating car
-
-  $.fake_heli = Car.Create(SPARROW, -61.7, 1019.0, 9.9);
-  $.fake_heli.setHeading(356.2);
-  $.fake_heli_blip = Blip.AddForCar($.fake_heli);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  //creating congressman
-
-  $.congressman = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL02, 471.3, 27.0, 29.6);
-  $.congressman.clearThreatSearch();
-  $.congressman.setStayInSamePlace(true /* TRUE */);
-  $.congressman.setHeading(90.5);
-
-  //lookouts
-
-  $.lookoutleader = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 477.6, 30.1, 29.9);
-  $.lookoutleader.setHeading(286.6);
-  $.lookoutleader.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.lookoutleader.clearThreatSearch();
-  $.lookoutleader.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.lookoutleader.setHeedThreats(true /* TRUE */);
-  $.lookoutleader.setStayInSamePlace(true /* TRUE */);
-  $.lookoutleader.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.lookout_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 458.8, 18.1, 32.0);
-  $.lookout_1.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.lookout_1.clearThreatSearch();
-  $.lookout_1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.lookout_1.setHeedThreats(true /* TRUE */);
-  Path.AddRoutePoint(1, 458.8, 18.1, 32.0);
-  Path.AddRoutePoint(1, 472.0, 18.1, 32.0);
-  Path.AddRoutePoint(1, 458.8, 18.1, 32.0);
-  $.lookout_1.setObjFollowRoute(1, 3);
-  $.lookout_1.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.lookout_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 458.4, 42.9, 32.0);
-  $.lookout_2.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.lookout_2.clearThreatSearch();
-  $.lookout_2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.lookout_2.setHeedThreats(true /* TRUE */);
-  Path.AddRoutePoint(2, 458.4, 42.9, 32.0);
-  Path.AddRoutePoint(2, 472.0, 42.9, 32.0);
-  Path.AddRoutePoint(2, 458.4, 42.9, 32.0);
-  $.lookout_2.setObjFollowRoute(2, 3);
-  $.lookout_2.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.lookout_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 455.0, 37.6, 33.8);
-  $.lookout_3.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.lookout_3.clearThreatSearch();
-  $.lookout_3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.lookout_3.setHeedThreats(true /* TRUE */);
-  Path.AddRoutePoint(3, 455.0, 37.6, 33.8);
-  Path.AddRoutePoint(3, 455.0, 23.8, 33.8);
-  Path.AddRoutePoint(3, 455.0, 37.6, 33.8);
-  $.lookout_3.setObjFollowRoute(3, 3);
-  $.lookout_3.setOnlyDamagedByPlayer(true /* TRUE */);
-
-  //doormen
-
-  $.doorman_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, 474.9, 31.9, 11.0);
-  $.doorman_1.setHeading(269.6);
-  $.doorman_1.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.doorman_1.clearThreatSearch();
-  $.doorman_1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.doorman_1.setHeedThreats(true /* TRUE */);
-  $.doorman_1.setStayInSamePlace(true /* TRUE */);
-  $.doorman_1.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.doorman_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, GDa, 474.9, 28.9, 11.0);
-  $.doorman_2.setHeading(269.6);
-  $.doorman_2.giveWeapon(23 /* WEAPONTYPE_UZI */, 30000);
-  $.doorman_2.clearThreatSearch();
-  $.doorman_2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.doorman_2.setHeedThreats(true /* TRUE */);
-  $.doorman_2.setStayInSamePlace(true /* TRUE */);
-  $.doorman_2.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  TIMERA = 0;
-  $.controlmode = Pad.GetControllerMode();
-  return await following_slut_to_hotel_loop();
-}
-
-
-//following slut to hotel
-
-async function following_slut_to_hotel_loop() {
-  // SCM GOTO → following_slut_to_hotel_loop lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-
-
-
-    /*
-    ///////////////////////////TESTJHFDJSHFSJKFHSJKFHSJFHKL????????////////////////////////////////
-    IF slut_in_car = 1
-    IF IS_BUTTON_PRESSED PAD1 RIGHTSHOCK
-    IF NOT IS_CAR_DEAD stretch_limo
-    SET_CAR_COORDINATES stretch_limo 497.5 135.6 9.6
-    SET_CAR_HEADING stretch_limo 175.3
-    ENDIF
-    ENDIF
-    ENDIF
-    ///////////////////////////TESTJHFDJSHFSJKFHSJKFHSJFHKL????????////////////////////////////////
-    */
-
-
-    //camera help text
-
-    if ($.help_cam == 0) {
-      if (TIMERA < 7000) {
-        if ($.help_cam_msg == 0) {
-          if ($.controlmode == 0) {
-            Text.PrintHelp("POR3_08"); //"Press and hold the R1 button to target with the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 1) {
-            Text.PrintHelp("POR3_08"); //"Press and hold the R1 button to target with the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 2) {
-            Text.PrintHelp("POR3_08"); //"Press and hold the R1 button to target with the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 3) {
-            Text.PrintHelp("POR3_09"); //"Press and hold the R1 button to target with the camera."
-            $.help_cam_msg = 1;
-          }
-        }
-      }
-      else {
-        $.controlmode = Pad.GetControllerMode();
-        $.help_cam = 1;
-        TIMERA = 0;
-        $.help_cam_msg = 0;
-      }
-    }
-
-
-    if ($.help_cam == 1) {
-      if (TIMERA < 7000) {
-        if ($.help_cam_msg == 0) {
-          if ($.controlmode == 0) {
-            Text.PrintHelp("POR3_10"); //"Press the ^ button to zoom in with the camera and the / button to zoom out again."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 1) {
-            Text.PrintHelp("POR3_10"); //"Press the ^ button to zoom in with the camera and the / button to zoom out again."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 2) {
-            Text.PrintHelp("POR3_11"); //"Press the ^ button to zoom in with the camera and the / button to zoom out again."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 3) {
-            Text.PrintHelp("POR3_10"); //"Press the ^ button to zoom in with the camera and the / button to zoom out again."
-            $.help_cam_msg = 1;
-          }
-        }
-      }
-      else {
-        $.controlmode = Pad.GetControllerMode();
-        $.help_cam = 2;
-        TIMERA = 0;
-        $.help_cam_msg = 0;
-      }
-    }
-
-
-    if ($.help_cam == 2) {
-      if (TIMERA < 7000) {
-        if ($.help_cam_msg == 0) {
-          if ($.controlmode == 0) {
-            Text.PrintHelp("POR3_12"); //"Press the | button to fire the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 1) {
-            Text.PrintHelp("POR3_12"); //"Press the | button to fire the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 2) {
-            Text.PrintHelp("POR3_13"); //"Press the | button to fire the camera."
-            $.help_cam_msg = 1;
-          }
-          if ($.controlmode == 3) {
-            Text.PrintHelp("POR3_14"); //"Press the | button to fire the camera."
-            $.help_cam_msg = 1;
-          }
-        }
-      }
-      else {
-        $.help_cam = 3;
-        TIMERA = 0;
-        $.help_cam_msg = 0;
-      }
-    }
-
-
-    if ($.help_cam == 3) {
-      if (TIMERA > 1000) {
-        Text.PrintNow("POR3_01", 7000, 1); //Follow Candy's STRETCH.
-        Text.Print("POR3_20", 5000, 1); //If you need transport, use the ~h~SPARROW~g~ round the back.
-        $.help_cam = 4;
-      }
-    }
-
-
-    //letting player use heli
-
-    if (!(Car.IsDead($.fake_heli))) {
-      if ($.player1.isInAnyCar()) {
-        $.fake_heli_blip.remove();
-        Text.ClearThisPrint("POR3_20");
-      }
-    }
-    else {
-      $.fake_heli_blip.remove();
-      Text.ClearThisPrint("POR3_20");
-    }
-
-
-    //waiting for cnady to reach sexpad
-
-    if (!(Char.IsDead($.slut))) {
-      if (!(Car.IsDead($.stretch_limo))) {
-        if (!(Char.IsDead($.limo_driver))) {
-          if ($.slut_in_car == 0) {
-            if ($.slut.isInCar($.stretch_limo)) {
-              $.slut.warpFromCarToCoord(-862.0, -607.4, 11.1);
-              $.slut.delete();
-              $.slut = Char.CreateAsPassenger($.stretch_limo, 5 /* PEDTYPE_CIVFEMALE */, SPECIAL01, 2);
-              $.slut.setAsPlayerFriend($.player1, true /* TRUE */);
-              $.slut.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
-              $.slut.clearThreatSearch();
-              $.slut.setOnlyDamagedByPlayer(true /* TRUE */);
-              $.stretch_limo.gotoCoordinates(485.9, 31.3, 10.7);
-              $.stretch_limo.setCruiseSpeed(20.0);
-              $.slut_blip.remove();
-              $.slut_blip = Blip.AddForChar($.slut);
-              TIMERA = 0;
-              $.slut_in_car = 1;
-            }
-            else {
-              if ($.slut.locateOnFoot2D(9.2, 964.4, 1.0, 1.0, false /* FALSE */)) {
-                $.slut.setObjEnterCarAsPassenger($.stretch_limo);
-                $.slut.setRunning(true /* TRUE */);
-              }
-            }
-          }
-          else {
-
-
-
-
-            //////////////////////TESTJKHFJKHDJFHDJKFHSJKF?/////////////////////////////////////////
-
-            if (!($.stretch_limo.isOnScreen()) && !($.player1.locateAnyMeansCar2D($.stretch_limo, 170.0, 170.0, false /* FALSE */))) {
-              Text.PrintNow("POR3_21", 5000, 1); //You lost Candy's STRETCH!
-              return FAIL("mission_failed");
-            }
-
-
-            //////////////////////TESTJKHFJKHDJFHDJKFHSJKF?/////////////////////////////////////////
-
-
-
-
-
-            if ($.stretch_limo.locate2D(485.9, 31.3, 15.0, 15.0, false /* FALSE */)) {
-              // SCM GOTO → slut_entering_building_loop (not lowered; manual jump required)
-              return await slut_entering_building_loop();
-            }
-          }
-        }
-        else {
-          Text.PrintNow("POR3_15", 5000, 1); //You trashed Candy's ride!
-          return FAIL("mission_failed");
-        }
-      }
-      else {
-        Text.PrintNow("POR3_15", 5000, 1); //You trashed Candy's ride!
-        return FAIL("mission_failed");
-      }
-    }
-    else {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
-    }
-
-
-
-    await health_check();  // SCM GOSUB health_check
-    if ($.deadslut == 1) {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
-    }
-    if ($.deadslut == 2) {
-      Text.PrintNow("POR3_02", 5000, 1); //You've killed the Congressman!  There's no way you can blackmail him now.
-      return FAIL("mission_failed");
-    }
-    if ($.deadslut == 3) {
-      Text.PrintNow("POR3_03", 5000, 1); //You've alerted the Congressman's protection, they will get him out of there immediately.
-      return FAIL("mission_failed");
-    }
-
-
-    await hotel_california();  // SCM GOSUB hotel_california
-    await camera_check();  // SCM GOSUB camera_check
-    if ($.deadslut == 4) {
-      Text.PrintNow("POR3_19", 5000, 1); //You ran out of film!
-      return FAIL("mission_failed");
-    }
-
-
-  }
-  return await slut_entering_building_loop();
-}
-
-
-
-
-//slut entering building
-
-async function slut_entering_building_loop() {
-
-  // *****************************START OF CUTSCENE - slut going up to see congressman***********
-
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(500, 0 /* FADE_OUT */);
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  if (!(Car.IsDead($.stretch_limo))) {
-    $.stretch_limo.setCoordinates(485.9, 31.3, 9.8);
-    $.stretch_limo.setHeading(196.8);
-  }
-
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-  $.cam_audio1 = 0;
-  $.cam_audio2 = 0;
-
-
-  if (!(Car.IsDead($.fake_heli))) {
-    if ($.player1.isInCar($.fake_heli)) {
-      $.fake_heli.freezePosition(true /* TRUE */);
-    }
-  }
-
-
-  Streaming.LoadScene(478.4, 30.4, 11.0);
-  World.ClearAreaOfCars(487.5, 24.2, 0.0, 479.3, 36.11, 15.0);
-
-
-  Camera.DoFade(500, 1 /* FADE_IN */);
-
-
-  Camera.SetFixedPosition(473.99, 27.96, 13.03, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(484.0, 31.4, 10.1, 2 /* JUMP_CUT */);
-
-
-  await asyncWait(500);
-
-
-  if (!(Char.IsDead($.slut))) {
-    if (!(Car.IsDead($.stretch_limo))) {
-      $.slut.setObjLeaveCar($.stretch_limo);
-    }
-  }
-  return await getting_the_whore_out_the_car();
-}
-
-
-
-async function getting_the_whore_out_the_car() {
-  // SCM GOTO → getting_the_whore_out_the_car lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-    if (!(Car.IsDead($.stretch_limo))) {
-      $.candy_out_count = $.stretch_limo.getNumberOfPassengers();
-      if ($.candy_out_count == 0) {
-        if (!(Char.IsDead($.slut))) {
-          if (!(Car.IsDead($.stretch_limo))) {
-            $.stretch_limo.gotoCoordinates(479.0, -174.4, 9.0);
-            $.stretch_limo.setCruiseSpeed(20.0);
-          }
-          $.slut.setRunning(false /* FALSE */);
-          $.slut.setObjGotoCoordOnFoot(475.9, 30.2);
-          TIMERA = 0;
-          // SCM GOTO → mini_pron3_loop (not lowered; manual jump required)
-          return await mini_pron3_loop();
-        }
-      }
-      else {
-        continue;
-      }
-    }
-  }
-  return await mini_pron3_loop();
-}
-
-
-
-async function mini_pron3_loop() {
-  // SCM GOTO → mini_pron3_loop lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-    if (!(Char.IsDead($.slut))) {
-      if ($.slut.locateAnyMeans2D(475.9, 30.2, 1.0, 1.0, false /* FALSE */) || TIMERA > 7000) {
-        $.slut.setObjWaitOnFoot();
-        // SCM GOTO → mini_pron3_loop2 (not lowered; manual jump required)
-        return await mini_pron3_loop2();
-      }
-    }
-
-
-  }
-  return await mini_pron3_loop2();
-}
-
-async function mini_pron3_loop2() {
-
-
-  $.slut.setCoordinates(457.6, 30.6, 30.1);
-  $.slut.setHeading(270.0);
-
-
-  Camera.SetFixedPosition(471.75, 25.95, 30.53, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(429.69, 57.30, 24.51, 2 /* JUMP_CUT */);
-
-
-  TIMERA = 0;
-  return await waiting_for_candy_to_reach_alex();
-}
-
-
-
-async function waiting_for_candy_to_reach_alex() {
-  // SCM GOTO → waiting_for_candy_to_reach_alex lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-
-
-    if (TIMERA > 12000) {
-      // SCM GOTO → candy_with_alex (not lowered; manual jump required)
-      return await candy_with_alex();
-    }
-    if (!(Char.IsDead($.slut))) {
-      if (!(Char.IsDead($.congressman))) {
-        if ($.where_candy == 0) {
-          if ($.slut.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false /* FALSE */)) {
-            $.slut.setObjWalkToChar($.congressman);
-            Audio.LoadMissionAudio(1, "PRN1_12" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-            }
-            Text.PrintNow("POR1_19", 4000, 1); //Hey!
-            Audio.PlayMissionAudio(1);
-            while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.slut))) {
-              await asyncWait(0);
-            }
-            Audio.ClearMissionAudio(1);
-            Text.ClearThisPrint("POR1_19");
-            $.where_candy = 1;
-          }
-          else {
-            $.slut.setObjGotoCoordOnFoot(463.8, 31.4);
-          }
-        }
-        if ($.where_candy == 1) {
-          if (!(Char.IsDead($.slut))) {
-            if (!(Char.IsDead($.congressman))) {
-              if ($.slut.locateAnyMeansChar2D($.congressman, 2.0, 2.0, false /* FALSE */)) {
-                $.slut.setObjWaitOnFoot();
-                // SCM GOTO → candy_with_alex (not lowered; manual jump required)
-                return await candy_with_alex();
-              }
-              else {
-                $.slut.setObjWalkToChar($.congressman);
-              }
-            }
-          }
-        }
-      }
-    }
-
-
-  }
-  return await candy_with_alex();
-}
-
-async function candy_with_alex() {
-
-
-
-  Audio.LoadMissionAudio(1, "PORN3_1" as any);
-  Audio.LoadMissionAudio(2, "PORN3_2" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  if (!(Char.IsDead($.congressman))) {
-    $.congressman.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-  }
-
-
-  Text.PrintNow("POR3_04", 4000, 1); //Candy, could you call me Martha?
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.congressman))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR3_04");
-
-
-  if (!(Char.IsDead($.congressman))) {
-    $.congressman.setWaitState(0 /* WAITSTATE_FALSE */, 10);
-  }
-
-
-  if (!(Char.IsDead($.slut))) {
-    $.slut.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-  }
-
-
-  Text.PrintNow("POR3_05", 4000, 1); //Oh Alex, I mean Martha. Whatever you say
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.slut))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR3_05");
-
-
-  if (!(Char.IsDead($.slut))) {
-    $.slut.setWaitState(0 /* WAITSTATE_FALSE */, 10);
-  }
-
-
-  await asyncWait(1000);
-  if ($.cam_audio1 == 0) {
-    Audio.LoadMissionAudio(1, "caml" as any);
-    while (!(Audio.HasMissionAudioLoaded(1))) {
-      await asyncWait(0);
-    }
-    $.cam_audio1 = 1;
-  }
-  if ($.cam_audio2 == 0) {
-    Audio.LoadMissionAudio(2, "camr" as any);
-    while (!(Audio.HasMissionAudioLoaded(2))) {
-      await asyncWait(0);
-    }
-    $.cam_audio2 = 1;
-  }
-
-
-  const _res429 = $.player1.getCoordinates();
-$.player_x = _res429.x;
-$.player_y = _res429.y;
-$.player_z = _res429.z;
-  Streaming.LoadScene($.player_x, $.player_y, $.player_z);
-
-
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(500, 0 /* FADE_OUT */);
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  if (!(Car.IsDead($.fake_heli))) {
-    if ($.player1.isInCar($.fake_heli)) {
-      $.fake_heli.freezePosition(false /* FALSE */);
-    }
-  }
-
-
-  Camera.RestoreJumpcut();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.DoFade(500, 1 /* FADE_IN */);
-  // *****************************END OF CUTSCENE - slut going up to see congressman*************
-
-
-
-  if (!(Char.IsDead($.congressman))) {
-    $.congressman.setCoordinates(463.3, 31.7, 29.9);
-    $.congressman.setHeading(245.8);
-    if (!(Char.IsDead($.slut))) {
-      $.slut.setCoordinates(463.9, 30.3, 29.9);
-      $.slut.setHeading(44.8);
-    }
-  }
-  $.congressman.setObjNoObj();
-  $.slut.setObjNoObj();
-  Game.SetCharsChatting($.congressman, $.slut, 86400000);
-
-
-  $.pic_blip = Blip.AddForCoord(559.0, 17.6, 51.7);
-
-
-  Text.PrintNow("POR3_16", 7000, 1); //You need three good blackmail picture of Alex Shrub with Candy.
-  Text.Print("POR3_22", 7000, 1); //The WK Chariot Hotel across from his balcony should provide an ideal photo-grabbing location.
-  Text.Print("POR3_23", 7000, 1); //There is a side door that will allow you access to the hotel.
-  Hud.DisplayCounterWithString($.$id.pictures_taken, 0 /* COUNTER_DISPLAY_NUMBER */, "POR3_24");
-  World.SetCarDensityMultiplier(1.0);
-  return await taking_picture_loop();
-}
-
-
-
-async function taking_picture_loop() {
-  // SCM GOTO → taking_picture_loop lowered to endless loop
-  while (true) {
-
-
-    await asyncWait(0);
-
-
-
-    if (!(Char.IsDead($.congressman))) {
-      if ($.congressman.hasBeenPhotographed()) {
-        Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        $.pictures_taken++;
-      }
-      if ($.pictures_taken > 2) {
-        Hud.ClearCounter($.$id.pictures_taken);
-        if (!(Char.IsDead($.doorman_1))) {
-          $.doorman_1.setCoordinates(571.4, 49.3, 13.3);
-          $.doorman_1.setHeading(185.6);
-          $.doorman_1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.doorman_1.setObjKillPlayerOnFoot($.player1);
-          $.doorman_1.setAccuracy(90);
-          $.doorman_1.setHealth(150);
-        }
-        if (!(Char.IsDead($.doorman_2))) {
-          $.doorman_2.setCoordinates(569.9, 49.0, 13.3);
-          $.doorman_2.setHeading(185.6);
-          $.doorman_2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.doorman_2.setObjKillPlayerOnFoot($.player1);
-          $.doorman_2.setAccuracy(90);
-          $.doorman_2.setHealth(150);
-        }
-        if ($.speech_played_porn3 == 0) {
-          $.cam_audio1 = 0;
-          Audio.LoadMissionAudio(1, "PORN3_3" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR3_06", 4000, 1); //Martha, someone's watching.. how kinky.
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.slut))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("POR3_06");
-          if ($.cam_audio1 == 0) {
-            Audio.LoadMissionAudio(1, "caml" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-            }
-            $.cam_audio1 = 1;
-          }
-          $.pic_blip.remove();
-          $.speech_played_porn3 = 1;
-        }
-        $.slut_blip.remove();
-        $.porn_studio = Blip.AddForCoord(-52.5, 941.9, 9.9);
-        $.player1.alterWantedLevelNoDrop(5);
-        Text.PrintNow("POR3_17", 7000, 1); //Get back to the Porn Studios with the film.
-        $.where_candy = 0;
-        // SCM GOTO → getting_away_with_it (not lowered; manual jump required)
-        return await getting_away_with_it();
-      }
-    }
-
-
-    await health_check();  // SCM GOSUB health_check
-    if ($.deadslut == 1) {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
-    }
-    if ($.deadslut == 2) {
-      Text.PrintNow("POR3_02", 5000, 1); //You've killed the Congressman!  There's no way you can blackmail him now.
-      return FAIL("mission_failed");
-    }
-    if ($.deadslut == 3) {
-      Text.PrintNow("POR3_03", 5000, 1); //You've alerted the Congressman's protection, they will get him out of there immediately.
-      return FAIL("mission_failed");
-    }
-    await camera_check();  // SCM GOSUB camera_check
-    if ($.deadslut == 4) {
-      Text.PrintNow("POR3_19", 5000, 1); //You ran out of film!
-      return FAIL("mission_failed");
-    }
-
-
-    await hotel_california();  // SCM GOSUB hotel_california
-
-
-  }
-  return await getting_away_with_it();
-}
-
-
-
-async function getting_away_with_it() {
-  // SCM GOTO → getting_away_with_it lowered to endless loop
-  while (true) {
-
-
-    await asyncWait(0);
-
-    //mission passed
-
-    if ($.player1.locateAnyMeans3D(-52.5, 941.9, 9.9, 5.0, 5.0, 5.0, true /* TRUE */)) {
-      return await mission_passed_porn3();
-    }
-
-    //creating extra guys at porn studios
-
-    if ($.porn_fbi_created == 0) {
-      if ($.player1.isInZone("PORNI")) {
-        $.lookoutleader.markAsNoLongerNeeded();
-        $.lookout_1.markAsNoLongerNeeded();
-        $.lookout_2.markAsNoLongerNeeded();
-        $.lookout_3.markAsNoLongerNeeded();
-        $.doorman_1.markAsNoLongerNeeded();
-        $.doorman_2.markAsNoLongerNeeded();
-
-        //north entrance to porn islands
-        $.porn_fbi1 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 14.3, 966.0, 9.9);
-        $.porn_fbi1.setHeading(327.1);
-        $.porn_fbi1.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000);
-        $.porn_fbi1.clearThreatSearch();
-        $.porn_fbi1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.porn_fbi1.setHeedThreats(true /* TRUE */);
-        $.porn_fbi1.setStayInSamePlace(true /* TRUE */);
-        $.porn_fbi1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.porn_fbi1.setObjKillPlayerOnFoot($.player1);
-        $.porn_fbi1.setAccuracy(90);
-        $.porn_fbi1.setHealth(150);
-        $.porn_fbi2 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 13.2, 960.4, 9.9);
-        $.porn_fbi2.setHeading(191.9);
-        $.porn_fbi2.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000);
-        $.porn_fbi2.clearThreatSearch();
-        $.porn_fbi2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.porn_fbi2.setHeedThreats(true /* TRUE */);
-        $.porn_fbi2.setStayInSamePlace(true /* TRUE */);
-        $.porn_fbi2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.porn_fbi2.setObjKillPlayerOnFoot($.player1);
-        $.porn_fbi2.setAccuracy(90);
-        $.porn_fbi2.setHealth(150);
-        $.porn_fbi5 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, 10.1, 965.7, 9.9);
-        $.porn_fbi5.setHeading(121.8);
-        $.porn_fbi5.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000);
-        $.porn_fbi5.clearThreatSearch();
-        $.porn_fbi5.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.porn_fbi5.setHeedThreats(true /* TRUE */);
-        $.porn_fbi5.setStayInSamePlace(true /* TRUE */);
-        $.porn_fbi5.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.porn_fbi5.setObjKillPlayerOnFoot($.player1);
-        $.porn_fbi5.setAccuracy(90);
-        $.porn_fbi5.setHealth(150);
-        $.porn_fbicar1 = Car.Create(RANCHER, 15.5, 962.7, 10.0);
-        $.porn_fbicar1.setHeading(352.8);
-
-        //south entrance to porn islands
-        $.porn_fbi3 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, -6.9, 883.8, 9.7);
-        $.porn_fbi3.setHeading(254.8);
-        $.porn_fbi3.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000);
-        $.porn_fbi3.clearThreatSearch();
-        $.porn_fbi3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.porn_fbi3.setHeedThreats(true /* TRUE */);
-        $.porn_fbi3.setStayInSamePlace(true /* TRUE */);
-        $.porn_fbi3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.porn_fbi3.setObjKillPlayerOnFoot($.player1);
-        $.porn_fbi3.setAccuracy(90);
-        $.porn_fbi3.setHealth(150);
-        $.porn_fbi4 = Char.Create(4 /* PEDTYPE_CIVMALE */, fbi, -12.6, 877.7, 9.8);
-        $.porn_fbi4.setHeading(222.4);
-        $.porn_fbi4.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000);
-        $.porn_fbi4.clearThreatSearch();
-        $.porn_fbi4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.porn_fbi4.setHeedThreats(true /* TRUE */);
-        $.porn_fbi4.setStayInSamePlace(true /* TRUE */);
-        $.porn_fbi4.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.porn_fbi4.setObjKillPlayerOnFoot($.player1);
-        $.porn_fbi4.setAccuracy(90);
-        $.porn_fbi4.setHealth(150);
-        $.porn_fbicar2 = Car.Create(RANCHER, -5.8, 887.2, 9.8);
-        $.porn_fbicar2.setHeading(187.0);
-        $.porn_fbicar3 = Car.Create(RANCHER, -8.5, 880.2, 9.8);
-        $.porn_fbicar3.setHeading(311.2);
-        $.porn_fbi_created = 1;
-      }
-    }
-
-
-    //moving guys to inside hotel
-
-    if (!(Char.IsDead($.lookoutleader))) {
-      if ($.lookoutleader_moved == 0) {
-        if (!($.lookoutleader.isOnScreen())) {
-          $.lookoutleader.setCoordinates(562.4, 29.6, 16.7);
-          $.lookoutleader.setHeading(271.4);
-          $.lookoutleader.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.lookoutleader.setObjKillPlayerOnFoot($.player1);
-          $.lookoutleader.setAccuracy(90);
-          $.lookoutleader.setHealth(150);
-          $.lookoutleader_moved = 1;
-        }
-      }
-      if ($.lookoutleader_moved == 1) {
-        if ($.lookoutleader.isOnScreen()) {
-          if ($.speech_played_porn3 == 1) {
-            $.cam_audio1 = 0;
-            Audio.LoadMissionAudio(1, "PORN3_4" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-            }
-            Text.PrintNow("POR3_07", 4000, 1); //You there. Give me that camera.
-            Audio.PlayMissionAudio(1);
-            while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.lookoutleader))) {
-              await asyncWait(0);
-            }
-            Audio.ClearMissionAudio(1);
-            Text.ClearThisPrint("POR3_07");
-            if ($.cam_audio1 == 0) {
-              Audio.LoadMissionAudio(1, "caml" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-              }
-              $.cam_audio1 = 1;
-            }
-            $.speech_played_porn3 = 2;
-          }
-        }
-      }
-    }
-    if (!(Char.IsDead($.lookout_1))) {
-      if ($.lookout_1_moved == 0) {
-        if (!($.lookout_1.isOnScreen())) {
-          $.lookout_1.setStayInSamePlace(true /* TRUE */);
-          $.lookout_1.setCoordinates(561.7, 27.4, 16.7);
-          $.lookout_1.setHeading(302.4);
-          $.lookout_1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.lookout_1.setObjKillPlayerOnFoot($.player1);
-          $.lookout_1.setAccuracy(90);
-          $.lookout_1.setHealth(150);
-          $.lookout_1_moved = 1;
-        }
-      }
-    }
-    if (!(Char.IsDead($.lookout_2))) {
-      if ($.lookout_2_moved == 0) {
-        if (!($.lookout_2.isOnScreen())) {
-          $.lookout_2.setStayInSamePlace(true /* TRUE */);
-          $.lookout_2.setCoordinates(574.2, 24.2, 11.7);
-          $.lookout_2.setHeading(89.0);
-          $.lookout_2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.lookout_2.setObjKillPlayerOnFoot($.player1);
-          $.lookout_2.setAccuracy(90);
-          $.lookout_2.setHealth(150);
-          $.lookout_2_moved = 1;
-        }
-      }
-    }
-    if (!(Char.IsDead($.lookout_3))) {
-      if ($.lookout_3_moved == 0) {
-        if (!($.lookout_3.isOnScreen())) {
-          $.lookout_3.setStayInSamePlace(true /* TRUE */);
-          $.lookout_3.setCoordinates(574.8, 26.3, 11.7);
-          $.lookout_3.setHeading(107.0);
-          $.lookout_3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.lookout_3.setObjKillPlayerOnFoot($.player1);
-          $.lookout_3.setAccuracy(90);
-          $.lookout_3.setHealth(150);
-          $.lookout_3_moved = 1;
-        }
-      }
-    }
-
-
-    //moving candy
-
-    if (!(Char.IsDead($.slut))) {
-      if ($.where_candy == 0) {
-        if ($.slut.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false /* FALSE */)) {
-          $.slut.setObjGotoCoordOnFoot(457.6, 30.6);
-          $.where_candy = 1;
-        }
-        else {
-          $.slut.setObjGotoCoordOnFoot(463.8, 31.4);
-        }
-      }
-      if ($.where_candy == 1) {
-        if (!(Char.IsDead($.slut))) {
-          if ($.slut.locateAnyMeans2D(457.6, 30.6, 1.0, 1.0, false /* FALSE */)) {
-            $.slut.delete();
-            $.where_candy = 2;
-          }
-        }
-      }
-    }
-
-    //moving alex
-
-    if (!(Char.IsDead($.congressman))) {
-      if ($.where_alex == 0) {
-        if ($.congressman.locateAnyMeans2D(463.8, 31.4, 1.0, 1.0, false /* FALSE */)) {
-          $.congressman.setObjGotoCoordOnFoot(457.6, 30.6);
-          $.where_alex = 1;
-        }
-        else {
-          $.congressman.setObjGotoCoordOnFoot(463.8, 31.4);
-        }
-      }
-      if ($.where_alex == 1) {
-        if (!(Char.IsDead($.congressman))) {
-          if ($.congressman.locateAnyMeans2D(457.6, 30.6, 1.0, 1.0, false /* FALSE */)) {
-            $.congressman.delete();
-            $.where_alex = 2;
-          }
-        }
-      }
-    }
-
-
-    await hotel_california();  // SCM GOSUB hotel_california
-    await camera_check();  // SCM GOSUB camera_check
-    //GOSUB health_check
-
-
-    //checking candy/shrub are not dead
-
-    if (!($.where_candy == 2)) {
-      if (Char.IsDead($.slut)) {
-        Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-        return FAIL("mission_failed");
-      }
-    }
-    if (!($.where_alex == 2)) {
-      if (Char.IsDead($.congressman)) {
-        Text.PrintNow("POR3_02", 5000, 1); //You've killed the Congressman!  There's no way you can blackmail him now.
-        $.player1.alterWantedLevelNoDrop(5);
-        return FAIL("mission_failed");
-      }
-    }
-
-
-  }
-}
-
-
-// Mission failed
-
-async function mission_failed_porn3() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-  if ($.deadslut == 2) {
-    $.player1.alterWantedLevelNoDrop(5);
-  }
-}
-
-
-
-
-// Mission passed
-
-async function mission_passed_porn3() {
-
-
-  Text.ClearPrints();
-  Text.PrintWithNumberBig("M_PASS", 4000, 5000, 1); //"Mission Passed!"
+  Text.PrintWithNumberBig('M_PASS', 4000, 5000, TextStyle.Middle);
   Audio.PlayMissionPassedTune(1);
   $.player1.clearWantedLevel();
   $.player1.addScore(4000);
   Stat.PlayerMadeProgress(1);
-  Stat.RegisterMissionPassed("PORN_3");
-  // START_NEW_SCRIPT porn_mission4_loop 
+  Stat.RegisterMissionPassed('PORN_3');
   $.flag_porn_mission3_passed = 1;
 }
 
-
-
-
-// mission cleanup
-
-async function mission_cleanup_porn3() {
-
-
+function cleanup(): void {
   ONMISSION = 0;
-  $.player1.setControl(true /* on */);
+  $.player1.setControl(true);
   $.help_cam = 3;
-  $.slut.removeElegantly();
-  $.congressman.removeElegantly();
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.MarkModelAsNoLongerNeeded(HMYRI);
-  Streaming.MarkModelAsNoLongerNeeded(STRETCH);
-  Streaming.MarkModelAsNoLongerNeeded(46 /* camera */);
-  Streaming.MarkModelAsNoLongerNeeded(fbi);
-  Streaming.MarkModelAsNoLongerNeeded(GDa);
-  Streaming.MarkModelAsNoLongerNeeded(uzi);
-  Streaming.MarkModelAsNoLongerNeeded(SPARROW);
-  Streaming.MarkModelAsNoLongerNeeded(RANCHER);
-  Streaming.MarkModelAsNoLongerNeeded(m4);
+  $.slut?.removeElegantly();
+  $.congressman?.removeElegantly();
+  unloadSpecialChars(1, 2);
+  releaseModels(HMYRI, STRETCH, 46, fbi, GDa, uzi, SPARROW, RANCHER, m4);
   Hud.ClearCounter($.$id.pictures_taken);
   Path.RemoveRoute(1);
   Path.RemoveRoute(2);
   Path.RemoveRoute(3);
-  Path.SwitchPedRoadsOn(479.9, -1.4, 11.0, 450.3, 59.5, 40.0); //test
-  $.player1.setAmmo(36 /* WEAPONTYPE_CAMERA */, 0);
+  Path.SwitchPedRoadsOn(479.9, -1.4, 11.0, 450.3, 59.5, 40.0);
+  $.player1.setAmmo(WeaponType.Camera, 0);
 
-
-  if ($.player1.isInArea2D(585.7, 52.8, 555.9, 8.1, false /* FALSE */)) {
-    Camera.DoFade(400, 0 /* FADE_OUT */);
+  if ($.player1.isInArea2D(585.7, 52.8, 555.9, 8.1, false)) {
+    Camera.DoFade(400, 0);
     $.player1.setCoordinates(568.7, 55.2, 13.3);
-    if ($.hotel_california_flag == 1) {
+    if ($.hotel_california_flag === 1) {
       World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, od_wtsign, od_chariot);
       World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, lodd_buildnew, lodchariot);
     }
-    $.photobuilding_open.delete();
+    $.photobuilding_open?.delete();
     $.photobuilding_closed = ScriptObject.CreateNoOffset(ph_build_dr_closed, 569.925, 52.00, 14.616);
     $.photobuilding_closed.dontRemove();
-    $.photobuilding_closed.rotate(270.0, 270.0, false /* FALSE */);
-    Camera.DoFade(400, 1 /* FADE_IN */);
-  }
-  else {
-    if (!($.flag_porn_mission3_passed == 1)) {
-      $.photobuilding_open.delete();
-      $.photobuilding_closed = ScriptObject.CreateNoOffset(ph_build_dr_closed, 569.925, 52.00, 14.616);
-      $.photobuilding_closed.dontRemove();
-      $.photobuilding_closed.rotate(270.0, 270.0, false /* FALSE */);
-    }
-    else {
-      $.photobuilding_closed.delete();
-      $.photobuilding_open = ScriptObject.CreateNoOffset(ph_build_dr_open, 569.33, 52.737, 14.616);
-      $.photobuilding_open.dontRemove();
-      $.photobuilding_open.rotate(350.0, 350.0, false /* FALSE */);
-    }
+    $.photobuilding_closed.rotate(270.0, 270.0, false);
+    Camera.DoFade(400, 1);
+  } else if ($.flag_porn_mission3_passed !== 1) {
+    $.photobuilding_open?.delete();
+    $.photobuilding_closed = ScriptObject.CreateNoOffset(ph_build_dr_closed, 569.925, 52.00, 14.616);
+    $.photobuilding_closed.dontRemove();
+    $.photobuilding_closed.rotate(270.0, 270.0, false);
+  } else {
+    $.photobuilding_closed?.delete();
+    $.photobuilding_open = ScriptObject.CreateNoOffset(ph_build_dr_open, 569.33, 52.737, 14.616);
+    $.photobuilding_open.dontRemove();
+    $.photobuilding_open.rotate(350.0, 350.0, false);
   }
 
-
-  if ($.player1.isInArea3D(465.1, 32.8, 29.9, 454.5, 27.2, 32.6, false /* FALSE */)) {
-    Camera.DoFade(400, 0 /* FADE_OUT */);
+  if ($.player1.isInArea3D(465.1, 32.8, 29.9, 454.5, 27.2, 32.6, false)) {
+    Camera.DoFade(400, 0);
     $.player1.setCoordinates(463.4, 29.5, 30.1);
-    $.middle_sexpad_doors_open2.delete();
-    $.middle_sexpad_doors.delete();
-    $.middle_sexpad_doors = ScriptObject.CreateNoOffset(spad_dr_closed2, 465.375, 30.336, 33.181);
-    $.middle_sexpad_doors.dontRemove();
-    Camera.DoFade(400, 1 /* FADE_IN */);
   }
-  else {
-    $.middle_sexpad_doors_open2.delete();
-    $.middle_sexpad_doors.delete();
-    $.middle_sexpad_doors = ScriptObject.CreateNoOffset(spad_dr_closed2, 465.375, 30.336, 33.181);
-    $.middle_sexpad_doors.dontRemove();
+  $.middle_sexpad_doors_open2?.delete();
+  $.middle_sexpad_doors?.delete();
+  $.middle_sexpad_doors = ScriptObject.CreateNoOffset(spad_dr_closed2, 465.375, 30.336, 33.181);
+  $.middle_sexpad_doors.dontRemove();
+  if ($.player1.isInArea3D(465.1, 32.8, 29.9, 454.5, 27.2, 32.6, false)) {
+    Camera.DoFade(400, 1);
   }
-
 
   $.timer_mobile_start = Clock.GetGameTimer();
-  $.slut_blip.remove();
-  $.porn_studio.remove();
-  $.pic_blip.remove();
-  $.fake_heli_blip.remove();
+  $.slut_blip?.remove();
+  $.porn_studio?.remove();
+  $.pic_blip?.remove();
+  $.fake_heli_blip?.remove();
   Mission.Finish();
 }
 
-
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-async function health_check() {
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  if (Char.IsDead($.slut)) {
-    $.deadslut = 1;
-  }
-  if (Char.IsDead($.congressman)) {
-    $.deadslut = 2;
-  }
-  if (Char.IsDead($.doorman_1)) {
-    $.deadslut = 3;
-  }
-  if (Char.IsDead($.doorman_2)) {
-    $.deadslut = 3;
-  }
-  if (Char.IsDead($.lookoutleader)) {
-    $.deadslut = 3;
-  }
-  if (Char.IsDead($.lookout_1)) {
-    $.deadslut = 3;
-  }
-  if (Char.IsDead($.lookout_2)) {
-    $.deadslut = 3;
-  }
-  if (Char.IsDead($.lookout_3)) {
-    $.deadslut = 3;
-  }
-  if ($.player1.isInArea3D(477.3, 14.8, 29.4, 448.6, 45.5, 38.2, false /* FALSE */)) {
-    if (!(Char.IsDead($.doorman_1))) {
-      $.doorman_1.setObjKillPlayerAnyMeans($.player1);
-    }
-    if (!(Char.IsDead($.doorman_2))) {
-      $.doorman_2.setObjKillPlayerAnyMeans($.player1);
-    }
-    if (!(Char.IsDead($.lookoutleader))) {
-      $.lookoutleader.setObjKillPlayerAnyMeans($.player1);
-    }
-    if (!(Char.IsDead($.lookout_1))) {
-      $.lookout_1.setObjKillPlayerAnyMeans($.player1);
-    }
-    if (!(Char.IsDead($.lookout_2))) {
-      $.lookout_2.setObjKillPlayerAnyMeans($.player1);
-    }
-    if (!(Char.IsDead($.lookout_3))) {
-      $.lookout_3.setObjKillPlayerAnyMeans($.player1);
-    }
-    $.deadslut = 3;
-  }
-  ///////////////////////////////////////////////////////////////////////////////////////////
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-async function hotel_california() {
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  if ($.hotel_california_flag == 0) {
-    if ($.player1.locateAnyMeans3D(563.4, 26.8, 47.6, 7.0, 7.0, 7.0, false /* FALSE */)) {
-      if (!($.player1.isDead())) {
-        World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, od_chariot, od_wtsign);
-        World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, lodchariot, lodd_buildnew);
-      }
-      $.hotel_california_flag = 1;
-    }
-  }
-
-
-  if ($.hotel_california_flag == 1) {
-    if ($.player1.locateAnyMeans3D(561.9, 26.4, 18.1, 7.0, 7.0, 7.0, false /* FALSE */)) {
-      if (!($.player1.isDead())) {
-        World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, od_wtsign, od_chariot);
-        World.SwapNearestBuildingModel(568.54, -4.801, 13.264, 80.0, lodd_buildnew, lodchariot);
-      }
-      $.hotel_california_flag = 0;
-    }
-  }
-  ///////////////////////////////////////////////////////////////////////////////////////////
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-async function camera_check() {
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  $.camera_film = $.player1.getAmmoInWeapon(36 /* WEAPONTYPE_CAMERA */);
-  if ($.camera_film == 0) {
-    $.deadslut = 4;
-  }
-
-
-  if (TIMERB > 280) {
-    if ($.cam_audio1 == 1) {
-      if ($.cam_audio2 == 1) {
-        if ($.player1.isCurrentWeapon(36 /* WEAPONTYPE_CAMERA */)) {
-          //	IF IS_PLAYER_SHOOTING player1
-
-          if (Pad.IsButtonPressed(0 /* PAD1 */, 6 /* RIGHTSHOULDER1 */)) {
-            if (Pad.IsButtonPressed(0 /* PAD1 */, 12 /* CIRCLE */)) {
-              Audio.PlayMissionAudio(1);
-              $.cam_audio1 = 0;
-              Audio.PlayMissionAudio(2);
-              $.cam_audio2 = 0;
-              TIMERB = 0;
-              if ($.deadslut == 4) {
-                while (!(Audio.HasMissionAudioFinished(1))) {
-                  await asyncWait(0);
-                }
-                while (!(Audio.HasMissionAudioFinished(2))) {
-                  await asyncWait(0);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-
-  if ($.cam_audio1 == 0) {
-    Audio.LoadMissionAudio(1, "caml" as any);
-    while (!(Audio.HasMissionAudioLoaded(1))) {
-      await asyncWait(0);
-    }
-    $.cam_audio1 = 1;
-  }
-  if ($.cam_audio2 == 0) {
-    Audio.LoadMissionAudio(2, "camr" as any);
-    while (!(Audio.HasMissionAudioLoaded(2))) {
-      await asyncWait(0);
-    }
-    $.cam_audio2 = 1;
-  }
-
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-  return;
-  ///////////////////////////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-}
-
-export default async function () {
+export default async function (): Promise<void> {
   try {
-    await mission_start_porn3();
+    await body();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/porn3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_failed_porn3();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in assets/porn3.ts: ' +
+          (e instanceof Error ? `${e.message}\n${e.stack || ''}` : String(e))
+      );
+    }
+    Text.PrintBig('M_FAIL', 5000, TextStyle.Middle);
+    if ($.deadslut === 2) {
+      $.player1.alterWantedLevelNoDrop(5);
+    }
   } finally {
-    await mission_cleanup_porn3();
+    cleanup();
   }
 }

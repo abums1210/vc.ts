@@ -8592,4 +8592,5 @@ export const $ = SCM.bind({
   _flag_bought_icecream: 8591,
   _flag_bought_taxico: 8592,
   _flag_bought_boatyard: 8593,
+  save_schema_version: 8594,
 });

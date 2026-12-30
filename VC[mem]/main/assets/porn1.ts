@@ -1,1155 +1,531 @@
-// Generated from main/porn1.sc
+import {
+  AnimGroup,
+  CarLock,
+  DrivingMode,
+  PedType,
+  PlayerMood,
+  SwitchType,
+  TempAction,
+  TextStyle,
+  WaitState,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import {
+  clearMissionAudio,
+  loadMissionAudio,
+  loadModels,
+  loadSpecialChars,
+  releaseModels,
+  runCutscene,
+  runMission,
+  setFixedCamera,
+  type Transform,
+  unloadSpecialChars,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+const DROPOFF: Transform = { x: 21.489, y: 966.28, z: 9.5, heading: 172.7 };
+const PIMP_MEET_SPOT = { x: -448.3, y: 1324.6, z: 10.7 };
+const STUDIO_DROPOFF = { x: -65.0, y: 934.1, z: 9.8 };
 
-async function mission_start_porn1() {
-  Text.ClearThisPrint("M_FAIL");
-  ONMISSION = 1;
-  Stat.RegisterMissionGiven();
-  await asyncWait(0);
-  Text.LoadMissionText("PORN1");
-  Shortcut.SetDropoffPointForMission(21.489, 966.28, 9.5, 172.7);
-  // *****************************************Set Flags/variables************************************
-
-
-  $.pap_guards_count = 0;
-  $.pap_blip_flag = 0;
-  $.porn1_goals = 0;
-  $.papcar_coordx = 0.0;
-
-
-  $.pap_car_health = 0;
-  $.random_car_wander = 0;
-  $.timera_reset = 0;
-
-
-  $.candy_sexxx_waitstate = 0;
-  $.flag_candy_sexxx_in_group = 0;
-  $.flag_mercedes_in_group = 0;
-  $.candy_out_limo = 0;
-
-
-  $.papcar_coordy = 0.0;
-  $.papcar_coord2x = 0.0;
-  $.papcar_coord2y = 0.0;
-  $.papcar_coordz = 0.0;
-
-
-  $.candy_tits1 = 0;
-  $.candy_tits2 = 0;
-  $.tits_car_health = 0;
-  $.tits_car_speed = 0.0;
-
-  // ****************************************START OF CUTSCENE********************************
-
-  Audio.LoadMissionAudio(1, "mono_3" as any);
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSdirec");
-  Streaming.LoadSpecialCharacter(3, "CSjuggz");
-  Streaming.LoadSpecialCharacter(4, "cmraman");
-  Streaming.LoadSpecialCharacter(5, "mporna");
-
-
-  Streaming.LoadSpecialModel(CUTOBJ01, "cs_cam");
-  Streaming.LoadSpecialModel(CUTOBJ02, "drchair");
-
-
-  Streaming.LoadScene(-86.0, 929.0, 9.764);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5))) {
+/** Load and play a mission dialogue line with subtitle, clearing both once finished. */
+async function playDialogueLine(slot: number, clip: string, gxt: string, speaker?: Char): Promise<void> {
+  await loadMissionAudio(slot, clip);
+  Text.PrintNow(gxt, 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && (!speaker || !Char.IsDead(speaker))) {
     await asyncWait(0);
   }
+  clearMissionAudio(slot);
+  Text.ClearThisPrint(gxt);
+}
 
-
-  while (!(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
+/** Play an already-loaded mission audio slot with subtitle, then clear both. */
+async function playLoadedDialogue(slot: number, gxt: string, speaker?: Char): Promise<void> {
+  Text.PrintNow(gxt, 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && (!speaker || !Char.IsDead(speaker))) {
     await asyncWait(0);
   }
+  clearMissionAudio(slot);
+  Text.ClearThisPrint(gxt);
+}
+
+/** Play the Film Studio intro cutscene (porn_1) and stream mission characters/models. */
+async function playStudioIntroCutscene(): Promise<void> {
+  await runCutscene({
+    name: 'porn_1',
+    offset: { x: -69.128, y: 920.965, z: 9.764 },
+    sceneLoadPos: { x: -86.0, y: 929.0, z: 9.764 },
+    playerPos: { x: -66.0, y: 933.04, z: 10.2, heading: 275.6 },
+    fadeInMs: 1500,
+    fadeOutMs: 1500,
+    postAudio: 'mono_3',
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+      { slot: 2, specialId: SPECIAL02, model: 'CSdirec', anim: 'CSdirec' },
+      { slot: 3, specialId: SPECIAL03, model: 'CSjuggz', anim: 'CSjuggz' },
+      { slot: 4, specialId: SPECIAL04, model: 'cmraman', anim: 'cmraman' },
+      { slot: 5, specialId: SPECIAL05, model: 'mporna', anim: 'mporna' },
+    ],
+    objects: [
+      { cutObjId: CUTOBJ01, model: 'cs_cam', anim: 'cs_cam' },
+      { cutObjId: CUTOBJ02, model: 'drchair', anim: 'drchair' },
+    ],
+    lines: [
+      { time: 2533, key: 'POR1_A' },
+      { time: 3343, key: 'POR1_B' },
+      { time: 6008, key: 'POR1_C' },
+      { time: 11226, key: 'POR1_D' },
+      { time: 16462, key: 'POR1_E' },
+      { time: 18076, key: 'POR1_F' },
+      { time: 20247, key: 'POR1_G' },
+      { time: 22282, key: 'POR1_H' },
+      { time: 24320, key: 'POR1_I' },
+      { time: 26352, key: 'POR1_J' },
+      { time: 27126, key: 'POR1_K' },
+      { time: 30127, key: 'POR1_L' },
+      { time: 34028, key: 'POR1_M' },
+      { time: 38273, key: 'POR1_N' },
+      { time: 40013, key: 'POR1_O' },
+      { time: 42086, key: 'POR1_P' },
+      { time: 46091, key: 'POR1_Q' },
+      { time: 47169, key: 'POR1_R' },
+      { time: 50143, key: 'POR1_S' },
+      { time: 52720, key: 'POR1_T' },
+      { time: 54090, key: 'POR1_U' },
+    ],
+    endTime: 56976,
+  });
 
-
-  Cutscene.Load("porn_1");
-  Cutscene.SetOffset(-69.128, 920.965, 9.764);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_direc = CutsceneObject.Create(SPECIAL02);
-  $.cs_direc.setAnim("CSdirec");
-
-
-  $.cs_juggz = CutsceneObject.Create(SPECIAL03);
-  $.cs_juggz.setAnim("CSjuggz");
-
-
-  $.cs_cmraman = CutsceneObject.Create(SPECIAL04);
-  $.cs_cmraman.setAnim("cmraman");
-
-
-  $.cs_mporna = CutsceneObject.Create(SPECIAL05);
-  $.cs_mporna.setAnim("mporna");
-
-
-  $.cs_camera = CutsceneObject.Create(CUTOBJ01);
-  $.cs_camera.setAnim("cs_cam");
-
-
-  $.cs_drchair = CutsceneObject.Create(CUTOBJ02);
-  $.cs_drchair.setAnim("drchair");
-
-
-  World.ClearArea(-66.0, 933.04, 10.2, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(-66.0, 933.04, 10.2);
-  $.player1.setHeading(275.6);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 2533) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_A", 10000, 1); // Action
-
-
-  while ($.cs_time < 3343) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_B", 10000, 1); // Who!, Now that's big
-
-
-  while ($.cs_time < 6008) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_C", 10000, 1); // 12 inches, that is regulation baby.
-
-
-  while ($.cs_time < 11226) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_D", 10000, 1); // CUT!! Who IS this idiot? You! YOU! Why are you in my space? WHY?
-
-
-  while ($.cs_time < 16462) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_E", 10000, 1); // What is all this crap?
-
-
-  while ($.cs_time < 18076) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_F", 10000, 1); // Aliens? Fishing poles?
-
-
-  while ($.cs_time < 20247) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_G", 10000, 1); // Who has ever seen a shark that big?
-
-
-  while ($.cs_time < 22282) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_H", 10000, 1); // All this stuff's gotta go.
-
-
-  while ($.cs_time < 24320) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_I", 10000, 1); //Why'd you get in this business, you prick?
-
-
-  while ($.cs_time < 26352) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_J", 10000, 1); //Huh?
-
-
-  while ($.cs_time < 27126) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_K", 10000, 1); //For the pussy, that's why! What is this??
-
-
-  while ($.cs_time < 30127) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_L", 10000, 1); //This? This is my art -SECURITY!
-
-
-  while ($.cs_time < 34028) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_M", 10000, 1); //Look, you pompous asshole, I own you now. I own all of this.
-
-
-  while ($.cs_time < 38273) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_N", 10000, 1); //We're going to turn this place around...
-
-
-  while ($.cs_time < 40013) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_O", 10000, 1); //I'm going to make you rich
-
-
-  while ($.cs_time < 42086) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_P", 10000, 1); //Uh..You're-you-you're Tommy Vercetti? But they said that you were-
-
-
-  while ($.cs_time < 46091) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_Q", 10000, 1); //That's right.
-
-
-  while ($.cs_time < 47169) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_R", 10000, 1); //We're going to make some changes around here and start making some real money.
-
-
-  while ($.cs_time < 50143) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_S", 10000, 1); //Actually, have you ever thought about...
-
-
-  while ($.cs_time < 52720) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_T", 10000, 1); //But first we're going to need some good-looking broads
-
-
-  while ($.cs_time < 54090) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("POR1_U", 10000, 1); //Yeh, girls are fine but you... wow!
-
-  /*
-  WHILE cs_time < 55090
-  WAIT 0
-  GET_CUTSCENE_TIME cs_time
-  ENDWHILE
-
-  CLEAR_PRINTS
-  */
-
-  while ($.cs_time < 56976) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  await asyncWait(1000);
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (Audio.HasMissionAudioLoaded(1)) {
-      Audio.PlayMissionAudio(1);
-    }
-  }
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.UnloadSpecialCharacter(5);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
   World.SetCarDensityMultiplier(1.0);
   World.SetPedDensityMultiplier(1.0);
 
-  /*
-  IF NOT WAS_CUTSCENE_SKIPPED
-  WHILE NOT HAS_MISSION_AUDIO_FINISHED 1
-  WAIT 0
-  ENDWHILE
-  ENDIF
-  */
-  // ******************************************END OF CUTSCENE********************************
-
   Camera.SetFadingColor(0, 0, 0);
   await asyncWait(500);
-  Streaming.LoadScene(-67.000, 939.297, 10.940);
+  Streaming.LoadScene(-67.0, 939.297, 10.94);
   Camera.SetBehindPlayer();
-  //------------------REQUEST_MODELS ------------------------------
+  $.player1.setMood(PlayerMood.Calm, 60000);
 
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
-
-
-  Streaming.RequestModel(WMYPI);
-  Streaming.RequestModel(BMYCR);
-  Streaming.RequestModel(HMYRI);
-  Streaming.RequestModel(sentinel);
-  Streaming.RequestModel(bat);
-  Streaming.RequestModel(tec9);
-  Streaming.RequestModel(STRETCH);
-
-
-  while (!(Streaming.HasModelLoaded(WMYPI)) || !(Streaming.HasModelLoaded(BMYCR)) || !(Streaming.HasModelLoaded(HMYRI))) {
-    await asyncWait(0);
-  }
-
-
-  while (!(Streaming.HasModelLoaded(sentinel)) || !(Streaming.HasModelLoaded(bat)) || !(Streaming.HasModelLoaded(tec9)) || !(Streaming.HasModelLoaded(STRETCH))) {
-    await asyncWait(0);
-  }
-
-
-  Streaming.LoadSpecialCharacter(1, "IGCandy");
-  Streaming.LoadSpecialCharacter(2, "IGMerc");
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2))) {
-    await asyncWait(0);
-  }
+  await loadModels(WMYPI, BMYCR, HMYRI, sentinel, bat, tec9, STRETCH);
+  await loadSpecialChars([
+    [1, 'IGCandy'],
+    [2, 'IGMerc'],
+  ]);
   Streaming.LoadAllModelsNow();
+}
 
-
-  $.candy_sexxx_blip = Blip.AddForCoord(-448.3, 1324.6, 10.7);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  Text.PrintNow("POR1_01", 5000, 1); //Candy Suxxx would be perfect for a starring role!
-  Text.Print("POR1_23", 5000, 1); //Candy will be taking care of business ~h~Downtown~g~.
-
-
+/** Drive Downtown and play the Candy Suxxx & pimp confrontation cutscene. */
+async function meetCandyAndPimpCutscene(): Promise<void> {
+  $.candy_sexxx_blip = Blip.AddForCoord(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, PIMP_MEET_SPOT.z);
+  Camera.DoFade(1500, 1);
+  Text.PrintNow('POR1_01', 5000, TextStyle.Middle);
+  Text.Print('POR1_23', 5000, TextStyle.Middle);
   Char.SetEnterCarRangeMultiplier(3.0);
 
-
-  while (!($.player1.locateOnFoot3D(-448.3, 1324.6, 10.7, 1.0, 1.0, 2.0, true /* TRUE */))) {
+  while (!$.player1.locateOnFoot3D(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, PIMP_MEET_SPOT.z, 1.0, 1.0, 2.0, true)) {
     await asyncWait(0);
-    if ($.player1.locateInCar3D(-448.3, 1324.6, 10.7, 20.0, 20.0, 20.0, false /* FALSE */)) {
+    if ($.player1.locateInCar3D(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, PIMP_MEET_SPOT.z, 20.0, 20.0, 20.0, false)) {
       $.player_car_porn1 = $.player1.storeCarIsIn();
     }
   }
 
+  await Promise.all([loadMissionAudio(1, 'PORN1_1'), loadMissionAudio(2, 'PORN1_2')]);
 
-  Audio.LoadMissionAudio(1, "PORN1_1" as any);
-  Audio.LoadMissionAudio(2, "PORN1_2" as any);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
 
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
+  if (!Car.IsDead($.player_car_porn1) && $.player_car_porn1.locate2D(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, 30.0, 30.0, false)) {
+    $.player_car_porn1.setCoordinates(-441.9, 1337.0, 10.7);
+    $.player_car_porn1.setHeading(289.8);
   }
-
-  // ******************************************START OF Meeting Candy CUTSCENE********************************
-  //cutscene meeting candy and pimp
-
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  if (!(Car.IsDead($.player_car_porn1))) {
-    if ($.player_car_porn1.locate2D(-448.3, 1324.6, 30.0, 30.0, false /* FALSE */)) {
-      $.player_car_porn1.setCoordinates(-441.9, 1337.0, 10.7);
-      $.player_car_porn1.setHeading(289.8);
-    }
-  }
-
 
   World.ClearAreaOfCars(-584.8, 1320.7, 5.5, -309.7, 1360.2, 15.5);
   World.SetCarDensityMultiplier(0.0);
 
-
-  $.player1.setCoordinates(-448.3, 1324.6, 10.7);
+  $.player1.setCoordinates(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, PIMP_MEET_SPOT.z);
   $.player1.setHeading(19.7);
-  Camera.SetFixedPosition(-445.3, 1321.8, 13.0, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-450.3, 1327.7, 12.0, 2 /* JUMP_CUT */);
-
-
-  Text.PrintNow("POR1_26", 5000, 1); //Here's Candy, looks like she has been with Congressman Shrub again.
-
-  //creating candy in car
+  setFixedCamera({ x: -445.3, y: 1321.8, z: 13.0 }, { x: -450.3, y: 1327.7, z: 12.0 }, SwitchType.JumpCut);
+  Text.PrintNow('POR1_26', 5000, TextStyle.Middle);
 
   $.candy_stretch_limo = Car.Create(STRETCH, -492.4, 1335.8, 10.4);
-  $.candy_stretch_limo.setDrivingStyle(2);
+  $.candy_stretch_limo.setDrivingStyle(DrivingMode.AvoidCars);
   $.candy_stretch_limo.setHeading(276.1);
-  $.candy_limo_driver = Char.CreateInsideCar($.candy_stretch_limo, 4 /* PEDTYPE_CIVMALE */, HMYRI);
-  $.candy_stretch_limo.changeColor(34 /* CARCOLOUR_YELLOW5 */, 34 /* CARCOLOUR_YELLOW5 */);
-  $.candy_sexxx = Char.CreateAsPassenger($.candy_stretch_limo, 5 /* PEDTYPE_CIVFEMALE */, SPECIAL01, 2);
-  $.candy_sexxx.setAsPlayerFriend($.player1, true /* TRUE */);
+  $.candy_limo_driver = Char.CreateInsideCar($.candy_stretch_limo, PedType.CivMale, HMYRI);
+  $.candy_stretch_limo.changeColor(34, 34);
+  $.candy_sexxx = Char.CreateAsPassenger($.candy_stretch_limo, PedType.CivFemale, SPECIAL01, 2);
+  $.candy_sexxx.setAsPlayerFriend($.player1, true);
   $.candy_sexxx.clearThreatSearch();
-  $.candy_sexxx.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.candy_sexxx.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
-  $.candy_sexxx.setRunning(true /* TRUE */);
-  $.candy_sexxx.setNeverTargeted(true /* TRUE */);
-  $.candy_sexxx.setInPlayersGroupCanFight(false /* FALSE */);
+  $.candy_sexxx.setOnlyDamagedByPlayer(true);
+  $.candy_sexxx.setAnimGroup(AnimGroup.SexyWoman);
+  $.candy_sexxx.setRunning(true);
+  $.candy_sexxx.setNeverTargeted(true);
+  $.candy_sexxx.setInPlayersGroupCanFight(false);
   $.candy_stretch_limo.setForwardSpeed(15.0);
   $.candy_stretch_limo.setCruiseSpeed(15.0);
   $.candy_stretch_limo.gotoCoordinates(-448.4, 1340.6, 10.4);
 
-  //limo pulling up
+  TIMERB = 0;
+  while (TIMERB <= 7000 && !Car.IsDead($.candy_stretch_limo)) {
+    await asyncWait(0);
+    if ($.candy_stretch_limo.locate3D(-448.4, 1340.6, 10.4, 4.0, 4.0, 4.0, false)) {
+      $.candy_stretch_limo.setCruiseSpeed(0.0);
+      break;
+    }
+    $.candy_stretch_limo.gotoCoordinates(-448.4, 1340.6, 10.4);
+  }
+
+  if (!Car.IsDead($.candy_stretch_limo) && !Char.IsDead($.candy_sexxx)) {
+    $.candy_stretch_limo.setCruiseSpeed(0.0);
+    $.candy_sexxx.setObjLeaveCar($.candy_stretch_limo);
+  }
+
+  while (!Car.IsDead($.candy_stretch_limo) && $.candy_stretch_limo.getNumberOfPassengers() !== 0) {
+    await asyncWait(0);
+  }
+
+  if (!Char.IsDead($.candy_sexxx)) {
+    Camera.RestoreJumpcut();
+    $.candy_sexxx.setObjGotoCharOnFoot($.scplayer);
+    $.scplayer.setObjGotoCharOnFoot($.candy_sexxx);
+    if (!Car.IsDead($.candy_stretch_limo)) {
+      $.candy_stretch_limo.setCruiseSpeed(15.0);
+      $.candy_stretch_limo.gotoCoordinates(-338.6, 1133.1, 8.5);
+    }
+
+    $.pap_car = Car.Create(sentinel, -492.4, 1335.8, 10.4);
+    $.pap_car.setHeading(276.1);
+    $.pap_car.setDrivingStyle(DrivingMode.AvoidCars);
+    $.pap_car.setOnlyDamagedByPlayer(true);
+    $.pap_man = Char.CreateInsideCar($.pap_car, PedType.CivMale, WMYPI);
+    $.pap_man.giveWeapon(WeaponType.Tec9, 30000);
+    $.pap_man.setOnlyDamagedByPlayer(true);
+
+    $.pap_guard1 = Char.CreateAsPassenger($.pap_car, PedType.CivMale, BMYCR, 0);
+    $.pap_guard1.giveWeapon(WeaponType.BaseballBat, 1);
+    $.pap_guard1.clearThreatSearch();
+    $.pap_guard2 = Char.CreateAsPassenger($.pap_car, PedType.CivMale, BMYCR, 1);
+    $.pap_guard2.giveWeapon(WeaponType.BaseballBat, 1);
+    $.pap_guard2.clearThreatSearch();
+    $.pap_guard3 = Char.CreateAsPassenger($.pap_car, PedType.CivMale, BMYCR, 2);
+    $.pap_guard3.giveWeapon(WeaponType.Tec9, 30000);
+    $.pap_guard3.clearThreatSearch();
+
+    $.pap_man_blip = Blip.AddForChar($.pap_man);
+    $.candy_stretch_limo.setForwardSpeed(15.0);
+    $.pap_car.setCruiseSpeed(15.0);
+    $.pap_car.gotoCoordinates(-448.4, 1340.6, 10.4);
+  }
 
   TIMERB = 0;
-  return await pron1_cutscene_part2();
-}
-
-
-
-async function pron1_cutscene_part2() {
-  // SCM GOTO → pron1_cutscene_part2 lowered to endless loop
-  while (true) {
+  while (TIMERB <= 7000) {
     await asyncWait(0);
-
-
-    if (!(Car.IsDead($.candy_stretch_limo))) {
-      if (TIMERB > 7000) {
-        // SCM GOTO → pron1_cutscene_part2_finish (not lowered; manual jump required)
-        return await pron1_cutscene_part2_finish();
-      }
-      if (!($.candy_stretch_limo.locate3D(-448.4, 1340.6, 10.4, 4.0, 4.0, 4.0, false /* FALSE */))) {
-        $.candy_stretch_limo.gotoCoordinates(-448.4, 1340.6, 10.4);
-      }
-      else {
-        $.candy_stretch_limo.setCruiseSpeed(0.0);
-        // SCM GOTO → pron1_cutscene_part2_finish (not lowered; manual jump required)
-        return await pron1_cutscene_part2_finish();
-      }
-    }
-
-
-  }
-  return await pron1_cutscene_part2_finish();
-}
-
-
-//getting candy out of car
-
-async function pron1_cutscene_part2_finish() {
-  if (!(Car.IsDead($.candy_stretch_limo))) {
-    if (!(Char.IsDead($.candy_sexxx))) {
-      $.candy_stretch_limo.setCruiseSpeed(0.0);
-      $.candy_sexxx.setObjLeaveCar($.candy_stretch_limo);
-    }
-  }
-  return await getting_candy_out_car();
-}
-
-
-
-async function getting_candy_out_car() {
-  // SCM GOTO → getting_candy_out_car lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-    if (!(Car.IsDead($.candy_stretch_limo))) {
-      $.candy_out_limo = $.candy_stretch_limo.getNumberOfPassengers();
-      if ($.candy_out_limo == 0) {
-        if (!(Char.IsDead($.candy_sexxx))) {
-          Camera.RestoreJumpcut();
-          $.candy_sexxx.setObjGotoCharOnFoot($.scplayer);
-          $.scplayer.setObjGotoCharOnFoot($.candy_sexxx);
-          if (!(Car.IsDead($.candy_stretch_limo))) {
-            $.candy_stretch_limo.setCruiseSpeed(15.0);
-            $.candy_stretch_limo.gotoCoordinates(-338.6, 1133.1, 8.5);
-          }
-          //creating pump action pimp car
-          $.pap_car = Car.Create(sentinel, -492.4, 1335.8, 10.4);
-          $.pap_car.setHeading(276.1);
-          $.pap_car.setDrivingStyle(2);
-          $.pap_car.setOnlyDamagedByPlayer(true /* TRUE */);
-          $.pap_man = Char.CreateInsideCar($.pap_car, 4 /* PEDTYPE_CIVMALE */, WMYPI);
-
-
-          $.pap_man.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-          $.pap_man.setOnlyDamagedByPlayer(true /* TRUE */);
-          $.pap_guard1 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 0);
-          $.pap_guard1.giveWeapon(6 /* WEAPONTYPE_BASEBALLBAT */, 1);
-          $.pap_guard1.clearThreatSearch();
-          $.pap_guard2 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 1);
-          $.pap_guard2.giveWeapon(6 /* WEAPONTYPE_BASEBALLBAT */, 1);
-          $.pap_guard2.clearThreatSearch();
-          $.pap_guard3 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 2);
-          $.pap_guard3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-          $.pap_guard3.clearThreatSearch();
-          $.pap_man_blip = Blip.AddForChar($.pap_man);
-          $.candy_stretch_limo.setForwardSpeed(15.0);
-          $.pap_car.setCruiseSpeed(15.0);
-          $.pap_car.gotoCoordinates(-448.4, 1340.6, 10.4);
-        }
-        TIMERB = 0;
-        // SCM GOTO → getting_candy_out_car2 (not lowered; manual jump required)
-        return await getting_candy_out_car2();
-      }
-      else {
-        continue;
-      }
-    }
-  }
-  return await getting_candy_out_car2();
-}
-
-
-//getting candy to walk to player
-
-async function getting_candy_out_car2() {
-  // SCM GOTO → getting_candy_out_car2 lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-    if (TIMERB > 7000) {
-      // SCM GOTO → pron1_cutscene_part1_finish (not lowered; manual jump required)
-      return await pron1_cutscene_part1_finish();
-    }
-    if (!(Char.IsDead($.candy_sexxx))) {
-      if ($.player1.locateAnyMeansChar2D($.candy_sexxx, 2.0, 2.0, false /* FALSE */)) {
-        $.candy_sexxx.setObjNoObj();
-        $.scplayer.setObjNoObj();
-        $.scplayer.turnToFaceChar($.candy_sexxx);
-        $.candy_sexxx.turnToFacePlayer($.player1);
-        // SCM GOTO → pron1_cutscene_part1_finish (not lowered; manual jump required)
-        return await pron1_cutscene_part1_finish();
-      }
-    }
-  }
-  return await pron1_cutscene_part1_finish();
-}
-
-
-
-async function pron1_cutscene_part1_finish() {
-
-
-
-  Camera.SetFixedPosition(-450.2, 1328.1, 12.8, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-449.9, 1330.8, 12.2, 2 /* JUMP_CUT */);
-
-
-  $.scplayer.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-
-
-  Text.PrintNow("POR1_04", 4000, 1); //PLAYER: Yo, Candy. I'm looking for movie talent -you interested?
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_04");
-
-
-  $.scplayer.setWaitState(0 /* WAITSTATE_FALSE */, 100);
-  if (!(Char.IsDead($.candy_sexxx))) {
-    $.candy_sexxx.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-  }
-
-
-  if (!(Char.IsDead($.pap_man))) {
-    if (!(Car.IsDead($.pap_car))) {
-      $.pap_man.setObjLeaveCar($.pap_car);
+    if (!Char.IsDead($.candy_sexxx) && $.player1.locateAnyMeansChar2D($.candy_sexxx, 2.0, 2.0, false)) {
+      $.candy_sexxx.setObjNoObj();
+      $.scplayer.setObjNoObj();
+      $.scplayer.turnToFaceChar($.candy_sexxx);
+      $.candy_sexxx.turnToFacePlayer($.player1);
+      break;
     }
   }
 
+  setFixedCamera({ x: -450.2, y: 1328.1, z: 12.8 }, { x: -449.9, y: 1330.8, z: 12.2 }, SwitchType.JumpCut);
+  $.scplayer.setWaitState(WaitState.PlayAnimChat, 10000);
+  await playLoadedDialogue(1, 'POR1_04');
 
-  Text.PrintNow("POR1_05", 4000, 1); //CANDY: Sure! You'd have to talk to my agent...
+  $.scplayer.setWaitState(WaitState.False, 100);
+  if (!Char.IsDead($.candy_sexxx)) {
+    $.candy_sexxx.setWaitState(WaitState.PlayAnimChat, 10000);
+  }
+  if (!Char.IsDead($.pap_man) && !Car.IsDead($.pap_car)) {
+    $.pap_man.setObjLeaveCar($.pap_car);
+  }
+
+  Text.PrintNow('POR1_05', 4000, TextStyle.Middle);
   Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.candy_sexxx))) {
-    if (!(Char.IsDead($.pap_man))) {
+  while (!Audio.HasMissionAudioFinished(2) && !Char.IsDead($.candy_sexxx)) {
+    if (!Char.IsDead($.pap_man)) {
       $.pap_man.turnToFaceChar($.scplayer);
     }
     await asyncWait(0);
   }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_05");
+  clearMissionAudio(2);
+  Text.ClearThisPrint('POR1_05');
 
+  await Promise.all([loadMissionAudio(1, 'PRN1_3A'), loadMissionAudio(2, 'PORN1_3')]);
 
-  Audio.LoadMissionAudio(1, "PRN1_3A" as any);
-  Audio.LoadMissionAudio(2, "PORN1_3" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-
-  if (!(Char.IsDead($.candy_sexxx))) {
-    $.candy_sexxx.setWaitState(0 /* WAITSTATE_FALSE */, 100);
-    if (!(Char.IsDead($.pap_man))) {
+  if (!Char.IsDead($.candy_sexxx)) {
+    $.candy_sexxx.setWaitState(WaitState.False, 100);
+    if (!Char.IsDead($.pap_man)) {
       $.candy_sexxx.turnToFaceChar($.pap_man);
     }
   }
-
-
-  Text.PrintNow("POR1_06", 4000, 1); //The HELL are you doin'?
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.pap_man))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_06");
-
+  await playLoadedDialogue(2, 'POR1_06', $.pap_man);
 
   $.scplayer.turnToFaceCoord(-448.4, 1340.6, 10.4);
-  //SET_CHAR_WAIT_STATE scplayer WAITSTATE_PLAYANIM_CHAT 10000
-
   $.scplayer.setObjGotoCoordOnFoot(-448.4, 1333.6);
+  await playLoadedDialogue(1, 'POR1_07');
 
-
-
-  Text.PrintNow("POR1_07", 4000, 1); //You should have stayed at home today!
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
+  await loadMissionAudio(2, 'PRN1_21');
+  if (!Char.IsDead($.pap_man) && !Car.IsDead($.pap_car)) {
+    $.pap_man.setObjEnterCarAsDriver($.pap_car);
   }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_07");
+  await playLoadedDialogue(2, 'POR1_7B', $.pap_man);
 
-  //SET_CHAR_WAIT_STATE scplayer WAITSTATE_FALSE 100
-
-
-  Audio.LoadMissionAudio(2, "PRN1_21" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
+  if (!Char.IsDead($.pap_guard1) && !Char.IsDead($.pap_guard2) && !Char.IsDead($.pap_guard3)) {
+    $.pap_guard1.setObjKillPlayerOnFoot($.player1);
+    $.pap_guard2.setObjKillPlayerOnFoot($.player1);
+    $.pap_guard3.setObjKillPlayerOnFoot($.player1);
   }
 
-
-  if (!(Char.IsDead($.pap_man))) {
-    if (!(Car.IsDead($.pap_car))) {
-      $.pap_man.setObjEnterCarAsDriver($.pap_car);
-    }
+  if (Char.IsDead($.candy_sexxx)) {
+    Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
   }
-
-
-  Text.PrintNow("POR1_7B", 4000, 1); //Can you believe this asshole?
-
-
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.pap_man))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_7B");
-
-
-  //getting guards out of car to come after player1
-
-  if (!(Char.IsDead($.pap_guard1))) {
-    if (!(Char.IsDead($.pap_guard2))) {
-      if (!(Char.IsDead($.pap_guard3))) {
-        $.pap_guard1.setObjKillPlayerOnFoot($.player1);
-        $.pap_guard2.setObjKillPlayerOnFoot($.player1);
-        $.pap_guard3.setObjKillPlayerOnFoot($.player1);
-      }
-    }
-  }
-
-  //setting candy to duck
-
-  if (!(Char.IsDead($.candy_sexxx))) {
-    $.candy_sexxx.setStayInSamePlace(true /* TRUE */);
-    $.candy_sexxx_waitstate = 1;
-  }
-  else {
-    Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-    return FAIL("mission_failed");
-  }
-
+  $.candy_sexxx.setStayInSamePlace(true);
+  $.candy_sexxx_waitstate = 1;
 
   await asyncWait(1000);
-
-  //deleting candy car
-
-  if (!(Car.IsDead($.candy_stretch_limo))) {
-    if (!($.candy_stretch_limo.isOnScreen())) {
-      if (!(Char.IsDead($.candy_limo_driver))) {
-        $.candy_limo_driver.delete();
-      }
-      $.candy_stretch_limo.delete();
+  if (!Car.IsDead($.candy_stretch_limo) && !$.candy_stretch_limo.isOnScreen()) {
+    if (!Char.IsDead($.candy_limo_driver)) {
+      $.candy_limo_driver.delete();
     }
+    $.candy_stretch_limo.delete();
   }
-
 
   $.scplayer.setObjNoObj();
   World.SetCarDensityMultiplier(1.0);
-  $.player_car_porn1.markAsNoLongerNeeded();
+  $.player_car_porn1?.markAsNoLongerNeeded();
   Camera.RestoreJumpcut();
   Camera.SetBehindPlayer();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
   $.candy_sexxx_blip.remove();
-  Text.PrintNow("POR1_02", 7000, 1); //Go and take out Candy's pimp, then return and pick up Candy.
-  if (!(Car.IsDead($.pap_car))) {
+  Text.PrintNow('POR1_02', 7000, TextStyle.Middle);
+  if (!Car.IsDead($.pap_car)) {
     StuckCarCheck.Add($.pap_car, 1.5, 4000);
   }
-  return await porn1_loop();
 }
 
-// ******************************************END OF Meeting Candy CUTSCENE********************************
+/** Keep Candy waiting safely at the Downtown spot, or fail if she dies. */
+function keepCandyAtSpot(): void {
+  if (Char.IsDead($.candy_sexxx)) {
+    Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+    return FAIL('mission_failed');
+  }
+  if ($.candy_sexxx.locateStoppedOnFoot2D(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, 3.0, 3.0, false)) {
+    if ($.candy_sexxx_waitstate === 0) {
+      $.candy_sexxx.turnToFaceCoord(-448.4, 1340.6, 10.7);
+      $.candy_sexxx.setStayInSamePlace(true);
+      $.candy_sexxx_waitstate = 1;
+    }
+  } else {
+    $.candy_sexxx.setStayInSamePlace(false);
+    $.candy_sexxx.setObjRunToCoord(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y);
+    $.candy_sexxx_waitstate = 0;
+  }
+}
 
+/** Respawn an offscreen pimp guard back into the pimp's vehicle. */
+function respawnPimpGuard(guard: Char, seat: number): Char {
+  if (!Char.IsDead(guard)) {
+    if (!guard.isInCar($.pap_car) && !$.player1.locateAnyMeansChar2D(guard, 60.0, 60.0, false)) {
+      guard.explodeHead();
+      guard.markAsNoLongerNeeded();
+      guard = Char.CreateAsPassenger($.pap_car, PedType.CivMale, BMYCR, seat);
+      guard.giveWeapon(WeaponType.Tec9, 30000);
+    }
+  } else {
+    guard.markAsNoLongerNeeded();
+    guard = Char.CreateAsPassenger($.pap_car, PedType.CivMale, BMYCR, seat);
+    guard.giveWeapon(WeaponType.Tec9, 30000);
+  }
+  return guard;
+}
 
+/** Chase and eliminate Candy's pimp while protecting Candy. */
+async function huntDownPimp(): Promise<void> {
+  let coords: { x: number; y: number; z: number };
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//Main Loop//////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-async function porn1_loop() {
-  // SCM GOTO → porn1_loop lowered to endless loop
-  while (true) {
-
-
+  while (!Char.IsDead($.pap_man)) {
     await asyncWait(0);
 
-
-    /*
-    //////////TEST////////////////
-    IF IS_BUTTON_PRESSED PAD1 CROSS
-    IF NOT IS_CAR_DEAD pap_car
-    EXPLODE_CAR pap_car
-    ENDIF
-    ENDIF
-    */
-
-
-
-    if ($.porn1_goals == 0) {
-      if (!(Char.IsDead($.pap_man))) {
-        if (!(Car.IsDead($.pap_car))) {
-          if (!($.player1.locateAnyMeansCar2D($.pap_car, 80.0, 80.0, false /* FALSE */))) {
-            $.pap_car.setOnlyDamagedByPlayer(true /* TRUE */);
-          }
-          else {
-            $.pap_car.setOnlyDamagedByPlayer(false /* FALSE */);
-          }
-
-
-          //if player1 is in range, pimp car will stop and pimp peeps will get out
-
-          $.pap_car_health = $.pap_car.getHealth();
-          if ($.pap_car_health > 300) {
-            if ($.pap_man.isInCar($.pap_car)) {
-              $.pap_guards_count = $.pap_car.getNumberOfPassengers();
-              if ($.pap_guards_count == 3) {
-                if ($.player1.locateAnyMeansCar2D($.pap_car, 50.0, 50.0, false /* FALSE */)) {
-                  if ($.timera_reset == 0) {
-                    TIMERA = 0;
-                    $.timera_reset = 1;
-                  }
-                  $.pap_car.setCruiseSpeed(0.0);
-                  if (!($.player1.isInAnyCar())) {
-                    if (!(Char.IsDead($.pap_guard1))) {
-                      if (!(Char.IsDead($.pap_guard2))) {
-                        if (!(Char.IsDead($.pap_guard3))) {
-                          $.pap_guard1.setObjKillPlayerOnFoot($.player1);
-                          $.pap_guard2.setObjKillPlayerOnFoot($.player1);
-                          $.pap_guard3.setObjKillPlayerOnFoot($.player1);
-                          $.pap_guards_count = 0;
-                          $.random_car_wander = 0;
-                          $.timera_reset = 0;
-                        }
-                      }
-                    }
-                  }
-                  else {
-                    if (TIMERA > 3000) {
-                      if (!(Char.IsDead($.pap_guard1))) {
-                        if (!(Char.IsDead($.pap_guard2))) {
-                          if (!(Char.IsDead($.pap_guard3))) {
-                            $.pap_guard1.setObjKillPlayerOnFoot($.player1);
-                            $.pap_guard2.setObjKillPlayerOnFoot($.player1);
-                            $.pap_guard3.setObjKillPlayerOnFoot($.player1);
-                            $.pap_guards_count = 0;
-                            $.random_car_wander = 0;
-                            $.timera_reset = 0;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-                else {
-                  $.pap_car.setCruiseSpeed(20.0);
-                }
-              }
-              else {
-                if ($.random_car_wander == 0) {
-                  $.pap_car.wanderRandomly();
-                  $.random_car_wander = 1;
-                }
-                $.pap_car.setCruiseSpeed(40.0); //pimp car will then speed up and new pimp guards will be created
-                if (!($.player1.locateAnyMeansCar2D($.pap_car, 100.0, 100.0, false /* FALSE */))) {
-                  if (!($.pap_car.isOnScreen())) {
-                    if (!(Char.IsDead($.pap_guard1))) {
-                      if (!($.pap_guard1.isInCar($.pap_car))) {
-                        if (!($.player1.locateAnyMeansChar2D($.pap_guard1, 60.0, 60.0, false /* FALSE */))) {
-                          $.pap_guard1.explodeHead();
-                          $.pap_guard1.markAsNoLongerNeeded();
-                          $.pap_guard1 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 0);
-                          $.pap_guard1.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                        }
-                      }
-                    }
-                    else {
-                      $.pap_guard1.markAsNoLongerNeeded();
-                      $.pap_guard1 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 0);
-                      $.pap_guard1.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                    }
-                    if (!(Char.IsDead($.pap_guard2))) {
-                      if (!($.pap_guard2.isInCar($.pap_car))) {
-                        if (!($.player1.locateAnyMeansChar2D($.pap_guard2, 60.0, 60.0, false /* FALSE */))) {
-                          $.pap_guard2.explodeHead();
-                          $.pap_guard2.markAsNoLongerNeeded();
-                          $.pap_guard2 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 1);
-                          $.pap_guard2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                        }
-                      }
-                    }
-                    else {
-                      $.pap_guard2.markAsNoLongerNeeded();
-                      $.pap_guard2 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 1);
-                      $.pap_guard2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                    }
-                    if (!(Char.IsDead($.pap_guard3))) {
-                      if (!($.pap_guard3.isInCar($.pap_car))) {
-                        if (!($.player1.locateAnyMeansChar2D($.pap_guard3, 60.0, 60.0, false /* FALSE */))) {
-                          $.pap_guard3.explodeHead();
-                          $.pap_guard3.markAsNoLongerNeeded();
-                          $.pap_guard3 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 2);
-                          $.pap_guard3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                        }
-                      }
-                    }
-                    else {
-                      $.pap_guard3.markAsNoLongerNeeded();
-                      $.pap_guard3 = Char.CreateAsPassenger($.pap_car, 4 /* PEDTYPE_CIVMALE */, BMYCR, 2);
-                      $.pap_guard3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-                    }
-                  }
-                }
-              }
-              if ($.porn1_goals == 0) {
-                if (StuckCarCheck.IsCarStuck($.pap_car)) {
-                  $.pap_car.setTempAction(2 /* TEMPACT_REVERSE */, 1000);
-                }
-              }
-              if ($.pap_car.isUpsidedown()) {
-                $.pap_man.setObjLeaveCar($.pap_car);
-                StuckCarCheck.Remove($.pap_car);
-                $.porn1_goals = 1;
+    if ($.porn1_goals === 0 && !Car.IsDead($.pap_car)) {
+      $.pap_car.setOnlyDamagedByPlayer(!$.player1.locateAnyMeansCar2D($.pap_car, 80.0, 80.0, false));
+      $.pap_car_health = $.pap_car.getHealth();
+      if ($.pap_car_health > 300 && $.pap_man.isInCar($.pap_car)) {
+        $.pap_guards_count = $.pap_car.getNumberOfPassengers();
+        if ($.pap_guards_count === 3) {
+          if ($.player1.locateAnyMeansCar2D($.pap_car, 50.0, 50.0, false)) {
+            if ($.timera_reset === 0) {
+              TIMERA = 0;
+              $.timera_reset = 1;
+            }
+            $.pap_car.setCruiseSpeed(0.0);
+            if (!$.player1.isInAnyCar() || TIMERA > 3000) {
+              if (!Char.IsDead($.pap_guard1) && !Char.IsDead($.pap_guard2) && !Char.IsDead($.pap_guard3)) {
+                $.pap_guard1.setObjKillPlayerOnFoot($.player1);
+                $.pap_guard2.setObjKillPlayerOnFoot($.player1);
+                $.pap_guard3.setObjKillPlayerOnFoot($.player1);
+                $.pap_guards_count = 0;
+                $.random_car_wander = 0;
+                $.timera_reset = 0;
               }
             }
-            else {
-              StuckCarCheck.Remove($.pap_car);
-              $.porn1_goals = 1;
-            }
+          } else {
+            $.pap_car.setCruiseSpeed(20.0);
           }
-          else {
-            $.pap_man.setObjLeaveCar($.pap_car);
-            StuckCarCheck.Remove($.pap_car);
-            $.porn1_goals = 1;
+        } else {
+          if ($.random_car_wander === 0) {
+            $.pap_car.wanderRandomly();
+            $.random_car_wander = 1;
+          }
+          $.pap_car.setCruiseSpeed(40.0);
+          if (!$.player1.locateAnyMeansCar2D($.pap_car, 100.0, 100.0, false) && !$.pap_car.isOnScreen()) {
+            $.pap_guard1 = respawnPimpGuard($.pap_guard1, 0);
+            $.pap_guard2 = respawnPimpGuard($.pap_guard2, 1);
+            $.pap_guard3 = respawnPimpGuard($.pap_guard3, 2);
           }
         }
-      }
-      else {
-        // SCM GOTO → next_porn_bit (not lowered; manual jump required)
-        return await next_porn_bit();
+
+        if ($.porn1_goals === 0 && StuckCarCheck.IsCarStuck($.pap_car)) {
+          $.pap_car.setTempAction(TempAction.Reverse, 1000);
+        }
+        if ($.pap_car.isUpsidedown()) {
+          $.pap_man.setObjLeaveCar($.pap_car);
+          StuckCarCheck.Remove($.pap_car);
+          $.porn1_goals = 1;
+        }
+      } else {
+        if ($.pap_car_health <= 300) {
+          $.pap_man.setObjLeaveCar($.pap_car);
+        }
+        StuckCarCheck.Remove($.pap_car);
+        $.porn1_goals = 1;
       }
     }
 
-    //if pimp is out of car, he will search for another one then go get more pimp guards
-
-
-    if ($.porn1_goals == 1) {
-      if (!(Char.IsDead($.pap_man))) {
-        if ($.pap_blip_flag == 0) {
-          $.pap_man_blip.remove();
+    if ($.porn1_goals === 1) {
+      if ($.pap_blip_flag === 0) {
+        $.pap_man_blip.remove();
+        $.pap_man_blip = Blip.AddForChar($.pap_man);
+        $.pap_car.markAsNoLongerNeeded();
+        $.pap_blip_flag = 1;
+      }
+      if (!$.pap_man.isSittingInAnyCar()) {
+        $.pap_car.markAsNoLongerNeeded();
+        await asyncWait(0);
+        if (!Char.IsDead($.pap_man)) {
+          coords = $.pap_man.getCoordinates();
+          $.pap_car = World.GetRandomCarOfTypeInArea(
+            coords.x - 20.0,
+            coords.y - 20.0,
+            coords.x + 20.0,
+            coords.y + 20.0,
+            -1
+          ) as any;
+          if (+$.pap_car === -1 || $.pap_car.getMaximumNumberOfPassengers() < 3 || $.pap_car.getHealth() < 300) {
+            $.pap_car.markAsNoLongerNeeded();
+            if (+$.pap_car !== -1 && $.pap_car.getMaximumNumberOfPassengers() < 3) {
+              $.pap_man.setObjNoObj();
+            }
+            $.pap_man.setObjFleeOnFootTillSafe();
+          } else {
+            $.pap_car.lockDoors(CarLock.Unlocked);
+            $.pap_car.setCruiseSpeed(0.0);
+            $.pap_man.setObjNoObj();
+            $.pap_man.setObjEnterCarAsDriver($.pap_car);
+            $.pap_man.setRunning(true);
+          }
+        }
+      } else {
+        $.pap_man_blip.remove();
+        if (!Car.IsDead($.pap_car)) {
           $.pap_man_blip = Blip.AddForChar($.pap_man);
-          $.pap_car.markAsNoLongerNeeded();
-          $.pap_blip_flag = 1;
+          $.pap_car.setDrivingStyle(DrivingMode.AvoidCars);
+          StuckCarCheck.Add($.pap_car, 1.5, 4000);
         }
-        if (!($.pap_man.isSittingInAnyCar())) {
-          $.pap_car.markAsNoLongerNeeded();
-          // SCM label pap_man_getting_car
-          await asyncWait(0);
-          if (!(Char.IsDead($.pap_man))) {
-            const _res425 = $.pap_man.getCoordinates();
-$.papcar_coordx = _res425.x;
-$.papcar_coordy = _res425.y;
-$.papcar_coordz = _res425.z;
-            $.papcar_coord2x = $.papcar_coordx + 20.0;
-            $.papcar_coord2y = $.papcar_coordy + 20.0;
-            $.papcar_coordx = $.papcar_coordx - 20.0;
-            $.papcar_coordy = $.papcar_coordy - 20.0;
-            $.pap_car = World.GetRandomCarOfTypeInArea($.papcar_coordx, $.papcar_coordy, $.papcar_coord2x, $.papcar_coord2y, -1) as any;
-            if (+$.pap_car == -1) {
-              $.pap_car.markAsNoLongerNeeded();
-              $.pap_man.setObjFleeOnFootTillSafe();
-              // SCM GOTO → pap_man_getting_car (not lowered; manual jump required)
-              continue;
-            }
-            else {
-              $.pap_guards_count = $.pap_car.getMaximumNumberOfPassengers();
-              if ($.pap_guards_count < 3) {
-                $.pap_car.markAsNoLongerNeeded();
-                $.pap_man.setObjNoObj();
-                $.pap_man.setObjFleeOnFootTillSafe();
-                // SCM GOTO → pap_man_getting_car (not lowered; manual jump required)
-                continue;
-              }
-              else {
-                $.pap_car_health = $.pap_car.getHealth();
-                if ($.pap_car_health < 300) {
-                  $.pap_car.markAsNoLongerNeeded();
-                  $.pap_man.setObjFleeOnFootTillSafe();
-                  // SCM GOTO → pap_man_getting_car (not lowered; manual jump required)
-                  continue;
-                }
-                else {
-                  $.pap_car.lockDoors(1 /* CARLOCK_UNLOCKED */);
-                  $.pap_car.setCruiseSpeed(0.0);
-                  $.pap_man.setObjNoObj();
-                  $.pap_man.setObjEnterCarAsDriver($.pap_car);
-                  $.pap_man.setRunning(true /* TRUE */);
-                }
-              }
-            }
-          }
-        }
-        else {
-          $.pap_man_blip.remove();
-          if (!(Car.IsDead($.pap_car))) {
-            $.pap_man_blip = Blip.AddForChar($.pap_man);
-            $.pap_car.setDrivingStyle(2);
-            StuckCarCheck.Add($.pap_car, 1.5, 4000);
-          }
-          $.pap_blip_flag = 0;
-          $.porn1_goals = 0;
-          $.random_car_wander = 0;
-        }
-      }
-      else {
-        // SCM GOTO → next_porn_bit (not lowered; manual jump required)
-        return await next_porn_bit();
+        $.pap_blip_flag = 0;
+        $.porn1_goals = 0;
+        $.random_car_wander = 0;
       }
     }
 
-    //checking candy's state
-
-
-    if (!(Char.IsDead($.candy_sexxx))) {
-      if ($.candy_sexxx.locateStoppedOnFoot2D(-448.3, 1324.6, 3.0, 3.0, false)) {
-        if ($.candy_sexxx_waitstate == 0) {
-          $.candy_sexxx.turnToFaceCoord(-448.4, 1340.6, 10.7);
-          $.candy_sexxx.setStayInSamePlace(true /* TRUE */);
-          $.candy_sexxx_waitstate = 1;
-        }
-      }
-      else {
-        $.candy_sexxx.setStayInSamePlace(false /* FALSE */);
-        $.candy_sexxx.setObjRunToCoord(-448.3, 1324.6);
-        $.candy_sexxx_waitstate = 0;
-      }
-    }
-    else {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
-    }
-
-
+    keepCandyAtSpot();
   }
-  return await next_porn_bit();
 }
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//Main Loop//////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/** Play Candy's driving complaints when the player's car takes damage at speed. */
+async function checkCandyDrivingComments(
+  stage: number,
+  clip1: string,
+  gxt1: string,
+  clip2: string,
+  gxt2: string
+): Promise<number> {
+  if (stage >= 2 || Char.IsDead($.candy_sexxx) || !$.candy_sexxx.isInPlayersGroup($.player1) || !$.player1.isInAnyCar()) {
+    return stage;
+  }
+  $.tits_car = $.player1.storeCarIsInNoSave();
+  if (!$.candy_sexxx.isInCar($.tits_car)) {
+    return stage;
+  }
+  $.tits_car_health = $.tits_car.getHealth();
+  $.tits_car_speed = $.tits_car.getSpeed();
+  if ($.tits_car_speed <= 15.0) {
+    return stage;
+  }
+  if (stage === 0 && $.tits_car_health < 700) {
+    await playDialogueLine(1, clip1, gxt1, $.candy_sexxx);
+    return 1;
+  }
+  if (stage === 1 && $.tits_car_health < 400) {
+    await playDialogueLine(1, clip2, gxt2, $.candy_sexxx);
+    return 2;
+  }
+  return stage;
+}
 
-
-async function next_porn_bit() {
-  Text.PrintNow("POR1_24", 7000, 1); //Go back and collect Candy.
-
-  //REMOVE_BLIP pap_car_blip
-
+/** Return to Candy, recruit her, and escort her to Mercedes at the pizza shop. */
+async function collectCandyAndDriveToMercedes(): Promise<void> {
+  Text.PrintNow('POR1_24', 7000, TextStyle.Middle);
   $.pap_man_blip.remove();
 
-  //creating pornstar that player1 goes to talk to
-
-  if (!(Char.IsDead($.candy_sexxx))) {
-    $.candy_sexxx.setWaitState(0 /* WAITSTATE_FALSE */, 1);
+  if (!Char.IsDead($.candy_sexxx)) {
+    $.candy_sexxx.setWaitState(WaitState.False, 1);
     $.candy_sexxx.setHeading(14.9);
-    $.candy_sexxx.setStayInSamePlace(false /* FALSE */);
-    $.candy_sexxx_blip = Blip.AddForCoord(-448.3, 1324.6, 10.7);
+    $.candy_sexxx.setStayInSamePlace(false);
+    $.candy_sexxx_blip = Blip.AddForCoord(PIMP_MEET_SPOT.x, PIMP_MEET_SPOT.y, PIMP_MEET_SPOT.z);
   }
 
-
-  while (!($.player1.locateOnFoot3D(-448.3, 1326.6, 10.7, 1.0, 1.0, 2.0, true /* TRUE */))) {
+  while (!$.player1.locateOnFoot3D(-448.3, 1326.6, 10.7, 1.0, 1.0, 2.0, true)) {
     await asyncWait(0);
-    if (Char.IsDead($.candy_sexxx)) {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
-    }
-    else {
-      if ($.candy_sexxx.locateStoppedOnFoot2D(-448.3, 1324.6, 3.0, 3.0, false)) {
-        if ($.candy_sexxx_waitstate == 0) {
-          $.candy_sexxx.turnToFaceCoord(-448.4, 1340.6, 10.7);
-          $.candy_sexxx.setStayInSamePlace(true /* TRUE */);
-          $.candy_sexxx_waitstate = 1;
-        }
-      }
-      else {
-        $.candy_sexxx.setStayInSamePlace(false /* FALSE */);
-        $.candy_sexxx.setObjRunToCoord(-448.3, 1324.6);
-        $.candy_sexxx_waitstate = 0;
-      }
-    }
+    keepCandyAtSpot();
   }
-
 
   $.candy_sexxx.followPlayer($.player1);
   $.flag_candy_sexxx_in_group = 1;
-
-
   $.candy_sexxx_blip.remove();
 
-
-  Audio.LoadMissionAudio(1, "PRN1_16" as any);
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("POR1_27", 4000, 1); //Come on, Let's go.
-
-
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_19");
-
-
-  Text.Print("POR1_12", 5000, 1); //Take Candy with you to meet up with Mercedes.
-
-
+  await playDialogueLine(1, 'PRN1_16', 'POR1_27', $.candy_sexxx);
+  Text.Print('POR1_12', 5000, TextStyle.Middle);
 
   $.pap_guard1.markAsNoLongerNeeded();
   $.pap_guard2.markAsNoLongerNeeded();
   $.pap_guard3.markAsNoLongerNeeded();
   $.pap_car.markAsNoLongerNeeded();
-  //creating mercedes that player1 goes to talk to
 
-  $.mercedes = Char.Create(5 /* PEDTYPE_CIVFEMALE */, SPECIAL02, -902.3, 800.2, 10.4);
+  $.mercedes = Char.Create(PedType.CivFemale, SPECIAL02, -902.3, 800.2, 10.4);
   $.mercedes.setHeading(95.9);
-  $.mercedes.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.mercedes.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
-  $.mercedes.setRunning(true /* TRUE */);
-  $.mercedes.setInPlayersGroupCanFight(false /* FALSE */);
-  $.mercedes.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 86400000);
-  $.mercedes.setNeverTargeted(true /* TRUE */);
-
-
-  //creating fake car player can use
+  $.mercedes.setAsPlayerFriend($.player1, true);
+  $.mercedes.setAnimGroup(AnimGroup.SexyWoman);
+  $.mercedes.setRunning(true);
+  $.mercedes.setInPlayersGroupCanFight(false);
+  $.mercedes.setWaitState(WaitState.PlayAnimChat, 86400000);
+  $.mercedes.setNeverTargeted(true);
 
   $.pap_car = Car.Create(sentinel, -858.0, 796.5, 10.9);
   $.pap_car.setHeading(187.1);
-
-  //creating random chars chatting in corner of pizza place
 
   $.pap_guard1 = Char.CreateRandom(-887.5, 800.5, 10.3);
   $.pap_guard2 = Char.CreateRandom(-888.5, 800.5, 10.3);
@@ -1157,668 +533,271 @@ async function next_porn_bit() {
   Game.SetCharsChatting($.pap_guard1, $.pap_guard2, 86400000);
   Game.SetCharsChatting($.pap_guard3, $.pap_guard2, 86400000);
 
-
-
   $.mercedes_blip = Blip.AddForCoord(-900.8, 796.0, 10.3);
 
-
-  while (!($.player1.locateOnFoot3D(-900.8, 796.0, 10.3, 1.0, 1.0, 2.0, Boolean($.flag_candy_sexxx_in_group)))) {
+  while (!$.player1.locateOnFoot3D(-900.8, 796.0, 10.3, 1.0, 1.0, 2.0, Boolean($.flag_candy_sexxx_in_group))) {
     await asyncWait(0);
-    if (!(Char.IsDead($.candy_sexxx))) {
-      if ($.flag_candy_sexxx_in_group == 1) {
-        if (!($.candy_sexxx.isInPlayersGroup($.player1))) {
-
-
-          Audio.LoadMissionAudio(1, "PRN1_13" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_20", 4000, 1); //Tommy where are you going?  Get back here!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("POR1_20");
-
-
-          Text.Print("POR1_25", 4000, 1); //You have left Candy behind, go and get her.
-          $.mercedes_blip.remove();
-          $.candy_sexxx_blip.remove();
-          if (!(Char.IsDead($.candy_sexxx))) {
-            $.candy_sexxx_blip = Blip.AddForChar($.candy_sexxx);
-          }
-          $.flag_candy_sexxx_in_group = 0;
-        }
-      }
-      if ($.flag_candy_sexxx_in_group == 0) {
-        if ($.player1.locateAnyMeansChar3D($.candy_sexxx, 8.0, 8.0, 8.0, false /* FALSE */)) {
-          $.candy_sexxx.followPlayer($.player1);
-          Audio.LoadMissionAudio(2, "PRN1_12" as any);
-          while (!(Audio.HasMissionAudioLoaded(2))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_19", 4000, 1); //hey!
-          Audio.PlayMissionAudio(2);
-          while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.candy_sexxx))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(2);
-          Text.ClearThisPrint("POR1_19");
-          $.mercedes_blip.remove();
-          $.candy_sexxx_blip.remove();
-          if (!(Char.IsDead($.mercedes))) {
-            $.mercedes_blip = Blip.AddForChar($.mercedes);
-          }
-          $.flag_candy_sexxx_in_group = 1;
-        }
-      }
-      if ($.candy_tits1 < 2) {
-        if ($.candy_sexxx.isInPlayersGroup($.player1)) {
-          if ($.player1.isInAnyCar()) {
-            $.tits_car = $.player1.storeCarIsInNoSave();
-            if ($.candy_sexxx.isInCar($.tits_car)) {
-              $.tits_car_health = $.tits_car.getHealth();
-              $.tits_car_speed = $.tits_car.getSpeed();
-              if ($.tits_car_speed > 15.0) {
-                if ($.candy_tits1 == 0) {
-                  if ($.tits_car_health < 700) {
-                    Audio.LoadMissionAudio(1, "PRN1_17" as any);
-                    while (!(Audio.HasMissionAudioLoaded(1))) {
-                      await asyncWait(0);
-                    }
-                    Text.PrintNow("POR1_28", 4000, 1); //Tommy be careful! My implants aren't insured yet!
-                    Audio.PlayMissionAudio(1);
-                    while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-                      await asyncWait(0);
-                    }
-                    Audio.ClearMissionAudio(1);
-                    Text.ClearThisPrint("POR1_28");
-                    $.candy_tits1 = 1;
-                  }
-                }
-                if ($.candy_tits1 == 1) {
-                  if ($.tits_car_health < 400) {
-                    Audio.LoadMissionAudio(1, "PRN1_19" as any);
-                    while (!(Audio.HasMissionAudioLoaded(1))) {
-                      await asyncWait(0);
-                    }
-                    Text.PrintNow("POR1_30", 4000, 1); //I can't do porno after this!
-                    Audio.PlayMissionAudio(1);
-                    while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-                      await asyncWait(0);
-                    }
-                    Audio.ClearMissionAudio(1);
-                    Text.ClearThisPrint("POR1_30");
-                    $.candy_tits1 = 2;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
+    if (Char.IsDead($.candy_sexxx)) {
+      Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
     }
     if (Char.IsDead($.mercedes)) {
-      Text.PrintNow("POR1_18", 5000, 1); //Mercedes is dead!
-      return FAIL("mission_failed");
+      Text.PrintNow('POR1_18', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
     }
-    else {
-      $.mercedes.setWaitState(25 /* WAITSTATE_USE_ATM */, 86400000);
+    $.mercedes.setWaitState(WaitState.UseAtm, 86400000);
+
+    if ($.flag_candy_sexxx_in_group === 1 && !$.candy_sexxx.isInPlayersGroup($.player1)) {
+      await playDialogueLine(1, 'PRN1_13', 'POR1_20', $.candy_sexxx);
+      Text.Print('POR1_25', 4000, TextStyle.Middle);
+      $.mercedes_blip.remove();
+      $.candy_sexxx_blip.remove();
+      if (!Char.IsDead($.candy_sexxx)) {
+        $.candy_sexxx_blip = Blip.AddForChar($.candy_sexxx);
+      }
+      $.flag_candy_sexxx_in_group = 0;
+    } else if ($.flag_candy_sexxx_in_group === 0 && $.player1.locateAnyMeansChar3D($.candy_sexxx, 8.0, 8.0, 8.0, false)) {
+      $.candy_sexxx.followPlayer($.player1);
+      await playDialogueLine(2, 'PRN1_12', 'POR1_19', $.candy_sexxx);
+      $.mercedes_blip.remove();
+      $.candy_sexxx_blip.remove();
+      if (!Char.IsDead($.mercedes)) {
+        $.mercedes_blip = Blip.AddForChar($.mercedes);
+      }
+      $.flag_candy_sexxx_in_group = 1;
     }
 
-
+    $.candy_tits1 = await checkCandyDrivingComments($.candy_tits1, 'PRN1_17', 'POR1_28', 'PRN1_19', 'POR1_30');
   }
-
 
   $.mercedes_blip.remove();
+}
 
-
-  // ******************************************START OF Meeting Mercedes CUTSCENE********************************
-
+/** Play the cutscene recruiting Mercedes outside the pizza shop. */
+async function meetMercedesCutscene(): Promise<void> {
   $.player1.setCoordinates(-900.8, 796.0, 10.3);
   World.SetPedDensityMultiplier(0.0);
-  if (!(Char.IsDead($.mercedes))) {
+  if (!Char.IsDead($.mercedes)) {
     $.mercedes.setCoordinates(-902.3, 800.2, 10.4);
   }
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  setFixedCamera({ x: -897.3, y: 799.7, z: 12.5 }, { x: -902.4, y: 798.0, z: 11.4 }, SwitchType.JumpCut);
 
+  await Promise.all([loadMissionAudio(1, 'PORN1_4'), loadMissionAudio(2, 'PORN1_5')]);
 
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  Camera.SetFixedPosition(-897.3, 799.7, 12.5, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-902.4, 798.0, 11.4, 2 /* JUMP_CUT */);
-
-
-  Audio.LoadMissionAudio(1, "PORN1_4" as any);
-  Audio.LoadMissionAudio(2, "PORN1_5" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  if (!(Char.IsDead($.mercedes))) {
+  if (!Char.IsDead($.mercedes)) {
     $.scplayer.turnToFaceChar($.mercedes);
   }
-  $.scplayer.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
+  $.scplayer.setWaitState(WaitState.PlayAnimChat, 10000);
+  await playLoadedDialogue(1, 'POR1_08');
 
-
-  Text.PrintNow("POR1_08", 4000, 1); //Hey Mercedes!
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_08");
-
-
-  $.scplayer.setWaitState(0 /* WAITSTATE_FALSE */, 100);
-  if (!(Char.IsDead($.mercedes))) {
+  $.scplayer.setWaitState(WaitState.False, 100);
+  if (!Char.IsDead($.mercedes)) {
     $.mercedes.clearWaitState();
   }
-
-
   await asyncWait(100);
-
-
-  if (!(Char.IsDead($.mercedes))) {
+  if (!Char.IsDead($.mercedes)) {
     $.mercedes.setObjGotoCharOnFoot($.scplayer);
   }
+  await playLoadedDialogue(2, 'POR1_09', $.mercedes);
 
+  await Promise.all([loadMissionAudio(1, 'PORN1_6'), loadMissionAudio(2, 'PORN1_7')]);
+  $.scplayer.setWaitState(WaitState.PlayAnimChat, 10000);
+  await playLoadedDialogue(1, 'POR1_10');
 
-  Text.PrintNow("POR1_09", 4000, 1); //Hey Tommy! You wanna party?
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.mercedes))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_09");
+  $.scplayer.setWaitState(WaitState.False, 100);
+  await playLoadedDialogue(2, 'POR1_11', $.mercedes);
 
-
-  Audio.LoadMissionAudio(1, "PORN1_6" as any);
-  Audio.LoadMissionAudio(2, "PORN1_7" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  $.scplayer.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-
-
-  Text.PrintNow("POR1_10", 4000, 1); //Not now sweets. You interested in doing some movies?
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_10");
-
-
-  $.scplayer.setWaitState(0 /* WAITSTATE_FALSE */, 100);
-
-
-  Text.PrintNow("POR1_11", 4000, 1); //Of course. As long as it's cheap and sleazy.
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.mercedes))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_11");
-
-
-  $.scplayer.setWaitState(19 /* WAITSTATE_PLAYANIM_CHAT */, 10000);
-
-
-  Audio.LoadMissionAudio(1, "PORN1_8" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("POR1_14", 4000, 1); //You're hired! Get in.
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_14");
-
-
-  $.scplayer.setWaitState(0 /* WAITSTATE_FALSE */, 100);
-
+  $.scplayer.setWaitState(WaitState.PlayAnimChat, 10000);
+  await playDialogueLine(1, 'PORN1_8', 'POR1_14');
+  $.scplayer.setWaitState(WaitState.False, 100);
 
   World.SetPedDensityMultiplier(1.0);
-  if (!(Char.IsDead($.mercedes))) {
+  if (!Char.IsDead($.mercedes)) {
     $.mercedes.followPlayer($.player1);
   }
   $.flag_mercedes_in_group = 1;
-
-
   Camera.RestoreJumpcut();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  // ******************************************End OF Meeting Mercedes CUTSCENE**********************************
-
-
-  Text.Print("POR1_13", 5000, 1); //Take the girls back to the Studio for some casting couch trials.
-
-  //go back to porn studios
-
-
-  $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
-  return await going_to_studio();
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
 }
 
+/** Drive both Candy and Mercedes back to InterGlobal Films and play the ending cutscene. */
+async function driveGirlsToStudioAndFinish(): Promise<void> {
+  Text.Print('POR1_13', 5000, TextStyle.Middle);
+  $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
 
-
-async function going_to_studio() {
-  // SCM GOTO → going_to_studio lowered to endless loop
   while (true) {
     await asyncWait(0);
-    if (!(Char.IsDead($.candy_sexxx))) {
-      if ($.candy_tits2 < 2) {
-        if ($.candy_sexxx.isInPlayersGroup($.player1)) {
-          if ($.player1.isInAnyCar()) {
-            $.tits_car = $.player1.storeCarIsInNoSave();
-            if ($.candy_sexxx.isInCar($.tits_car)) {
-              $.tits_car_health = $.tits_car.getHealth();
-              $.tits_car_speed = $.tits_car.getSpeed();
-              if ($.tits_car_speed > 15.0) {
-                if ($.candy_tits2 == 0) {
-                  if ($.tits_car_health < 700) {
-                    Audio.LoadMissionAudio(1, "PRN1_18" as any);
-                    while (!(Audio.HasMissionAudioLoaded(1))) {
-                      await asyncWait(0);
-                    }
-                    Text.PrintNow("POR1_29", 4000, 1); //You call that driving?
-                    Audio.PlayMissionAudio(1);
-                    while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-                      await asyncWait(0);
-                    }
-                    Audio.ClearMissionAudio(1);
-                    Text.ClearThisPrint("POR1_29");
-                    $.candy_tits2 = 1;
-                  }
-                }
-                if ($.candy_tits2 == 1) {
-                  if ($.tits_car_health < 400) {
-                    Audio.LoadMissionAudio(1, "PRN1_20" as any);
-                    while (!(Audio.HasMissionAudioLoaded(1))) {
-                      await asyncWait(0);
-                    }
-                    Text.PrintNow("POR1_31", 4000, 1); //What? Are you trying to kill me? I thought I was the star!
-                    Audio.PlayMissionAudio(1);
-                    while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-                      await asyncWait(0);
-                    }
-                    Audio.ClearMissionAudio(1);
-                    Text.ClearThisPrint("POR1_31");
-                    $.candy_tits2 = 2;
-                  }
-                }
-              }
-            }
-          }
-        }
+    $.candy_tits2 = await checkCandyDrivingComments($.candy_tits2, 'PRN1_18', 'POR1_29', 'PRN1_20', 'POR1_31');
+
+    if (Char.IsDead($.candy_sexxx)) {
+      Text.PrintNow('POR1_03', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
+    }
+    if ($.flag_candy_sexxx_in_group === 1 && !$.candy_sexxx.isInPlayersGroup($.player1)) {
+      await playDialogueLine(1, 'PRN1_13', 'POR1_20', $.candy_sexxx);
+      Text.Print('POR1_25', 4000, TextStyle.Middle);
+      $.candy_sexxx_blip.remove();
+      $.pron_studio.remove();
+      if (!Char.IsDead($.candy_sexxx)) {
+        $.candy_sexxx_blip = Blip.AddForChar($.candy_sexxx);
       }
+      $.flag_candy_sexxx_in_group = 0;
+    } else if ($.flag_candy_sexxx_in_group === 0 && $.player1.locateAnyMeansChar3D($.candy_sexxx, 8.0, 8.0, 8.0, false)) {
+      $.candy_sexxx.followPlayer($.player1);
+      await playDialogueLine(2, 'PRN1_12', 'POR1_19', $.candy_sexxx);
+      $.candy_sexxx_blip.remove();
+      $.pron_studio.remove();
+      if ($.flag_mercedes_in_group === 1) {
+        $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
+      }
+      $.flag_candy_sexxx_in_group = 1;
     }
 
-
-    if (!(Char.IsDead($.candy_sexxx))) {
-      if ($.flag_candy_sexxx_in_group == 1) {
-        if (!($.candy_sexxx.isInPlayersGroup($.player1))) {
-          Audio.LoadMissionAudio(1, "PRN1_13" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_20", 4000, 1); //Tommy where are you going?  Get back here!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("POR1_20");
-          Text.Print("POR1_25", 4000, 1); //You have left Candy behind, go and get her.
-          $.candy_sexxx_blip.remove();
-          $.pron_studio.remove();
-          if (!(Char.IsDead($.candy_sexxx))) {
-            $.candy_sexxx_blip = Blip.AddForChar($.candy_sexxx);
-          }
-          $.flag_candy_sexxx_in_group = 0;
-        }
-      }
-      if ($.flag_candy_sexxx_in_group == 0) {
-        if ($.player1.locateAnyMeansChar3D($.candy_sexxx, 8.0, 8.0, 8.0, false /* FALSE */)) {
-          $.candy_sexxx.followPlayer($.player1);
-          Audio.LoadMissionAudio(2, "PRN1_12" as any);
-          while (!(Audio.HasMissionAudioLoaded(2))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_19", 4000, 1); //hey!
-          Audio.PlayMissionAudio(2);
-          while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.candy_sexxx))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(2);
-          Text.ClearThisPrint("POR1_19");
-          $.candy_sexxx_blip.remove();
-          $.pron_studio.remove();
-          if ($.flag_mercedes_in_group == 1) {
-            $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
-          }
-          $.flag_candy_sexxx_in_group = 1;
-        }
-      }
+    if (Char.IsDead($.mercedes)) {
+      Text.PrintNow('POR1_18', 5000, TextStyle.Middle);
+      return FAIL('mission_failed');
     }
-    else {
-      Text.PrintNow("POR1_03", 5000, 1); //Candy is dead!
-      return FAIL("mission_failed");
+    if ($.flag_mercedes_in_group === 1 && !$.mercedes.isInPlayersGroup($.player1)) {
+      await playDialogueLine(1, 'PRN1_14', 'POR1_21', $.mercedes);
+      Text.PrintNow('TAXW3_1', 4000, TextStyle.Middle);
+      $.mercedes_blip.remove();
+      $.pron_studio.remove();
+      if (!Char.IsDead($.mercedes)) {
+        $.mercedes_blip = Blip.AddForChar($.mercedes);
+      }
+      $.flag_mercedes_in_group = 0;
+    } else if ($.flag_mercedes_in_group === 0 && $.player1.locateAnyMeansChar3D($.mercedes, 8.0, 8.0, 8.0, false)) {
+      $.mercedes.followPlayer($.player1);
+      await playDialogueLine(2, 'PRN1_15', 'POR1_22', $.mercedes);
+      $.mercedes_blip.remove();
+      $.pron_studio.remove();
+      if ($.flag_candy_sexxx_in_group === 1) {
+        $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
+      }
+      $.flag_mercedes_in_group = 1;
     }
 
-
-    if (!(Char.IsDead($.mercedes))) {
-      if ($.flag_mercedes_in_group == 1) {
-        if (!($.mercedes.isInPlayersGroup($.player1))) {
-          Audio.LoadMissionAudio(1, "PRN1_14" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_21", 4000, 1); //Where are you going?
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.mercedes))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("POR1_21");
-          Text.PrintNow("TAXW3_1", 4000, 1); // Go and pick up Mercedes.
-          $.mercedes_blip.remove();
-          $.pron_studio.remove();
-          if (!(Char.IsDead($.mercedes))) {
-            $.mercedes_blip = Blip.AddForChar($.mercedes);
-          }
-          $.flag_mercedes_in_group = 0;
-        }
+    if (
+      $.flag_mercedes_in_group === 1 &&
+      $.flag_candy_sexxx_in_group === 1 &&
+      $.player1.locateAnyMeans3D(STUDIO_DROPOFF.x, STUDIO_DROPOFF.y, STUDIO_DROPOFF.z, 5.0, 5.0, 5.0, true) &&
+      $.candy_sexxx.locateAnyMeans3D(STUDIO_DROPOFF.x, STUDIO_DROPOFF.y, STUDIO_DROPOFF.z, 5.0, 5.0, 5.0, false) &&
+      $.mercedes.locateAnyMeans3D(STUDIO_DROPOFF.x, STUDIO_DROPOFF.y, STUDIO_DROPOFF.z, 5.0, 5.0, 5.0, false)
+    ) {
+      if ($.player1.isInAnyCar()) {
+        $.player_car_porn1 = $.player1.storeCarIsIn();
+        $.player_z = $.player_car_porn1.getHeading();
       }
-      if ($.flag_mercedes_in_group == 0) {
-        if ($.player1.locateAnyMeansChar3D($.mercedes, 8.0, 8.0, 8.0, false /* FALSE */)) {
-          $.mercedes.followPlayer($.player1);
-          Audio.LoadMissionAudio(2, "PRN1_15" as any);
-          while (!(Audio.HasMissionAudioLoaded(2))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("POR1_22", 4000, 1); //Tommy, when are we going to spend some time alone together?
-          Audio.PlayMissionAudio(2);
-          while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.mercedes))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(2);
-          Text.ClearThisPrint("POR1_22");
-          $.mercedes_blip.remove();
-          $.pron_studio.remove();
-          if ($.flag_candy_sexxx_in_group == 1) {
-            $.pron_studio = Blip.AddForCoord(-60.2, 934.5, 10.6);
-          }
-          $.flag_mercedes_in_group = 1;
-        }
-      }
+      break;
     }
-    else {
-      Text.PrintNow("POR1_18", 5000, 1); //Mercedes is dead!
-      return FAIL("mission_failed");
-    }
-
-
-    if ($.flag_mercedes_in_group == 1) {
-      if ($.flag_candy_sexxx_in_group == 1) {
-        if (!(Char.IsDead($.candy_sexxx))) {
-          if (!(Char.IsDead($.mercedes))) {
-            if ($.player1.locateAnyMeans3D(-65.0, 934.1, 9.8, 5.0, 5.0, 5.0, true /* TRUE */)) {
-              if ($.candy_sexxx.locateAnyMeans3D(-65.0, 934.1, 9.8, 5.0, 5.0, 5.0, false /* FALSE */)) {
-                if ($.mercedes.locateAnyMeans3D(-65.0, 934.1, 9.8, 5.0, 5.0, 5.0, false /* FALSE */)) {
-                  if ($.player1.isInAnyCar()) {
-                    $.player_car_porn1 = $.player1.storeCarIsIn();
-                    $.player_z = $.player_car_porn1.getHeading();
-                  }
-                  // SCM GOTO → final_porn2_cutscene (not lowered; manual jump required)
-                  return await final_porn2_cutscene();
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-
   }
-  return await final_porn2_cutscene();
-}
 
-async function final_porn2_cutscene() {
-  // ******************************************START OF dropping bints at porn studios CUTSCENE********************************
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  if (!(Car.IsDead($.player_car_porn1))) {
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  if (!Car.IsDead($.player_car_porn1)) {
     $.player_car_porn1.setCoordinates(-54.0, 942.1, 9.8);
     $.player_car_porn1.setHeading($.player_z);
   }
+  setFixedCamera({ x: -50.7, y: 927.4, z: 10.1 }, { x: -85.3, y: 960.7, z: 22.7 }, SwitchType.JumpCut);
 
+  await Promise.all([loadMissionAudio(1, 'PRN1_10'), loadMissionAudio(2, 'PORN1_9')]);
+  await playLoadedDialogue(2, 'POR1_15', $.mercedes);
+  await playLoadedDialogue(1, 'POR1_16');
 
-  Camera.SetFixedPosition(-50.7, 927.4, 10.1, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-85.3, 960.7, 22.7, 2 /* JUMP_CUT */);
-
-
-  Audio.LoadMissionAudio(1, "PRN1_10" as any);
-  Audio.LoadMissionAudio(2, "PORN1_9" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("POR1_15", 4000, 1); //You coming in for a warm-up!?
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.mercedes))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(2);
-  Text.ClearThisPrint("POR1_15");
-
-
-  Text.PrintNow("POR1_16", 4000, 1); //Maybe later...
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_16");
-
-
-  if (!(Char.IsDead($.candy_sexxx))) {
+  if (!Char.IsDead($.candy_sexxx)) {
     $.candy_sexxx.leaveGroup();
     if ($.candy_sexxx.isInAnyCar()) {
       $.candy_sexxx.setObjLeaveAnyCar();
     }
   }
-  if (!(Char.IsDead($.mercedes))) {
+  if (!Char.IsDead($.mercedes)) {
     $.mercedes.leaveGroup();
     if ($.mercedes.isInAnyCar()) {
       $.mercedes.setObjLeaveAnyCar();
     }
   }
-  return await getting_peeps_out_of_car();
-}
-
-
-
-
-async function getting_peeps_out_of_car() {
-  if (!(Char.IsDead($.candy_sexxx))) {
-  }
-
-
-  while ($.candy_sexxx.isInAnyCar()) {
+  while ($.candy_sexxx.isInAnyCar() || $.mercedes.isInAnyCar()) {
     await asyncWait(0);
-    if (!(Char.IsDead($.candy_sexxx))) {
-    }
   }
 
-
-  if (!(Char.IsDead($.mercedes))) {
+  setFixedCamera({ x: -63.3, y: 933.9, z: 12.9 }, { x: -78.1, y: 930.8, z: 10.5 }, SwitchType.JumpCut);
+  if (!Char.IsDead($.mercedes)) {
+    $.mercedes.setCoordinates(-62.3, 933.6, 9.9);
+    $.mercedes.setObjNoObj();
+    $.mercedes.setObjGotoCoordOnFoot(-75.25, 930.9);
   }
-
-
-  while ($.mercedes.isInAnyCar()) {
-    await asyncWait(0);
-    if (!(Char.IsDead($.mercedes))) {
-    }
-  }
-
-
-  if (!(Char.IsDead($.candy_sexxx))) {
+  if (!Char.IsDead($.candy_sexxx)) {
+    $.candy_sexxx.setCoordinates(-62.3, 935.6, 9.9);
     $.candy_sexxx.setObjNoObj();
     $.candy_sexxx.setObjGotoCoordOnFoot(-75.25, 930.9);
   }
 
-
-  if (!(Char.IsDead($.mercedes))) {
-    $.mercedes.setObjNoObj();
-    $.mercedes.setObjGotoCoordOnFoot(-75.25, 930.9);
-  }
-
-
-  Camera.SetFixedPosition(-63.3, 933.9, 12.9, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-78.1, 930.8, 10.5, 2 /* JUMP_CUT */);
-
-
-  if (!(Char.IsDead($.mercedes))) {
-    $.mercedes.setCoordinates(-62.3, 933.6, 9.9);
-  }
-
-
-  if (!(Char.IsDead($.candy_sexxx))) {
-    $.candy_sexxx.setCoordinates(-62.3, 935.6, 9.9);
-  }
   TIMERB = 0;
-
-
-  while (!($.candy_sexxx.locateAnyMeans2D(-75.25, 930.9, 1.0, 1.0, false /* FALSE */)) && TIMERB < 8000) {
-    await asyncWait(0);
-    if (!(Char.IsDead($.candy_sexxx))) {
-    }
-  }
-
-
-  Audio.LoadMissionAudio(1, "PRN1_11" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1))) {
+  while (!$.candy_sexxx.locateAnyMeans2D(-75.25, 930.9, 1.0, 1.0, false) && TIMERB < 8000) {
     await asyncWait(0);
   }
 
-
-  Text.PrintNow("POR1_17", 4000, 1); //Whoa, cool shark!
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.candy_sexxx))) {
-    await asyncWait(0);
-  }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("POR1_17");
-
-
+  await playDialogueLine(1, 'PRN1_11', 'POR1_17', $.candy_sexxx);
   $.candy_sexxx.delete();
   $.mercedes.delete();
   Camera.RestoreJumpcut();
   Camera.SetBehindPlayer();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-
-
-  return await mission_passed_porn1();
-}
-
-
-
-// Mission failed
-
-async function mission_failed_porn1() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
-
-
-
-
-// mission passed
-
-async function mission_passed_porn1() {
-
-
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
   Text.ClearPrints();
-  Text.PrintWithNumberBig("M_PASS", 1000, 5000, 1); //"Mission Passed!"
-  Audio.PlayMissionPassedTune(1);
-  $.player1.clearWantedLevel();
-  $.player1.addScore(1000);
-  Stat.PlayerMadeProgress(1);
-  Stat.RegisterMissionPassed("PORN_1");
-  // START_NEW_SCRIPT porn_mission2_loop 
   $.flag_porn_mission1_passed = 1;
 }
 
+async function body(): Promise<void> {
+  Text.ClearThisPrint('M_FAIL');
+  $.pap_guards_count = 0;
+  $.pap_blip_flag = 0;
+  $.porn1_goals = 0;
+  $.pap_car_health = 0;
+  $.random_car_wander = 0;
+  $.timera_reset = 0;
+  $.candy_sexxx_waitstate = 0;
+  $.flag_candy_sexxx_in_group = 0;
+  $.flag_mercedes_in_group = 0;
+  $.candy_out_limo = 0;
+  $.candy_tits1 = 0;
+  $.candy_tits2 = 0;
 
-
-
-// mission cleanup
-
-async function mission_cleanup_porn1() {
-  ONMISSION = 0;
-
-
-  $.player1.setControl(true /* on */);
-  Streaming.MarkModelAsNoLongerNeeded(WMYPI);
-  Streaming.MarkModelAsNoLongerNeeded(BMYCR);
-  Streaming.MarkModelAsNoLongerNeeded(HMYRI);
-  Streaming.MarkModelAsNoLongerNeeded(sentinel);
-  Streaming.MarkModelAsNoLongerNeeded(bat);
-  Streaming.MarkModelAsNoLongerNeeded(tec9);
-  Streaming.MarkModelAsNoLongerNeeded(STRETCH);
-  $.candy_sexxx.removeElegantly();
-  $.mercedes.removeElegantly();
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  $.candy_sexxx_blip.remove();
-  $.mercedes_blip.remove();
-  //REMOVE_BLIP pap_car_blip
-
-  $.pap_man_blip.remove();
-  $.pron_studio.remove();
-  $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
+  await playStudioIntroCutscene();
+  await meetCandyAndPimpCutscene();
+  await huntDownPimp();
+  await collectCandyAndDriveToMercedes();
+  await meetMercedesCutscene();
+  await driveGirlsToStudioAndFinish();
 }
 
-export default async function () {
-  try {
-    await mission_start_porn1();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/porn1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_failed_porn1();
-  } finally {
-    await mission_cleanup_porn1();
-  }
+function cleanup(): void {
+  $.player1.setControl(true);
+  releaseModels(WMYPI, BMYCR, HMYRI, sentinel, bat, tec9, STRETCH);
+  $.candy_sexxx?.removeElegantly();
+  $.mercedes?.removeElegantly();
+  unloadSpecialChars(1, 2);
+  $.candy_sexxx_blip?.remove();
+  $.mercedes_blip?.remove();
+  $.pap_man_blip?.remove();
+  $.pron_studio?.remove();
+  $.timer_mobile_start = Clock.GetGameTimer();
+}
+
+export default async function (): Promise<void> {
+  await runMission(
+    {
+      name: 'assets/porn1.ts',
+      textTable: 'PORN1',
+      dropoff: DROPOFF,
+      reward: 1000,
+      passedKey: 'PORN_1',
+      progress: 1,
+    },
+    body,
+    cleanup
+  );
 }

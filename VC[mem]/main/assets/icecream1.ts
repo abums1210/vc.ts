@@ -1,30 +1,303 @@
-// Generated from main/icecream1.sc
+import {
+  Button,
+  CounterDisplay,
+  PadId,
+  PedType,
+  SwitchType,
+  TextStyle,
+} from '../../../.config/vc.enums.mts';
+import {
+  fadeIn,
+  fadeOut,
+  setFixedCamera,
+  type Vec3,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface IntroPrompt {
+  gxt: string;
+  minDelay: number;
+}
 
-async function mission_start_icecream1() {
+interface ZonePrice {
+  zone: string;
+  cash: number;
+  iceScore: number;
+}
 
+interface CustomerSlot {
+  ped: Char | null;
+  blip: Blip | null;
+  active: boolean;
+  startTime: number;
+}
 
-  ONMISSION = 1;
+const INTRO_PROMPTS: IntroPrompt[] = [
+  { gxt: 'ICC1_16', minDelay: 1000 },
+  { gxt: 'ICC1_7', minDelay: 0 },
+  { gxt: 'ICC1_8', minDelay: 0 },
+  { gxt: 'ICC1_9', minDelay: 0 },
+];
 
+const HOSTILE_GANGS: PedType[] = [
+  PedType.Gang2,
+  PedType.Gang1,
+  PedType.Gang3,
+  PedType.Gang5,
+  PedType.Gang6,
+  PedType.Gang8,
+];
 
-  if ($.assetnoticegot == 0) {
-    Stat.RegisterMissionGiven();
+const ZONE_PRICES: ZonePrice[] = [
+  { zone: 'A_PORT', cash: 10, iceScore: 12 },
+  { zone: 'STARI', cash: 15, iceScore: 18 },
+  { zone: 'PORNI', cash: 12, iceScore: 14 },
+  { zone: 'GOLFC', cash: 8, iceScore: 10 },
+  { zone: 'DOCKS', cash: 8, iceScore: 10 },
+  { zone: 'HAVANA', cash: 6, iceScore: 8 },
+  { zone: 'HAITI', cash: 6, iceScore: 8 },
+];
+
+const DEFAULT_PRICE: ZonePrice = { zone: '', cash: 12, iceScore: 10 };
+
+const customerSlots: CustomerSlot[] = [
+  { ped: null, blip: null, active: false, startTime: 0 },
+  { ped: null, blip: null, active: false, startTime: 0 },
+  { ped: null, blip: null, active: false, startTime: 0 },
+  { ped: null, blip: null, active: false, startTime: 0 },
+];
+
+/** Play the 4-prompt skippable intro cutscene for Mr. Whoopee. */
+async function playIntroCutscene(): Promise<void> {
+  let i: number, prompt: IntroPrompt;
+
+  World.ClearArea(-868.1, -572.153, 10.11, 3.0, false);
+  World.ClearArea(-859.749146, -571.028015, 11.112072, 1.0, false);
+  setFixedCamera(
+    { x: -859.749146, y: -571.028015, z: 14.112072 },
+    { x: -860.673157, y: -571.14318, z: 13.747513 },
+    SwitchType.JumpCut
+  );
+
+  for (i = 0; i < INTRO_PROMPTS.length; i++) {
+    prompt = INTRO_PROMPTS[i];
+    TIMERA = 0;
+    while (TIMERA < 5000) {
+      await asyncWait(0);
+      Text.PrintNow(prompt.gxt, 5000, TextStyle.BottomRight);
+      if (TIMERA > prompt.minDelay && Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        i = INTRO_PROMPTS.length;
+        break;
+      }
+    }
   }
 
+  Text.ClearPrints();
+  Hud.SwitchWidescreen(false);
+  $.player1.setControl(true);
+  Camera.RestoreJumpcut();
+  TIMERB = 0;
+}
 
-  // SCRIPT_NAME ICECRE1
+/** Award zone-based cash and ice-cream score for a completed deal. */
+function awardZoneSale(): void {
+  let i: number, price: ZonePrice;
+
+  $.dealsdone_ice++;
+  $.wanted_level_counter_ice++;
+
+  price = DEFAULT_PRICE;
+  for (i = 0; i < ZONE_PRICES.length; i++) {
+    if ($.player1.isInZone(ZONE_PRICES[i].zone)) {
+      price = ZONE_PRICES[i];
+      break;
+    }
+  }
+
+  $.player1.addScore(price.cash);
+  $.player_icescore += price.iceScore;
+}
+
+/** Release a customer slot's blip and ped reference. */
+function releaseCustomerSlot(slot: CustomerSlot): void {
+  slot.blip?.remove();
+  slot.ped?.markAsNoLongerNeeded();
+  slot.blip = null;
+  slot.ped = null;
+  slot.active = false;
+}
+
+/** Attempt to attract a nearby pedestrian into an idle customer slot; returns true if no ped was found. */
+function trySpawnCustomer(slot: CustomerSlot, minX: number, minY: number, maxX: number, maxY: number): boolean {
+  let ped: Char, accepted: number;
+
+  if (slot.active) {
+    return false;
+  }
+
+  ped = World.GetRandomIceCreamCustomerInArea(maxX, maxY, minX, minY, 1, 0, 1) as any;
+  if (+ped === -1) {
+    return true;
+  }
+
+  if (!Char.IsDead(ped)) {
+    accepted = ped.setObjBuyIceCream($.icecream_car);
+    if (accepted === 1) {
+      slot.ped = ped;
+      slot.blip = Blip.AddForChar(ped);
+      slot.startTime = Clock.GetGameTimer();
+      slot.active = true;
+    } else {
+      ped.markAsNoLongerNeeded();
+    }
+  }
+  return false;
+}
+
+/** Check whether an active customer bought ice cream, timed out, or died. */
+function updateCustomer(slot: CustomerSlot): void {
+  let elapsed: number;
+
+  if (!slot.active || !slot.ped) {
+    return;
+  }
+  if (Char.IsDead(slot.ped)) {
+    releaseCustomerSlot(slot);
+    return;
+  }
+
+  elapsed = Clock.GetGameTimer() - slot.startTime;
+  if (elapsed >= 50000) {
+    releaseCustomerSlot(slot);
+    return;
+  }
+
+  if (slot.ped.hasAttemptedAttractor()) {
+    if (slot.ped.hasBoughtIceCream()) {
+      awardZoneSale();
+    }
+    releaseCustomerSlot(slot);
+  }
+}
+
+/** Run the Cherry Popper Factory distribution loop until the player exits or loses the van. */
+async function runDistributionLoop(): Promise<void> {
+  let i: number, pos: Vec3, noneFound: boolean, wantedLevel: number;
+
+  while (true) {
+    await asyncWait(0);
+
+    if ($.starthating === 0 && !Car.IsDead($.icecream_car) && $.icecream_car.isIcecreamJingleOn()) {
+      Hud.DisplayCounterWithString($.$id.dealsdone_ice, CounterDisplay.Number, 'ICC1_5');
+      $.ganghateflag = 1;
+      $.starthating = 1;
+    }
+
+    if ($.ganghateflag === 1) {
+      for (i = 0; i < HOSTILE_GANGS.length; i++) {
+        Game.SetThreatForPedType(HOSTILE_GANGS[i], 1);
+      }
+      $.ganghateflag = 2;
+    }
+
+    if (Car.IsDead($.icecream_car) || !$.player1.isInCar($.icecream_car)) {
+      return;
+    }
+
+    if ($.player1.isStopped() && $.icecream_car.isIcecreamJingleOn()) {
+      pos = $.player1.getCoordinates();
+      $.playericex = pos.x;
+      $.playericey = pos.y;
+      $.playericez = pos.z;
+      $.playericex1 = pos.x + 20.0;
+      $.playericey1 = pos.y + 20.0;
+      $.playericex2 = pos.x - 20.0;
+      $.playericey2 = pos.y - 20.0;
+
+      noneFound = true;
+      for (i = 0; i < customerSlots.length; i++) {
+        if (!trySpawnCustomer(customerSlots[i], $.playericex2, $.playericey2, $.playericex1, $.playericey1)) {
+          noneFound = false;
+        }
+      }
+      if (noneFound) {
+        Text.PrintNow('ICC1_4', 1000, TextStyle.Middle);
+      }
+    }
+
+    for (i = 0; i < customerSlots.length; i++) {
+      updateCustomer(customerSlots[i]);
+    }
+
+    if ($.wanted_level_counter_ice >= 4) {
+      wantedLevel = $.player1.storeWantedLevel() + 1;
+      $.player1.alterWantedLevel(wantedLevel);
+      $.wanted_level_counter_ice = 0;
+    }
+  }
+}
+
+/** Play the Cherry Popper asset-acquired cutscene if 50+ deals were completed for the first time. */
+async function playAssetAcquiredCutscene(): Promise<void> {
+  let pos: Vec3;
+
+  if ($.assetnoticegot !== 0 || $.dealsdone_ice <= 49) {
+    return;
+  }
+
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  $.player1.clearWantedLevel();
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  await asyncWait(1000);
+
+  Camera.DoFade(1000, 0);
+  Streaming.LoadScene(-839.512, -582.021, 24.777);
+  pos = $.player1.getCoordinates();
+  $.playericex = pos.x;
+  $.playericey = pos.y;
+  $.playericez = pos.z;
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  Camera.DoFade(1000, 1);
+  setFixedCamera({ x: -839.512, y: -582.021, z: 24.777 }, { x: -840.451, y: -581.759, z: 24.553 }, SwitchType.JumpCut);
+  $.icecream_cash_pickup = Pickup.CreateProtection($.icebuyx, $.icebuyy, $.icebuyz, $.icecream_revenue, $.icecream_revenue);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  Text.PrintBig('ICE_AT1', 5000, TextStyle.BlueMiddleSmaller);
+  await asyncWait(5000);
+  Text.PrintWithNumberNow('ICE_AT2', $.icecream_revenue, 6000, TextStyle.Middle);
+  await asyncWait(6000);
+
+  await fadeOut(1000);
+  Hud.SwitchWidescreen(false);
+  Camera.RestoreJumpcut();
+  Streaming.LoadScene($.playericex, $.playericey, $.playericez);
+  $.counter_60_percent++;
+  await fadeIn(1000);
+
+  Stat.PlayerMadeProgress(1);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Stat.RegisterMissionPassed('CREAM');
+  Audio.PlayMissionPassedTune(1);
+  $.icecream_asset_acquired = 1;
+  $.assetnoticegot = 1;
+}
+
+async function body(): Promise<void> {
+  let i: number;
+
+  ONMISSION = 1;
+  if ($.assetnoticegot === 0) {
+    Stat.RegisterMissionGiven();
+  }
   await asyncWait(0);
-
-
-
-  Text.LoadMissionText("ICECRE1");
-
-
-  //DO_FADE 1500 FADE_IN
-
-
-  //FLAGS
+  Text.LoadMissionText('ICECRE1');
 
   $.ganghateflag = 0;
   $.starthating = 0;
@@ -33,725 +306,59 @@ async function mission_start_icecream1() {
   $.icecreamped3_flag = 0;
   $.icecreamped4_flag = 0;
   $.dealsdone_ice = 0;
-
-  //player score
-
   $.player_icescore = 0;
-  //wanted level counter
-
   $.wanted_level_counter_ice = 0;
-
-
-  if ($.player1.isInAnyCar()) {
-    $.icecream_car = $.player1.storeCarIsInNoSave();
-  }
-  else {
-    return FAIL("mission_failed");
+  for (i = 0; i < customerSlots.length; i++) {
+    customerSlots[i].ped = null;
+    customerSlots[i].blip = null;
+    customerSlots[i].active = false;
+    customerSlots[i].startTime = 0;
   }
 
-  ////////////////////////////////////////////////	INTRO CUTSCENE		//////////////////////////////////////////////////
-
-  World.ClearArea(-868.1, -572.153, 10.11, 3.0, false /* FALSE */);
-  World.ClearArea(-859.749146, -571.028015, 11.112072, 1.0, false /* FALSE */);
-
-
-  Camera.SetFixedPosition(-859.749146, -571.028015, 14.112072, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-860.673157, -571.14318, 13.747513, 2 /* JUMP_CUT */);
-
-
-  TIMERA = 0;
-
-
-  while (TIMERA < 5000) {
-    await asyncWait(0);
-    Text.PrintNow("ICC1_16", 5000, 2);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */) && TIMERA > 1000) {
-      // SCM GOTO → end_of_icecream_cutscene (not lowered; manual jump required)
-      return await end_of_icecream_cutscene();
-    }
-
-
+  if (!$.player1.isInAnyCar()) {
+    return FAIL('mission_failed');
   }
+  $.icecream_car = $.player1.storeCarIsInNoSave();
 
-
-
-  TIMERA = 0;
-
-
-  while (TIMERA < 5000) {
-    await asyncWait(0);
-    Text.PrintNow("ICC1_7", 5000, 2);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      // SCM GOTO → end_of_icecream_cutscene (not lowered; manual jump required)
-      return await end_of_icecream_cutscene();
-    }
-
-
-  }
-
-
-
-  TIMERA = 0;
-
-
-  while (TIMERA < 5000) {
-    await asyncWait(0);
-    Text.PrintNow("ICC1_8", 5000, 2);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      // SCM GOTO → end_of_icecream_cutscene (not lowered; manual jump required)
-      return await end_of_icecream_cutscene();
-    }
-
-
-
-  }
-
-
-  TIMERA = 0;
-
-
-  while (TIMERA < 5000) {
-    await asyncWait(0);
-    Text.PrintNow("ICC1_9", 5000, 2);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      // SCM GOTO → end_of_icecream_cutscene (not lowered; manual jump required)
-      return await end_of_icecream_cutscene();
-    }
-
-
-
-  }
-  return await end_of_icecream_cutscene();
+  await playIntroCutscene();
+  await runDistributionLoop();
+  await playAssetAcquiredCutscene();
 }
 
-
-
-async function end_of_icecream_cutscene() {
-  Text.ClearPrints();
-  Hud.SwitchWidescreen(false /* OFF */);
-  $.player1.setControl(true /* ON */);
-  Camera.RestoreJumpcut();
-  TIMERB = 0;
-  return await icecreamloop();
-}
-
-
-
-
-async function icecreamloop() {
-  // SCM GOTO → icecreamloop lowered to endless loop
-  while (true) {
-
-
-    await asyncWait(0);
-
-    /////////////////////////////////////////////		SETUP GANGS TO HATE PLAYER		//////////////////////////////////////
-
-    if ($.starthating == 0) {
-      if (!(Car.IsDead($.icecream_car))) {
-        if ($.icecream_car.isIcecreamJingleOn()) {
-          Hud.DisplayCounterWithString($.$id.dealsdone_ice, 0 /* COUNTER_DISPLAY_NUMBER */, "ICC1_5");
-          $.ganghateflag = 1;
-          $.starthating = 1;
-        }
-      }
-    }
-
-
-    if ($.ganghateflag == 1) {
-      Game.SetThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
-      Game.SetThreatForPedType(7 /* PEDTYPE_GANG_CUBAN */, 1 /* THREAT_PLAYER1 */);
-      Game.SetThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 1 /* THREAT_PLAYER1 */);
-      Game.SetThreatForPedType(11 /* PEDTYPE_GANG_SECURITY */, 1 /* THREAT_PLAYER1 */);
-      Game.SetThreatForPedType(12 /* PEDTYPE_GANG_BIKER */, 1 /* THREAT_PLAYER1 */);
-      Game.SetThreatForPedType(14 /* PEDTYPE_GANG_GOLFER */, 1 /* THREAT_PLAYER1 */);
-      $.ganghateflag = 2;
-    }
-
-
-    ///////////////////////////////////////////		PLAYER MUST BE IN VAN		/////////////////////////////////////////////////
-
-
-    if (!(Car.IsDead($.icecream_car))) {
-      if (!($.player1.isInCar($.icecream_car))) {
-        return await mission_icecream1_passed();
-      }
-    }
-
-
-    if (Car.IsDead($.icecream_car)) {
-      return await mission_icecream1_passed();
-    }
-
-    ///////////////////////////////////////////		GRAB PEDS		/////////////////////////////////////////////////////////////
-
-
-
-    if (!(Car.IsDead($.icecream_car))) {
-      if ($.player1.isStopped()) {
-        if ($.icecream_car.isIcecreamJingleOn()) {
-          const _res281 = $.player1.getCoordinates();
-$.playericex = _res281.x;
-$.playericey = _res281.y;
-$.playericez = _res281.z;
-          $.playericex1 = $.playericex + 20.0;
-          $.playericey1 = $.playericey + 20.0;
-          $.playericex2 = $.playericex - 20.0;
-          $.playericey2 = $.playericey - 20.0;
-
-          //1st ped buying icecream
-          if ($.icecreamped1_flag == 0) {
-            $.icecreamped1 = World.GetRandomIceCreamCustomerInArea($.playericex1, $.playericey1, $.playericex2, $.playericey2, 1 /* TRUE */, 0 /* FALSE */, 1 /* TRUE */) as any;
-            if (!(+$.icecreamped1 == -1)) {
-              if (!(Char.IsDead($.icecreamped1))) {
-                $.icecreamped1_return = $.icecreamped1.setObjBuyIceCream($.icecream_car);
-                if ($.icecreamped1_return == 1) {
-                  $.icecreamped1_blip = Blip.AddForChar($.icecreamped1);
-                  $.icecreamped1_start_timer = Clock.GetGameTimer();
-                  $.icecreamped1_flag = 1;
-                }
-                else {
-                  $.icecreamped1.markAsNoLongerNeeded();
-                }
-              }
-            }
-
-
-          }
-
-
-          //2nd ped buying icecream
-          if ($.icecreamped2_flag == 0) {
-            $.icecreamped2 = World.GetRandomIceCreamCustomerInArea($.playericex1, $.playericey1, $.playericex2, $.playericey2, 1 /* TRUE */, 0 /* FALSE */, 1 /* TRUE */) as any;
-            if (!(+$.icecreamped2 == -1)) {
-              if (!(Char.IsDead($.icecreamped2))) {
-                $.icecreamped2_return = $.icecreamped2.setObjBuyIceCream($.icecream_car);
-                if ($.icecreamped2_return == 1) {
-                  $.icecreamped2_blip = Blip.AddForChar($.icecreamped2);
-                  $.icecreamped2_start_timer = Clock.GetGameTimer();
-                  $.icecreamped2_flag = 1;
-                }
-                else {
-                  $.icecreamped2.markAsNoLongerNeeded();
-                }
-              }
-            }
-
-
-          }
-
-
-          //3rd ped buying icecream
-          if ($.icecreamped3_flag == 0) {
-            $.icecreamped3 = World.GetRandomIceCreamCustomerInArea($.playericex1, $.playericey1, $.playericex2, $.playericey2, 1 /* TRUE */, 0 /* FALSE */, 1 /* TRUE */) as any;
-            if (!(+$.icecreamped3 == -1)) {
-              if (!(Char.IsDead($.icecreamped3))) {
-                $.icecreamped3_return = $.icecreamped3.setObjBuyIceCream($.icecream_car);
-                if ($.icecreamped3_return == 1) {
-                  $.icecreamped3_blip = Blip.AddForChar($.icecreamped3);
-                  $.icecreamped3_start_timer = Clock.GetGameTimer();
-                  $.icecreamped3_flag = 1;
-                }
-                else {
-                  $.icecreamped3.markAsNoLongerNeeded();
-                }
-              }
-            }
-
-
-          }
-
-          //4th ped buying icecream
-          if ($.icecreamped4_flag == 0) {
-            $.icecreamped4 = World.GetRandomIceCreamCustomerInArea($.playericex1, $.playericey1, $.playericex2, $.playericey2, 1 /* TRUE */, 0 /* FALSE */, 1 /* TRUE */) as any;
-            if (!(+$.icecreamped4 == -1)) {
-              if (!(Char.IsDead($.icecreamped4))) {
-                $.icecreamped4_return = $.icecreamped4.setObjBuyIceCream($.icecream_car);
-                if ($.icecreamped4_return == 1) {
-                  $.icecreamped4_blip = Blip.AddForChar($.icecreamped4);
-                  $.icecreamped4_start_timer = Clock.GetGameTimer();
-                  $.icecreamped4_flag = 1;
-                }
-                else {
-                  $.icecreamped4.markAsNoLongerNeeded();
-                }
-              }
-            }
-
-
-          }
-
-
-          //no customers in area
-          if (+$.icecreamped1 == -1) {
-            if (+$.icecreamped2 == -1) {
-              if (+$.icecreamped3 == -1) {
-                if (+$.icecreamped4 == -1) {
-                  Text.PrintNow("ICC1_4", 1000, 1);
-
-
-                }
-              }
-            }
-          }
-
-
-
-        }
-      }
-    }
-
-    ///////////////////////////////////////////	  BLIP MANAGEMENT		/////////////////////////////////////////
-
-    //1st ped
-
-    if ($.icecreamped1_flag == 1) {
-      if (!(Char.IsDead($.icecreamped1))) {
-        $.icecreamped1_end_deal = Clock.GetGameTimer();
-        $.icecreamped1_safety_timer = $.icecreamped1_end_deal - $.icecreamped1_start_timer;
-        if ($.icecreamped1_safety_timer < 50000) {
-          if ($.icecreamped1.hasAttemptedAttractor()) {
-            if ($.icecreamped1.hasBoughtIceCream()) {
-              $.dealsdone_ice = $.dealsdone_ice + 1;
-              $.wanted_level_counter_ice = $.wanted_level_counter_ice + 1;
-              if ($.player1.isInZone("A_PORT")) {
-                $.player1.addScore(10);
-                $.player_icescore = $.player_icescore + 12;
-              }
-              else {
-                if ($.player1.isInZone("STARI")) {
-                  $.player1.addScore(15);
-                  $.player_icescore = $.player_icescore + 18;
-                }
-                else {
-                  if ($.player1.isInZone("PORNI")) {
-                    $.player1.addScore(12);
-                    $.player_icescore = $.player_icescore + 14;
-                  }
-                  else {
-                    if ($.player1.isInZone("GOLFC")) {
-                      $.player1.addScore(8);
-                      $.player_icescore = $.player_icescore + 10;
-                    }
-                    else {
-                      if ($.player1.isInZone("DOCKS")) {
-                        $.player1.addScore(8);
-                        $.player_icescore = $.player_icescore + 10;
-                      }
-                      else {
-                        if ($.player1.isInZone("HAVANA")) {
-                          $.player1.addScore(6);
-                          $.player_icescore = $.player_icescore + 8;
-                        }
-                        else {
-                          if ($.player1.isInZone("HAITI")) {
-                            $.player1.addScore(6);
-                            $.player_icescore = $.player_icescore + 8;
-                          }
-                          else {
-                            $.player1.addScore(12);
-                            $.player_icescore = $.player_icescore + 10;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-
-            }
-            $.icecreamped1_blip.remove();
-            $.icecreamped1.markAsNoLongerNeeded();
-            $.icecreamped1_flag = 0;
-          }
-        }
-        else {
-          $.icecreamped1_blip.remove();
-          $.icecreamped1.markAsNoLongerNeeded();
-          $.icecreamped1_flag = 0;
-        }
-      }
-      else {
-        $.icecreamped1_blip.remove();
-        $.icecreamped1.markAsNoLongerNeeded();
-        $.icecreamped1_flag = 0;
-      }
-    }
-
-
-    //2nd ped
-
-    if ($.icecreamped2_flag == 1) {
-      if (!(Char.IsDead($.icecreamped2))) {
-        $.icecreamped2_end_deal = Clock.GetGameTimer();
-        $.icecreamped2_safety_timer = $.icecreamped2_end_deal - $.icecreamped2_start_timer;
-        if ($.icecreamped2_safety_timer < 50000) {
-          if ($.icecreamped2.hasAttemptedAttractor()) {
-            if ($.icecreamped2.hasBoughtIceCream()) {
-              $.dealsdone_ice = $.dealsdone_ice + 1;
-              $.wanted_level_counter_ice = $.wanted_level_counter_ice + 1;
-              if ($.player1.isInZone("A_PORT")) {
-                $.player1.addScore(10);
-                $.player_icescore = $.player_icescore + 12;
-              }
-              else {
-                if ($.player1.isInZone("STARI")) {
-                  $.player1.addScore(15);
-                  $.player_icescore = $.player_icescore + 18;
-                }
-                else {
-                  if ($.player1.isInZone("PORNI")) {
-                    $.player1.addScore(12);
-                    $.player_icescore = $.player_icescore + 14;
-                  }
-                  else {
-                    if ($.player1.isInZone("GOLFC")) {
-                      $.player1.addScore(8);
-                      $.player_icescore = $.player_icescore + 10;
-                    }
-                    else {
-                      if ($.player1.isInZone("DOCKS")) {
-                        $.player1.addScore(8);
-                        $.player_icescore = $.player_icescore + 10;
-                      }
-                      else {
-                        if ($.player1.isInZone("HAVANA")) {
-                          $.player1.addScore(6);
-                          $.player_icescore = $.player_icescore + 8;
-                        }
-                        else {
-                          if ($.player1.isInZone("HAITI")) {
-                            $.player1.addScore(6);
-                            $.player_icescore = $.player_icescore + 8;
-                          }
-                          else {
-                            $.player1.addScore(12);
-                            $.player_icescore = $.player_icescore + 10;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-
-            }
-            $.icecreamped2_blip.remove();
-            $.icecreamped2.markAsNoLongerNeeded();
-            $.icecreamped2_flag = 0;
-          }
-        }
-        else {
-          $.icecreamped2_blip.remove();
-          $.icecreamped2.markAsNoLongerNeeded();
-          $.icecreamped2_flag = 0;
-        }
-      }
-      else {
-        $.icecreamped2_blip.remove();
-        $.icecreamped2.markAsNoLongerNeeded();
-        $.icecreamped2_flag = 0;
-      }
-    }
-
-    //3rd ped
-
-    if ($.icecreamped3_flag == 1) {
-      if (!(Char.IsDead($.icecreamped3))) {
-        $.icecreamped3_end_deal = Clock.GetGameTimer();
-        $.icecreamped3_safety_timer = $.icecreamped3_end_deal - $.icecreamped3_start_timer;
-        if ($.icecreamped3_safety_timer < 50000) {
-          if ($.icecreamped3.hasAttemptedAttractor()) {
-            if ($.icecreamped3.hasBoughtIceCream()) {
-              $.dealsdone_ice = $.dealsdone_ice + 1;
-              $.wanted_level_counter_ice = $.wanted_level_counter_ice + 1;
-              if ($.player1.isInZone("A_PORT")) {
-                $.player1.addScore(10);
-                $.player_icescore = $.player_icescore + 12;
-              }
-              else {
-                if ($.player1.isInZone("STARI")) {
-                  $.player1.addScore(15);
-                  $.player_icescore = $.player_icescore + 18;
-                }
-                else {
-                  if ($.player1.isInZone("PORNI")) {
-                    $.player1.addScore(12);
-                    $.player_icescore = $.player_icescore + 14;
-                  }
-                  else {
-                    if ($.player1.isInZone("GOLFC")) {
-                      $.player1.addScore(8);
-                      $.player_icescore = $.player_icescore + 10;
-                    }
-                    else {
-                      if ($.player1.isInZone("DOCKS")) {
-                        $.player1.addScore(8);
-                        $.player_icescore = $.player_icescore + 10;
-                      }
-                      else {
-                        if ($.player1.isInZone("HAVANA")) {
-                          $.player1.addScore(6);
-                          $.player_icescore = $.player_icescore + 8;
-                        }
-                        else {
-                          if ($.player1.isInZone("HAITI")) {
-                            $.player1.addScore(6);
-                            $.player_icescore = $.player_icescore + 8;
-                          }
-                          else {
-                            $.player1.addScore(12);
-                            $.player_icescore = $.player_icescore + 10;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-
-            }
-            $.icecreamped3_blip.remove();
-            $.icecreamped3.markAsNoLongerNeeded();
-            $.icecreamped3_flag = 0;
-          }
-        }
-        else {
-          $.icecreamped3_blip.remove();
-          $.icecreamped3.markAsNoLongerNeeded();
-          $.icecreamped3_flag = 0;
-        }
-      }
-      else {
-        $.icecreamped3_blip.remove();
-        $.icecreamped3.markAsNoLongerNeeded();
-        $.icecreamped3_flag = 0;
-      }
-    }
-
-
-    //4th ped
-
-    if ($.icecreamped4_flag == 1) {
-      if (!(Char.IsDead($.icecreamped4))) {
-        $.icecreamped4_end_deal = Clock.GetGameTimer();
-        $.icecreamped4_safety_timer = $.icecreamped4_end_deal - $.icecreamped4_start_timer;
-        if ($.icecreamped4_safety_timer < 50000) {
-          if ($.icecreamped4.hasAttemptedAttractor()) {
-            if ($.icecreamped4.hasBoughtIceCream()) {
-              $.dealsdone_ice = $.dealsdone_ice + 1;
-              $.wanted_level_counter_ice = $.wanted_level_counter_ice + 1;
-              if ($.player1.isInZone("A_PORT")) {
-                $.player1.addScore(10);
-                $.player_icescore = $.player_icescore + 12;
-              }
-              else {
-                if ($.player1.isInZone("STARI")) {
-                  $.player1.addScore(15);
-                  $.player_icescore = $.player_icescore + 18;
-                }
-                else {
-                  if ($.player1.isInZone("PORNI")) {
-                    $.player1.addScore(12);
-                    $.player_icescore = $.player_icescore + 14;
-                  }
-                  else {
-                    if ($.player1.isInZone("GOLFC")) {
-                      $.player1.addScore(8);
-                      $.player_icescore = $.player_icescore + 10;
-                    }
-                    else {
-                      if ($.player1.isInZone("DOCKS")) {
-                        $.player1.addScore(8);
-                        $.player_icescore = $.player_icescore + 10;
-                      }
-                      else {
-                        if ($.player1.isInZone("HAVANA")) {
-                          $.player1.addScore(6);
-                          $.player_icescore = $.player_icescore + 8;
-                        }
-                        else {
-                          if ($.player1.isInZone("HAITI")) {
-                            $.player1.addScore(6);
-                            $.player_icescore = $.player_icescore + 8;
-                          }
-                          else {
-                            $.player1.addScore(12);
-                            $.player_icescore = $.player_icescore + 10;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-
-
-            }
-            $.icecreamped4_blip.remove();
-            $.icecreamped4.markAsNoLongerNeeded();
-            $.icecreamped4_flag = 0;
-          }
-        }
-        else {
-          $.icecreamped4_blip.remove();
-          $.icecreamped4.markAsNoLongerNeeded();
-          $.icecreamped4_flag = 0;
-        }
-      }
-      else {
-        $.icecreamped4_blip.remove();
-        $.icecreamped4.markAsNoLongerNeeded();
-        $.icecreamped4_flag = 0;
-      }
-    }
-
-
-    //////////////////////////////////////////	WANTED LEVEL MANAGEMENT		/////////////////////////////////////
-
-
-    if ($.wanted_level_counter_ice >= 4) {
-      $.wantedlevel_icecream = $.player1.storeWantedLevel();
-      $.wantedlevel_icecream = $.wantedlevel_icecream + 1;
-      $.player1.alterWantedLevel($.wantedlevel_icecream);
-      $.wanted_level_counter_ice = 0;
-    }
-
-
-  }
-}
-
-
-
-
-
-
-
-
-// Mission icecream1 failed
-
-async function mission_icecream1_failed() {
-
-}
-
-
-
-
-// mission icecream1 passed
-
-
-async function mission_icecream1_passed() {
-
-
-  if ($.assetnoticegot == 0) {
-    if ($.dealsdone_ice > 49) {
-      $.player1.setControl(false /* OFF */);
-      Hud.SwitchWidescreen(true /* ON */);
-      $.player1.clearWantedLevel();
-      Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-      await asyncWait(1000);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      Streaming.LoadScene(-839.512, -582.021, 24.777);
-      const _res282 = $.player1.getCoordinates();
-$.playericex = _res282.x;
-$.playericey = _res282.y;
-$.playericez = _res282.z;
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Camera.DoFade(1000, 1 /* FADE_IN */);
-      Camera.SetFixedPosition(-839.512, -582.021, 24.777, 0.0, 0.0, 0.0); //ROTATE UP
-      Camera.PointAtPoint(-840.451, -581.759, 24.553, 2 /* JUMP_CUT */);
-      $.icecream_cash_pickup = Pickup.CreateProtection($.icebuyx, $.icebuyy, $.icebuyz, $.icecream_revenue, $.icecream_revenue);
-
-
-
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Text.PrintBig("ICE_AT1", 5000, 6);
-      await asyncWait(5000);
-      Text.PrintWithNumberNow("ICE_AT2", $.icecream_revenue, 6000, 1);
-      await asyncWait(6000);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Hud.SwitchWidescreen(false /* OFF */);
-      Camera.RestoreJumpcut();
-      Streaming.LoadScene($.playericex, $.playericey, $.playericez);
-      ++$.counter_60_percent;
-      Camera.DoFade(1000, 1 /* FADE_IN */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Stat.PlayerMadeProgress(1);
-      $.player1.setControl(true /* ON */);
-      Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-      Stat.RegisterMissionPassed("CREAM");
-      Audio.PlayMissionPassedTune(1);
-      $.icecream_asset_acquired = 1;
-      $.assetnoticegot = 1;
-
-
-    }
-  }
-}
-
-
-
-
-// mission cleanup
-
-async function mission_cleanup_icecream1() {
-
+function cleanup(): void {
+  let i: number;
 
   ONMISSION = 0;
+  Text.PrintBig('ICC1_17', 5000, TextStyle.MiddleSmallerHigher);
+  Text.PrintWithNumberBig('ICC1_19', $.dealsdone_ice, 5000, TextStyle.BlueMiddleSmaller);
 
-
-  Text.PrintBig("ICC1_17", 5000, 5); //ice cream mission over
-  Text.PrintWithNumberBig("ICC1_19", $.dealsdone_ice, 5000, 6); //Deals done...
-
-
-  if (!($.flag_cuban_mission4_passed == 1)) {
-    Game.ClearThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
+  for (i = 0; i < HOSTILE_GANGS.length; i++) {
+    if (HOSTILE_GANGS[i] === PedType.Gang2 && $.flag_cuban_mission4_passed === 1) {
+      continue;
+    }
+    Game.ClearThreatForPedType(HOSTILE_GANGS[i], 1);
   }
-  Game.ClearThreatForPedType(7 /* PEDTYPE_GANG_CUBAN */, 1 /* THREAT_PLAYER1 */);
-  Game.ClearThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 1 /* THREAT_PLAYER1 */);
-  Game.ClearThreatForPedType(11 /* PEDTYPE_GANG_SECURITY */, 1 /* THREAT_PLAYER1 */);
-  Game.ClearThreatForPedType(12 /* PEDTYPE_GANG_BIKER */, 1 /* THREAT_PLAYER1 */);
-  Game.ClearThreatForPedType(14 /* PEDTYPE_GANG_GOLFER */, 1 /* THREAT_PLAYER1 */);
-  $.icecreamped1_blip.remove();
-  $.icecreamped2_blip.remove();
-  $.icecreamped3_blip.remove();
-  $.icecreamped4_blip.remove();
-  $.icecreamped1.markAsNoLongerNeeded();
-  $.icecreamped2.markAsNoLongerNeeded();
-  $.icecreamped3.markAsNoLongerNeeded();
-  $.icecreamped4.markAsNoLongerNeeded();
+
+  for (i = 0; i < customerSlots.length; i++) {
+    releaseCustomerSlot(customerSlots[i]);
+  }
   Hud.ClearCounter($.$id.dealsdone_ice);
   Stat.AddIceCreamsSold($.dealsdone_ice);
   Stat.RegisterHighestScore(2, $.dealsdone_ice);
   Mission.Finish();
-  return;
-
-
-
-
-  /////////////////////////////////////////////////////////////////////
-
 }
 
-export default async function () {
+export default async function (): Promise<void> {
   try {
-    await mission_start_icecream1();
+    await body();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/icecream1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_icecream1_failed();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in assets/icecream1.ts: ' +
+          (e instanceof Error ? `${e.message}\n${e.stack || ''}` : String(e))
+      );
+    }
   } finally {
-    await mission_cleanup_icecream1();
+    cleanup();
   }
 }

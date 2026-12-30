@@ -1,3339 +1,1103 @@
-// Generated from main/races.sc
+import {
+  BlipColor,
+  BlipDisplay,
+  Button,
+  CarLock,
+  CoronaType,
+  FlareType,
+  PadId,
+  PedType,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  TimerDirection,
+} from '../../../.config/vc.enums.mts';
+import {
+  type Vec3,
+  addCoordBlip,
+  clearArea,
+  createObjectAt,
+  loadModels,
+  locatePlayerAnyMeans,
+  releaseModels,
+  setFixedCamera,
+  setPlayerTransform,
+  spawnVehicle,
+  vec3,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
-
-let cp109_x = 0, cp109_y = 0, cp109_z = 0, cp110_x = 0, cp110_y = 0, cp110_z = 0, cp111_x = 0, cp111_y = 0, cp111_z = 0, cp112_x = 0, cp112_y = 0, cp112_z = 0, cp113_x = 0, cp113_y = 0, cp113_z = 0;
-
-// *****************************************************************************************
-// *********************************** Road Races ******************************************
-// *****************************************************************************************
-// *** A selection of 6  races would be selectable from a notice board that the player1  ***
-// *** can start at any time.															 ***
-// *****************************************************************************************
-
-async function body() {
-
-
-  ONMISSION = 1;
-
-
-  // SCRIPT_NAME race
-
-
-  await asyncWait(0);
-
-
-
-  // LVAR_FLOAT cp109_x cp109_y cp109_z
-  // LVAR_FLOAT cp110_x cp110_y cp110_z
-  // LVAR_FLOAT cp111_x cp111_y cp111_z
-  // LVAR_FLOAT cp112_x cp112_y cp112_z
-  // LVAR_FLOAT cp113_x cp113_y cp113_z
-
-
-  Text.LoadMissionText("RACES");
-
-
-  $.gosub_cpcounter = 0;
-  $.player_cpcounter = 0;
-  $.car1_cpcounter = 0;
-  $.car2_cpcounter = 0;
-  $.car3_cpcounter = 0;
-  $.car1_locate_size = 7.0;
-  $.car2_locate_size = 7.0;
-  $.car3_locate_size = 7.0;
-  $.race_choice = 1;
-
-
-  $.position = 0;
-  $.race_timer = 0;
-  $.car1_stuck_timer = 0;
-  $.car2_stuck_timer = 0;
-  $.car3_stuck_timer = 0;
-  $.timer_started = 0;
-  $.stuck_timer = 0;
-  $.total_checkpoints = 0;
-  $.total_checkpoints_minus1 = 0;
-  $.position_to_store = 0;
-
-
-  $.triangle_pressed_flag = 0;
-  $.cross_pressed_flag = 0;
-  $.dpadleft_pressed_flag = 0;
-  $.dpadright_pressed_flag = 0;
-
-
-  $.car1_cpcounter_minus4 = 0;
-  $.car2_cpcounter_minus4 = 0;
-  $.car3_cpcounter_minus4 = 0;
-
-
-  $.gosub_cp_x = 0.0;
-  $.gosub_cp_y = 0.0;
-  $.gosub_cp_z = 0.0;
-  $.gosub_cp_2nd_x = 0.0;
-  $.gosub_cp_2nd_y = 0.0;
-  $.gosub_cp_2nd_z = 0.0;
-
-  // **************** Race Selection Message Board *****************
-
-
-  Streaming.RequestModel(lh_race01);
-  Streaming.RequestModel(lh_race02);
-  Streaming.RequestModel(lh_race03);
-  Streaming.RequestModel(lh_race04);
-  Streaming.RequestModel(lh_race05);
-  Streaming.RequestModel(lh_race06);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  Text.UseCommands(true /* TRUE */);
-
-
-  while (!(Streaming.HasModelLoaded(lh_race01)) || !(Streaming.HasModelLoaded(lh_race02)) || !(Streaming.HasModelLoaded(lh_race03)) || !(Streaming.HasModelLoaded(lh_race04)) || !(Streaming.HasModelLoaded(lh_race05)) || !(Streaming.HasModelLoaded(lh_race06))) {
-    await asyncWait(0);
-  }
-
-
-  $.player1.setControl(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-  Game.SetAllCarsCanBeDamaged(false /* FALSE */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  World.ClearArea(-967.7050, -827.3005, 2.0, 2.0, false /* FALSE */);
-  World.ClearArea(-970.2131, -828.7170, 1.0, 1.0, false /* FALSE */);
-  $.player1.setCoordinates(-970.2131, -828.7170, 5.7702);
-  $.player1.setHeading(90.0);
-  Camera.SetBehindPlayer();
-
-
-  Camera.SetFixedPosition(-971.9697, -825.7239, 8.5712, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-970.9708, -825.7308, 8.6162, 2 /* JUMP_CUT */);
-
-
-  Text.PrintHelpForever("RACEHLP");
-
-
-  if (ONMISSION == 0) {
-    $.race_route_2 = ScriptObject.CreateNoOffset(lh_race02, -965.584, -827.217, 8.631);
-    $.race_route_3 = ScriptObject.CreateNoOffset(lh_race03, -965.584, -827.217, 8.631);
-    $.race_route_4 = ScriptObject.CreateNoOffset(lh_race04, -965.584, -827.217, 8.631);
-    $.race_route_5 = ScriptObject.CreateNoOffset(lh_race05, -965.584, -827.217, 8.631);
-    $.race_route_6 = ScriptObject.CreateNoOffset(lh_race06, -965.584, -827.217, 8.631);
-  }
-
-
-  $.race_route_1 = ScriptObject.CreateNoOffset(lh_race01, -965.584, -827.217, 8.631);
-  return await race_selection_loop();
+interface RaceConfig {
+  id: number;
+  nameKey: string;
+  boardModel: number;
+  kmMajor: number;
+  kmMinor: number;
+  milesMajor: number;
+  milesMinor: number;
+  entryFee: number;
+  reward: number;
+  statId: number;
+  totalCheckpoints: number;
+  heading: number;
+  roadMin: Vec3;
+  roadMax: Vec3;
+  aiSpawns: [Vec3, Vec3, Vec3];
+  checkpoints: Vec3[];
 }
 
-
-
-async function race_selection_loop() {
-  // SCM GOTO → race_selection_loop lowered to endless loop
-  while (true) {
-
-
-    await asyncWait(0);
-
-
-    const _res435 = Pad.GetPositionOfAnalogueSticks(0 /* PAD1 */);
-$.lstickx = _res435.leftStickX;
-$.lsticky = _res435.leftStickY;
-$.rstickx = _res435.rightStickX;
-$.rsticky = _res435.rightStickY;
-
-
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 15 /* TRIANGLE */)) {
-      if ($.triangle_pressed_flag == 1) {
-        $.triangle_pressed_flag = 0;
-        Text.ClearHelp();
-        Text.UseCommands(false /* FALSE */);
-        return FAIL("mission_failed");
-      }
-    }
-    else {
-      if ($.triangle_pressed_flag == 0) {
-        $.triangle_pressed_flag = 1;
-      }
-    }
-
-
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 10 /* DPADLEFT */) || $.lstickx < -100) {
-      if ($.dpadleft_pressed_flag == 1) {
-        $.dpadleft_pressed_flag = 0;
-        Text.ClearThisPrint("RACES19");
-        if ($.race_choice == 1) {
-          $.race_route_1.delete();
-          $.race_route_6 = ScriptObject.CreateNoOffset(lh_race06, -965.584, -827.217, 8.631);
-          $.race_choice = 6;
-        }
-        else {
-          if ($.race_choice == 2) {
-            $.race_route_2.delete();
-            $.race_route_1 = ScriptObject.CreateNoOffset(lh_race01, -965.584, -827.217, 8.631);
-            $.race_choice = 1;
-          }
-          else {
-            if ($.race_choice == 3) {
-              $.race_route_3.delete();
-              $.race_route_2 = ScriptObject.CreateNoOffset(lh_race02, -965.584, -827.217, 8.631);
-              $.race_choice = 2;
-            }
-            else {
-              if ($.race_choice == 4) {
-                $.race_route_4.delete();
-                $.race_route_3 = ScriptObject.CreateNoOffset(lh_race03, -965.584, -827.217, 8.631);
-                $.race_choice = 3;
-              }
-              else {
-                if ($.race_choice == 5) {
-                  $.race_route_5.delete();
-                  $.race_route_4 = ScriptObject.CreateNoOffset(lh_race04, -965.584, -827.217, 8.631);
-                  $.race_choice = 4;
-                }
-                else {
-                  $.race_route_6.delete();
-                  $.race_route_5 = ScriptObject.CreateNoOffset(lh_race05, -965.584, -827.217, 8.631);
-                  $.race_choice = 5;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      if ($.dpadleft_pressed_flag == 0) {
-        $.dpadleft_pressed_flag = 1;
-      }
-    }
-
-
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 11 /* DPADRIGHT */) || $.lstickx > 100) {
-      if ($.dpadright_pressed_flag == 1) {
-        $.dpadright_pressed_flag = 0;
-        Text.ClearThisPrint("RACES19");
-        if ($.race_choice == 1) {
-          $.race_route_1.delete();
-          $.race_route_2 = ScriptObject.CreateNoOffset(lh_race02, -965.584, -827.217, 8.631);
-          $.race_choice = 2;
-        }
-        else {
-          if ($.race_choice == 2) {
-            $.race_route_2.delete();
-            $.race_route_3 = ScriptObject.CreateNoOffset(lh_race03, -965.584, -827.217, 8.631);
-            $.race_choice = 3;
-          }
-          else {
-            if ($.race_choice == 3) {
-              $.race_route_3.delete();
-              $.race_route_4 = ScriptObject.CreateNoOffset(lh_race04, -965.584, -827.217, 8.631);
-              $.race_choice = 4;
-            }
-            else {
-              if ($.race_choice == 4) {
-                $.race_route_4.delete();
-                $.race_route_5 = ScriptObject.CreateNoOffset(lh_race05, -965.584, -827.217, 8.631);
-                $.race_choice = 5;
-              }
-              else {
-                if ($.race_choice == 5) {
-                  $.race_route_5.delete();
-                  $.race_route_6 = ScriptObject.CreateNoOffset(lh_race06, -965.584, -827.217, 8.631);
-                  $.race_choice = 6;
-                }
-                else {
-                  $.race_route_6.delete();
-                  $.race_route_1 = ScriptObject.CreateNoOffset(lh_race01, -965.584, -827.217, 8.631);
-                  $.race_choice = 1;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      if ($.dpadright_pressed_flag == 0) {
-        $.dpadright_pressed_flag = 1;
-      }
-    }
-
-
-    if ($.race_choice == 1) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES01"); //Terminal Velocity
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 1, 748); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 1, 1); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 100); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race1_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race1_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race1_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race1_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race1_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race1_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race1_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race1_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-    }
-
-
-    if ($.race_choice == 2) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES02"); //OCEAN DRIVE
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 2, 659); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 1, 652); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 500); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race2_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race2_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race2_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race2_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race2_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race2_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race2_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race2_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-    }
-
-
-    if ($.race_choice == 3) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES03"); //BORDER RUN
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 3, 1); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 1, 926); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 1000); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race3_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race3_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race3_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race3_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race3_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race3_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race3_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race3_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-
-
-
-    }
-
-
-    if ($.race_choice == 4) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES04"); //CAPITAL CRUISE
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 3, 924); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 2, 438); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 2000); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race4_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race4_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race4_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race4_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race4_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race4_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race4_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race4_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-    }
-
-
-    if ($.race_choice == 5) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES05"); //TOUR!
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 4, 603); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 2, 86); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 5000); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race5_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race5_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race5_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race5_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race5_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race5_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race5_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race5_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-    }
-
-
-    if ($.race_choice == 6) {
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.DisplayWithNumber(30.0, 145.0, "RACES00", $.race_choice); //Race ~1~:
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.8, 2.0);
-      Text.Display(30.0, 165.0, "RACES06"); //ENDURANCE
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if (Game.AreMeasurementsInMeters()) {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES13", 9, 721); //Track Length: ~1~.~1~ km
-      }
-      else {
-        Text.DisplayWith2Numbers(30.0, 190.0, "RACES23", 6, 1); //Track Length: ~1~.~1~ miles
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.65, 1.7);
-      Text.DisplayWithNumber(30.0, 220.0, "RACES07", 10000); //Entrance Fee: $~1~
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race6_best_time == 99999999) {
-        Text.Display(30.0, 310.0, "RACES15"); //Best Time: N/A
-      }
-      else {
-        $.mins = $.race6_best_time / 60;
-        $.temp_int = $.mins * 60;
-        $.seconds = $.race6_best_time - $.temp_int;
-        if ($.seconds > 9) {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES08", $.mins, $.seconds); //Best Time: ~1~:~1~
-        }
-        else {
-          Text.DisplayWith2Numbers(30.0, 310.0, "RACES22", $.mins, $.seconds); //Best Time: ~1~:0~1~
-        }
-      }
-      await setup_text_shite();  // SCM GOSUB setup_text_shite
-      Text.SetScale(0.6, 1.6);
-      if ($.race6_best_position == 99999999) {
-        Text.Display(30.0, 325.0, "RACES16"); //Best Result: N/A
-      }
-      if ($.race6_best_position == 0) {
-        Text.Display(30.0, 325.0, "RACES09"); //Best Result: 1ST
-      }
-      if ($.race6_best_position == 1) {
-        Text.Display(30.0, 325.0, "RACES10"); //Best Result: 2ND
-      }
-      if ($.race6_best_position == 2) {
-        Text.Display(30.0, 325.0, "RACES11"); //Best Result: 3RD
-      }
-      if ($.race6_best_position == 3) {
-        Text.Display(30.0, 325.0, "RACES12"); //Best Result: 4TH
-      }
-    }
-
-
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */)) {
-      if ($.cross_pressed_flag == 1) {
-        $.cross_pressed_flag = 0;
-        if ($.race_choice == 1) {
-          if ($.player1.isScoreGreater(99)) {
-            $.player1.addScore(-100);
-            $.race_route_1.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race1_route_checkpoints (not lowered; manual jump required)
-            return await race1_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You cannot afford to enter this race.
-          }
-        }
-        if ($.race_choice == 2) {
-          if ($.player1.isScoreGreater(499)) {
-            $.player1.addScore(-500);
-            $.race_route_2.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race2_route_checkpoints (not lowered; manual jump required)
-            return await race2_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You do noy have enough money to enter this race.
-          }
-        }
-        if ($.race_choice == 3) {
-          if ($.player1.isScoreGreater(999)) {
-            $.player1.addScore(-1000);
-            $.race_route_3.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race3_route_checkpoints (not lowered; manual jump required)
-            return await race3_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You do noy have enough money to enter this race.
-          }
-        }
-        if ($.race_choice == 4) {
-          if ($.player1.isScoreGreater(1999)) {
-            $.player1.addScore(-2000);
-            $.race_route_4.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race4_route_checkpoints (not lowered; manual jump required)
-            return await race4_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You do noy have enough money to enter this race.
-          }
-        }
-        if ($.race_choice == 5) {
-          if ($.player1.isScoreGreater(4999)) {
-            $.player1.addScore(-5000);
-            $.race_route_5.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race5_route_checkpoints (not lowered; manual jump required)
-            return await race5_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You do noy have enough money to enter this race.
-          }
-        }
-        if ($.race_choice == 6) {
-          if ($.player1.isScoreGreater(9999)) {
-            $.player1.addScore(-10000);
-            $.race_route_6.delete();
-            Text.ClearHelp();
-            Text.UseCommands(false /* FALSE */);
-            // SCM GOTO → race6_route_checkpoints (not lowered; manual jump required)
-            return await race6_route_checkpoints();
-          }
-          else {
-            Text.PrintNow("RACES19", 3000, 1); //You do noy have enough money to enter this race.
-          }
-        }
-      }
-    }
-    else {
-      if ($.cross_pressed_flag == 0) {
-        $.cross_pressed_flag = 1;
-      }
-    }
-
-
-  }
+interface RacerState {
+  car: Car;
+  driver: Char;
+  blip: Blip;
+  cpIndex: number;
+  cpPos: Vec3;
+  locateSize: number;
+  stuckPos: Vec3;
+  stuckTimer: number;
 }
 
+const BOARD_PROP_POS: Vec3 = vec3(-965.584, -827.217, 8.631);
+const BOARD_MODELS: number[] = [lh_race01, lh_race02, lh_race03, lh_race04, lh_race05, lh_race06];
+const RACER_MODELS: number[] = [WMYCR, WFYPR, BMYPI, CHEETAH, INFERNUS, BANSHEE];
+const AI_VEHICLE_SPECS: { carModel: number; driverModel: number }[] = [
+  { carModel: CHEETAH, driverModel: BMYPI },
+  { carModel: INFERNUS, driverModel: WFYPR },
+  { carModel: BANSHEE, driverModel: WMYCR },
+];
 
+const RACES: RaceConfig[] = [
+  {
+    id: 1,
+    nameKey: 'RACES01',
+    boardModel: lh_race01,
+    kmMajor: 1,
+    kmMinor: 748,
+    milesMajor: 1,
+    milesMinor: 1,
+    entryFee: 100,
+    reward: 400,
+    statId: 6,
+    totalCheckpoints: 23,
+    heading: 270.0,
+    roadMin: vec3(-1400.4227, -788.7123, 12.2184),
+    roadMax: vec3(-1284.4299, -778.7008, 27.3309),
+    aiSpawns: [
+      vec3(-1376.6685, -785.4619, 13.6583),
+      vec3(-1381.9180, -785.4619, 13.6583),
+      vec3(-1376.6685, -781.2508, 13.6582),
+    ],
+    checkpoints: [
+      vec3(-1381.9180, -781.2508, 13.6582),
+      vec3(-1336.5432, -783.2210, 13.6582),
+      vec3(-1278.3846, -783.2156, 13.6582),
+      vec3(-1258.0490, -762.8456, 13.6582),
+      vec3(-1258.1036, -695.6240, 13.6582),
+      vec3(-1261.0485, -569.8616, 9.6582),
+      vec3(-1320.2828, -558.8130, 7.4568),
+      vec3(-1425.4246, -558.7655, 6.7282),
+      vec3(-1514.0758, -558.7275, 6.7207),
+      vec3(-1657.3508, -558.9381, 6.7207),
+      vec3(-1779.2383, -561.8121, 6.7207),
+      vec3(-1791.5503, -638.3821, 10.4712),
+      vec3(-1771.5676, -690.8166, 13.6582),
+      vec3(-1748.3260, -664.5505, 13.6509),
+      vec3(-1743.8920, -557.9755, 13.6510),
+      vec3(-1650.8215, -548.6134, 13.6510),
+      vec3(-1553.4575, -548.5882, 13.6510),
+      vec3(-1530.3307, -620.5998, 13.6510),
+      vec3(-1530.3943, -690.6783, 13.6582),
+      vec3(-1527.1394, -772.0657, 13.6582),
+      vec3(-1480.2424, -782.8588, 13.6591),
+      vec3(-1437.3495, -830.7875, 13.6000),
+      vec3(-1402.1941, -783.8462, 13.6583),
+      vec3(-1363.5989, -783.2463, 13.6728),
+    ],
+  },
+  {
+    id: 2,
+    nameKey: 'RACES02',
+    boardModel: lh_race02,
+    kmMajor: 2,
+    kmMinor: 659,
+    milesMajor: 1,
+    milesMinor: 652,
+    entryFee: 500,
+    reward: 2000,
+    statId: 7,
+    totalCheckpoints: 25,
+    heading: 255.0,
+    roadMin: vec3(461.5594, -374.7564, 9.0675),
+    roadMax: vec3(512.8641, -368.6559, 27.1193),
+    aiSpawns: [
+      vec3(473.6366, -372.6079, 9.4610),
+      vec3(467.1591, -370.8961, 9.2859),
+      vec3(473.6366, -364.1488, 9.3083),
+    ],
+    checkpoints: [
+      vec3(467.1591, -364.1488, 9.3083),
+      vec3(501.4334, -376.6612, 9.8585),
+      vec3(499.6485, -453.1830, 9.8615),
+      vec3(476.2756, -575.4393, 9.8615),
+      vec3(427.9059, -681.8521, 9.8615),
+      vec3(362.8138, -824.1959, 9.8616),
+      vec3(307.6837, -946.3491, 9.8615),
+      vec3(278.2833, -1126.9789, 9.8615),
+      vec3(241.8716, -1314.5076, 9.8616),
+      vec3(219.7843, -1418.3220, 9.8615),
+      vec3(189.6915, -1494.7349, 9.8616),
+      vec3(147.4525, -1571.2441, 9.8616),
+      vec3(99.1483, -1588.3949, 9.2481),
+      vec3(97.8935, -1519.7950, 9.2418),
+      vec3(124.2335, -1445.5096, 9.2418),
+      vec3(162.9207, -1334.0569, 9.2418),
+      vec3(174.8059, -1231.0182, 9.2418),
+      vec3(186.8894, -1129.8099, 9.2418),
+      vec3(211.3841, -1017.6858, 9.2418),
+      vec3(228.4807, -932.9751, 8.9034),
+      vec3(270.2189, -851.3670, 8.9777),
+      vec3(327.7973, -732.2568, 8.9778),
+      vec3(372.8638, -623.2525, 8.9778),
+      vec3(419.3767, -525.2839, 8.9778),
+      vec3(448.2071, -373.7212, 8.9777),
+      vec3(484.4896, -370.8366, 9.7451),
+    ],
+  },
+  {
+    id: 3,
+    nameKey: 'RACES03',
+    boardModel: lh_race03,
+    kmMajor: 3,
+    kmMinor: 1,
+    milesMajor: 1,
+    milesMinor: 926,
+    entryFee: 1000,
+    reward: 4000,
+    statId: 8,
+    totalCheckpoints: 28,
+    heading: 7.5,
+    roadMin: vec3(-1182.2843, -682.7609, 8.6995),
+    roadMax: vec3(-1181.6384, -612.6847, 18.6580),
+    aiSpawns: [
+      vec3(-1178.1643, -659.4622, 10.4318),
+      vec3(-1177.3221, -665.8813, 10.4318),
+      vec3(-1182.1199, -659.4622, 10.4318),
+    ],
+    checkpoints: [
+      vec3(-1181.3199, -665.8813, 10.4318),
+      vec3(-1186.5488, -614.5401, 10.4318),
+      vec3(-1142.0183, -592.1671, 10.4322),
+      vec3(-1081.8369, -570.2073, 9.9434),
+      vec3(-1109.0149, -492.9245, 9.7679),
+      vec3(-1167.6827, -501.2699, 9.7679),
+      vec3(-1199.6786, -445.7290, 9.7359),
+      vec3(-1207.5594, -373.1393, 9.7359),
+      vec3(-1175.8213, -331.3841, 9.6740),
+      vec3(-1187.1481, -225.0972, 10.4116),
+      vec3(-1167.1171, -94.6856, 10.4133),
+      vec3(-1068.1528, -51.3555, 10.2300),
+      vec3(-1070.6256, 46.5132, 10.2301),
+      vec3(-1068.5068, 122.7926, 10.2288),
+      vec3(-1023.8616, 183.5805, 10.2292),
+      vec3(-1005.5535, 303.4343, 10.2270),
+      vec3(-932.2478, 321.5445, 10.2287),
+      vec3(-810.8220, 308.4724, 10.2199),
+      vec3(-722.9102, 266.2820, 9.8848),
+      vec3(-747.9127, 138.4190, 9.8853),
+      vec3(-814.0344, 1.5536, 10.0634),
+      vec3(-969.6165, 31.9538, 9.5014),
+      vec3(-983.0366, -94.5914, 9.5016),
+      vec3(-978.7145, -271.9747, 9.5334),
+      vec3(-862.6591, -306.7586, 9.8785),
+      vec3(-865.6099, -410.9057, 9.8857),
+      vec3(-845.0103, -553.1681, 9.8859),
+      vec3(-852.1738, -650.9092, 10.0679),
+      vec3(-987.7121, -667.0910, 10.5813),
+      vec3(-1165.8676, -688.9201, 10.4362),
+    ],
+  },
+  {
+    id: 4,
+    nameKey: 'RACES04',
+    boardModel: lh_race04,
+    kmMajor: 3,
+    kmMinor: 924,
+    milesMajor: 2,
+    milesMinor: 438,
+    entryFee: 2000,
+    reward: 8000,
+    statId: 9,
+    totalCheckpoints: 46,
+    heading: 165.3,
+    roadMin: vec3(168.896, -416.393, 0.0),
+    roadMax: vec3(221.475, -347.636, 30.0),
+    aiSpawns: [
+      vec3(204.1, -349.2, 9.4879),
+      vec3(197.8, -356.3, 9.4879),
+      vec3(202.6, -356.3, 9.4879),
+    ],
+    checkpoints: [
+      vec3(199.3, -349.2, 9.4879),
+      vec3(185.792, -435.777, 9.8329),
+      vec3(182.935, -512.916, 10.0699),
+      vec3(178.174, -595.769, 15.5328),
+      vec3(164.841, -703.383, 9.4007),
+      vec3(125.795, -797.664, 9.2780),
+      vec3(53.418, -863.375, 9.2780),
+      vec3(-41.8154, -872.898, 9.2782),
+      vec3(-103.717, -920.515, 9.2839),
+      vec3(-84.6704, -1012.89, 9.2761),
+      vec3(-89.4321, -1080.51, 9.2859),
+      vec3(-170.38, -1099.55, 9.2781),
+      vec3(-196.093, -1126.22, 9.2858),
+      vec3(-201.807, -1206.21, 9.2780),
+      vec3(-200.855, -1281.45, 9.2780),
+      vec3(-186.57, -1360.49, 9.2858),
+      vec3(-153.238, -1454.77, 9.2858),
+      vec3(-102.765, -1546.2, 9.2858),
+      vec3(-44.6724, -1577.62, 9.2464),
+      vec3(-8.48371, -1550.96, 9.2780),
+      vec3(0.0873, -1465.25, 9.2779),
+      vec3(41.0376, -1381.44, 9.2780),
+      vec3(68.6553, -1302.4, 9.2780),
+      vec3(80.0833, -1209.07, 9.2780),
+      vec3(83.8926, -1133.84, 9.2858),
+      vec3(78.1786, -1047.17, 9.2780),
+      vec3(82.9403, -956.703, 9.2613),
+      vec3(125.795, -885.278, 9.2465),
+      vec3(175.317, -813.853, 9.2465),
+      vec3(217.219, -750.047, 9.2465),
+      vec3(237.218, -685.288, 9.2372),
+      vec3(261.979, -594.816, 8.8297),
+      vec3(302.929, -525.296, 8.8297),
+      vec3(365.783, -448.157, 8.8482),
+      vec3(418.162, -403.397, 8.8482),
+      vec3(454.35, -352.924, 8.9641),
+      vec3(478.159, -243.405, 11.3418),
+      vec3(482.92, -139.601, 9.1372),
+      vec3(519.109, -68.1758, 9.5878),
+      vec3(502.919, -1.51244, 10.0202),
+      vec3(483.873, 97.5303, 10.3040),
+      vec3(431.494, 56.5799, 10.1727),
+      vec3(370.545, 9.91558, 10.3602),
+      vec3(326.738, -26.2731, 9.9985),
+      vec3(310.548, -109.126, 10.2687),
+      vec3(273.407, -185.313, 9.8572),
+      vec3(230.552, -266.261, 10.9620),
+      vec3(200.295, -367.055, 9.6223),
+    ],
+  },
+  {
+    id: 5,
+    nameKey: 'RACES05',
+    boardModel: lh_race05,
+    kmMajor: 4,
+    kmMinor: 603,
+    milesMajor: 2,
+    milesMinor: 86,
+    entryFee: 5000,
+    reward: 20000,
+    statId: 10,
+    totalCheckpoints: 48,
+    heading: 345.0,
+    roadMin: vec3(181.057, -418.878, 0.0),
+    roadMax: vec3(216.057, -328.878, 30.0),
+    aiSpawns: [
+      vec3(198.2140, -373.8071, 9.5658),
+      vec3(196.4444, -380.2955, 9.6676),
+      vec3(193.9106, -372.1646, 9.5608),
+    ],
+    checkpoints: [
+      vec3(192.0803, -379.4206, 9.6766),
+      vec3(221.5820, -289.1870, 11.3610),
+      vec3(253.7100, -223.9360, 9.8523),
+      vec3(295.8990, -134.7660, 11.1339),
+      vec3(329.4790, -17.6297, 10.3388),
+      vec3(388.7470, 20.8195, 14.1745),
+      vec3(444.2090, 89.5439, 9.9166),
+      vec3(399.5990, 201.6730, 9.8500),
+      vec3(427.3290, 305.3630, 10.4397),
+      vec3(444.6350, 408.0290, 10.4397),
+      vec3(470.7340, 504.3020, 10.4830),
+      vec3(496.0540, 656.2190, 9.8803),
+      vec3(547.8990, 751.4690, 10.1808),
+      vec3(556.3380, 891.3290, 13.5641),
+      vec3(512.9340, 1004.6600, 16.9283),
+      vec3(500.8770, 1121.6200, 15.2929),
+      vec3(522.5790, 1232.5400, 15.2502),
+      vec3(432.1520, 1281.9700, 16.0003),
+      vec3(316.4060, 1281.9700, 16.1761),
+      vec3(219.9510, 1243.3900, 16.1800),
+      vec3(283.8520, 1198.7800, 16.7968),
+      vec3(270.5900, 1121.6200, 18.3989),
+      vec3(307.9660, 1023.9500, 11.9725),
+      vec3(320.0230, 913.0310, 9.8582),
+      vec3(294.7030, 800.9020, 9.8490),
+      vec3(219.9510, 721.3260, 9.8490),
+      vec3(177.7510, 671.8930, 9.8490),
+      vec3(246.4760, 667.0700, 9.8548),
+      vec3(334.4910, 670.6870, 9.8524),
+      vec3(380.3070, 644.1620, 10.0442),
+      vec3(383.9250, 557.3520, 10.3795),
+      vec3(380.3070, 487.4220, 10.6054),
+      vec3(486.4080, 480.1880, 10.4553),
+      vec3(534.6360, 457.2800, 9.8644),
+      vec3(515.3450, 352.3850, 9.8673),
+      vec3(500.8770, 245.0780, 9.9013),
+      vec3(504.4940, 138.9770, 9.8660),
+      vec3(477.9690, 94.3666, 10.1941),
+      vec3(394.7760, 25.6422, 14.5354),
+      vec3(328.4630, -33.4368, 9.8861),
+      vec3(300.7320, -127.4810, 10.7760),
+      vec3(289.8810, -182.9430, 10.4278),
+      vec3(368.2510, -222.7300, 10.7668),
+      vec3(359.8110, -303.5120, 10.8559),
+      vec3(283.8520, -363.7960, 10.7751),
+      vec3(233.2130, -425.2870, 10.7829),
+      vec3(217.5390, -518.1250, 10.7829),
+      vec3(181.3680, -526.5650, 10.5379),
+      vec3(185.0610, -443.3400, 9.8402),
+      vec3(198.2480, -371.0300, 9.5263),
+    ],
+  },
+  {
+    id: 6,
+    nameKey: 'RACES06',
+    boardModel: lh_race06,
+    kmMajor: 9,
+    kmMinor: 721,
+    milesMajor: 6,
+    milesMinor: 1,
+    entryFee: 10000,
+    reward: 40000,
+    statId: 11,
+    totalCheckpoints: 112,
+    heading: 223.0,
+    roadMin: vec3(-1041.856, -1004.363, 0.0),
+    roadMax: vec3(-941.856, -904.363, 30.0),
+    aiSpawns: [
+      vec3(-996.9311, -942.3224, 13.6511),
+      vec3(-991.6809, -947.7771, 13.6504),
+      vec3(-995.0892, -950.5623, 13.6674),
+    ],
+    checkpoints: [
+      vec3(-999.8854, -945.6920, 13.6685),
+      vec3(-929.1530, -1029.4800, 13.6592),
+      vec3(-887.9660, -1073.3500, 13.6478),
+      vec3(-824.3960, -1040.2300, 9.8895),
+      vec3(-823.5000, -946.2130, 9.8871),
+      vec3(-764.4070, -925.6200, 9.4575),
+      vec3(-677.5570, -930.9920, 13.6473),
+      vec3(-588.0220, -932.7820, 20.4283),
+      vec3(-492.2190, -932.7820, 25.0643),
+      vec3(-396.4150, -935.4680, 22.5963),
+      vec3(-295.2400, -939.0500, 16.4214),
+      vec3(-189.5880, -930.0960, 11.0187),
+      vec3(-104.5290, -895.1770, 9.2782),
+      vec3(-22.1561, -870.1070, 9.2782),
+      vec3(73.6471, -858.4680, 9.2780),
+      vec3(131.8450, -787.7340, 9.2780),
+      vec3(163.1830, -706.2570, 9.2780),
+      vec3(173.0320, -646.2680, 15.1956),
+      vec3(178.4040, -549.5700, 10.6900),
+      vec3(184.6710, -452.8710, 9.8402),
+      vec3(199.8920, -365.1260, 9.4650),
+      vec3(224.9620, -275.5900, 10.9105),
+      vec3(268.8350, -198.5900, 9.8572),
+      vec3(308.2310, -115.3220, 9.8605),
+      vec3(327.9280, -30.2626, 9.9096),
+      vec3(389.7080, 20.7727, 14.2094),
+      vec3(447.0110, 86.1337, 9.8733),
+      vec3(399.5570, 172.9830, 9.8470),
+      vec3(391.4990, 237.4490, 9.3895),
+      vec3(340.4630, 253.5650, 10.1255),
+      vec3(334.1960, 352.0550, 10.4291),
+      vec3(349.4170, 444.2760, 10.4235),
+      vec3(378.0680, 531.1260, 10.4235),
+      vec3(382.5450, 607.2310, 10.4235),
+      vec3(362.8470, 668.1160, 9.8940),
+      vec3(264.3580, 669.9060, 9.8524),
+      vec3(207.0550, 657.3710, 9.8490),
+      vec3(178.4040, 670.8020, 9.8490),
+      vec3(196.3110, 707.5110, 9.8490),
+      vec3(272.4160, 765.7100, 9.8514),
+      vec3(311.8120, 857.0360, 9.8551),
+      vec3(318.9750, 974.3280, 10.6569),
+      vec3(293.9050, 1067.4399, 12.0802),
+      vec3(273.3120, 1139.0699, 20.0402),
+      vec3(283.1610, 1200.8500, 16.7887),
+      vec3(222.2760, 1234.8800, 16.1800),
+      vec3(283.1610, 1281.4399, 16.1801),
+      vec3(383.4410, 1281.4399, 16.1761),
+      vec3(472.9760, 1278.7500, 16.5197),
+      vec3(518.6390, 1258.1600, 15.5517),
+      vec3(508.7900, 1164.1400, 16.0812),
+      vec3(499.8370, 1074.6100, 16.7323),
+      vec3(519.5350, 982.3860, 16.9283),
+      vec3(552.8780, 901.8040, 13.8502),
+      vec3(559.8260, 820.3260, 11.2706),
+      vec3(544.6050, 726.3140, 9.9648),
+      vec3(522.2210, 655.5810, 9.9354),
+      vec3(419.2550, 680.6510, 10.2006),
+      vec3(421.0450, 783.6170, 10.2006),
+      vec3(424.6270, 871.3620, 10.1785),
+      vec3(404.9290, 941.2000, 11.4493),
+      vec3(303.7540, 950.1530, 20.4129),
+      vec3(190.9390, 975.2230, 23.2634),
+      vec3(94.2402, 987.7580, 9.8228),
+      vec3(96.268, 908.9670, 9.7065),
+      vec3(53.9491, 863.3030, 9.7037),
+      vec3(10.9720, 895.5360, 9.7136),
+      vec3(32.4606, 986.8630, 9.7345),
+      vec3(33.3559, 1057.6000, 9.8576),
+      vec3(15.4488, 1107.7400, 15.5335),
+      vec3(-46.3308, 1051.3300, 9.8058),
+      vec3(-138.5530, 1075.5000, 11.1801),
+      vec3(-227.1930, 1083.5601, 19.3942),
+      vec3(-314.9380, 1084.4600, 21.0711),
+      vec3(-414.3220, 1085.3500, 10.4061),
+      vec3(-505.6490, 1099.6801, 9.8647),
+      vec3(-588.0220, 1145.3400, 9.8725),
+      vec3(-671.2900, 1181.1600, 9.8725),
+      vec3(-772.4650, 1176.6801, 9.8647),
+      vec3(-856.6290, 1153.4000, 9.7009),
+      vec3(-865.5820, 1063.8600, 9.8699),
+      vec3(-868.2680, 962.6880, 9.8699),
+      vec3(-870.0590, 857.9310, 9.8816),
+      vec3(-859.3150, 762.1280, 9.8816),
+      vec3(-755.4530, 752.2790, 9.8816),
+      vec3(-672.1850, 734.3720, 9.9913),
+      vec3(-676.6620, 634.9870, 9.8813),
+      vec3(-685.6160, 539.1840, 9.8847),
+      vec3(-695.4650, 448.7530, 9.8925),
+      vec3(-704.4180, 356.5310, 9.8679),
+      vec3(-728.5930, 291.1700, 9.9507),
+      vec3(-798.4310, 306.3910, 10.2203),
+      vec3(-891.5480, 317.1360, 10.2165),
+      vec3(-976.6070, 323.4030, 10.1999),
+      vec3(-1014.2100, 243.7160, 10.1766),
+      vec3(-1053.6100, 150.5990, 10.2094),
+      vec3(-1069.7200, 48.5286, 10.2116),
+      vec3(-1067.9301, -15.9371, 10.2118),
+      vec3(-1080.4700, -69.6585, 10.3946),
+      vec3(-1149.4100, -77.7167, 10.3912),
+      vec3(-1182.5400, -149.3450, 10.3799),
+      vec3(-1183.4301, -251.4160, 10.3807),
+      vec3(-1181.6400, -352.5910, 9.7105),
+      vec3(-1196.8600, -449.2900, 9.7421),
+      vec3(-1171.7900, -503.0110, 9.7692),
+      vec3(-1089.4200, -504.8020, 10.1038),
+      vec3(-1065.2500, -583.5930, 9.9241),
+      vec3(-984.6650, -583.5930, 10.2854),
+      vec3(-982.8740, -668.6520, 10.5705),
+      vec3(-1058.9800, -679.3960, 10.5966),
+      vec3(-1135.9800, -699.0940, 10.5742),
+      vec3(-1111.8101, -789.5250, 10.6719),
+      vec3(-1071.5100, -865.6310, 11.3928),
+      vec3(-995.4090, -946.2130, 13.6582),
+    ],
+  },
+];
 
-async function setup_text_shite() {
+function getBestTime(idx: number): number {
+  if (idx === 0) return $.race1_best_time;
+  if (idx === 1) return $.race2_best_time;
+  if (idx === 2) return $.race3_best_time;
+  if (idx === 3) return $.race4_best_time;
+  if (idx === 4) return $.race5_best_time;
+  return $.race6_best_time;
+}
+
+function setBestTime(idx: number, val: number): void {
+  if (idx === 0) $.race1_best_time = val;
+  else if (idx === 1) $.race2_best_time = val;
+  else if (idx === 2) $.race3_best_time = val;
+  else if (idx === 3) $.race4_best_time = val;
+  else if (idx === 4) $.race5_best_time = val;
+  else $.race6_best_time = val;
+}
+
+function getBestPosition(idx: number): number {
+  if (idx === 0) return $.race1_best_position;
+  if (idx === 1) return $.race2_best_position;
+  if (idx === 2) return $.race3_best_position;
+  if (idx === 3) return $.race4_best_position;
+  if (idx === 4) return $.race5_best_position;
+  return $.race6_best_position;
+}
+
+function setBestPosition(idx: number, val: number): void {
+  if (idx === 0) $.race1_best_position = val;
+  else if (idx === 1) $.race2_best_position = val;
+  else if (idx === 2) $.race3_best_position = val;
+  else if (idx === 3) $.race4_best_position = val;
+  else if (idx === 4) $.race5_best_position = val;
+  else $.race6_best_position = val;
+}
+
+function getRaceDone(idx: number): number {
+  if (idx === 0) return $.done_race1_progress;
+  if (idx === 1) return $.done_race2_progress;
+  if (idx === 2) return $.done_race3_progress;
+  if (idx === 3) return $.done_race4_progress;
+  if (idx === 4) return $.done_race5_progress;
+  return $.done_race6_progress;
+}
+
+function setRaceDone(idx: number, val: number): void {
+  if (idx === 0) $.done_race1_progress = val;
+  else if (idx === 1) $.done_race2_progress = val;
+  else if (idx === 2) $.done_race3_progress = val;
+  else if (idx === 3) $.done_race4_progress = val;
+  else if (idx === 4) $.done_race5_progress = val;
+  else $.done_race6_progress = val;
+}
+
+function applyRaceTextStyle(): void {
   Text.SetColor(180, 180, 180, 255);
-  Text.SetJustify(true /* ON */);
-  Text.SetRightJustify(false /* OFF */);
+  Text.SetJustify(true);
+  Text.SetRightJustify(false);
   Text.SetWrapX(500.0);
-  Text.SetProportional(true /* ON */);
-  Text.SetCenter(false /* OFF */);
-  Text.SetBackground(false /* OFF */);
+  Text.SetProportional(true);
+  Text.SetCenter(false);
+  Text.SetBackground(false);
 }
 
+function drawRaceBoardHud(race: RaceConfig, raceIdx: number): void {
+  let bestTime: number, bestPos: number, mins: number, secs: number;
+  let posKey: string;
 
+  applyRaceTextStyle();
+  Text.SetScale(0.8, 2.0);
+  Text.DisplayWithNumber(30.0, 145.0, 'RACES00', race.id);
 
+  applyRaceTextStyle();
+  Text.SetScale(0.8, 2.0);
+  Text.Display(30.0, 165.0, race.nameKey);
 
-// ***************** Individual Race Coordinates *****************
-
-//////////////////////////////////////////////////////////////////
-
-async function race1_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race1_progress == 0) {
-    Stat.RegisterMissionGiven();
+  applyRaceTextStyle();
+  Text.SetScale(0.6, 1.6);
+  if (Game.AreMeasurementsInMeters()) {
+    Text.DisplayWith2Numbers(30.0, 190.0, 'RACES13', race.kmMajor, race.kmMinor);
+  } else {
+    Text.DisplayWith2Numbers(30.0, 190.0, 'RACES23', race.milesMajor, race.milesMinor);
   }
 
-
-  $.total_checkpoints = 23;
-
-
-  $.cp0_x = -1381.9180;
-  $.cp0_y = -781.2508;
-  $.cp0_z = 13.6582;
-
-
-  $.cp1_x = -1336.5432;
-  $.cp1_y = -783.2210;
-  $.cp1_z = 13.6582;
-
-
-  $.cp2_x = -1278.3846;
-  $.cp2_y = -783.2156;
-  $.cp2_z = 13.6582;
-
-
-  $.cp3_x = -1258.0490;
-  $.cp3_y = -762.8456;
-  $.cp3_z = 13.6582;
-
-
-  $.cp4_x = -1258.1036;
-  $.cp4_y = -695.6240;
-  $.cp4_z = 13.6582;
-
-
-  $.cp5_x = -1261.0485;
-  $.cp5_y = -569.8616;
-  $.cp5_z = 9.6582;
-
-
-  $.cp6_x = -1320.2828;
-  $.cp6_y = -558.8130;
-  $.cp6_z = 7.4568;
-
-
-  $.cp7_x = -1425.4246;
-  $.cp7_y = -558.7655;
-  $.cp7_z = 6.7282;
-
-
-  $.cp8_x = -1514.0758;
-  $.cp8_y = -558.7275;
-  $.cp8_z = 6.7207;
-
-
-  $.cp9_x = -1657.3508;
-  $.cp9_y = -558.9381;
-  $.cp9_z = 6.7207;
-
-
-  $.cp10_x = -1779.2383;
-  $.cp10_y = -561.8121;
-  $.cp10_z = 6.7207;
-
-
-  $.cp11_x = -1791.5503;
-  $.cp11_y = -638.3821;
-  $.cp11_z = 10.4712;
-
-
-  $.cp12_x = -1771.5676;
-  $.cp12_y = -690.8166;
-  $.cp12_z = 13.6582;
-
-
-  $.cp13_x = -1748.3260;
-  $.cp13_y = -664.5505;
-  $.cp13_z = 13.6509;
-
-
-  $.cp14_x = -1743.8920;
-  $.cp14_y = -557.9755;
-  $.cp14_z = 13.6510;
-
-
-  $.cp15_x = -1650.8215;
-  $.cp15_y = -548.6134;
-  $.cp15_z = 13.6510;
-
-
-  $.cp16_x = -1553.4575;
-  $.cp16_y = -548.5882;
-  $.cp16_z = 13.6510;
-
-
-  $.cp17_x = -1530.3307;
-  $.cp17_y = -620.5998;
-  $.cp17_z = 13.6510;
-
-
-  $.cp18_x = -1530.3943;
-  $.cp18_y = -690.6783;
-  $.cp18_z = 13.6582;
-
-
-  $.cp19_x = -1527.1394;
-  $.cp19_y = -772.0657;
-  $.cp19_z = 13.6582;
-
-
-  $.cp20_x = -1480.2424;
-  $.cp20_y = -782.8588;
-  $.cp20_z = 13.6591;
-
-
-  $.cp21_x = -1437.3495;
-  $.cp21_y = -830.7875;
-  $.cp21_z = 13.6000;
-
-
-  $.cp22_x = -1402.1941;
-  $.cp22_y = -783.8462;
-  $.cp22_z = 13.6583;
-
-
-  $.cp23_x = -1363.5989;
-  $.cp23_y = -783.2463;
-  $.cp23_z = 13.6728;
-
-
-  $.car1_stuck_x = -1376.6685;
-  $.car1_stuck_y = -785.4619;
-  $.car1_stuck_z = 13.6583;
-
-
-  $.car2_stuck_x = -1381.9180;
-  $.car2_stuck_y = -785.4619;
-  $.car2_stuck_z = 13.6583;
-
-
-  $.car3_stuck_x = -1376.6685;
-  $.car3_stuck_y = -781.2508;
-  $.car3_stuck_z = 13.6582;
-
-
-  $.car_headings = 270.0;
-
-
-  $.road1_x = -1400.4227;
-  $.road1_y = -788.7123;
-  $.road1_z = 12.2184;
-  $.road2_x = -1284.4299;
-  $.road2_y = -778.7008;
-  $.road2_z = 27.3309;
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
-}
-
-
-//////////////////////////////////////////////////////////////////
-
-async function race2_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race2_progress == 0) {
-    Stat.RegisterMissionGiven();
+  applyRaceTextStyle();
+  Text.SetScale(0.65, 1.7);
+  Text.DisplayWithNumber(30.0, 220.0, 'RACES07', race.entryFee);
+
+  bestTime = getBestTime(raceIdx);
+  applyRaceTextStyle();
+  Text.SetScale(0.6, 1.6);
+  if (bestTime === 99999999) {
+    Text.Display(30.0, 310.0, 'RACES15');
+  } else {
+    mins = Math.floor(bestTime / 60);
+    secs = bestTime % 60;
+    Text.DisplayWith2Numbers(30.0, 310.0, secs > 9 ? 'RACES08' : 'RACES22', mins, secs);
   }
 
-
-  $.total_checkpoints = 25;
-
-
-  $.cp0_x = 467.1591;
-  $.cp0_y = -364.1488;
-  $.cp0_z = 9.3083;
-
-
-  $.cp1_x = 501.4334;
-  $.cp1_y = -376.6612;
-  $.cp1_z = 9.8585;
-
-
-  $.cp2_x = 499.6485;
-  $.cp2_y = -453.1830;
-  $.cp2_z = 9.8615;
-
-
-  $.cp3_x = 476.2756;
-  $.cp3_y = -575.4393;
-  $.cp3_z = 9.8615;
-
-
-  $.cp4_x = 427.9059;
-  $.cp4_y = -681.8521;
-  $.cp4_z = 9.8615;
-
-
-  $.cp5_x = 362.8138;
-  $.cp5_y = -824.1959;
-  $.cp5_z = 9.8616;
-
-
-  $.cp6_x = 307.6837;
-  $.cp6_y = -946.3491;
-  $.cp6_z = 9.8615;
-
-
-  $.cp7_x = 278.2833;
-  $.cp7_y = -1126.9789;
-  $.cp7_z = 9.8615;
-
-
-  $.cp8_x = 241.8716;
-  $.cp8_y = -1314.5076;
-  $.cp8_z = 9.8616;
-
-
-  $.cp9_x = 219.7843;
-  $.cp9_y = -1418.3220;
-  $.cp9_z = 9.8615;
-
-
-  $.cp10_x = 189.6915;
-  $.cp10_y = -1494.7349;
-  $.cp10_z = 9.8616;
-
-
-  $.cp11_x = 147.4525;
-  $.cp11_y = -1571.2441;
-  $.cp11_z = 9.8616;
-
-
-  $.cp12_x = 99.1483;
-  $.cp12_y = -1588.3949;
-  $.cp12_z = 9.2481;
-
-
-  $.cp13_x = 97.8935;
-  $.cp13_y = -1519.7950;
-  $.cp13_z = 9.2418;
-
-
-  $.cp14_x = 124.2335;
-  $.cp14_y = -1445.5096;
-  $.cp14_z = 9.2418;
-
-
-  $.cp15_x = 162.9207;
-  $.cp15_y = -1334.0569;
-  $.cp15_z = 9.2418;
-
-
-  $.cp16_x = 174.8059;
-  $.cp16_y = -1231.0182;
-  $.cp16_z = 9.2418;
-
-
-  $.cp17_x = 186.8894;
-  $.cp17_y = -1129.8099;
-  $.cp17_z = 9.2418;
-
-
-  $.cp18_x = 211.3841;
-  $.cp18_y = -1017.6858;
-  $.cp18_z = 9.2418;
-
-
-  $.cp19_x = 228.4807;
-  $.cp19_y = -932.9751;
-  $.cp19_z = 8.9034;
-
-
-  $.cp20_x = 270.2189;
-  $.cp20_y = -851.3670;
-  $.cp20_z = 8.9777;
-
-
-  $.cp21_x = 327.7973;
-  $.cp21_y = -732.2568;
-  $.cp21_z = 8.9778;
-
-
-  $.cp22_x = 372.8638;
-  $.cp22_y = -623.2525;
-  $.cp22_z = 8.9778;
-
-
-  $.cp23_x = 419.3767;
-  $.cp23_y = -525.2839;
-  $.cp23_z = 8.9778;
-
-
-  $.cp24_x = 448.2071;
-  $.cp24_y = -373.7212;
-  $.cp24_z = 8.9777;
-
-
-  $.cp25_x = 484.4896;
-  $.cp25_y = -370.8366;
-  $.cp25_z = 9.7451;
-
-
-  $.car1_stuck_x = 473.6366;
-  $.car1_stuck_y = -372.6079;
-  $.car1_stuck_z = 9.4610;
-
-
-  $.car2_stuck_x = 467.1591;
-  $.car2_stuck_y = -370.8961;
-  $.car2_stuck_z = 9.2859;
-
-
-  $.car3_stuck_x = 473.6366;
-  $.car3_stuck_y = -364.1488;
-  $.car3_stuck_z = 9.3083;
-
-
-  $.car_headings = 255.0;
-
-
-  $.road1_x = 461.5594;
-  $.road1_y = -374.7564;
-  $.road1_z = 9.0675;
-  $.road2_x = 512.8641;
-  $.road2_y = -368.6559;
-  $.road2_z = 27.1193;
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
-}
-
-
-//////////////////////////////////////////////////////////////////
-
-async function race3_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race3_progress == 0) {
-    Stat.RegisterMissionGiven();
+  bestPos = getBestPosition(raceIdx);
+  applyRaceTextStyle();
+  Text.SetScale(0.6, 1.6);
+  if (bestPos === 99999999) {
+    posKey = 'RACES16';
+  } else if (bestPos === 0) {
+    posKey = 'RACES09';
+  } else if (bestPos === 1) {
+    posKey = 'RACES10';
+  } else if (bestPos === 2) {
+    posKey = 'RACES11';
+  } else {
+    posKey = 'RACES12';
   }
-
-
-  $.total_checkpoints = 28;
-
-
-  $.cp0_x = -1181.3199;
-  $.cp0_y = -665.8813;
-  $.cp0_z = 10.4318;
-
-
-  $.cp1_x = -1186.5488;
-  $.cp1_y = -614.5401;
-  $.cp1_z = 10.4318;
-
-
-  $.cp2_x = -1142.0183;
-  $.cp2_y = -592.1671;
-  $.cp2_z = 10.4322;
-
-
-  $.cp3_x = -1081.8369;
-  $.cp3_y = -570.2073;
-  $.cp3_z = 9.9434;
-
-
-  $.cp4_x = -1109.0149;
-  $.cp4_y = -492.9245;
-  $.cp4_z = 9.7679;
-
-
-  $.cp5_x = -1167.6827;
-  $.cp5_y = -501.2699;
-  $.cp5_z = 9.7679;
-
-
-  $.cp6_x = -1199.6786;
-  $.cp6_y = -445.7290;
-  $.cp6_z = 9.7359;
-
-
-  $.cp7_x = -1207.5594;
-  $.cp7_y = -373.1393;
-  $.cp7_z = 9.7359;
-
-
-  $.cp8_x = -1175.8213;
-  $.cp8_y = -331.3841;
-  $.cp8_z = 9.6740;
-
-
-  $.cp9_x = -1187.1481;
-  $.cp9_y = -225.0972;
-  $.cp9_z = 10.4116;
-
-
-  $.cp10_x = -1167.1171;
-  $.cp10_y = -94.6856;
-  $.cp10_z = 10.4133;
-
-
-  $.cp11_x = -1068.1528;
-  $.cp11_y = -51.3555;
-  $.cp11_z = 10.2300;
-
-
-  $.cp12_x = -1070.6256;
-  $.cp12_y = 46.5132;
-  $.cp12_z = 10.2301;
-
-
-  $.cp13_x = -1068.5068;
-  $.cp13_y = 122.7926;
-  $.cp13_z = 10.2288;
-
-
-  $.cp14_x = -1023.8616;
-  $.cp14_y = 183.5805;
-  $.cp14_z = 10.2292;
-
-
-  $.cp15_x = -1005.5535;
-  $.cp15_y = 303.4343;
-  $.cp15_z = 10.2270;
-
-
-  $.cp16_x = -932.2478;
-  $.cp16_y = 321.5445;
-  $.cp16_z = 10.2287;
-
-
-  $.cp17_x = -810.8220;
-  $.cp17_y = 308.4724;
-  $.cp17_z = 10.2199;
-
-
-  $.cp18_x = -722.9102;
-  $.cp18_y = 266.2820;
-  $.cp18_z = 9.8848;
-
-
-  $.cp19_x = -747.9127;
-  $.cp19_y = 138.4190;
-  $.cp19_z = 9.8853;
-
-
-  $.cp20_x = -814.0344;
-  $.cp20_y = 1.5536;
-  $.cp20_z = 10.0634;
-
-
-  $.cp21_x = -969.6165;
-  $.cp21_y = 31.9538;
-  $.cp21_z = 9.5014;
-
-
-  $.cp22_x = -983.0366;
-  $.cp22_y = -94.5914;
-  $.cp22_z = 9.5016;
-
-
-  $.cp23_x = -978.7145;
-  $.cp23_y = -271.9747;
-  $.cp23_z = 9.5334;
-
-
-  $.cp24_x = -862.6591;
-  $.cp24_y = -306.7586;
-  $.cp24_z = 9.8785;
-
-
-  $.cp25_x = -865.6099;
-  $.cp25_y = -410.9057;
-  $.cp25_z = 9.8857;
-
-
-  $.cp26_x = -845.0103;
-  $.cp26_y = -553.1681;
-  $.cp26_z = 9.8859;
-
-
-  $.cp27_x = -852.1738;
-  $.cp27_y = -650.9092;
-  $.cp27_z = 10.0679;
-
-
-  $.cp28_x = -987.7121;
-  $.cp28_y = -667.0910;
-  $.cp28_z = 10.5813;
-
-
-  $.cp29_x = -1165.8676;
-  $.cp29_y = -688.9201;
-  $.cp29_z = 10.4362;
-
-
-  $.car1_stuck_x = -1178.1643;
-  $.car1_stuck_y = -659.4622;
-  $.car1_stuck_z = 10.4318;
-
-
-  $.car2_stuck_x = -1177.3221;
-  $.car2_stuck_y = -665.8813;
-  $.car2_stuck_z = 10.4318;
-
-
-  $.car3_stuck_x = -1182.1199;
-  $.car3_stuck_y = -659.4622;
-  $.car3_stuck_z = 10.4318;
-
-
-  $.car_headings = 7.5;
-
-
-  $.road1_x = -1182.2843;
-  $.road1_y = -682.7609;
-  $.road1_z = 8.6995;
-  $.road2_x = -1181.6384;
-  $.road2_y = -612.6847;
-  $.road2_z = 18.6580;
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
+  Text.Display(30.0, 325.0, posKey);
 }
 
-
-//////////////////////////////////////////////////////////////////
-
-async function race4_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race4_progress == 0) {
-    Stat.RegisterMissionGiven();
-  }
-
-
-  $.total_checkpoints = 46;
-
-
-  $.cp0_x = 199.3;
-  $.cp0_y = -349.2;
-  $.cp0_z = 9.4879;
-
-
-  $.cp1_x = 185.792;
-  $.cp1_y = -435.777;
-  $.cp1_z = 9.8329;
-
-
-  $.cp2_x = 182.935;
-  $.cp2_y = -512.916;
-  $.cp2_z = 10.0699;
-
-
-  $.cp3_x = 178.174;
-  $.cp3_y = -595.769;
-  $.cp3_z = 15.5328;
-
-
-  $.cp4_x = 164.841;
-  $.cp4_y = -703.383;
-  $.cp4_z = 9.4007;
-
-
-  $.cp5_x = 125.795;
-  $.cp5_y = -797.664;
-  $.cp5_z = 9.2780;
-
-
-  $.cp6_x = 53.418;
-  $.cp6_y = -863.375;
-  $.cp6_z = 9.2780;
-
-
-  $.cp7_x = -41.8154;
-  $.cp7_y = -872.898;
-  $.cp7_z = 9.2782;
-
-
-  $.cp8_x = -103.717;
-  $.cp8_y = -920.515;
-  $.cp8_z = 9.2839;
-
-
-  $.cp9_x = -84.6704;
-  $.cp9_y = -1012.89;
-  $.cp9_z = 9.2761;
-
-
-  $.cp10_x = -89.4321;
-  $.cp10_y = -1080.51;
-  $.cp10_z = 9.2859;
-
-
-  $.cp11_x = -170.38;
-  $.cp11_y = -1099.55;
-  $.cp11_z = 9.2781;
-
-
-  $.cp12_x = -196.093;
-  $.cp12_y = -1126.22;
-  $.cp12_z = 9.2858;
-
-
-  $.cp13_x = -201.807;
-  $.cp13_y = -1206.21;
-  $.cp13_z = 9.2780;
-
-
-  $.cp14_x = -200.855;
-  $.cp14_y = -1281.45;
-  $.cp14_z = 9.2780;
-
-
-  $.cp15_x = -186.57;
-  $.cp15_y = -1360.49;
-  $.cp15_z = 9.2858;
-
-
-  $.cp16_x = -153.238;
-  $.cp16_y = -1454.77;
-  $.cp16_z = 9.2858;
-
-
-  $.cp17_x = -102.765;
-  $.cp17_y = -1546.2;
-  $.cp17_z = 9.2858;
-
-
-  $.cp18_x = -44.6724;
-  $.cp18_y = -1577.62;
-  $.cp18_z = 9.2464;
-
-
-  $.cp19_x = -8.48371;
-  $.cp19_y = -1550.96;
-  $.cp19_z = 9.2780;
-
-
-  $.cp20_x = 0.0873;
-  $.cp20_y = -1465.25;
-  $.cp20_z = 9.2779;
-
-
-  $.cp21_x = 41.0376;
-  $.cp21_y = -1381.44;
-  $.cp21_z = 9.2780;
-
-
-  $.cp22_x = 68.6553;
-  $.cp22_y = -1302.4;
-  $.cp22_z = 9.2780;
-
-
-  $.cp23_x = 80.0833;
-  $.cp23_y = -1209.07;
-  $.cp23_z = 9.2780;
-
-
-  $.cp24_x = 83.8926;
-  $.cp24_y = -1133.84;
-  $.cp24_z = 9.2858;
-
-
-  $.cp25_x = 78.1786;
-  $.cp25_y = -1047.17;
-  $.cp25_z = 9.2780;
-
-
-  $.cp26_x = 82.9403;
-  $.cp26_y = -956.703;
-  $.cp26_z = 9.2613;
-
-
-  $.cp27_x = 125.795;
-  $.cp27_y = -885.278;
-  $.cp27_z = 9.2465;
-
-
-  $.cp28_x = 175.317;
-  $.cp28_y = -813.853;
-  $.cp28_z = 9.2465;
-
-
-  $.cp29_x = 217.219;
-  $.cp29_y = -750.047;
-  $.cp29_z = 9.2465;
-
-
-  $.cp30_x = 237.218;
-  $.cp30_y = -685.288;
-  $.cp30_z = 9.2372;
-
-
-  $.cp31_x = 261.979;
-  $.cp31_y = -594.816;
-  $.cp31_z = 8.8297;
-
-
-  $.cp32_x = 302.929;
-  $.cp32_y = -525.296;
-  $.cp32_z = 8.8297;
-
-
-  $.cp33_x = 365.783;
-  $.cp33_y = -448.157;
-  $.cp33_z = 8.8482;
-
-
-  $.cp34_x = 418.162;
-  $.cp34_y = -403.397;
-  $.cp34_z = 8.8482;
-
-
-  $.cp35_x = 454.35;
-  $.cp35_y = -352.924;
-  $.cp35_z = 8.9641;
-
-
-  $.cp36_x = 478.159;
-  $.cp36_y = -243.405;
-  $.cp36_z = 11.3418;
-
-
-  $.cp37_x = 482.92;
-  $.cp37_y = -139.601;
-  $.cp37_z = 9.1372;
-
-
-  $.cp38_x = 519.109;
-  $.cp38_y = -68.1758;
-  $.cp38_z = 9.5878;
-
-
-  $.cp39_x = 502.919;
-  $.cp39_y = -1.51244;
-  $.cp39_z = 10.0202;
-
-
-  $.cp40_x = 483.873;
-  $.cp40_y = 97.5303;
-  $.cp40_z = 10.3040;
-
-
-  $.cp41_x = 431.494;
-  $.cp41_y = 56.5799;
-  $.cp41_z = 10.1727;
-
-
-  $.cp42_x = 370.545;
-  $.cp42_y = 9.91558;
-  $.cp42_z = 10.3602;
-
-
-  $.cp43_x = 326.738;
-  $.cp43_y = -26.2731;
-  $.cp43_z = 9.9985;
-
-
-  $.cp44_x = 310.548;
-  $.cp44_y = -109.126;
-  $.cp44_z = 10.2687;
-
-
-  $.cp45_x = 273.407;
-  $.cp45_y = -185.313;
-  $.cp45_z = 9.8572;
-
-
-  $.cp46_x = 230.552;
-  $.cp46_y = -266.261;
-  $.cp46_z = 10.9620;
-
-
-  $.cp47_x = 200.295;
-  $.cp47_y = -367.055;
-  $.cp47_z = 9.6223;
-
-
-  $.car1_stuck_x = 204.1;
-  $.car1_stuck_y = -349.2;
-  $.car1_stuck_z = 9.4879;
-
-
-  $.car2_stuck_x = 197.8;
-  $.car2_stuck_y = -356.3;
-  $.car2_stuck_z = 9.4879;
-
-
-  $.car3_stuck_x = 202.6;
-  $.car3_stuck_y = -356.3;
-  $.car3_stuck_z = 9.4879;
-
-
-  $.car_headings = 165.3;
-
-
-  $.road1_x = 168.896;
-  $.road1_y = -416.393;
-  $.road1_z = 0.0;
-  $.road2_x = 221.475;
-  $.road2_y = -347.636;
-  $.road2_z = 30.0;
-
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
-}
-
-
-//////////////////////////////////////////////////////////////////
-
-async function race5_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race5_progress == 0) {
-    Stat.RegisterMissionGiven();
-  }
-
-
-  $.total_checkpoints = 48;
-
-
-  $.cp0_x = 192.0803;
-  $.cp0_y = -379.4206;
-  $.cp0_z = 9.6766;
-
-
-  $.cp1_x = 221.5820;
-  $.cp1_y = -289.1870;
-  $.cp1_z = 11.3610;
-
-
-  $.cp2_x = 253.7100;
-  $.cp2_y = -223.9360;
-  $.cp2_z = 9.8523;
-
-
-  $.cp3_x = 295.8990;
-  $.cp3_y = -134.7660;
-  $.cp3_z = 11.1339;
-
-
-  $.cp4_x = 329.4790;
-  $.cp4_y = -17.6297;
-  $.cp4_z = 10.3388;
-
-
-  $.cp5_x = 388.7470;
-  $.cp5_y = 20.8195;
-  $.cp5_z = 14.1745;
-
-
-  $.cp6_x = 444.2090;
-  $.cp6_y = 89.5439;
-  $.cp6_z = 9.9166;
-
-
-  $.cp7_x = 399.5990;
-  $.cp7_y = 201.6730;
-  $.cp7_z = 9.8500;
-
-
-  $.cp8_x = 427.3290;
-  $.cp8_y = 305.3630;
-  $.cp8_z = 10.4397;
-
-
-  $.cp9_x = 444.6350;
-  $.cp9_y = 408.0290;
-  $.cp9_z = 10.4397;
-
-
-  $.cp10_x = 470.7340;
-  $.cp10_y = 504.3020;
-  $.cp10_z = 10.4830;
-
-
-  $.cp11_x = 496.0540;
-  $.cp11_y = 656.2190;
-  $.cp11_z = 9.8803;
-
-
-  $.cp12_x = 547.8990;
-  $.cp12_y = 751.4690;
-  $.cp12_z = 10.1808;
-
-
-  $.cp13_x = 556.3380;
-  $.cp13_y = 891.3290;
-  $.cp13_z = 13.5641;
-
-
-  $.cp14_x = 512.9340;
-  $.cp14_y = 1004.6600;
-  $.cp14_z = 16.9283;
-
-
-  $.cp15_x = 500.8770;
-  $.cp15_y = 1121.6200;
-  $.cp15_z = 15.2929;
-
-
-  $.cp16_x = 522.5790;
-  $.cp16_y = 1232.5400;
-  $.cp16_z = 15.2502;
-
-
-  $.cp17_x = 432.1520;
-  $.cp17_y = 1281.9700;
-  $.cp17_z = 16.0003;
-
-
-  $.cp18_x = 316.4060;
-  $.cp18_y = 1281.9700;
-  $.cp18_z = 16.1761;
-
-
-  $.cp19_x = 219.9510;
-  $.cp19_y = 1243.3900;
-  $.cp19_z = 16.1800;
-
-
-  $.cp20_x = 283.8520;
-  $.cp20_y = 1198.7800;
-  $.cp20_z = 16.7968;
-
-
-  $.cp21_x = 270.5900;
-  $.cp21_y = 1121.6200;
-  $.cp21_z = 18.3989;
-
-
-  $.cp22_x = 307.9660;
-  $.cp22_y = 1023.9500;
-  $.cp22_z = 11.9725;
-
-
-  $.cp23_x = 320.0230;
-  $.cp23_y = 913.0310;
-  $.cp23_z = 9.8582;
-
-
-  $.cp24_x = 294.7030;
-  $.cp24_y = 800.9020;
-  $.cp24_z = 9.8490;
-
-
-  $.cp25_x = 219.9510;
-  $.cp25_y = 721.3260;
-  $.cp25_z = 9.8490;
-
-
-  $.cp26_x = 177.7510;
-  $.cp26_y = 671.8930;
-  $.cp26_z = 9.8490;
-
-
-  $.cp27_x = 246.4760;
-  $.cp27_y = 667.0700;
-  $.cp27_z = 9.8548;
-
-
-  $.cp28_x = 334.4910;
-  $.cp28_y = 670.6870;
-  $.cp28_z = 9.8524;
-
-
-  $.cp29_x = 380.3070;
-  $.cp29_y = 644.1620;
-  $.cp29_z = 10.0442;
-
-
-  $.cp30_x = 383.9250;
-  $.cp30_y = 557.3520;
-  $.cp30_z = 10.3795;
-
-
-  $.cp31_x = 380.3070;
-  $.cp31_y = 487.4220;
-  $.cp31_z = 10.6054;
-
-
-  $.cp32_x = 486.4080;
-  $.cp32_y = 480.1880;
-  $.cp32_z = 10.4553;
-
-
-  $.cp33_x = 534.6360;
-  $.cp33_y = 457.2800;
-  $.cp33_z = 9.8644;
-
-
-  $.cp34_x = 515.3450;
-  $.cp34_y = 352.3850;
-  $.cp34_z = 9.8673;
-
-
-  $.cp35_x = 500.8770;
-  $.cp35_y = 245.0780;
-  $.cp35_z = 9.9013;
-
-
-  $.cp36_x = 504.4940;
-  $.cp36_y = 138.9770;
-  $.cp36_z = 9.8660;
-
-
-  $.cp37_x = 477.9690;
-  $.cp37_y = 94.3666;
-  $.cp37_z = 10.1941;
-
-
-  $.cp38_x = 394.7760;
-  $.cp38_y = 25.6422;
-  $.cp38_z = 14.5354;
-
-
-  $.cp39_x = 328.4630;
-  $.cp39_y = -33.4368;
-  $.cp39_z = 9.8861;
-
-
-  $.cp40_x = 300.7320;
-  $.cp40_y = -127.4810;
-  $.cp40_z = 10.7760;
-
-
-  $.cp41_x = 289.8810;
-  $.cp41_y = -182.9430;
-  $.cp41_z = 10.4278;
-
-
-  $.cp42_x = 368.2510;
-  $.cp42_y = -222.7300;
-  $.cp42_z = 10.7668;
-
-
-  $.cp43_x = 359.8110;
-  $.cp43_y = -303.5120;
-  $.cp43_z = 10.8559;
-
-
-  $.cp44_x = 283.8520;
-  $.cp44_y = -363.7960;
-  $.cp44_z = 10.7751;
-
-
-  $.cp45_x = 233.2130;
-  $.cp45_y = -425.2870;
-  $.cp45_z = 10.7829;
-
-
-  $.cp46_x = 217.5390;
-  $.cp46_y = -518.1250;
-  $.cp46_z = 10.7829;
-
-
-  $.cp47_x = 181.3680;
-  $.cp47_y = -526.5650;
-  $.cp47_z = 10.5379;
-
-
-  $.cp48_x = 185.0610;
-  $.cp48_y = -443.3400;
-  $.cp48_z = 9.8402;
-
-
-  $.cp49_x = 198.2480;
-  $.cp49_y = -371.0300;
-  $.cp49_z = 9.5263;
-
-
-  $.car1_stuck_x = 198.2140;
-  $.car1_stuck_y = -373.8071;
-  $.car1_stuck_z = 9.5658;
-
-
-  $.car2_stuck_x = 196.4444;
-  $.car2_stuck_y = -380.2955;
-  $.car2_stuck_z = 9.6676;
-
-
-  $.car3_stuck_x = 193.9106;
-  $.car3_stuck_y = -372.1646;
-  $.car3_stuck_z = 9.5608;
-
-
-  $.car_headings = 345.0;
-
-
-  $.road1_x = 181.057;
-  $.road1_y = -418.878;
-  $.road1_z = 0.0;
-  $.road2_x = 216.057;
-  $.road2_y = -328.878;
-  $.road2_z = 30.0;
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
-}
-
-
-//////////////////////////////////////////////////////////////////
-
-async function race6_route_checkpoints() {
-  //////////////////////////////////////////////////////////////////
-
-
-  if ($.done_race6_progress == 0) {
-    Stat.RegisterMissionGiven();
-  }
-
-
-  $.total_checkpoints = 112;
-
-
-  $.cp0_x = -999.8854;
-  $.cp0_y = -945.6920;
-  $.cp0_z = 13.6685;
-
-
-  $.cp1_x = -929.1530;
-  $.cp1_y = -1029.4800;
-  $.cp1_z = 13.6592;
-
-
-  $.cp2_x = -887.9660;
-  $.cp2_y = -1073.3500;
-  $.cp2_z = 13.6478;
-
-
-  $.cp3_x = -824.3960;
-  $.cp3_y = -1040.2300;
-  $.cp3_z = 9.8895;
-
-
-  $.cp4_x = -823.5000;
-  $.cp4_y = -946.2130;
-  $.cp4_z = 9.8871;
-
-
-  $.cp5_x = -764.4070;
-  $.cp5_y = -925.6200;
-  $.cp5_z = 9.4575;
-
-
-  $.cp6_x = -677.5570;
-  $.cp6_y = -930.9920;
-  $.cp6_z = 13.6473;
-
-
-  $.cp7_x = -588.0220;
-  $.cp7_y = -932.7820;
-  $.cp7_z = 20.4283;
-
-
-  $.cp8_x = -492.2190;
-  $.cp8_y = -932.7820;
-  $.cp8_z = 25.0643;
-
-
-  $.cp9_x = -396.4150;
-  $.cp9_y = -935.4680;
-  $.cp9_z = 22.5963;
-
-
-  $.cp10_x = -295.2400;
-  $.cp10_y = -939.0500;
-  $.cp10_z = 16.4214;
-
-
-  $.cp11_x = -189.5880;
-  $.cp11_y = -930.0960;
-  $.cp11_z = 11.0187;
-
-
-  $.cp12_x = -104.5290;
-  $.cp12_y = -895.1770;
-  $.cp12_z = 9.2782;
-
-
-  $.cp13_x = -22.1561;
-  $.cp13_y = -870.1070;
-  $.cp13_z = 9.2782;
-
-
-  $.cp14_x = 73.6471;
-  $.cp14_y = -858.4680;
-  $.cp14_z = 9.2780;
-
-
-  $.cp15_x = 131.8450;
-  $.cp15_y = -787.7340;
-  $.cp15_z = 9.2780;
-
-
-  $.cp16_x = 163.1830;
-  $.cp16_y = -706.2570;
-  $.cp16_z = 9.2780;
-
-
-  $.cp17_x = 173.0320;
-  $.cp17_y = -646.2680;
-  $.cp17_z = 15.1956;
-
-
-  $.cp18_x = 178.4040;
-  $.cp18_y = -549.5700;
-  $.cp18_z = 10.6900;
-
-
-  $.cp19_x = 184.6710;
-  $.cp19_y = -452.8710;
-  $.cp19_z = 9.8402;
-
-
-  $.cp20_x = 199.8920;
-  $.cp20_y = -365.1260;
-  $.cp20_z = 9.4650;
-
-
-  $.cp21_x = 224.9620;
-  $.cp21_y = -275.5900;
-  $.cp21_z = 10.9105;
-
-
-  $.cp22_x = 268.8350;
-  $.cp22_y = -198.5900;
-  $.cp22_z = 9.8572;
-
-
-  $.cp23_x = 308.2310;
-  $.cp23_y = -115.3220;
-  $.cp23_z = 9.8605;
-
-
-  $.cp24_x = 327.9280;
-  $.cp24_y = -30.2626;
-  $.cp24_z = 9.9096;
-
-
-  $.cp25_x = 389.7080;
-  $.cp25_y = 20.7727;
-  $.cp25_z = 14.2094;
-
-
-  $.cp26_x = 447.0110;
-  $.cp26_y = 86.1337;
-  $.cp26_z = 9.8733;
-
-
-  $.cp27_x = 399.5570;
-  $.cp27_y = 172.9830;
-  $.cp27_z = 9.8470;
-
-
-  $.cp28_x = 391.4990;
-  $.cp28_y = 237.4490;
-  $.cp28_z = 9.3895;
-
-
-  $.cp29_x = 340.4630;
-  $.cp29_y = 253.5650;
-  $.cp29_z = 10.1255;
-
-
-  $.cp30_x = 334.1960;
-  $.cp30_y = 352.0550;
-  $.cp30_z = 10.4291;
-
-
-  $.cp31_x = 349.4170;
-  $.cp31_y = 444.2760;
-  $.cp31_z = 10.4235;
-
-
-  $.cp32_x = 378.0680;
-  $.cp32_y = 531.1260;
-  $.cp32_z = 10.4235;
-
-
-  $.cp33_x = 382.5450;
-  $.cp33_y = 607.2310;
-  $.cp33_z = 10.4235;
-
-
-  $.cp34_x = 362.8470;
-  $.cp34_y = 668.1160;
-  $.cp34_z = 9.8940;
-
-
-  $.cp35_x = 264.3580;
-  $.cp35_y = 669.9060;
-  $.cp35_z = 9.8524;
-
-
-  $.cp36_x = 207.0550;
-  $.cp36_y = 657.3710;
-  $.cp36_z = 9.8490;
-
-
-  $.cp37_x = 178.4040;
-  $.cp37_y = 670.8020;
-  $.cp37_z = 9.8490;
-
-
-  $.cp38_x = 196.3110;
-  $.cp38_y = 707.5110;
-  $.cp38_z = 9.8490;
-
-
-  $.cp39_x = 272.4160;
-  $.cp39_y = 765.7100;
-  $.cp39_z = 9.8514;
-
-
-  $.cp40_x = 311.8120;
-  $.cp40_y = 857.0360;
-  $.cp40_z = 9.8551;
-
-
-  $.cp41_x = 318.9750;
-  $.cp41_y = 974.3280;
-  $.cp41_z = 10.6569;
-
-
-  $.cp42_x = 293.9050;
-  $.cp42_y = 1067.4399;
-  $.cp42_z = 12.0802;
-
-
-  $.cp43_x = 273.3120;
-  $.cp43_y = 1139.0699;
-  $.cp43_z = 20.0402;
-
-
-  $.cp44_x = 283.1610;
-  $.cp44_y = 1200.8500;
-  $.cp44_z = 16.7887;
-
-
-  $.cp45_x = 222.2760;
-  $.cp45_y = 1234.8800;
-  $.cp45_z = 16.1800;
-
-
-  $.cp46_x = 283.1610;
-  $.cp46_y = 1281.4399;
-  $.cp46_z = 16.1801;
-
-
-  $.cp47_x = 383.4410;
-  $.cp47_y = 1281.4399;
-  $.cp47_z = 16.1761;
-
-
-  $.cp48_x = 472.9760;
-  $.cp48_y = 1278.7500;
-  $.cp48_z = 16.5197;
-
-
-  $.cp49_x = 518.6390;
-  $.cp49_y = 1258.1600;
-  $.cp49_z = 15.5517;
-
-
-  $.cp50_x = 508.7900;
-  $.cp50_y = 1164.1400;
-  $.cp50_z = 16.0812;
-
-
-  $.cp51_x = 499.8370;
-  $.cp51_y = 1074.6100;
-  $.cp51_z = 16.7323;
-
-
-  $.cp52_x = 519.5350;
-  $.cp52_y = 982.3860;
-  $.cp52_z = 16.9283;
-
-
-  $.cp53_x = 552.8780;
-  $.cp53_y = 901.8040;
-  $.cp53_z = 13.8502;
-
-
-  $.cp54_x = 559.8260;
-  $.cp54_y = 820.3260;
-  $.cp54_z = 11.2706;
-
-
-  $.cp55_x = 544.6050;
-  $.cp55_y = 726.3140;
-  $.cp55_z = 9.9648;
-
-
-  $.cp56_x = 522.2210;
-  $.cp56_y = 655.5810;
-  $.cp56_z = 9.9354;
-
-
-  $.cp57_x = 419.2550;
-  $.cp57_y = 680.6510;
-  $.cp57_z = 10.2006;
-
-
-  $.cp58_x = 421.0450;
-  $.cp58_y = 783.6170;
-  $.cp58_z = 10.2006;
-
-
-  $.cp59_x = 424.6270;
-  $.cp59_y = 871.3620;
-  $.cp59_z = 10.1785;
-
-
-  $.cp60_x = 404.9290;
-  $.cp60_y = 941.2000;
-  $.cp60_z = 11.4493;
-
-
-  $.cp61_x = 303.7540;
-  $.cp61_y = 950.1530;
-  $.cp61_z = 20.4129;
-
-
-  $.cp62_x = 190.9390;
-  $.cp62_y = 975.2230;
-  $.cp62_z = 23.2634;
-
-
-  $.cp63_x = 94.2402;
-  $.cp63_y = 987.7580;
-  $.cp63_z = 9.8228;
-
-
-  $.cp64_x = 96.268;
-  $.cp64_y = 908.9670;
-  $.cp64_z = 9.7065;
-
-
-  $.cp65_x = 53.9491;
-  $.cp65_y = 863.3030;
-  $.cp65_z = 9.7037;
-
-
-  $.cp66_x = 10.9720;
-  $.cp66_y = 895.5360;
-  $.cp66_z = 9.7136;
-
-
-  $.cp67_x = 32.4606;
-  $.cp67_y = 986.8630;
-  $.cp67_z = 9.7345;
-
-
-  $.cp68_x = 33.3559;
-  $.cp68_y = 1057.6000;
-  $.cp68_z = 9.8576;
-
-
-  $.cp69_x = 15.4488;
-  $.cp69_y = 1107.7400;
-  $.cp69_z = 15.5335;
-
-
-  $.cp70_x = -46.3308;
-  $.cp70_y = 1051.3300;
-  $.cp70_z = 9.8058;
-
-
-  $.cp71_x = -138.5530;
-  $.cp71_y = 1075.5000;
-  $.cp71_z = 11.1801;
-
-
-  $.cp72_x = -227.1930;
-  $.cp72_y = 1083.5601;
-  $.cp72_z = 19.3942;
-
-
-  $.cp73_x = -314.9380;
-  $.cp73_y = 1084.4600;
-  $.cp73_z = 21.0711;
-
-
-  $.cp74_x = -414.3220;
-  $.cp74_y = 1085.3500;
-  $.cp74_z = 10.4061;
-
-
-  $.cp75_x = -505.6490;
-  $.cp75_y = 1099.6801;
-  $.cp75_z = 9.8647;
-
-
-  $.cp76_x = -588.0220;
-  $.cp76_y = 1145.3400;
-  $.cp76_z = 9.8725;
-
-
-  $.cp77_x = -671.2900;
-  $.cp77_y = 1181.1600;
-  $.cp77_z = 9.8725;
-
-
-  $.cp78_x = -772.4650;
-  $.cp78_y = 1176.6801;
-  $.cp78_z = 9.8647;
-
-
-  $.cp79_x = -856.6290;
-  $.cp79_y = 1153.4000;
-  $.cp79_z = 9.7009;
-
-
-  $.cp80_x = -865.5820;
-  $.cp80_y = 1063.8600;
-  $.cp80_z = 9.8699;
-
-
-  $.cp81_x = -868.2680;
-  $.cp81_y = 962.6880;
-  $.cp81_z = 9.8699;
-
-
-  $.cp82_x = -870.0590;
-  $.cp82_y = 857.9310;
-  $.cp82_z = 9.8816;
-
-
-  $.cp83_x = -859.3150;
-  $.cp83_y = 762.1280;
-  $.cp83_z = 9.8816;
-
-
-  $.cp84_x = -755.4530;
-  $.cp84_y = 752.2790;
-  $.cp84_z = 9.8816;
-
-
-  $.cp85_x = -672.1850;
-  $.cp85_y = 734.3720;
-  $.cp85_z = 9.9913;
-
-
-  $.cp86_x = -676.6620;
-  $.cp86_y = 634.9870;
-  $.cp86_z = 9.8813;
-
-
-  $.cp87_x = -685.6160;
-  $.cp87_y = 539.1840;
-  $.cp87_z = 9.8847;
-
-
-  $.cp88_x = -695.4650;
-  $.cp88_y = 448.7530;
-  $.cp88_z = 9.8925;
-
-
-  $.cp89_x = -704.4180;
-  $.cp89_y = 356.5310;
-  $.cp89_z = 9.8679;
-
-
-  $.cp90_x = -728.5930;
-  $.cp90_y = 291.1700;
-  $.cp90_z = 9.9507;
-
-
-  $.cp91_x = -798.4310;
-  $.cp91_y = 306.3910;
-  $.cp91_z = 10.2203;
-
-
-  $.cp92_x = -891.5480;
-  $.cp92_y = 317.1360;
-  $.cp92_z = 10.2165;
-
-
-  $.cp93_x = -976.6070;
-  $.cp93_y = 323.4030;
-  $.cp93_z = 10.1999;
-
-
-  $.cp94_x = -1014.2100;
-  $.cp94_y = 243.7160;
-  $.cp94_z = 10.1766;
-
-
-  $.cp95_x = -1053.6100;
-  $.cp95_y = 150.5990;
-  $.cp95_z = 10.2094;
-
-
-  $.cp96_x = -1069.7200;
-  $.cp96_y = 48.5286;
-  $.cp96_z = 10.2116;
-
-
-  $.cp97_x = -1067.9301;
-  $.cp97_y = -15.9371;
-  $.cp97_z = 10.2118;
-
-
-  $.cp98_x = -1080.4700;
-  $.cp98_y = -69.6585;
-  $.cp98_z = 10.3946;
-
-
-  $.cp99_x = -1149.4100;
-  $.cp99_y = -77.7167;
-  $.cp99_z = 10.3912;
-
-
-  $.cp100_x = -1182.5400;
-  $.cp100_y = -149.3450;
-  $.cp100_z = 10.3799;
-
-
-  $.cp101_x = -1183.4301;
-  $.cp101_y = -251.4160;
-  $.cp101_z = 10.3807;
-
-
-  $.cp102_x = -1181.6400;
-  $.cp102_y = -352.5910;
-  $.cp102_z = 9.7105;
-
-
-  $.cp103_x = -1196.8600;
-  $.cp103_y = -449.2900;
-  $.cp103_z = 9.7421;
-
-
-  $.cp104_x = -1171.7900;
-  $.cp104_y = -503.0110;
-  $.cp104_z = 9.7692;
-
-
-  $.cp105_x = -1089.4200;
-  $.cp105_y = -504.8020;
-  $.cp105_z = 10.1038;
-
-
-  $.cp106_x = -1065.2500;
-  $.cp106_y = -583.5930;
-  $.cp106_z = 9.9241;
-
-
-  $.cp107_x = -984.6650;
-  $.cp107_y = -583.5930;
-  $.cp107_z = 10.2854;
-
-
-  $.cp108_x = -982.8740;
-  $.cp108_y = -668.6520;
-  $.cp108_z = 10.5705;
-
-
-  cp109_x = -1058.9800;
-  cp109_y = -679.3960;
-  cp109_z = 10.5966;
-
-
-  cp110_x = -1135.9800;
-  cp110_y = -699.0940;
-  cp110_z = 10.5742;
-
-
-  cp111_x = -1111.8101;
-  cp111_y = -789.5250;
-  cp111_z = 10.6719;
-
-
-  cp112_x = -1071.5100;
-  cp112_y = -865.6310;
-  cp112_z = 11.3928;
-
-
-  cp113_x = -995.4090;
-  cp113_y = -946.2130;
-  cp113_z = 13.6582;
-
-
-  $.car1_stuck_x = -996.9311;
-  $.car1_stuck_y = -942.3224;
-  $.car1_stuck_z = 13.6511;
-
-
-  $.car2_stuck_x = -991.6809;
-  $.car2_stuck_y = -947.7771;
-  $.car2_stuck_z = 13.6504;
-
-
-  $.car3_stuck_x = -995.0892;
-  $.car3_stuck_y = -950.5623;
-  $.car3_stuck_z = 13.6674;
-
-
-  $.car_headings = 223.0;
-
-
-  $.road1_x = -1041.856;
-  $.road1_y = -1004.363;
-  $.road1_z = 0.0;
-  $.road2_x = -941.856;
-  $.road2_y = -904.363;
-  $.road2_z = 30.0;
-
-
-  // SCM GOTO → start_the_race (not lowered; manual jump required)
-  return await start_the_race();
-}
-
-
-
-
-// ***************************************************************
-
-
-async function start_the_race() {
-
-
-  /////DEBUG TO GET GROUND Z OF EACH RACE COORD
-  //WAIT 0
-  //
-  //GOSUB get_next_checkpoint
-  //player1_cp_x = gosub_cp_x
-  //player1_cp_y = gosub_cp_y
-  //player1_cp_z = gosub_cp_z
-  //blip_2nd_x = gosub_cp_2nd_x
-  //blip_2nd_y = gosub_cp_2nd_y
-  //blip_2nd_z = gosub_cp_2nd_z
-  //
-  //REQUEST_COLLISION player1_cp_x player1_cp_y
-  //LOAD_ALL_MODELS_NOW
-  //GET_GROUND_Z_FOR_3D_COORD player1_cp_x player1_cp_y 30.0 ground_z
-  //IF NOT ground_z = 0.0
-  //	SAVE_NEWLINE_TO_DEBUG_FILE
-  //	SAVE_FLOAT_TO_DEBUG_FILE player1_cp_x
-  //	SAVE_NEWLINE_TO_DEBUG_FILE
-  //	SAVE_FLOAT_TO_DEBUG_FILE player1_cp_y
-  //	SAVE_NEWLINE_TO_DEBUG_FILE
-  //	SAVE_FLOAT_TO_DEBUG_FILE ground_z
-  //	SAVE_NEWLINE_TO_DEBUG_FILE
-  //	++ gosub_cpcounter
-  //	ground_z = 0.0
-  //ENDIF
-  //
-  //IF gosub_cpcounter < 120
-  //	GOTO start_the_race
-  //ENDIF
-  //
-  //GOTO mission_races_failed
-  /////DEBUG TO GET GROUND Z OF EACH RACE COORD
-
-  /////DEBUG TO GET RACE DISTANCES
-  //WAIT 0
-  //GOSUB get_next_checkpoint
-  //GET_DISTANCE_BETWEEN_COORDS_3D gosub_cp_x gosub_cp_y gosub_cp_z gosub_cp_2nd_x gosub_cp_2nd_y gosub_cp_2nd_z distance
-  //distance_acrue += distance
-  //SAVE_NEWLINE_TO_DEBUG_FILE
-  //SAVE_FLOAT_TO_DEBUG_FILE gosub_cp_x
-  //SAVE_FLOAT_TO_DEBUG_FILE gosub_cp_y
-  //SAVE_FLOAT_TO_DEBUG_FILE gosub_cp_z
-  //SAVE_NEWLINE_TO_DEBUG_FILE
-  //SAVE_FLOAT_TO_DEBUG_FILE distance
-  //SAVE_NEWLINE_TO_DEBUG_FILE
-  //SAVE_FLOAT_TO_DEBUG_FILE distance_acrue
-  //SAVE_NEWLINE_TO_DEBUG_FILE
-  //++ gosub_cpcounter
-  //IF gosub_cpcounter < 120
-  //	GOTO start_the_race
-  //ENDIF
-  //GOTO mission_races_failed
-  /////DEBUG TO GET RACE DISTANCES
-
-
-  $.total_checkpoints_minus1 = $.total_checkpoints - 1;
-
-
-  Streaming.RequestModel(WMYCR);
-  Streaming.RequestModel(WFYPR);
-  Streaming.RequestModel(BMYPI);
-  Streaming.RequestModel(CHEETAH);
-  Streaming.RequestModel(INFERNUS);
-  Streaming.RequestModel(BANSHEE);
-
-
-  $.blip_chase = Blip.AddForCoord($.cp0_x, $.cp0_y, $.cp0_z);
-
-
-  while (!(Streaming.HasModelLoaded(WMYCR)) || !(Streaming.HasModelLoaded(WFYPR)) || !(Streaming.HasModelLoaded(BMYPI)) || !(Streaming.HasModelLoaded(CHEETAH)) || !(Streaming.HasModelLoaded(INFERNUS)) || !(Streaming.HasModelLoaded(BANSHEE))) {
+async function selectRace(): Promise<RaceConfig> {
+  let raceIdx: number;
+  let triReady: boolean, crossReady: boolean, leftReady: boolean, rightReady: boolean;
+  let sticks: { leftStickX: number; leftStickY: number; rightStickX: number; rightStickY: number };
+  let activeProp: ScriptObject, race: RaceConfig;
+
+  await loadModels(...BOARD_MODELS);
+  Text.UseCommands(true);
+
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Game.SetAllCarsCanBeDamaged(false);
+  Hud.SwitchWidescreen(true);
+
+  clearArea(vec3(-967.7050, -827.3005, 2.0), 2.0, false);
+  clearArea(vec3(-970.2131, -828.7170, 1.0), 1.0, false);
+  setPlayerTransform($.player1, { x: -970.2131, y: -828.7170, z: 5.7702, heading: 90.0 });
+  Camera.SetBehindPlayer();
+  setFixedCamera(vec3(-971.9697, -825.7239, 8.5712), vec3(-970.9708, -825.7308, 8.6162), SwitchType.JumpCut);
+  Text.PrintHelpForever('RACEHLP');
+
+  raceIdx = 0;
+  $.race_choice = 1;
+  activeProp = createObjectAt(RACES[0].boardModel, BOARD_PROP_POS);
+  $.race_route_1 = activeProp;
+
+  triReady = false;
+  crossReady = false;
+  leftReady = false;
+  rightReady = false;
+
+  while (true) {
     await asyncWait(0);
+    sticks = Pad.GetPositionOfAnalogueSticks(PadId.Pad1);
+
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Triangle)) {
+      if (triReady) {
+        Text.ClearHelp();
+        Text.UseCommands(false);
+        FAIL('mission_failed');
+      }
+    } else {
+      triReady = true;
+    }
+
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.DpadLeft) || sticks.leftStickX < -100) {
+      if (leftReady) {
+        leftReady = false;
+        Text.ClearThisPrint('RACES19');
+        activeProp.delete();
+        raceIdx = (raceIdx + RACES.length - 1) % RACES.length;
+        $.race_choice = raceIdx + 1;
+        activeProp = createObjectAt(RACES[raceIdx].boardModel, BOARD_PROP_POS);
+        $.race_route_1 = activeProp;
+      }
+    } else {
+      leftReady = true;
+    }
+
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.DpadRight) || sticks.leftStickX > 100) {
+      if (rightReady) {
+        rightReady = false;
+        Text.ClearThisPrint('RACES19');
+        activeProp.delete();
+        raceIdx = (raceIdx + 1) % RACES.length;
+        $.race_choice = raceIdx + 1;
+        activeProp = createObjectAt(RACES[raceIdx].boardModel, BOARD_PROP_POS);
+        $.race_route_1 = activeProp;
+      }
+    } else {
+      rightReady = true;
+    }
+
+    race = RACES[raceIdx];
+    drawRaceBoardHud(race, raceIdx);
+
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      if (crossReady) {
+        crossReady = false;
+        if ($.player1.isScoreGreater(race.entryFee - 1)) {
+          $.player1.addScore(-race.entryFee);
+          activeProp.delete();
+          Text.ClearHelp();
+          Text.UseCommands(false);
+          return race;
+        }
+        Text.PrintNow('RACES19', 3000, 1);
+      }
+    } else {
+      crossReady = true;
+    }
+  }
+}
+
+function getCheckpointPair(race: RaceConfig, cpIndex: number): { cur: Vec3; next: Vec3 } {
+  let clampedCur: number, clampedNext: number;
+
+  clampedCur = cpIndex + 1;
+  if (clampedCur < 0) {
+    clampedCur = 0;
+  }
+  if (clampedCur >= race.checkpoints.length) {
+    clampedCur = race.checkpoints.length - 1;
+  }
+  clampedNext = clampedCur + 1;
+  if (clampedNext >= race.checkpoints.length) {
+    clampedNext = race.checkpoints.length - 1;
+  }
+  return { cur: race.checkpoints[clampedCur], next: race.checkpoints[clampedNext] };
+}
+
+function dist2DSquared(a: Vec3, b: Vec3): number {
+  let dx: number, dy: number;
+
+  dx = a.x - b.x;
+  dy = a.y - b.y;
+  return dx * dx + dy * dy;
+}
+
+function updateAiRacer(
+  racer: RacerState,
+  allRacers: RacerState[],
+  racerIdx: number,
+  race: RaceConfig,
+  playerCp: number,
+  playerCpPos: Vec3,
+  gameTimer: number
+): void {
+  let carPos: Vec3, playerPos: Vec3, node: { nodeX: number; nodeY: number; nodeZ: number };
+  let isBehindOther: boolean, j: number;
+  let pair: { cur: Vec3; next: Vec3 };
+
+  if (Car.IsDead(racer.car)) {
+    if (!racer.car.isInWater()) {
+      racer.cpIndex = 0;
+    } else if (!racer.car.isOnScreen()) {
+      carPos = racer.car.getCoordinates();
+      node = Path.GetClosestCarNode(carPos.x, carPos.y, carPos.z);
+      if (
+        !World.IsPointObscuredByAMissionEntity(node.nodeX, node.nodeY, node.nodeZ, 4.0, 4.0, 4.0) &&
+        !Camera.IsPointOnScreen(node.nodeX, node.nodeY, node.nodeZ, 3.0)
+      ) {
+        racer.car.setCoordinates(node.nodeX, node.nodeY, node.nodeZ);
+        racer.car.turnToFaceCoord(racer.cpPos.x, racer.cpPos.y);
+      }
+    }
+    return;
   }
 
+  racer.car.setHealth(1000);
 
-  Path.SwitchRoadsOff($.road1_x, $.road1_y, $.road1_z, $.road2_x, $.road2_y, $.road2_z);
+  if (playerCp === racer.cpIndex) {
+    carPos = racer.car.getCoordinates();
+    playerPos = $.player1.getCoordinates();
+    if (dist2DSquared(playerPos, playerCpPos) > dist2DSquared(carPos, playerCpPos)) {
+      ++$.position;
+    }
+  } else if (playerCp < racer.cpIndex) {
+    ++$.position;
+  }
 
+  if (!racer.car.locate3D(racer.stuckPos.x, racer.stuckPos.y, racer.stuckPos.z, 3.0, 3.0, 2.0, false)) {
+    carPos = racer.car.getCoordinates();
+    racer.stuckPos = vec3(carPos.x, carPos.y, carPos.z);
+    racer.stuckTimer = gameTimer;
+  } else if (gameTimer - racer.stuckTimer > 4000 && !racer.car.isOnScreen()) {
+    carPos = racer.car.getCoordinates();
+    node = Path.GetClosestCarNode(carPos.x, carPos.y, carPos.z);
+    if (
+      !World.IsPointObscuredByAMissionEntity(node.nodeX, node.nodeY, node.nodeZ, 4.0, 4.0, 3.0) &&
+      !Camera.IsPointOnScreen(node.nodeX, node.nodeY, node.nodeZ, 4.0)
+    ) {
+      racer.car.setCoordinates(node.nodeX, node.nodeY, node.nodeZ);
+      racer.car.turnToFaceCoord(allRacers[2].cpPos.x, allRacers[2].cpPos.y);
+    }
+  }
 
-  $.race_car1 = Car.Create(CHEETAH, $.car1_stuck_x, $.car1_stuck_y, $.car1_stuck_z);
-  $.race_car1.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.race_car1.setProofs(false /* FALSE */, true /* TRUE */, false /* FALSE */, false /* FALSE */, false /* FALSE */);
-  $.race_car1.setWatertight(true /* TRUE */);
-  $.race_car1.setStrong(true /* TRUE */);
-  $.race_car1.setUpsidedownNotDamaged(true /* TRUE */);
-  $.race_car1.setStraightLineDistance(5);
-  $.race_car1.setCanBurstTires(false /* FALSE */);
-  $.race_car1.setHeading($.car_headings);
+  if (race.id > 4) {
+    isBehindOther = false;
+    for (j = 0; j < allRacers.length; j++) {
+      if (j !== racerIdx && racer.cpIndex < allRacers[j].cpIndex - 4) {
+        isBehindOther = true;
+        break;
+      }
+    }
+    if (
+      isBehindOther &&
+      !locatePlayerAnyMeans($.player1, racer.car.getCoordinates(), vec3(200.0, 200.0, 200.0), false) &&
+      !racer.car.isOnScreen() &&
+      !World.IsPointObscuredByAMissionEntity(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z, 4.0, 4.0, 3.0) &&
+      !Camera.IsPointOnScreen(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z, 4.0)
+    ) {
+      racer.car.setCoordinates(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z);
+      racer.car.turnToFaceCoord(playerCpPos.x, playerCpPos.y);
+    }
+  }
 
+  if (
+    racer.cpIndex < playerCp - 4 &&
+    !racer.car.isOnScreen() &&
+    !World.IsPointObscuredByAMissionEntity(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z, 4.0, 4.0, 3.0) &&
+    !Camera.IsPointOnScreen(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z, 4.0)
+  ) {
+    racer.car.setCoordinates(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z);
+    racer.car.turnToFaceCoord(playerCpPos.x, playerCpPos.y);
+  }
 
-  $.race_car2 = Car.Create(INFERNUS, $.car2_stuck_x, $.car2_stuck_y, $.car2_stuck_z);
-  $.race_car2.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.race_car2.setProofs(false /* FALSE */, true /* TRUE */, false /* FALSE */, false /* FALSE */, false /* FALSE */);
-  $.race_car2.setWatertight(true /* TRUE */);
-  $.race_car2.setStrong(true /* TRUE */);
-  $.race_car2.setUpsidedownNotDamaged(true /* TRUE */);
-  $.race_car2.setStraightLineDistance(5);
-  $.race_car2.setCanBurstTires(false /* FALSE */);
-  $.race_car2.setHeading($.car_headings);
+  racer.car.setCruiseSpeed(racer.cpIndex > playerCp + 5 ? 25.0 : 50.0);
 
+  if (racer.car.locate3D(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z, racer.locateSize, racer.locateSize, racer.locateSize, false)) {
+    racer.cpIndex++;
+    pair = getCheckpointPair(race, racer.cpIndex);
+    racer.cpPos = pair.cur;
+    if (racer.cpIndex === 17) {
+      racer.locateSize = 6.0;
+    }
+    if (racer.cpIndex === race.totalCheckpoints) {
+      Text.PrintNow('RACES_8', 5000, 1);
+      if (getBestPosition(race.id - 1) > $.position_to_store) {
+        setBestPosition(race.id - 1, $.position_to_store);
+      }
+      FAIL('mission_failed');
+    }
+    if (racer.locateSize === 7.0) {
+      racer.car.gotoCoordinates(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z);
+    } else {
+      racer.car.gotoCoordinatesAccurate(racer.cpPos.x, racer.cpPos.y, racer.cpPos.z);
+    }
+  }
+}
 
-  $.race_car3 = Car.Create(BANSHEE, $.car3_stuck_x, $.car3_stuck_y, $.car3_stuck_z);
-  $.race_car3.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.race_car3.setProofs(false /* FALSE */, true /* TRUE */, false /* FALSE */, false /* FALSE */, false /* FALSE */);
-  $.race_car3.setWatertight(true /* TRUE */);
-  $.race_car3.setStrong(true /* TRUE */);
-  $.race_car3.setUpsidedownNotDamaged(true /* TRUE */);
-  $.race_car3.setStraightLineDistance(5);
-  $.race_car3.setCanBurstTires(false /* FALSE */);
-  $.race_car3.setHeading($.car_headings);
+async function runRace(race: RaceConfig): Promise<void> {
+  let i: number, raceIdx: number, playerCp: number, gameTimer: number;
+  let earlyStart: boolean;
+  let racers: RacerState[], car: Car, driver: Char, blip: Blip;
+  let pair: { cur: Vec3; next: Vec3 }, playerCpPos: Vec3, nextBlipPos: Vec3;
+  let countdownKeys: string[], countdownSounds: number[];
 
+  raceIdx = race.id - 1;
+  if (getRaceDone(raceIdx) === 0) {
+    Stat.RegisterMissionGiven();
+  }
 
-  $.driver_car1 = Char.CreateInsideCar($.race_car1, 4 /* PEDTYPE_CIVMALE */, BMYPI);
-  $.driver_car1.setCantBeDraggedOut(true /* TRUE */);
-  $.driver_car1.setCanBeShotInVehicle(false /* FALSE */);
+  $.road1_x = race.roadMin.x;
+  $.road1_y = race.roadMin.y;
+  $.road1_z = race.roadMin.z;
+  $.road2_x = race.roadMax.x;
+  $.road2_y = race.roadMax.y;
+  $.road2_z = race.roadMax.z;
 
+  $.blip_chase = addCoordBlip(race.checkpoints[0]);
+  await loadModels(...RACER_MODELS);
+  Path.SwitchRoadsOff(race.roadMin.x, race.roadMin.y, race.roadMin.z, race.roadMax.x, race.roadMax.y, race.roadMax.z);
 
-  $.driver_car2 = Char.CreateInsideCar($.race_car2, 4 /* PEDTYPE_CIVMALE */, WFYPR);
-  $.driver_car2.setCantBeDraggedOut(true /* TRUE */);
-  $.driver_car2.setCanBeShotInVehicle(false /* FALSE */);
+  racers = [];
+  pair = getCheckpointPair(race, 0);
+  for (i = 0; i < AI_VEHICLE_SPECS.length; i++) {
+    car = spawnVehicle(AI_VEHICLE_SPECS[i].carModel, {
+      x: race.aiSpawns[i].x,
+      y: race.aiSpawns[i].y,
+      z: race.aiSpawns[i].z,
+      heading: race.heading,
+    });
+    car.lockDoors(CarLock.Locked);
+    car.setProofs(false, true, false, false, false);
+    car.setWatertight(true);
+    car.setStrong(true);
+    car.setUpsidedownNotDamaged(true);
+    car.setStraightLineDistance(5);
+    car.setCanBurstTires(false);
+    driver = Char.CreateInsideCar(car, PedType.CivMale, AI_VEHICLE_SPECS[i].driverModel);
+    driver.setCantBeDraggedOut(true);
+    driver.setCanBeShotInVehicle(false);
+    car.setIdle();
+    car.setDrivingStyle(2);
+    car.setCruiseSpeed(50.0);
+    car.setOnlyDamagedByPlayer(true);
 
+    racers.push({
+      car,
+      driver,
+      blip: Blip.AddForCar(car),
+      cpIndex: 0,
+      cpPos: pair.cur,
+      locateSize: 7.0,
+      stuckPos: race.aiSpawns[i],
+      stuckTimer: 0,
+    });
+    racers[i].blip.remove();
+  }
 
-  $.driver_car3 = Char.CreateInsideCar($.race_car3, 4 /* PEDTYPE_CIVMALE */, WMYCR);
-  $.driver_car3.setCantBeDraggedOut(true /* TRUE */);
-  $.driver_car3.setCanBeShotInVehicle(false /* FALSE */);
-
-
-  $.race_car1.setIdle();
-  $.race_car2.setIdle();
-  $.race_car3.setIdle();
-
-
-  $.race_car1.setDrivingStyle(2);
-  $.race_car1.setCruiseSpeed(50.0);
-
-
-  $.race_car2.setDrivingStyle(2);
-  $.race_car2.setCruiseSpeed(50.0);
-
-
-  $.race_car3.setDrivingStyle(2);
-  $.race_car3.setCruiseSpeed(50.0);
-
-
-  $.race_car1.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.race_car2.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.race_car3.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.player1.setControl(true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-  Game.SetAllCarsCanBeDamaged(true /* TRUE */);
-  $.player1.setVisible(true /* TRUE */);
-  Hud.SwitchWidescreen(false /* OFF */);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Game.SetAllCarsCanBeDamaged(true);
+  $.player1.setVisible(true);
+  Hud.SwitchWidescreen(false);
   Camera.RestoreJumpcut();
-
-
   await asyncWait(0);
   await asyncWait(0);
 
-
-  Text.PrintNow("RACES_1", 5000, 1); //"~g~Get a fast car and get to the starting grid."
-
-
-  while (!($.player1.locateStoppedInCar3D($.cp0_x, $.cp0_y, $.cp0_z, 2.0, 2.0, 2.0, true))) {
+  Text.PrintNow('RACES_1', 5000, 1);
+  earlyStart = false;
+  while (
+    !$.player1.locateStoppedInCar3D(
+      race.checkpoints[0].x,
+      race.checkpoints[0].y,
+      race.checkpoints[0].z,
+      2.0,
+      2.0,
+      2.0,
+      true
+    )
+  ) {
     await asyncWait(0);
-    if ($.player1.locateStoppedOnFoot3D($.cp0_x, $.cp0_y, $.cp0_z, 2.0, 2.0, 2.0, true)) {
-      Text.PrintNow("RACES_2", 5000, 1);
+    if (
+      $.player1.locateStoppedOnFoot3D(
+        race.checkpoints[0].x,
+        race.checkpoints[0].y,
+        race.checkpoints[0].z,
+        2.0,
+        2.0,
+        2.0,
+        true
+      )
+    ) {
+      Text.PrintNow('RACES_2', 5000, 1);
     }
-    if (Car.IsDead($.race_car1)) {
-      return FAIL("mission_failed");
+    for (i = 0; i < racers.length; i++) {
+      if (Car.IsDead(racers[i].car)) {
+        FAIL('mission_failed');
+      }
+      if (racers[i].car.getHealth() < 1000) {
+        earlyStart = true;
+        break;
+      }
     }
-    if (Car.IsDead($.race_car2)) {
-      return FAIL("mission_failed");
-    }
-    if (Car.IsDead($.race_car3)) {
-      return FAIL("mission_failed");
-    }
-    $.car_health = $.race_car1.getHealth();
-    if ($.car_health < 1000) {
-      $.car_health = 9;
-      // SCM GOTO → race_start (not lowered; manual jump required)
-      return await race_start();
-    }
-    $.car_health = $.race_car2.getHealth();
-    if ($.car_health < 1000) {
-      $.car_health = 9;
-      // SCM GOTO → race_start (not lowered; manual jump required)
-      return await race_start();
-    }
-    $.car_health = $.race_car3.getHealth();
-    if ($.car_health < 1000) {
-      $.car_health = 9;
-      // SCM GOTO → race_start (not lowered; manual jump required)
-      return await race_start();
+    if (earlyStart) {
+      break;
     }
   }
-  return await race_start();
-}
 
-
-
-async function race_start() {
-  $.race_car1.setOnlyDamagedByPlayer(false /* FALSE */);
-  $.race_car2.setOnlyDamagedByPlayer(false /* FALSE */);
-  $.race_car3.setOnlyDamagedByPlayer(false /* FALSE */);
-
-
-  if ($.car_health == 9) {
-    Text.PrintBig("RACES_3", 1200, 4); // "3..2..1.. GO GO GO!"
-  }
-  else {
-    $.player1.setControl(false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-    Game.SetAllCarsCanBeDamaged(false /* FALSE */);
-    Text.PrintBig("RACES_4", 1100, 4);
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 7 /* SOUND_RACE_START_3 */);
-    await asyncWait(1000);
-    Text.PrintBig("RACES_5", 1100, 4);
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 8 /* SOUND_RACE_START_2 */);
-    await asyncWait(1000);
-    Text.PrintBig("RACES_6", 1100, 4);
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 9 /* SOUND_RACE_START_1 */);
-    await asyncWait(1000);
-    Text.PrintBig("RACES_7", 800, 4);
-    Sound.AddOneOffSound(0.0, 0.0, 0.0, 10 /* SOUND_RACE_START_GO */);
-    $.player1.setControl(true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-    Game.SetAllCarsCanBeDamaged(true /* TRUE */);
+  for (i = 0; i < racers.length; i++) {
+    racers[i].car.setOnlyDamagedByPlayer(false);
   }
 
-
-  if (Car.IsDead($.race_car1)) {
-    return FAIL("mission_failed");
+  if (earlyStart) {
+    Text.PrintBig('RACES_3', 1200, TextStyle.MiddleSmaller);
+  } else {
+    $.player1.setControl(false);
+    Game.SetEveryoneIgnorePlayer($.player1, true);
+    Game.SetAllCarsCanBeDamaged(false);
+    countdownKeys = ['RACES_4', 'RACES_5', 'RACES_6', 'RACES_7'];
+    countdownSounds = [
+      ScriptSound.SoundRaceStart3,
+      ScriptSound.SoundRaceStart2,
+      ScriptSound.SoundRaceStart1,
+      ScriptSound.SoundRaceStartGo,
+    ];
+    for (i = 0; i < countdownKeys.length; i++) {
+      Text.PrintBig(countdownKeys[i], i === 3 ? 800 : 1100, TextStyle.MiddleSmaller);
+      Sound.AddOneOffSound(0.0, 0.0, 0.0, countdownSounds[i]);
+      if (i < 3) {
+        await asyncWait(1000);
+      }
+    }
+    $.player1.setControl(true);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
+    Game.SetAllCarsCanBeDamaged(true);
   }
 
-
-  if (Car.IsDead($.race_car2)) {
-    return FAIL("mission_failed");
+  for (i = 0; i < racers.length; i++) {
+    if (Car.IsDead(racers[i].car)) {
+      FAIL('mission_failed');
+    }
   }
-
-
-  if (Car.IsDead($.race_car3)) {
-    return FAIL("mission_failed");
-  }
-
 
   $.blip_chase.remove();
+  for (i = 0; i < racers.length; i++) {
+    blip = Blip.AddForCar(racers[i].car);
+    blip.changeDisplay(BlipDisplay.MarkerOnly);
+    racers[i].blip = blip;
+    racers[i].car.gotoCoordinates(racers[i].cpPos.x, racers[i].cpPos.y, racers[i].cpPos.z);
+  }
+  $.blip_car1 = racers[0].blip;
+  $.blip_car2 = racers[1].blip;
+  $.blip_car3 = racers[2].blip;
 
+  playerCp = 0;
+  playerCpPos = pair.cur;
+  nextBlipPos = pair.next;
 
-  $.blip_car1 = Blip.AddForCar($.race_car1);
-  $.blip_car1.changeDisplay(1 /* MARKER_ONLY */);
-  $.blip_car2 = Blip.AddForCar($.race_car2);
-  $.blip_car2.changeDisplay(1 /* MARKER_ONLY */);
-  $.blip_car3 = Blip.AddForCar($.race_car3);
-  $.blip_car3.changeDisplay(1 /* MARKER_ONLY */);
-
-
-  await get_next_checkpoint();  // SCM GOSUB get_next_checkpoint
-  $.player1_cp_x = $.gosub_cp_x;
-  $.player1_cp_y = $.gosub_cp_y;
-  $.player1_cp_z = $.gosub_cp_z;
-  $.blip_2nd_x = $.gosub_cp_2nd_x;
-  $.blip_2nd_y = $.gosub_cp_2nd_y;
-  $.blip_2nd_z = $.gosub_cp_2nd_z;
-
-
-  $.car1_cp_x = $.gosub_cp_x;
-  $.car1_cp_y = $.gosub_cp_y;
-  $.car1_cp_z = $.gosub_cp_z;
-
-
-  $.car2_cp_x = $.gosub_cp_x;
-  $.car2_cp_y = $.gosub_cp_y;
-  $.car2_cp_z = $.gosub_cp_z;
-
-
-  $.car3_cp_x = $.gosub_cp_x;
-  $.car3_cp_y = $.gosub_cp_y;
-  $.car3_cp_z = $.gosub_cp_z;
-
-
-  $.blip_chase = Blip.AddForCoord($.player1_cp_x, $.player1_cp_y, $.player1_cp_z);
-  $.blip_chase.changeColor(4 /* YELLOW */);
+  $.blip_chase = addCoordBlip(playerCpPos);
+  $.blip_chase.changeColor(BlipColor.Yellow);
   $.blip_chase.changeScale(3);
-  $.second_blip = Blip.AddForCoord($.blip_2nd_x, $.blip_2nd_y, $.blip_2nd_z);
-  $.second_blip.changeColor(4 /* YELLOW */);
+  $.second_blip = addCoordBlip(nextBlipPos);
+  $.second_blip.changeColor(BlipColor.Yellow);
   $.second_blip.changeScale(2);
-  $.race_car1.gotoCoordinates($.car1_cp_x, $.car1_cp_y, $.car1_cp_z);
-  $.race_car2.gotoCoordinates($.car2_cp_x, $.car2_cp_y, $.car2_cp_z);
-  $.race_car3.gotoCoordinates($.car3_cp_x, $.car3_cp_y, $.car3_cp_z);
-
 
   $.race_timer = 0;
-  Hud.DisplayTimerWithString($.$id.race_timer, 0 /* TIMER_UP */, "RACES");
+  Hud.DisplayTimerWithString($.$id.race_timer, TimerDirection.Up, 'RACES');
 
-
-  while ($.player_cpcounter < $.total_checkpoints) {
+  while (playerCp < race.totalCheckpoints) {
     await asyncWait(0);
-    $.game_timer = Clock.GetGameTimer();
+    gameTimer = Clock.GetGameTimer();
     $.position = 0;
-    if ($.player1.locateInCar3D($.player1_cp_x, $.player1_cp_y, $.player1_cp_z, 6.0, 6.0, 6.0, false)) {
-      Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-      ++$.player_cpcounter;
+
+    if ($.player1.locateInCar3D(playerCpPos.x, playerCpPos.y, playerCpPos.z, 6.0, 6.0, 6.0, false)) {
+      Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+      playerCp++;
       $.blip_chase.remove();
       $.second_blip.remove();
-      $.gosub_cpcounter = $.player_cpcounter;
-      await get_next_checkpoint();  // SCM GOSUB get_next_checkpoint
-      $.player1_cp_x = $.gosub_cp_x;
-      $.player1_cp_y = $.gosub_cp_y;
-      $.player1_cp_z = $.gosub_cp_z;
-      $.blip_2nd_x = $.gosub_cp_2nd_x;
-      $.blip_2nd_y = $.gosub_cp_2nd_y;
-      $.blip_2nd_z = $.gosub_cp_2nd_z;
-      if ($.player_cpcounter == $.total_checkpoints) {
-        return await mission_races_passed();
+      if (playerCp === race.totalCheckpoints) {
+        break;
       }
-      if ($.player_cpcounter < $.total_checkpoints_minus1) {
-        $.blip_chase = Blip.AddForCoord($.player1_cp_x, $.player1_cp_y, $.player1_cp_z);
-        $.blip_chase.changeColor(4 /* YELLOW */);
-        $.blip_chase.changeScale(3);
-        $.second_blip = Blip.AddForCoord($.blip_2nd_x, $.blip_2nd_y, $.blip_2nd_z);
-        $.second_blip.changeColor(4 /* YELLOW */);
+      pair = getCheckpointPair(race, playerCp);
+      playerCpPos = pair.cur;
+      nextBlipPos = pair.next;
+
+      $.blip_chase = addCoordBlip(playerCpPos);
+      $.blip_chase.changeColor(playerCp < race.totalCheckpoints - 1 ? BlipColor.Yellow : BlipColor.Red);
+      $.blip_chase.changeScale(3);
+      if (playerCp < race.totalCheckpoints - 1) {
+        $.second_blip = addCoordBlip(nextBlipPos);
+        $.second_blip.changeColor(BlipColor.Yellow);
         $.second_blip.changeScale(2);
       }
-      else {
-        $.blip_chase = Blip.AddForCoord($.player1_cp_x, $.player1_cp_y, $.player1_cp_z);
-        $.blip_chase.changeColor(0 /* RED */);
-        $.blip_chase.changeScale(3);
-      }
     }
-    if (!(Car.IsDead($.race_car1))) {
-      $.race_car1.setHealth(1000);
-      $.gosub_race_car = $.race_car1;
-      $.gosub_cpcounter = $.car1_cpcounter;
-      $.car_stuck_x = $.car1_stuck_x;
-      $.car_stuck_y = $.car1_stuck_y;
-      $.car_stuck_z = $.car1_stuck_z;
-      $.timer_started = $.car1_stuck_timer;
-      await race_car_stuck_checks();  // SCM GOSUB race_car_stuck_checks
-      $.car1_stuck_x = $.car_stuck_x;
-      $.car1_stuck_y = $.car_stuck_y;
-      $.car1_stuck_z = $.car_stuck_z;
-      $.car1_stuck_timer = $.timer_started;
-      if ($.race_choice > 4) {
-        $.car3_cpcounter_minus4 = $.car3_cpcounter - 4;
-        $.car2_cpcounter_minus4 = $.car2_cpcounter - 4;
-        if ($.car1_cpcounter < $.car3_cpcounter_minus4 || $.car1_cpcounter < $.car2_cpcounter_minus4) {
-          if (!($.player1.locateAnyMeansCar2D($.race_car1, 200.0, 200.0, false))) {
-            if (!($.race_car1.isOnScreen())) {
-              if (!(World.IsPointObscuredByAMissionEntity($.car1_cp_x, $.car1_cp_y, $.car1_cp_z, 4.0, 4.0, 3.0))) {
-                if (!(Camera.IsPointOnScreen($.car1_cp_x, $.car1_cp_y, $.car1_cp_z, 4.0))) {
-                  $.race_car1.setCoordinates($.car1_cp_x, $.car1_cp_y, $.car1_cp_z);
-                  $.race_car1.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-                }
-              }
-            }
-          }
-        }
-      }
-      if ($.race_car1.locate3D($.car1_cp_x, $.car1_cp_y, $.car1_cp_z, $.car1_locate_size, $.car1_locate_size, $.car1_locate_size, false)) {
-        ++$.car1_cpcounter;
-        $.gosub_cpcounter = $.car1_cpcounter;
-        await get_next_checkpoint();  // SCM GOSUB get_next_checkpoint
-        $.car1_cp_x = $.gosub_cp_x;
-        $.car1_cp_y = $.gosub_cp_y;
-        $.car1_cp_z = $.gosub_cp_z;
-        if ($.car1_cpcounter == 17) {
-          $.car1_locate_size = 6.0;
-        }
-        if ($.car1_cpcounter == $.total_checkpoints) {
-          Text.PrintNow("RACES_8", 5000, 1); //"~r~You failed to win the race!"
-          if ($.race_choice == 1) {
-            if ($.race1_best_position > $.position_to_store) {
-              $.race1_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 2) {
-            if ($.race2_best_position > $.position_to_store) {
-              $.race2_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 3) {
-            if ($.race3_best_position > $.position_to_store) {
-              $.race3_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 4) {
-            if ($.race4_best_position > $.position_to_store) {
-              $.race4_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 5) {
-            if ($.race5_best_position > $.position_to_store) {
-              $.race5_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 6) {
-            if ($.race6_best_position > $.position_to_store) {
-              $.race6_best_position = $.position_to_store;
-            }
-          }
-          return FAIL("mission_failed");
-        }
-        if ($.car1_locate_size == 7.0) {
-          $.race_car1.gotoCoordinates($.car1_cp_x, $.car1_cp_y, $.car1_cp_z);
-        }
-        else {
-          $.race_car1.gotoCoordinatesAccurate($.car1_cp_x, $.car1_cp_y, $.car1_cp_z);
-        }
 
+    for (i = 0; i < racers.length; i++) {
+      updateAiRacer(racers[i], racers, i, race, playerCp, playerCpPos, gameTimer);
+    }
 
-      }
-    }
-    else {
-      if (!($.race_car1.isInWater())) {
-        $.car1_cpcounter = 0;
-      }
-      if ($.race_car1.isInWater()) {
-        if (!($.race_car1.isOnScreen())) {
-          const _res436 = $.race_car1.getCoordinates();
-$.car_x = _res436.x;
-$.car_y = _res436.y;
-$.car_z = _res436.z;
-          const _res437 = Path.GetClosestCarNode($.car_x, $.car_y, $.car_z);
-$.car_x = _res437.nodeX;
-$.car_y = _res437.nodeY;
-$.car_z = _res437.nodeZ;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x, $.car_y, $.car_z, 4.0, 4.0, 4.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x, $.car_y, $.car_z, 3.0))) {
-              $.race_car1.setCoordinates($.car_x, $.car_y, $.car_z);
-              $.race_car1.turnToFaceCoord($.car1_cp_x, $.car1_cp_y);
-            }
-          }
-        }
-      }
-    }
-    if (!(Car.IsDead($.race_car2))) {
-      $.race_car2.setHealth(1000);
-      $.gosub_race_car = $.race_car2;
-      $.gosub_cpcounter = $.car2_cpcounter;
-      $.car_stuck_x = $.car2_stuck_x;
-      $.car_stuck_y = $.car2_stuck_y;
-      $.car_stuck_z = $.car2_stuck_z;
-      $.timer_started = $.car2_stuck_timer;
-      await race_car_stuck_checks();  // SCM GOSUB race_car_stuck_checks
-      $.car2_stuck_x = $.car_stuck_x;
-      $.car2_stuck_y = $.car_stuck_y;
-      $.car2_stuck_z = $.car_stuck_z;
-      $.car2_stuck_timer = $.timer_started;
-      if ($.race_choice > 4) {
-        $.car1_cpcounter_minus4 = $.car1_cpcounter - 4;
-        $.car3_cpcounter_minus4 = $.car3_cpcounter - 4;
-        if ($.car2_cpcounter < $.car1_cpcounter_minus4 || $.car2_cpcounter < $.car3_cpcounter_minus4) {
-          if (!($.player1.locateAnyMeansCar2D($.race_car2, 200.0, 200.0, false))) {
-            if (!($.race_car2.isOnScreen())) {
-              if (!(World.IsPointObscuredByAMissionEntity($.car2_cp_x, $.car2_cp_y, $.car2_cp_z, 4.0, 4.0, 3.0))) {
-                if (!(Camera.IsPointOnScreen($.car2_cp_x, $.car2_cp_y, $.car2_cp_z, 4.0))) {
-                  $.race_car2.setCoordinates($.car2_cp_x, $.car2_cp_y, $.car2_cp_z);
-                  $.race_car2.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-                }
-              }
-            }
-          }
-        }
-      }
-      if ($.race_car2.locate3D($.car2_cp_x, $.car2_cp_y, $.car2_cp_z, $.car2_locate_size, $.car2_locate_size, $.car2_locate_size, false)) {
-        ++$.car2_cpcounter;
-        $.gosub_cpcounter = $.car2_cpcounter;
-        await get_next_checkpoint();  // SCM GOSUB get_next_checkpoint
-        $.car2_cp_x = $.gosub_cp_x;
-        $.car2_cp_y = $.gosub_cp_y;
-        $.car2_cp_z = $.gosub_cp_z;
-        if ($.car2_cpcounter == 17) {
-          $.car2_locate_size = 6.0;
-        }
-        if ($.car2_cpcounter == $.total_checkpoints) {
-          Text.PrintNow("RACES_8", 5000, 1); //"~r~You failed to win the race!"
-          if ($.race_choice == 1) {
-            if ($.race1_best_position > $.position_to_store) {
-              $.race1_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 2) {
-            if ($.race2_best_position > $.position_to_store) {
-              $.race2_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 3) {
-            if ($.race3_best_position > $.position_to_store) {
-              $.race3_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 4) {
-            if ($.race4_best_position > $.position_to_store) {
-              $.race4_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 5) {
-            if ($.race5_best_position > $.position_to_store) {
-              $.race5_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 6) {
-            if ($.race6_best_position > $.position_to_store) {
-              $.race6_best_position = $.position_to_store;
-            }
-          }
-          return FAIL("mission_failed");
-        }
-        if ($.car2_locate_size == 7.0) {
-          $.race_car2.gotoCoordinates($.car2_cp_x, $.car2_cp_y, $.car2_cp_z);
-        }
-        else {
-          $.race_car2.gotoCoordinatesAccurate($.car2_cp_x, $.car2_cp_y, $.car2_cp_z);
-        }
-
-
-      }
-    }
-    else {
-      if (!($.race_car2.isInWater())) {
-        $.car2_cpcounter = 0;
-      }
-      if ($.race_car2.isInWater()) {
-        if (!($.race_car2.isOnScreen())) {
-          const _res438 = $.race_car2.getCoordinates();
-$.car_x = _res438.x;
-$.car_y = _res438.y;
-$.car_z = _res438.z;
-          const _res439 = Path.GetClosestCarNode($.car_x, $.car_y, $.car_z);
-$.car_x = _res439.nodeX;
-$.car_y = _res439.nodeY;
-$.car_z = _res439.nodeZ;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x, $.car_y, $.car_z, 4.0, 4.0, 4.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x, $.car_y, $.car_z, 3.0))) {
-              $.race_car2.setCoordinates($.car_x, $.car_y, $.car_z);
-              $.race_car2.turnToFaceCoord($.car2_cp_x, $.car2_cp_y);
-            }
-          }
-        }
-      }
-    }
-    if (!(Car.IsDead($.race_car3))) {
-      $.race_car3.setHealth(1000);
-      $.gosub_race_car = $.race_car3;
-      $.gosub_cpcounter = $.car3_cpcounter;
-      $.car_stuck_x = $.car3_stuck_x;
-      $.car_stuck_y = $.car3_stuck_y;
-      $.car_stuck_z = $.car3_stuck_z;
-      $.timer_started = $.car3_stuck_timer;
-      await race_car_stuck_checks();  // SCM GOSUB race_car_stuck_checks
-      $.car3_stuck_x = $.car_stuck_x;
-      $.car3_stuck_y = $.car_stuck_y;
-      $.car3_stuck_z = $.car_stuck_z;
-      $.car3_stuck_timer = $.timer_started;
-      if ($.race_choice > 4) {
-        $.car1_cpcounter_minus4 = $.car1_cpcounter - 4;
-        $.car2_cpcounter_minus4 = $.car2_cpcounter - 4;
-        if ($.car3_cpcounter < $.car1_cpcounter_minus4 || $.car3_cpcounter < $.car2_cpcounter_minus4) {
-          if (!($.player1.locateAnyMeansCar2D($.race_car3, 200.0, 200.0, false))) {
-            if (!($.race_car3.isOnScreen())) {
-              if (!(World.IsPointObscuredByAMissionEntity($.car3_cp_x, $.car3_cp_y, $.car3_cp_z, 4.0, 4.0, 3.0))) {
-                if (!(Camera.IsPointOnScreen($.car3_cp_x, $.car3_cp_y, $.car3_cp_z, 4.0))) {
-                  $.race_car3.setCoordinates($.car3_cp_x, $.car3_cp_y, $.car3_cp_z);
-                  $.race_car3.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-                }
-              }
-            }
-          }
-        }
-      }
-      if ($.race_car3.locate3D($.car3_cp_x, $.car3_cp_y, $.car3_cp_z, $.car3_locate_size, $.car3_locate_size, $.car3_locate_size, false)) {
-        ++$.car3_cpcounter;
-        $.gosub_cpcounter = $.car3_cpcounter;
-        await get_next_checkpoint();  // SCM GOSUB get_next_checkpoint
-        $.car3_cp_x = $.gosub_cp_x;
-        $.car3_cp_y = $.gosub_cp_y;
-        $.car3_cp_z = $.gosub_cp_z;
-        if ($.car3_cpcounter == 17) {
-          $.car3_locate_size = 6.0;
-        }
-        if ($.car3_cpcounter == $.total_checkpoints) {
-          Text.PrintNow("RACES_8", 5000, 1); //"~r~You failed to win the race!"
-          if ($.race_choice == 1) {
-            if ($.race1_best_position > $.position_to_store) {
-              $.race1_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 2) {
-            if ($.race2_best_position > $.position_to_store) {
-              $.race2_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 3) {
-            if ($.race3_best_position > $.position_to_store) {
-              $.race3_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 4) {
-            if ($.race4_best_position > $.position_to_store) {
-              $.race4_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 5) {
-            if ($.race5_best_position > $.position_to_store) {
-              $.race5_best_position = $.position_to_store;
-            }
-          }
-          if ($.race_choice == 6) {
-            if ($.race6_best_position > $.position_to_store) {
-              $.race6_best_position = $.position_to_store;
-            }
-          }
-          return FAIL("mission_failed");
-        }
-        if ($.car3_locate_size == 7.0) {
-          $.race_car3.gotoCoordinates($.car3_cp_x, $.car3_cp_y, $.car3_cp_z);
-        }
-        else {
-          $.race_car3.gotoCoordinatesAccurate($.car3_cp_x, $.car3_cp_y, $.car3_cp_z);
-        }
-      }
-    }
-    else {
-      if (!($.race_car3.isInWater())) {
-        $.car3_cpcounter = 0;
-      }
-      if ($.race_car3.isInWater()) {
-        if (!($.race_car3.isOnScreen())) {
-          const _res440 = $.race_car3.getCoordinates();
-$.car_x = _res440.x;
-$.car_y = _res440.y;
-$.car_z = _res440.z;
-          const _res441 = Path.GetClosestCarNode($.car_x, $.car_y, $.car_z);
-$.car_x = _res441.nodeX;
-$.car_y = _res441.nodeY;
-$.car_z = _res441.nodeZ;
-          if (!(World.IsPointObscuredByAMissionEntity($.car_x, $.car_y, $.car_z, 4.0, 4.0, 4.0))) {
-            if (!(Camera.IsPointOnScreen($.car_x, $.car_y, $.car_z, 3.0))) {
-              $.race_car3.setCoordinates($.car_x, $.car_y, $.car_z);
-              $.race_car3.turnToFaceCoord($.car3_cp_x, $.car3_cp_y);
-            }
-          }
-        }
-      }
-    }
-    if ($.position == 0) {
-      Text.PrintNow("FIRST", 100, 1); //"1st"
-    }
-    if ($.position == 1) {
-      Text.PrintNow("SECOND", 100, 1); //"2nd"
-    }
-    if ($.position == 2) {
-      Text.PrintNow("THIRD", 100, 1); //"3rd"
-    }
-    if ($.position == 3) {
-      Text.PrintNow("FOURTH", 100, 1); //"4th"
-    }
+    if ($.position === 0) Text.PrintNow('FIRST', 100, 1);
+    else if ($.position === 1) Text.PrintNow('SECOND', 100, 1);
+    else if ($.position === 2) Text.PrintNow('THIRD', 100, 1);
+    else Text.PrintNow('FOURTH', 100, 1);
     $.position_to_store = $.position;
-    if ($.player_cpcounter == $.total_checkpoints_minus1) {
-      Fx.DrawWeaponshopCorona($.player1_cp_x, $.player1_cp_y, $.player1_cp_z, 5.5, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 150, 0, 0);
-    }
-    else {
-      Fx.DrawWeaponshopCorona($.player1_cp_x, $.player1_cp_y, $.player1_cp_z, 5.5, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 150, 150, 0);
-    }
 
-
+    if (playerCp === race.totalCheckpoints - 1) {
+      Fx.DrawWeaponshopCorona(playerCpPos.x, playerCpPos.y, playerCpPos.z, 5.5, CoronaType.Circle, FlareType.None, 150, 0, 0);
+    } else {
+      Fx.DrawWeaponshopCorona(playerCpPos.x, playerCpPos.y, playerCpPos.z, 5.5, CoronaType.Circle, FlareType.None, 150, 150, 0);
+    }
   }
 
-
-  return await mission_races_passed();
+  onRacePassed(race);
 }
 
+function onRacePassed(race: RaceConfig): void {
+  let raceIdx: number, mins: number, secs: number;
 
-
-// Mission races failed
-
-
-async function onFailed() {
-
-  //PRINT_BIG M_FAIL 2000 1
-}
-
-
-
-
-// mission races passed
-
-
-async function mission_races_passed() {
-
-
-  $.race_timer = $.race_timer / 1000;
-  if ($.race_choice == 1) {
-    Stat.RegisterFastestTime(6, $.race_timer);
-    if ($.done_race1_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race1_progress = 1;
-    }
+  raceIdx = race.id - 1;
+  $.race_timer = Math.floor($.race_timer / 1000);
+  Stat.RegisterFastestTime(race.statId, $.race_timer);
+  if (getRaceDone(raceIdx) === 0) {
+    Stat.PlayerMadeProgress(1);
+    Stat.RegisterOddjobMissionPassed();
+    setRaceDone(raceIdx, 1);
   }
-  if ($.race_choice == 2) {
-    Stat.RegisterFastestTime(7, $.race_timer);
-    if ($.done_race2_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race2_progress = 1;
-    }
+
+  mins = Math.floor($.race_timer / 60);
+  secs = $.race_timer % 60;
+  if (getBestTime(raceIdx) > $.race_timer) {
+    setBestTime(raceIdx, $.race_timer);
+    Text.PrintWith2NumbersNow(secs > 9 ? 'RACES17' : 'RACES20', mins, secs, 10000, 1);
+  } else {
+    Text.PrintWith2NumbersNow(secs > 9 ? 'RACES_9' : 'RACES21', mins, secs, 10000, 1);
   }
-  if ($.race_choice == 3) {
-    Stat.RegisterFastestTime(8, $.race_timer);
-    if ($.done_race3_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race3_progress = 1;
-    }
-  }
-  if ($.race_choice == 4) {
-    Stat.RegisterFastestTime(9, $.race_timer);
-    if ($.done_race4_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race4_progress = 1;
-    }
-  }
-  if ($.race_choice == 5) {
-    Stat.RegisterFastestTime(10, $.race_timer);
-    if ($.done_race5_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race5_progress = 1;
-    }
-  }
-  if ($.race_choice == 6) {
-    Stat.RegisterFastestTime(11, $.race_timer);
-    if ($.done_race6_progress == 0) {
-      Stat.PlayerMadeProgress(1);
-      Stat.RegisterOddjobMissionPassed();
-      $.done_race6_progress = 1;
-    }
-  }
-  $.mins = $.race_timer / 60;
-  $.temp_int = $.mins * 60;
-  $.seconds = $.race_timer - $.temp_int;
-  if ($.race_choice == 1) {
-    if ($.race1_best_time > $.race_timer) {
-      $.race1_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race1_best_position = 0;
-    $.player1.addScore(400);
-    Text.PrintWithNumberBig("RACES18", 400, 5000, 1); //YOU HAVE WON: $~1~
-  }
-  if ($.race_choice == 2) {
-    if ($.race2_best_time > $.race_timer) {
-      $.race2_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race2_best_position = 0;
-    $.player1.addScore(2000);
-    Text.PrintWithNumberBig("RACES18", 2000, 5000, 1); //YOU HAVE WON: $~1~
-  }
-  if ($.race_choice == 3) {
-    if ($.race3_best_time > $.race_timer) {
-      $.race3_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race3_best_position = 0;
-    $.player1.addScore(4000);
-    Text.PrintWithNumberBig("RACES18", 4000, 5000, 1); //YOU HAVE WON: $~1~
-  }
-  if ($.race_choice == 4) {
-    if ($.race4_best_time > $.race_timer) {
-      $.race4_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race4_best_position = 0;
-    $.player1.addScore(8000);
-    Text.PrintWithNumberBig("RACES18", 8000, 5000, 1); //YOU HAVE WON: $~1~
-  }
-  if ($.race_choice == 5) {
-    if ($.race5_best_time > $.race_timer) {
-      $.race5_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race5_best_position = 0;
-    $.player1.addScore(20000);
-    Text.PrintWithNumberBig("RACES18", 20000, 5000, 1); //YOU HAVE WON: $~1~
-  }
-  if ($.race_choice == 6) {
-    if ($.race6_best_time > $.race_timer) {
-      $.race6_best_time = $.race_timer;
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES17", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES20", $.mins, $.seconds, 10000, 1); //"New best time: ~1~:0~1~"
-      }
-    }
-    else {
-      if ($.seconds > 9) {
-        Text.PrintWith2NumbersNow("RACES_9", $.mins, $.seconds, 10000, 1); //"Time: ~1~:~1~"
-      }
-      else {
-        Text.PrintWith2NumbersNow("RACES21", $.mins, $.seconds, 10000, 1); //"Time: ~1~:0~1~"
-      }
-    }
-    $.race6_best_position = 0;
-    $.player1.addScore(40000);
-    Text.PrintWithNumberBig("RACES18", 40000, 5000, 1); //YOU HAVE WON: $~1~
-  }
+
+  setBestPosition(raceIdx, 0);
+  $.player1.addScore(race.reward);
+  Text.PrintWithNumberBig('RACES18', race.reward, 5000, TextStyle.Middle);
   $.player1.clearWantedLevel();
   Audio.PlayMissionPassedTune(1);
 }
 
-
-
-// mission cleanup
-
-
-async function cleanup() {
-
-
+function cleanupRaces(): void {
   Path.SwitchRoadsOn($.road1_x, $.road1_y, $.road1_z, $.road2_x, $.road2_y, $.road2_z);
   $.blip_car1.remove();
   $.blip_car2.remove();
   $.blip_car3.remove();
   $.blip_chase.remove();
   $.second_blip.remove();
-
 
   $.race_route_1.delete();
   $.race_route_2.delete();
@@ -3342,1326 +1106,36 @@ async function cleanup() {
   $.race_route_5.delete();
   $.race_route_6.delete();
 
-
-  Streaming.MarkModelAsNoLongerNeeded(WMYCR);
-  Streaming.MarkModelAsNoLongerNeeded(WFYPR);
-  Streaming.MarkModelAsNoLongerNeeded(BMYPI);
-  Streaming.MarkModelAsNoLongerNeeded(CHEETAH);
-  Streaming.MarkModelAsNoLongerNeeded(INFERNUS);
-  Streaming.MarkModelAsNoLongerNeeded(BANSHEE);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race01);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race02);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race03);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race04);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race05);
-  Streaming.MarkModelAsNoLongerNeeded(lh_race06);
-
-
+  releaseModels(...RACER_MODELS, ...BOARD_MODELS);
   Hud.ClearTimer($.$id.race_timer);
-
-
   $.timer_mobile_start = Clock.GetGameTimer();
-
-
-  Text.UseCommands(false /* FALSE */);
+  Text.UseCommands(false);
   Text.ClearHelp();
-
-
   ONMISSION = 0;
-
-
   Mission.Finish();
 }
 
+export default async function (): Promise<void> {
+  let selectedRace: RaceConfig;
 
-
-
-///////////////////////////////////////////////
-
-async function get_next_checkpoint() {
-  ///////////////////////////////////////////////
-
-
-  if ($.gosub_cpcounter == -1) {
-    $.gosub_cp_x = $.cp0_x;
-    $.gosub_cp_y = $.cp0_y;
-    $.gosub_cp_z = $.cp0_z;
-    $.gosub_cp_2nd_x = $.cp1_x;
-    $.gosub_cp_2nd_y = $.cp1_y;
-    $.gosub_cp_2nd_z = $.cp1_z;
-  }
-
-
-  if ($.gosub_cpcounter == 0) {
-    $.gosub_cp_x = $.cp1_x;
-    $.gosub_cp_y = $.cp1_y;
-    $.gosub_cp_z = $.cp1_z;
-    $.gosub_cp_2nd_x = $.cp2_x;
-    $.gosub_cp_2nd_y = $.cp2_y;
-    $.gosub_cp_2nd_z = $.cp2_z;
-  }
-
-
-  if ($.gosub_cpcounter == 1) {
-    $.gosub_cp_x = $.cp2_x;
-    $.gosub_cp_y = $.cp2_y;
-    $.gosub_cp_z = $.cp2_z;
-    $.gosub_cp_2nd_x = $.cp3_x;
-    $.gosub_cp_2nd_y = $.cp3_y;
-    $.gosub_cp_2nd_z = $.cp3_z;
-  }
-
-
-  if ($.gosub_cpcounter == 2) {
-    $.gosub_cp_x = $.cp3_x;
-    $.gosub_cp_y = $.cp3_y;
-    $.gosub_cp_z = $.cp3_z;
-    $.gosub_cp_2nd_x = $.cp4_x;
-    $.gosub_cp_2nd_y = $.cp4_y;
-    $.gosub_cp_2nd_z = $.cp4_z;
-  }
-
-
-  if ($.gosub_cpcounter == 3) {
-    $.gosub_cp_x = $.cp4_x;
-    $.gosub_cp_y = $.cp4_y;
-    $.gosub_cp_z = $.cp4_z;
-    $.gosub_cp_2nd_x = $.cp5_x;
-    $.gosub_cp_2nd_y = $.cp5_y;
-    $.gosub_cp_2nd_z = $.cp5_z;
-  }
-
-
-  if ($.gosub_cpcounter == 4) {
-    $.gosub_cp_x = $.cp5_x;
-    $.gosub_cp_y = $.cp5_y;
-    $.gosub_cp_z = $.cp5_z;
-    $.gosub_cp_2nd_x = $.cp6_x;
-    $.gosub_cp_2nd_y = $.cp6_y;
-    $.gosub_cp_2nd_z = $.cp6_z;
-  }
-
-
-  if ($.gosub_cpcounter == 5) {
-    $.gosub_cp_x = $.cp6_x;
-    $.gosub_cp_y = $.cp6_y;
-    $.gosub_cp_z = $.cp6_z;
-    $.gosub_cp_2nd_x = $.cp7_x;
-    $.gosub_cp_2nd_y = $.cp7_y;
-    $.gosub_cp_2nd_z = $.cp7_z;
-  }
-
-
-  if ($.gosub_cpcounter == 6) {
-    $.gosub_cp_x = $.cp7_x;
-    $.gosub_cp_y = $.cp7_y;
-    $.gosub_cp_z = $.cp7_z;
-    $.gosub_cp_2nd_x = $.cp8_x;
-    $.gosub_cp_2nd_y = $.cp8_y;
-    $.gosub_cp_2nd_z = $.cp8_z;
-  }
-
-
-  if ($.gosub_cpcounter == 7) {
-    $.gosub_cp_x = $.cp8_x;
-    $.gosub_cp_y = $.cp8_y;
-    $.gosub_cp_z = $.cp8_z;
-    $.gosub_cp_2nd_x = $.cp9_x;
-    $.gosub_cp_2nd_y = $.cp9_y;
-    $.gosub_cp_2nd_z = $.cp9_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 8) {
-    $.gosub_cp_x = $.cp9_x;
-    $.gosub_cp_y = $.cp9_y;
-    $.gosub_cp_z = $.cp9_z;
-    $.gosub_cp_2nd_x = $.cp10_x;
-    $.gosub_cp_2nd_y = $.cp10_y;
-    $.gosub_cp_2nd_z = $.cp10_z;
-  }
-
-
-  if ($.gosub_cpcounter == 9) {
-    $.gosub_cp_x = $.cp10_x;
-    $.gosub_cp_y = $.cp10_y;
-    $.gosub_cp_z = $.cp10_z;
-    $.gosub_cp_2nd_x = $.cp11_x;
-    $.gosub_cp_2nd_y = $.cp11_y;
-    $.gosub_cp_2nd_z = $.cp11_z;
-  }
-
-
-  if ($.gosub_cpcounter == 10) {
-    $.gosub_cp_x = $.cp11_x;
-    $.gosub_cp_y = $.cp11_y;
-    $.gosub_cp_z = $.cp11_z;
-    $.gosub_cp_2nd_x = $.cp12_x;
-    $.gosub_cp_2nd_y = $.cp12_y;
-    $.gosub_cp_2nd_z = $.cp12_z;
-  }
-
-
-  if ($.gosub_cpcounter == 11) {
-    $.gosub_cp_x = $.cp12_x;
-    $.gosub_cp_y = $.cp12_y;
-    $.gosub_cp_z = $.cp12_z;
-    $.gosub_cp_2nd_x = $.cp13_x;
-    $.gosub_cp_2nd_y = $.cp13_y;
-    $.gosub_cp_2nd_z = $.cp13_z;
-  }
-
-
-  if ($.gosub_cpcounter == 12) {
-    $.gosub_cp_x = $.cp13_x;
-    $.gosub_cp_y = $.cp13_y;
-    $.gosub_cp_z = $.cp13_z;
-    $.gosub_cp_2nd_x = $.cp14_x;
-    $.gosub_cp_2nd_y = $.cp14_y;
-    $.gosub_cp_2nd_z = $.cp14_z;
-  }
-
-
-  if ($.gosub_cpcounter == 13) {
-    $.gosub_cp_x = $.cp14_x;
-    $.gosub_cp_y = $.cp14_y;
-    $.gosub_cp_z = $.cp14_z;
-    $.gosub_cp_2nd_x = $.cp15_x;
-    $.gosub_cp_2nd_y = $.cp15_y;
-    $.gosub_cp_2nd_z = $.cp15_z;
-  }
-
-
-  if ($.gosub_cpcounter == 14) {
-    $.gosub_cp_x = $.cp15_x;
-    $.gosub_cp_y = $.cp15_y;
-    $.gosub_cp_z = $.cp15_z;
-    $.gosub_cp_2nd_x = $.cp16_x;
-    $.gosub_cp_2nd_y = $.cp16_y;
-    $.gosub_cp_2nd_z = $.cp16_z;
-  }
-
-
-  if ($.gosub_cpcounter == 15) {
-    $.gosub_cp_x = $.cp16_x;
-    $.gosub_cp_y = $.cp16_y;
-    $.gosub_cp_z = $.cp16_z;
-    $.gosub_cp_2nd_x = $.cp17_x;
-    $.gosub_cp_2nd_y = $.cp17_y;
-    $.gosub_cp_2nd_z = $.cp17_z;
-  }
-
-
-  if ($.gosub_cpcounter == 16) {
-    $.gosub_cp_x = $.cp17_x;
-    $.gosub_cp_y = $.cp17_y;
-    $.gosub_cp_z = $.cp17_z;
-    $.gosub_cp_2nd_x = $.cp18_x;
-    $.gosub_cp_2nd_y = $.cp18_y;
-    $.gosub_cp_2nd_z = $.cp18_z;
-  }
-
-
-  if ($.gosub_cpcounter == 17) {
-    $.gosub_cp_x = $.cp18_x;
-    $.gosub_cp_y = $.cp18_y;
-    $.gosub_cp_z = $.cp18_z;
-    $.gosub_cp_2nd_x = $.cp19_x;
-    $.gosub_cp_2nd_y = $.cp19_y;
-    $.gosub_cp_2nd_z = $.cp19_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 18) {
-    $.gosub_cp_x = $.cp19_x;
-    $.gosub_cp_y = $.cp19_y;
-    $.gosub_cp_z = $.cp19_z;
-    $.gosub_cp_2nd_x = $.cp20_x;
-    $.gosub_cp_2nd_y = $.cp20_y;
-    $.gosub_cp_2nd_z = $.cp20_z;
-  }
-
-
-  if ($.gosub_cpcounter == 19) {
-    $.gosub_cp_x = $.cp20_x;
-    $.gosub_cp_y = $.cp20_y;
-    $.gosub_cp_z = $.cp20_z;
-    $.gosub_cp_2nd_x = $.cp21_x;
-    $.gosub_cp_2nd_y = $.cp21_y;
-    $.gosub_cp_2nd_z = $.cp21_z;
-  }
-
-
-  if ($.gosub_cpcounter == 20) {
-    $.gosub_cp_x = $.cp21_x;
-    $.gosub_cp_y = $.cp21_y;
-    $.gosub_cp_z = $.cp21_z;
-    $.gosub_cp_2nd_x = $.cp22_x;
-    $.gosub_cp_2nd_y = $.cp22_y;
-    $.gosub_cp_2nd_z = $.cp22_z;
-  }
-
-
-  if ($.gosub_cpcounter == 21) {
-    $.gosub_cp_x = $.cp22_x;
-    $.gosub_cp_y = $.cp22_y;
-    $.gosub_cp_z = $.cp22_z;
-    $.gosub_cp_2nd_x = $.cp23_x;
-    $.gosub_cp_2nd_y = $.cp23_y;
-    $.gosub_cp_2nd_z = $.cp23_z;
-  }
-
-
-  if ($.gosub_cpcounter == 22) {
-    $.gosub_cp_x = $.cp23_x;
-    $.gosub_cp_y = $.cp23_y;
-    $.gosub_cp_z = $.cp23_z;
-    $.gosub_cp_2nd_x = $.cp24_x;
-    $.gosub_cp_2nd_y = $.cp24_y;
-    $.gosub_cp_2nd_z = $.cp24_z;
-  }
-
-
-  if ($.gosub_cpcounter == 23) {
-    $.gosub_cp_x = $.cp24_x;
-    $.gosub_cp_y = $.cp24_y;
-    $.gosub_cp_z = $.cp24_z;
-    $.gosub_cp_2nd_x = $.cp25_x;
-    $.gosub_cp_2nd_y = $.cp25_y;
-    $.gosub_cp_2nd_z = $.cp25_z;
-  }
-
-
-  if ($.gosub_cpcounter == 24) {
-    $.gosub_cp_x = $.cp25_x;
-    $.gosub_cp_y = $.cp25_y;
-    $.gosub_cp_z = $.cp25_z;
-    $.gosub_cp_2nd_x = $.cp26_x;
-    $.gosub_cp_2nd_y = $.cp26_y;
-    $.gosub_cp_2nd_z = $.cp26_z;
-  }
-
-
-  if ($.gosub_cpcounter == 25) {
-    $.gosub_cp_x = $.cp26_x;
-    $.gosub_cp_y = $.cp26_y;
-    $.gosub_cp_z = $.cp26_z;
-    $.gosub_cp_2nd_x = $.cp27_x;
-    $.gosub_cp_2nd_y = $.cp27_y;
-    $.gosub_cp_2nd_z = $.cp27_z;
-  }
-
-
-  if ($.gosub_cpcounter == 26) {
-    $.gosub_cp_x = $.cp27_x;
-    $.gosub_cp_y = $.cp27_y;
-    $.gosub_cp_z = $.cp27_z;
-    $.gosub_cp_2nd_x = $.cp28_x;
-    $.gosub_cp_2nd_y = $.cp28_y;
-    $.gosub_cp_2nd_z = $.cp28_z;
-  }
-
-
-  if ($.gosub_cpcounter == 27) {
-    $.gosub_cp_x = $.cp28_x;
-    $.gosub_cp_y = $.cp28_y;
-    $.gosub_cp_z = $.cp28_z;
-    $.gosub_cp_2nd_x = $.cp29_x;
-    $.gosub_cp_2nd_y = $.cp29_y;
-    $.gosub_cp_2nd_z = $.cp29_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 28) {
-    $.gosub_cp_x = $.cp29_x;
-    $.gosub_cp_y = $.cp29_y;
-    $.gosub_cp_z = $.cp29_z;
-    $.gosub_cp_2nd_x = $.cp30_x;
-    $.gosub_cp_2nd_y = $.cp30_y;
-    $.gosub_cp_2nd_z = $.cp30_z;
-  }
-
-
-  if ($.gosub_cpcounter == 29) {
-    $.gosub_cp_x = $.cp30_x;
-    $.gosub_cp_y = $.cp30_y;
-    $.gosub_cp_z = $.cp30_z;
-    $.gosub_cp_2nd_x = $.cp31_x;
-    $.gosub_cp_2nd_y = $.cp31_y;
-    $.gosub_cp_2nd_z = $.cp31_z;
-  }
-
-
-  if ($.gosub_cpcounter == 30) {
-    $.gosub_cp_x = $.cp31_x;
-    $.gosub_cp_y = $.cp31_y;
-    $.gosub_cp_z = $.cp31_z;
-    $.gosub_cp_2nd_x = $.cp32_x;
-    $.gosub_cp_2nd_y = $.cp32_y;
-    $.gosub_cp_2nd_z = $.cp32_z;
-  }
-
-
-  if ($.gosub_cpcounter == 31) {
-    $.gosub_cp_x = $.cp32_x;
-    $.gosub_cp_y = $.cp32_y;
-    $.gosub_cp_z = $.cp32_z;
-    $.gosub_cp_2nd_x = $.cp33_x;
-    $.gosub_cp_2nd_y = $.cp33_y;
-    $.gosub_cp_2nd_z = $.cp33_z;
-  }
-
-
-  if ($.gosub_cpcounter == 32) {
-    $.gosub_cp_x = $.cp33_x;
-    $.gosub_cp_y = $.cp33_y;
-    $.gosub_cp_z = $.cp33_z;
-    $.gosub_cp_2nd_x = $.cp34_x;
-    $.gosub_cp_2nd_y = $.cp34_y;
-    $.gosub_cp_2nd_z = $.cp34_z;
-  }
-
-
-  if ($.gosub_cpcounter == 33) {
-    $.gosub_cp_x = $.cp34_x;
-    $.gosub_cp_y = $.cp34_y;
-    $.gosub_cp_z = $.cp34_z;
-    $.gosub_cp_2nd_x = $.cp35_x;
-    $.gosub_cp_2nd_y = $.cp35_y;
-    $.gosub_cp_2nd_z = $.cp35_z;
-  }
-
-
-  if ($.gosub_cpcounter == 34) {
-    $.gosub_cp_x = $.cp35_x;
-    $.gosub_cp_y = $.cp35_y;
-    $.gosub_cp_z = $.cp35_z;
-    $.gosub_cp_2nd_x = $.cp36_x;
-    $.gosub_cp_2nd_y = $.cp36_y;
-    $.gosub_cp_2nd_z = $.cp36_z;
-  }
-
-
-  if ($.gosub_cpcounter == 35) {
-    $.gosub_cp_x = $.cp36_x;
-    $.gosub_cp_y = $.cp36_y;
-    $.gosub_cp_z = $.cp36_z;
-    $.gosub_cp_2nd_x = $.cp37_x;
-    $.gosub_cp_2nd_y = $.cp37_y;
-    $.gosub_cp_2nd_z = $.cp37_z;
-  }
-
-
-  if ($.gosub_cpcounter == 36) {
-    $.gosub_cp_x = $.cp37_x;
-    $.gosub_cp_y = $.cp37_y;
-    $.gosub_cp_z = $.cp37_z;
-    $.gosub_cp_2nd_x = $.cp38_x;
-    $.gosub_cp_2nd_y = $.cp38_y;
-    $.gosub_cp_2nd_z = $.cp38_z;
-  }
-
-
-  if ($.gosub_cpcounter == 37) {
-    $.gosub_cp_x = $.cp38_x;
-    $.gosub_cp_y = $.cp38_y;
-    $.gosub_cp_z = $.cp38_z;
-    $.gosub_cp_2nd_x = $.cp39_x;
-    $.gosub_cp_2nd_y = $.cp39_y;
-    $.gosub_cp_2nd_z = $.cp39_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 38) {
-    $.gosub_cp_x = $.cp39_x;
-    $.gosub_cp_y = $.cp39_y;
-    $.gosub_cp_z = $.cp39_z;
-    $.gosub_cp_2nd_x = $.cp40_x;
-    $.gosub_cp_2nd_y = $.cp40_y;
-    $.gosub_cp_2nd_z = $.cp40_z;
-  }
-
-
-  if ($.gosub_cpcounter == 39) {
-    $.gosub_cp_x = $.cp40_x;
-    $.gosub_cp_y = $.cp40_y;
-    $.gosub_cp_z = $.cp40_z;
-    $.gosub_cp_2nd_x = $.cp41_x;
-    $.gosub_cp_2nd_y = $.cp41_y;
-    $.gosub_cp_2nd_z = $.cp41_z;
-  }
-
-
-  if ($.gosub_cpcounter == 40) {
-    $.gosub_cp_x = $.cp41_x;
-    $.gosub_cp_y = $.cp41_y;
-    $.gosub_cp_z = $.cp41_z;
-    $.gosub_cp_2nd_x = $.cp42_x;
-    $.gosub_cp_2nd_y = $.cp42_y;
-    $.gosub_cp_2nd_z = $.cp42_z;
-  }
-
-
-  if ($.gosub_cpcounter == 41) {
-    $.gosub_cp_x = $.cp42_x;
-    $.gosub_cp_y = $.cp42_y;
-    $.gosub_cp_z = $.cp42_z;
-    $.gosub_cp_2nd_x = $.cp43_x;
-    $.gosub_cp_2nd_y = $.cp43_y;
-    $.gosub_cp_2nd_z = $.cp43_z;
-  }
-
-
-  if ($.gosub_cpcounter == 42) {
-    $.gosub_cp_x = $.cp43_x;
-    $.gosub_cp_y = $.cp43_y;
-    $.gosub_cp_z = $.cp43_z;
-    $.gosub_cp_2nd_x = $.cp44_x;
-    $.gosub_cp_2nd_y = $.cp44_y;
-    $.gosub_cp_2nd_z = $.cp44_z;
-  }
-
-
-  if ($.gosub_cpcounter == 43) {
-    $.gosub_cp_x = $.cp44_x;
-    $.gosub_cp_y = $.cp44_y;
-    $.gosub_cp_z = $.cp44_z;
-    $.gosub_cp_2nd_x = $.cp45_x;
-    $.gosub_cp_2nd_y = $.cp45_y;
-    $.gosub_cp_2nd_z = $.cp45_z;
-  }
-
-
-  if ($.gosub_cpcounter == 44) {
-    $.gosub_cp_x = $.cp45_x;
-    $.gosub_cp_y = $.cp45_y;
-    $.gosub_cp_z = $.cp45_z;
-    $.gosub_cp_2nd_x = $.cp46_x;
-    $.gosub_cp_2nd_y = $.cp46_y;
-    $.gosub_cp_2nd_z = $.cp46_z;
-  }
-
-
-  if ($.gosub_cpcounter == 45) {
-    $.gosub_cp_x = $.cp46_x;
-    $.gosub_cp_y = $.cp46_y;
-    $.gosub_cp_z = $.cp46_z;
-    $.gosub_cp_2nd_x = $.cp47_x;
-    $.gosub_cp_2nd_y = $.cp47_y;
-    $.gosub_cp_2nd_z = $.cp47_z;
-  }
-
-
-  if ($.gosub_cpcounter == 46) {
-    $.gosub_cp_x = $.cp47_x;
-    $.gosub_cp_y = $.cp47_y;
-    $.gosub_cp_z = $.cp47_z;
-    $.gosub_cp_2nd_x = $.cp48_x;
-    $.gosub_cp_2nd_y = $.cp48_y;
-    $.gosub_cp_2nd_z = $.cp48_z;
-  }
-
-
-  if ($.gosub_cpcounter == 47) {
-    $.gosub_cp_x = $.cp48_x;
-    $.gosub_cp_y = $.cp48_y;
-    $.gosub_cp_z = $.cp48_z;
-    $.gosub_cp_2nd_x = $.cp49_x;
-    $.gosub_cp_2nd_y = $.cp49_y;
-    $.gosub_cp_2nd_z = $.cp49_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 48) {
-    $.gosub_cp_x = $.cp49_x;
-    $.gosub_cp_y = $.cp49_y;
-    $.gosub_cp_z = $.cp49_z;
-    $.gosub_cp_2nd_x = $.cp50_x;
-    $.gosub_cp_2nd_y = $.cp50_y;
-    $.gosub_cp_2nd_z = $.cp50_z;
-  }
-
-
-  if ($.gosub_cpcounter == 49) {
-    $.gosub_cp_x = $.cp50_x;
-    $.gosub_cp_y = $.cp50_y;
-    $.gosub_cp_z = $.cp50_z;
-    $.gosub_cp_2nd_x = $.cp51_x;
-    $.gosub_cp_2nd_y = $.cp51_y;
-    $.gosub_cp_2nd_z = $.cp51_z;
-  }
-
-
-  if ($.gosub_cpcounter == 50) {
-    $.gosub_cp_x = $.cp51_x;
-    $.gosub_cp_y = $.cp51_y;
-    $.gosub_cp_z = $.cp51_z;
-    $.gosub_cp_2nd_x = $.cp52_x;
-    $.gosub_cp_2nd_y = $.cp52_y;
-    $.gosub_cp_2nd_z = $.cp52_z;
-  }
-
-
-  if ($.gosub_cpcounter == 51) {
-    $.gosub_cp_x = $.cp52_x;
-    $.gosub_cp_y = $.cp52_y;
-    $.gosub_cp_z = $.cp52_z;
-    $.gosub_cp_2nd_x = $.cp53_x;
-    $.gosub_cp_2nd_y = $.cp53_y;
-    $.gosub_cp_2nd_z = $.cp53_z;
-  }
-
-
-  if ($.gosub_cpcounter == 52) {
-    $.gosub_cp_x = $.cp53_x;
-    $.gosub_cp_y = $.cp53_y;
-    $.gosub_cp_z = $.cp53_z;
-    $.gosub_cp_2nd_x = $.cp54_x;
-    $.gosub_cp_2nd_y = $.cp54_y;
-    $.gosub_cp_2nd_z = $.cp54_z;
-  }
-
-
-  if ($.gosub_cpcounter == 53) {
-    $.gosub_cp_x = $.cp54_x;
-    $.gosub_cp_y = $.cp54_y;
-    $.gosub_cp_z = $.cp54_z;
-    $.gosub_cp_2nd_x = $.cp55_x;
-    $.gosub_cp_2nd_y = $.cp55_y;
-    $.gosub_cp_2nd_z = $.cp55_z;
-  }
-
-
-  if ($.gosub_cpcounter == 54) {
-    $.gosub_cp_x = $.cp55_x;
-    $.gosub_cp_y = $.cp55_y;
-    $.gosub_cp_z = $.cp55_z;
-    $.gosub_cp_2nd_x = $.cp56_x;
-    $.gosub_cp_2nd_y = $.cp56_y;
-    $.gosub_cp_2nd_z = $.cp56_z;
-  }
-
-
-  if ($.gosub_cpcounter == 55) {
-    $.gosub_cp_x = $.cp56_x;
-    $.gosub_cp_y = $.cp56_y;
-    $.gosub_cp_z = $.cp56_z;
-    $.gosub_cp_2nd_x = $.cp57_x;
-    $.gosub_cp_2nd_y = $.cp57_y;
-    $.gosub_cp_2nd_z = $.cp57_z;
-  }
-
-
-  if ($.gosub_cpcounter == 56) {
-    $.gosub_cp_x = $.cp57_x;
-    $.gosub_cp_y = $.cp57_y;
-    $.gosub_cp_z = $.cp57_z;
-    $.gosub_cp_2nd_x = $.cp58_x;
-    $.gosub_cp_2nd_y = $.cp58_y;
-    $.gosub_cp_2nd_z = $.cp58_z;
-  }
-
-
-  if ($.gosub_cpcounter == 57) {
-    $.gosub_cp_x = $.cp58_x;
-    $.gosub_cp_y = $.cp58_y;
-    $.gosub_cp_z = $.cp58_z;
-    $.gosub_cp_2nd_x = $.cp59_x;
-    $.gosub_cp_2nd_y = $.cp59_y;
-    $.gosub_cp_2nd_z = $.cp59_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 58) {
-    $.gosub_cp_x = $.cp59_x;
-    $.gosub_cp_y = $.cp59_y;
-    $.gosub_cp_z = $.cp59_z;
-    $.gosub_cp_2nd_x = $.cp60_x;
-    $.gosub_cp_2nd_y = $.cp60_y;
-    $.gosub_cp_2nd_z = $.cp60_z;
-  }
-
-
-  if ($.gosub_cpcounter == 59) {
-    $.gosub_cp_x = $.cp60_x;
-    $.gosub_cp_y = $.cp60_y;
-    $.gosub_cp_z = $.cp60_z;
-    $.gosub_cp_2nd_x = $.cp61_x;
-    $.gosub_cp_2nd_y = $.cp61_y;
-    $.gosub_cp_2nd_z = $.cp61_z;
-  }
-
-
-  if ($.gosub_cpcounter == 60) {
-    $.gosub_cp_x = $.cp61_x;
-    $.gosub_cp_y = $.cp61_y;
-    $.gosub_cp_z = $.cp61_z;
-    $.gosub_cp_2nd_x = $.cp62_x;
-    $.gosub_cp_2nd_y = $.cp62_y;
-    $.gosub_cp_2nd_z = $.cp62_z;
-  }
-
-
-  if ($.gosub_cpcounter == 61) {
-    $.gosub_cp_x = $.cp62_x;
-    $.gosub_cp_y = $.cp62_y;
-    $.gosub_cp_z = $.cp62_z;
-    $.gosub_cp_2nd_x = $.cp63_x;
-    $.gosub_cp_2nd_y = $.cp63_y;
-    $.gosub_cp_2nd_z = $.cp63_z;
-  }
-
-
-  if ($.gosub_cpcounter == 62) {
-    $.gosub_cp_x = $.cp63_x;
-    $.gosub_cp_y = $.cp63_y;
-    $.gosub_cp_z = $.cp63_z;
-    $.gosub_cp_2nd_x = $.cp64_x;
-    $.gosub_cp_2nd_y = $.cp64_y;
-    $.gosub_cp_2nd_z = $.cp64_z;
-  }
-
-
-  if ($.gosub_cpcounter == 63) {
-    $.gosub_cp_x = $.cp64_x;
-    $.gosub_cp_y = $.cp64_y;
-    $.gosub_cp_z = $.cp64_z;
-    $.gosub_cp_2nd_x = $.cp65_x;
-    $.gosub_cp_2nd_y = $.cp65_y;
-    $.gosub_cp_2nd_z = $.cp65_z;
-  }
-
-
-  if ($.gosub_cpcounter == 64) {
-    $.gosub_cp_x = $.cp65_x;
-    $.gosub_cp_y = $.cp65_y;
-    $.gosub_cp_z = $.cp65_z;
-    $.gosub_cp_2nd_x = $.cp66_x;
-    $.gosub_cp_2nd_y = $.cp66_y;
-    $.gosub_cp_2nd_z = $.cp66_z;
-  }
-
-
-  if ($.gosub_cpcounter == 65) {
-    $.gosub_cp_x = $.cp66_x;
-    $.gosub_cp_y = $.cp66_y;
-    $.gosub_cp_z = $.cp66_z;
-    $.gosub_cp_2nd_x = $.cp67_x;
-    $.gosub_cp_2nd_y = $.cp67_y;
-    $.gosub_cp_2nd_z = $.cp67_z;
-  }
-
-
-  if ($.gosub_cpcounter == 66) {
-    $.gosub_cp_x = $.cp67_x;
-    $.gosub_cp_y = $.cp67_y;
-    $.gosub_cp_z = $.cp67_z;
-    $.gosub_cp_2nd_x = $.cp68_x;
-    $.gosub_cp_2nd_y = $.cp68_y;
-    $.gosub_cp_2nd_z = $.cp68_z;
-  }
-
-
-  if ($.gosub_cpcounter == 67) {
-    $.gosub_cp_x = $.cp68_x;
-    $.gosub_cp_y = $.cp68_y;
-    $.gosub_cp_z = $.cp68_z;
-    $.gosub_cp_2nd_x = $.cp69_x;
-    $.gosub_cp_2nd_y = $.cp69_y;
-    $.gosub_cp_2nd_z = $.cp69_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 68) {
-    $.gosub_cp_x = $.cp69_x;
-    $.gosub_cp_y = $.cp69_y;
-    $.gosub_cp_z = $.cp69_z;
-    $.gosub_cp_2nd_x = $.cp70_x;
-    $.gosub_cp_2nd_y = $.cp70_y;
-    $.gosub_cp_2nd_z = $.cp70_z;
-  }
-
-
-  if ($.gosub_cpcounter == 69) {
-    $.gosub_cp_x = $.cp70_x;
-    $.gosub_cp_y = $.cp70_y;
-    $.gosub_cp_z = $.cp70_z;
-    $.gosub_cp_2nd_x = $.cp71_x;
-    $.gosub_cp_2nd_y = $.cp71_y;
-    $.gosub_cp_2nd_z = $.cp71_z;
-  }
-
-
-  if ($.gosub_cpcounter == 70) {
-    $.gosub_cp_x = $.cp71_x;
-    $.gosub_cp_y = $.cp71_y;
-    $.gosub_cp_z = $.cp71_z;
-    $.gosub_cp_2nd_x = $.cp72_x;
-    $.gosub_cp_2nd_y = $.cp72_y;
-    $.gosub_cp_2nd_z = $.cp72_z;
-  }
-
-
-  if ($.gosub_cpcounter == 71) {
-    $.gosub_cp_x = $.cp72_x;
-    $.gosub_cp_y = $.cp72_y;
-    $.gosub_cp_z = $.cp72_z;
-    $.gosub_cp_2nd_x = $.cp73_x;
-    $.gosub_cp_2nd_y = $.cp73_y;
-    $.gosub_cp_2nd_z = $.cp73_z;
-  }
-
-
-  if ($.gosub_cpcounter == 72) {
-    $.gosub_cp_x = $.cp73_x;
-    $.gosub_cp_y = $.cp73_y;
-    $.gosub_cp_z = $.cp73_z;
-    $.gosub_cp_2nd_x = $.cp74_x;
-    $.gosub_cp_2nd_y = $.cp74_y;
-    $.gosub_cp_2nd_z = $.cp74_z;
-  }
-
-
-  if ($.gosub_cpcounter == 73) {
-    $.gosub_cp_x = $.cp74_x;
-    $.gosub_cp_y = $.cp74_y;
-    $.gosub_cp_z = $.cp74_z;
-    $.gosub_cp_2nd_x = $.cp75_x;
-    $.gosub_cp_2nd_y = $.cp75_y;
-    $.gosub_cp_2nd_z = $.cp75_z;
-  }
-
-
-  if ($.gosub_cpcounter == 74) {
-    $.gosub_cp_x = $.cp75_x;
-    $.gosub_cp_y = $.cp75_y;
-    $.gosub_cp_z = $.cp75_z;
-    $.gosub_cp_2nd_x = $.cp76_x;
-    $.gosub_cp_2nd_y = $.cp76_y;
-    $.gosub_cp_2nd_z = $.cp76_z;
-  }
-
-
-  if ($.gosub_cpcounter == 75) {
-    $.gosub_cp_x = $.cp76_x;
-    $.gosub_cp_y = $.cp76_y;
-    $.gosub_cp_z = $.cp76_z;
-    $.gosub_cp_2nd_x = $.cp77_x;
-    $.gosub_cp_2nd_y = $.cp77_y;
-    $.gosub_cp_2nd_z = $.cp77_z;
-  }
-
-
-  if ($.gosub_cpcounter == 76) {
-    $.gosub_cp_x = $.cp77_x;
-    $.gosub_cp_y = $.cp77_y;
-    $.gosub_cp_z = $.cp77_z;
-    $.gosub_cp_2nd_x = $.cp78_x;
-    $.gosub_cp_2nd_y = $.cp78_y;
-    $.gosub_cp_2nd_z = $.cp78_z;
-  }
-
-
-  if ($.gosub_cpcounter == 77) {
-    $.gosub_cp_x = $.cp78_x;
-    $.gosub_cp_y = $.cp78_y;
-    $.gosub_cp_z = $.cp78_z;
-    $.gosub_cp_2nd_x = $.cp79_x;
-    $.gosub_cp_2nd_y = $.cp79_y;
-    $.gosub_cp_2nd_z = $.cp79_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 78) {
-    $.gosub_cp_x = $.cp79_x;
-    $.gosub_cp_y = $.cp79_y;
-    $.gosub_cp_z = $.cp79_z;
-    $.gosub_cp_2nd_x = $.cp80_x;
-    $.gosub_cp_2nd_y = $.cp80_y;
-    $.gosub_cp_2nd_z = $.cp80_z;
-  }
-
-
-  if ($.gosub_cpcounter == 79) {
-    $.gosub_cp_x = $.cp80_x;
-    $.gosub_cp_y = $.cp80_y;
-    $.gosub_cp_z = $.cp80_z;
-    $.gosub_cp_2nd_x = $.cp81_x;
-    $.gosub_cp_2nd_y = $.cp81_y;
-    $.gosub_cp_2nd_z = $.cp81_z;
-  }
-
-
-  if ($.gosub_cpcounter == 80) {
-    $.gosub_cp_x = $.cp81_x;
-    $.gosub_cp_y = $.cp81_y;
-    $.gosub_cp_z = $.cp81_z;
-    $.gosub_cp_2nd_x = $.cp82_x;
-    $.gosub_cp_2nd_y = $.cp82_y;
-    $.gosub_cp_2nd_z = $.cp82_z;
-  }
-
-
-  if ($.gosub_cpcounter == 81) {
-    $.gosub_cp_x = $.cp82_x;
-    $.gosub_cp_y = $.cp82_y;
-    $.gosub_cp_z = $.cp82_z;
-    $.gosub_cp_2nd_x = $.cp83_x;
-    $.gosub_cp_2nd_y = $.cp83_y;
-    $.gosub_cp_2nd_z = $.cp83_z;
-  }
-
-
-  if ($.gosub_cpcounter == 82) {
-    $.gosub_cp_x = $.cp83_x;
-    $.gosub_cp_y = $.cp83_y;
-    $.gosub_cp_z = $.cp83_z;
-    $.gosub_cp_2nd_x = $.cp84_x;
-    $.gosub_cp_2nd_y = $.cp84_y;
-    $.gosub_cp_2nd_z = $.cp84_z;
-  }
-
-
-  if ($.gosub_cpcounter == 83) {
-    $.gosub_cp_x = $.cp84_x;
-    $.gosub_cp_y = $.cp84_y;
-    $.gosub_cp_z = $.cp84_z;
-    $.gosub_cp_2nd_x = $.cp85_x;
-    $.gosub_cp_2nd_y = $.cp85_y;
-    $.gosub_cp_2nd_z = $.cp85_z;
-  }
-
-
-  if ($.gosub_cpcounter == 84) {
-    $.gosub_cp_x = $.cp85_x;
-    $.gosub_cp_y = $.cp85_y;
-    $.gosub_cp_z = $.cp85_z;
-    $.gosub_cp_2nd_x = $.cp86_x;
-    $.gosub_cp_2nd_y = $.cp86_y;
-    $.gosub_cp_2nd_z = $.cp86_z;
-  }
-
-
-  if ($.gosub_cpcounter == 85) {
-    $.gosub_cp_x = $.cp86_x;
-    $.gosub_cp_y = $.cp86_y;
-    $.gosub_cp_z = $.cp86_z;
-    $.gosub_cp_2nd_x = $.cp87_x;
-    $.gosub_cp_2nd_y = $.cp87_y;
-    $.gosub_cp_2nd_z = $.cp87_z;
-  }
-
-
-  if ($.gosub_cpcounter == 86) {
-    $.gosub_cp_x = $.cp87_x;
-    $.gosub_cp_y = $.cp87_y;
-    $.gosub_cp_z = $.cp87_z;
-    $.gosub_cp_2nd_x = $.cp88_x;
-    $.gosub_cp_2nd_y = $.cp88_y;
-    $.gosub_cp_2nd_z = $.cp88_z;
-  }
-
-
-  if ($.gosub_cpcounter == 87) {
-    $.gosub_cp_x = $.cp88_x;
-    $.gosub_cp_y = $.cp88_y;
-    $.gosub_cp_z = $.cp88_z;
-    $.gosub_cp_2nd_x = $.cp89_x;
-    $.gosub_cp_2nd_y = $.cp89_y;
-    $.gosub_cp_2nd_z = $.cp89_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 88) {
-    $.gosub_cp_x = $.cp89_x;
-    $.gosub_cp_y = $.cp89_y;
-    $.gosub_cp_z = $.cp89_z;
-    $.gosub_cp_2nd_x = $.cp90_x;
-    $.gosub_cp_2nd_y = $.cp90_y;
-    $.gosub_cp_2nd_z = $.cp90_z;
-  }
-
-
-  if ($.gosub_cpcounter == 89) {
-    $.gosub_cp_x = $.cp90_x;
-    $.gosub_cp_y = $.cp90_y;
-    $.gosub_cp_z = $.cp90_z;
-    $.gosub_cp_2nd_x = $.cp91_x;
-    $.gosub_cp_2nd_y = $.cp91_y;
-    $.gosub_cp_2nd_z = $.cp91_z;
-  }
-
-
-  if ($.gosub_cpcounter == 90) {
-    $.gosub_cp_x = $.cp91_x;
-    $.gosub_cp_y = $.cp91_y;
-    $.gosub_cp_z = $.cp91_z;
-    $.gosub_cp_2nd_x = $.cp92_x;
-    $.gosub_cp_2nd_y = $.cp92_y;
-    $.gosub_cp_2nd_z = $.cp92_z;
-  }
-
-
-  if ($.gosub_cpcounter == 91) {
-    $.gosub_cp_x = $.cp92_x;
-    $.gosub_cp_y = $.cp92_y;
-    $.gosub_cp_z = $.cp92_z;
-    $.gosub_cp_2nd_x = $.cp93_x;
-    $.gosub_cp_2nd_y = $.cp93_y;
-    $.gosub_cp_2nd_z = $.cp93_z;
-  }
-
-
-  if ($.gosub_cpcounter == 92) {
-    $.gosub_cp_x = $.cp93_x;
-    $.gosub_cp_y = $.cp93_y;
-    $.gosub_cp_z = $.cp93_z;
-    $.gosub_cp_2nd_x = $.cp94_x;
-    $.gosub_cp_2nd_y = $.cp94_y;
-    $.gosub_cp_2nd_z = $.cp94_z;
-  }
-
-
-  if ($.gosub_cpcounter == 93) {
-    $.gosub_cp_x = $.cp94_x;
-    $.gosub_cp_y = $.cp94_y;
-    $.gosub_cp_z = $.cp94_z;
-    $.gosub_cp_2nd_x = $.cp95_x;
-    $.gosub_cp_2nd_y = $.cp95_y;
-    $.gosub_cp_2nd_z = $.cp95_z;
-  }
-
-
-  if ($.gosub_cpcounter == 94) {
-    $.gosub_cp_x = $.cp95_x;
-    $.gosub_cp_y = $.cp95_y;
-    $.gosub_cp_z = $.cp95_z;
-    $.gosub_cp_2nd_x = $.cp96_x;
-    $.gosub_cp_2nd_y = $.cp96_y;
-    $.gosub_cp_2nd_z = $.cp96_z;
-  }
-
-
-  if ($.gosub_cpcounter == 95) {
-    $.gosub_cp_x = $.cp96_x;
-    $.gosub_cp_y = $.cp96_y;
-    $.gosub_cp_z = $.cp96_z;
-    $.gosub_cp_2nd_x = $.cp97_x;
-    $.gosub_cp_2nd_y = $.cp97_y;
-    $.gosub_cp_2nd_z = $.cp97_z;
-  }
-
-
-  if ($.gosub_cpcounter == 96) {
-    $.gosub_cp_x = $.cp97_x;
-    $.gosub_cp_y = $.cp97_y;
-    $.gosub_cp_z = $.cp97_z;
-    $.gosub_cp_2nd_x = $.cp98_x;
-    $.gosub_cp_2nd_y = $.cp98_y;
-    $.gosub_cp_2nd_z = $.cp98_z;
-  }
-
-
-  if ($.gosub_cpcounter == 97) {
-    $.gosub_cp_x = $.cp98_x;
-    $.gosub_cp_y = $.cp98_y;
-    $.gosub_cp_z = $.cp98_z;
-    $.gosub_cp_2nd_x = $.cp99_x;
-    $.gosub_cp_2nd_y = $.cp99_y;
-    $.gosub_cp_2nd_z = $.cp99_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 98) {
-    $.gosub_cp_x = $.cp99_x;
-    $.gosub_cp_y = $.cp99_y;
-    $.gosub_cp_z = $.cp99_z;
-    $.gosub_cp_2nd_x = $.cp100_x;
-    $.gosub_cp_2nd_y = $.cp100_y;
-    $.gosub_cp_2nd_z = $.cp100_z;
-  }
-
-
-  if ($.gosub_cpcounter == 99) {
-    $.gosub_cp_x = $.cp100_x;
-    $.gosub_cp_y = $.cp100_y;
-    $.gosub_cp_z = $.cp100_z;
-    $.gosub_cp_2nd_x = $.cp101_x;
-    $.gosub_cp_2nd_y = $.cp101_y;
-    $.gosub_cp_2nd_z = $.cp101_z;
-  }
-
-
-  if ($.gosub_cpcounter == 100) {
-    $.gosub_cp_x = $.cp101_x;
-    $.gosub_cp_y = $.cp101_y;
-    $.gosub_cp_z = $.cp101_z;
-    $.gosub_cp_2nd_x = $.cp102_x;
-    $.gosub_cp_2nd_y = $.cp102_y;
-    $.gosub_cp_2nd_z = $.cp102_z;
-  }
-
-
-  if ($.gosub_cpcounter == 101) {
-    $.gosub_cp_x = $.cp102_x;
-    $.gosub_cp_y = $.cp102_y;
-    $.gosub_cp_z = $.cp102_z;
-    $.gosub_cp_2nd_x = $.cp103_x;
-    $.gosub_cp_2nd_y = $.cp103_y;
-    $.gosub_cp_2nd_z = $.cp103_z;
-  }
-
-
-  if ($.gosub_cpcounter == 102) {
-    $.gosub_cp_x = $.cp103_x;
-    $.gosub_cp_y = $.cp103_y;
-    $.gosub_cp_z = $.cp103_z;
-    $.gosub_cp_2nd_x = $.cp104_x;
-    $.gosub_cp_2nd_y = $.cp104_y;
-    $.gosub_cp_2nd_z = $.cp104_z;
-  }
-
-
-  if ($.gosub_cpcounter == 103) {
-    $.gosub_cp_x = $.cp104_x;
-    $.gosub_cp_y = $.cp104_y;
-    $.gosub_cp_z = $.cp104_z;
-    $.gosub_cp_2nd_x = $.cp105_x;
-    $.gosub_cp_2nd_y = $.cp105_y;
-    $.gosub_cp_2nd_z = $.cp105_z;
-  }
-
-
-  if ($.gosub_cpcounter == 104) {
-    $.gosub_cp_x = $.cp105_x;
-    $.gosub_cp_y = $.cp105_y;
-    $.gosub_cp_z = $.cp105_z;
-    $.gosub_cp_2nd_x = $.cp106_x;
-    $.gosub_cp_2nd_y = $.cp106_y;
-    $.gosub_cp_2nd_z = $.cp106_z;
-  }
-
-
-  if ($.gosub_cpcounter == 105) {
-    $.gosub_cp_x = $.cp106_x;
-    $.gosub_cp_y = $.cp106_y;
-    $.gosub_cp_z = $.cp106_z;
-    $.gosub_cp_2nd_x = $.cp107_x;
-    $.gosub_cp_2nd_y = $.cp107_y;
-    $.gosub_cp_2nd_z = $.cp107_z;
-  }
-
-
-  if ($.gosub_cpcounter == 106) {
-    $.gosub_cp_x = $.cp107_x;
-    $.gosub_cp_y = $.cp107_y;
-    $.gosub_cp_z = $.cp107_z;
-    $.gosub_cp_2nd_x = $.cp108_x;
-    $.gosub_cp_2nd_y = $.cp108_y;
-    $.gosub_cp_2nd_z = $.cp108_z;
-  }
-
-
-  if ($.gosub_cpcounter == 107) {
-    $.gosub_cp_x = $.cp108_x;
-    $.gosub_cp_y = $.cp108_y;
-    $.gosub_cp_z = $.cp108_z;
-    $.gosub_cp_2nd_x = cp109_x;
-    $.gosub_cp_2nd_y = cp109_y;
-    $.gosub_cp_2nd_z = cp109_z;
-  }
-  //
-
-  if ($.gosub_cpcounter == 108) {
-    $.gosub_cp_x = cp109_x;
-    $.gosub_cp_y = cp109_y;
-    $.gosub_cp_z = cp109_z;
-    $.gosub_cp_2nd_x = cp110_x;
-    $.gosub_cp_2nd_y = cp110_y;
-    $.gosub_cp_2nd_z = cp110_z;
-  }
-
-
-  if ($.gosub_cpcounter == 109) {
-    $.gosub_cp_x = cp110_x;
-    $.gosub_cp_y = cp110_y;
-    $.gosub_cp_z = cp110_z;
-    $.gosub_cp_2nd_x = cp111_x;
-    $.gosub_cp_2nd_y = cp111_y;
-    $.gosub_cp_2nd_z = cp111_z;
-  }
-
-
-  if ($.gosub_cpcounter == 110) {
-    $.gosub_cp_x = cp111_x;
-    $.gosub_cp_y = cp111_y;
-    $.gosub_cp_z = cp111_z;
-    $.gosub_cp_2nd_x = cp112_x;
-    $.gosub_cp_2nd_y = cp112_y;
-    $.gosub_cp_2nd_z = cp112_z;
-  }
-
-
-  if ($.gosub_cpcounter == 111) {
-    $.gosub_cp_x = cp112_x;
-    $.gosub_cp_y = cp112_y;
-    $.gosub_cp_z = cp112_z;
-    $.gosub_cp_2nd_x = cp113_x;
-    $.gosub_cp_2nd_y = cp113_y;
-    $.gosub_cp_2nd_z = cp113_z;
-  }
-
-
-  if ($.gosub_cpcounter == 112) {
-    $.gosub_cp_x = cp113_x;
-    $.gosub_cp_y = cp113_y;
-    $.gosub_cp_z = cp113_z;
-    $.gosub_cp_2nd_x = cp113_x;
-    $.gosub_cp_2nd_y = cp113_y;
-    $.gosub_cp_2nd_z = cp113_z;
-  }
-
-  ///////////////////////////////////////////////
-}
-
-///////////////////////////////////////////////
-
-
-///////////////////////////////////////////////
-
-async function race_car_stuck_checks() {
-  ///////////////////////////////////////////////
-
-
-  $.car_health = $.gosub_race_car.getHealth();
-  if ($.car_health < 500) {
-    $.gosub_race_car.setHealth(1000);
-  }
-
-
-  if ($.player_cpcounter == $.gosub_cpcounter) {
-    const _res442 = $.gosub_race_car.getCoordinates();
-$.car_x = _res442.x;
-$.car_y = _res442.y;
-$.car_z = _res442.z;
-    $.difference_x_float_d = $.car_x - $.player1_cp_x;
-    $.difference_y_float_d = $.car_y - $.player1_cp_y;
-    $.difference_x_float_d = $.difference_x_float_d * $.difference_x_float_d;
-    $.difference_y_float_d = $.difference_y_float_d * $.difference_y_float_d;
-    $.sum_difference_d_xy = $.difference_x_float_d + $.difference_y_float_d;
-    $.car_distance_from_cp = Math.sqrt($.sum_difference_d_xy);
-    const _res443 = $.player1.getCoordinates();
-$.car_x = _res443.x;
-$.car_y = _res443.y;
-$.car_z = _res443.z;
-    $.difference_x_float_d = $.car_x - $.player1_cp_x;
-    $.difference_y_float_d = $.car_y - $.player1_cp_y;
-    $.difference_x_float_d = $.difference_x_float_d * $.difference_x_float_d;
-    $.difference_y_float_d = $.difference_y_float_d * $.difference_y_float_d;
-    $.sum_difference_d_xy = $.difference_x_float_d + $.difference_y_float_d;
-    $.player1_distance_from_cp = Math.sqrt($.sum_difference_d_xy);
-    if ($.player1_distance_from_cp > $.car_distance_from_cp) {
-      ++$.position;
-    }
-  }
-  else {
-    if ($.player_cpcounter < $.gosub_cpcounter) {
-      ++$.position;
-    }
-  }
-
-
-  if (!($.gosub_race_car.locate3D($.car_stuck_x, $.car_stuck_y, $.car_stuck_z, 3.0, 3.0, 2.0, false))) {
-    const _res444 = $.gosub_race_car.getCoordinates();
-$.car_stuck_x = _res444.x;
-$.car_stuck_y = _res444.y;
-$.car_stuck_z = _res444.z;
-    $.timer_started = $.game_timer;
-  }
-
-
-  if ($.gosub_race_car.locate3D($.car_stuck_x, $.car_stuck_y, $.car_stuck_z, 3.0, 3.0, 2.0, false)) {
-    $.stuck_timer = $.game_timer - $.timer_started;
-    if ($.stuck_timer > 4000) {
-      if (!($.gosub_race_car.isOnScreen())) {
-        const _res445 = $.gosub_race_car.getCoordinates();
-$.car_x = _res445.x;
-$.car_y = _res445.y;
-$.car_z = _res445.z;
-        const _res446 = Path.GetClosestCarNode($.car_x, $.car_y, $.car_z);
-$.car_x = _res446.nodeX;
-$.car_y = _res446.nodeY;
-$.car_z = _res446.nodeZ;
-        if (!(World.IsPointObscuredByAMissionEntity($.car_x, $.car_y, $.car_z, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car_x, $.car_y, $.car_z, 4.0))) {
-            $.gosub_race_car.setCoordinates($.car_x, $.car_y, $.car_z);
-            $.gosub_race_car.turnToFaceCoord($.car3_cp_x, $.car3_cp_y);
-          }
-        }
-      }
-    }
-  }
-
-
-  $.temp_int = $.player_cpcounter - 4;
-  if ($.gosub_cpcounter < $.temp_int) {
-    if ($.gosub_race_car == $.race_car1) {
-      if (!($.race_car1.isOnScreen())) {
-        if (!(World.IsPointObscuredByAMissionEntity($.car1_cp_x, $.car1_cp_y, $.car1_cp_z, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car1_cp_x, $.car1_cp_y, $.car1_cp_z, 4.0))) {
-            $.gosub_race_car.setCoordinates($.car1_cp_x, $.car1_cp_y, $.car1_cp_z);
-            $.gosub_race_car.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-          }
-        }
-      }
-    }
-    if ($.gosub_race_car == $.race_car2) {
-      if (!($.race_car2.isOnScreen())) {
-        if (!(World.IsPointObscuredByAMissionEntity($.car2_cp_x, $.car2_cp_y, $.car2_cp_z, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car2_cp_x, $.car2_cp_y, $.car2_cp_z, 4.0))) {
-            $.gosub_race_car.setCoordinates($.car2_cp_x, $.car2_cp_y, $.car2_cp_z);
-            $.gosub_race_car.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-          }
-        }
-      }
-    }
-    if ($.gosub_race_car == $.race_car3) {
-      if (!($.race_car3.isOnScreen())) {
-        if (!(World.IsPointObscuredByAMissionEntity($.car3_cp_x, $.car3_cp_y, $.car3_cp_z, 4.0, 4.0, 3.0))) {
-          if (!(Camera.IsPointOnScreen($.car3_cp_x, $.car3_cp_y, $.car3_cp_z, 4.0))) {
-            $.gosub_race_car.setCoordinates($.car3_cp_x, $.car3_cp_y, $.car3_cp_z);
-            $.gosub_race_car.turnToFaceCoord($.player1_cp_x, $.player1_cp_y);
-          }
-        }
-      }
-    }
-  }
-
-
-  $.temp_int = $.player_cpcounter + 5;
-  if ($.gosub_cpcounter > $.temp_int) {
-    $.gosub_race_car.setCruiseSpeed(25.0);
-  }
-  else {
-    $.gosub_race_car.setCruiseSpeed(50.0);
-  }
-
-  ///////////////////////////////////////////////
-
-  return;
-  ///////////////////////////////////////////////
-
-
-
-}
-
-export default async function () {
   try {
-    await body();
+    ONMISSION = 1;
+    await asyncWait(0);
+    Text.LoadMissionText('RACES');
+    $.position = 0;
+    $.race_timer = 0;
+    $.total_checkpoints = 0;
+    $.position_to_store = 0;
+    selectedRace = await selectRace();
+    await runRace(selectedRace);
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/races.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await onFailed();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in assets/races.ts: ' +
+          (e instanceof Error ? `${e.message}\n${e.stack || ''}` : String(e))
+      );
+    }
   } finally {
-    await cleanup();
+    cleanupRaces();
   }
 }

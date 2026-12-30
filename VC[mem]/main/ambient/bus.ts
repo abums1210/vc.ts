@@ -1,525 +1,190 @@
-// Generated from main/bus.sc
+import { DrivingMode, ScriptSound, TextStyle } from '../../../.config/vc.enums.mts';
+import { $ } from '../../utils';
+import { type Transform, loadModels, locatePlayerAnyMeans, releaseModels, spawnVehicle, transform, vec3 } from '../../core/index.mts';
 
-import { $ } from "../../utils";
+const BEACH_ROUTE: Transform[] = [
+  transform(-77.6, -982.5, 9.3, 9.8),
+  transform(120.0, -807.3, 9.3, 333.5),
+  transform(183.2, -488.9, 9.9, 356.5),
+  transform(318.6, -82.7, 9.6, 351.4),
+  transform(472.7, 627.8, 10.0, 1.7),
+  transform(226.5, 719.5, 9.7, 304.3),
+  transform(306.9, 1044.8, 12.1, 19.4),
+  transform(448.7, 1274.3, 16.3, 269.5),
+  transform(499.5, 1022.8, 16.8, 192.4),
+  transform(528.1, 632.5, 9.8, 180.9),
+  transform(516.2, 403.6, 9.7, 162.7),
+  transform(491.5, 0.6, 9.6, 194.7),
+  transform(434.1, -454.1, 9.0, 178.5),
+  transform(217.1, -974.4, 9.0, 168.2),
+  transform(160.6, -1329.6, 9.0, 172.8),
+  transform(-26.6, -1566.2, 9.0, 84.0),
+  transform(-21.6, -1307.4, 9.0, 358.1),
+];
 
-export async function startBus() {
-  bus_loop: while (true) {
+const MAINLAND_ROUTE: Transform[] = [
+  transform(-385.7, 1008.3, 8.4, 338.4),
+  transform(-295.4, 1283.6, 10.1, 0.0),
+  transform(-477.4, 1344.0, 10.1, 97.2),
+  transform(-744.3, 1319.0, 10.1, 101.4),
+  transform(-875.4, 1351.1, 9.8, 187.2),
+  transform(-869.5, 1074.8, 9.4, 182.7),
+  transform(-996.5, -513.8, 9.3, 186.3),
+  transform(-910.1, -660.4, 9.6, 277.9),
+  transform(-1432.9, -780.5, 13.2, 88.4),
+  transform(-1017.7, -918.7, 12.9, 46.4),
+  transform(-1130.8, -594.3, 10.0, 275.0),
+  transform(-1200.6, -420.0, 9.3, 5.8),
+  transform(-1061.0, -340.2, 9.3, 278.5),
+];
 
-  if ($.bus_created == 0) {
-    await asyncWait(500);
-    $.move_bus++;
-    if ($.move_bus > 30) {
-      $.bus_position++;
-      $.move_bus = 0;
-    }
-    if ($.bus_position > 17) {
-      $.bus_position = 1;
-    }
-  }
-  else {
-    await asyncWait(500);
-  }
-
-  //IF test_counter = 0
-  //DISPLAY_NTH_ONSCREEN_COUNTER bus_position COUNTER_DISPLAY_NUMBER 1
-  //DISPLAY_NTH_ONSCREEN_COUNTER bus_created COUNTER_DISPLAY_NUMBER 2
-  //test_counter = 1
-  //ENDIF
-
-  if (ONMISSION == 0) {
-    $.stop_check_on_mission = 0;
-    if ($.bus_created == 0) {
-      if ($.player1.isPlaying()) {
-        if ($.player1.isInAnyCar()) {
-          if ($.player1.isInModel(coach)) {
-            if ($.player1.isStopped()) {
-              $.time_to_get_end = Clock.GetGameTimer();
-              $.total_time_to_get = $.time_to_get_end - $.time_to_get_start;
-              if ($.total_time_to_get > 1000) {
-                $.bus_fares = $.player1.getBusFaresCollected();
-                if ($.bus_fares > 0) {
-                  Text.PrintWithNumberBig("BONUS", 5, 50, 1);
-                  Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-                  $.player1.addScore(5);
-                  $.time_to_get_start = Clock.GetGameTimer();
-                  $.bus_fares = 0;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      //BEACH ROUTE
-      if ($.player1.isPlaying()) {
-        if ($.player1.isInZone("BEACH1") || $.player1.isInZone("BEACH2") || $.player1.isInZone("BEACH3")) {
-          if ($.flag_player_in_stripclub == 0) {
-            if ($.flag_player_in_hotel == 0) {
-              if ($.flag_player_in_malibu == 0) {
-                if ($.flag_player_in_mall == 0) {
-                  if ($.flag_player_in_cop_shop == 0) {
-                    if ($.bus_position == 1) {
-                      $.busx = -77.6;
-                      $.busy = -982.5;
-                      $.busz = 9.3;
-                      $.bus_heading = 9.8;
-                    }
-                    if ($.bus_position == 2) {
-                      $.busx = 120.0;
-                      $.busy = -807.3;
-                      $.busz = 9.3;
-                      $.bus_heading = 333.5;
-                    }
-                    if ($.bus_position == 3) {
-                      $.busx = 183.2;
-                      $.busy = -488.9;
-                      $.busz = 9.9;
-                      $.bus_heading = 356.5;
-                    }
-                    if ($.bus_position == 4) {
-                      $.busx = 318.6;
-                      $.busy = -82.7;
-                      $.busz = 9.6;
-                      $.bus_heading = 351.4;
-                    }
-                    if ($.bus_position == 5) {
-                      $.busx = 472.7;
-                      $.busy = 627.8;
-                      $.busz = 10.0;
-                      $.bus_heading = 1.7;
-                    }
-                    if ($.bus_position == 6) {
-                      $.busx = 226.5;
-                      $.busy = 719.5;
-                      $.busz = 9.7;
-                      $.bus_heading = 304.3;
-                    }
-                    if ($.bus_position == 7) {
-                      $.busx = 306.9;
-                      $.busy = 1044.8;
-                      $.busz = 12.1;
-                      $.bus_heading = 19.4;
-                    }
-                    if ($.bus_position == 8) {
-                      $.busx = 448.7;
-                      $.busy = 1274.3;
-                      $.busz = 16.3;
-                      $.bus_heading = 269.5;
-                    }
-                    if ($.bus_position == 9) {
-                      $.busx = 499.5;
-                      $.busy = 1022.8;
-                      $.busz = 16.8;
-                      $.bus_heading = 192.4;
-                    }
-                    if ($.bus_position == 10) {
-                      $.busx = 528.1;
-                      $.busy = 632.5;
-                      $.busz = 9.8;
-                      $.bus_heading = 180.9;
-                    }
-                    if ($.bus_position == 11) {
-                      $.busx = 516.2;
-                      $.busy = 403.6;
-                      $.busz = 9.7;
-                      $.bus_heading = 162.7;
-                    }
-                    if ($.bus_position == 12) {
-                      $.busx = 491.5;
-                      $.busy = 0.6;
-                      $.busz = 9.6;
-                      $.bus_heading = 194.7;
-                    }
-                    if ($.bus_position == 13) {
-                      $.busx = 434.1;
-                      $.busy = -454.1;
-                      $.busz = 9.0;
-                      $.bus_heading = 178.5;
-                    }
-                    if ($.bus_position == 14) {
-                      $.busx = 217.1;
-                      $.busy = -974.4;
-                      $.busz = 9.0;
-                      $.bus_heading = 168.2;
-                    }
-                    if ($.bus_position == 15) {
-                      $.busx = 160.6;
-                      $.busy = -1329.6;
-                      $.busz = 9.0;
-                      $.bus_heading = 172.8;
-                    }
-                    if ($.bus_position == 16) {
-                      $.busx = -26.6;
-                      $.busy = -1566.2;
-                      $.busz = 9.0;
-                      $.bus_heading = 84.0;
-                    }
-                    if ($.bus_position == 17) {
-                      $.busx = -21.6;
-                      $.busy = -1307.4;
-                      $.busz = 9.0;
-                      $.bus_heading = 358.1;
-                    }
-                    await creating_bus();  // SCM GOSUB creating_bus
-                    if (Number($.bus_created) == 1) {
-                      $.where_bus = 1;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      //MAINLAND ROUTE
-      if ($.player1.isPlaying()) {
-        if ($.player1.isInZone("DTOWN") || $.player1.isInZone("HAITI") || $.player1.isInZone("HAVANA") || $.player1.isInZone("A_PORT") || $.player1.isInZone("JUNKY")) {
-          if ($.flag_player_in_bank == 0) {
-            if ($.flag_player_in_shooting_range == 0) {
-              if ($.bus_position > 13) {
-                $.bus_position = 1;
-              }
-              if ($.bus_position == 1) {
-                $.busx = -385.7;
-                $.busy = 1008.3;
-                $.busz = 8.4;
-                $.bus_heading = 338.4;
-              }
-              if ($.bus_position == 2) {
-                $.busx = -295.4;
-                $.busy = 1283.6;
-                $.busz = 10.1;
-                $.bus_heading = 0.0;
-              }
-              if ($.bus_position == 3) {
-                $.busx = -477.4;
-                $.busy = 1344.0;
-                $.busz = 10.1;
-                $.bus_heading = 97.2;
-              }
-              if ($.bus_position == 4) {
-                $.busx = -744.3;
-                $.busy = 1319.0;
-                $.busz = 10.1;
-                $.bus_heading = 101.4;
-              }
-              if ($.bus_position == 5) {
-                $.busx = -875.4;
-                $.busy = 1351.1;
-                $.busz = 9.8;
-                $.bus_heading = 187.2;
-              }
-              if ($.bus_position == 6) {
-                $.busx = -869.5;
-                $.busy = 1074.8;
-                $.busz = 9.4;
-                $.bus_heading = 182.7;
-              }
-              if ($.bus_position == 7) {
-                $.busx = -996.5;
-                $.busy = -513.8;
-                $.busz = 9.3;
-                $.bus_heading = 186.3;
-              }
-              if ($.bus_position == 8) {
-                $.busx = -910.1;
-                $.busy = -660.4;
-                $.busz = 9.6;
-                $.bus_heading = 277.9;
-              }
-              if ($.bus_position == 9) {
-                $.busx = -1432.9;
-                $.busy = -780.5;
-                $.busz = 13.2;
-                $.bus_heading = 88.4;
-              }
-              if ($.bus_position == 10) {
-                $.busx = -1017.7;
-                $.busy = -918.7;
-                $.busz = 12.9;
-                $.bus_heading = 46.4;
-              }
-              if ($.bus_position == 11) {
-                $.busx = -1130.8;
-                $.busy = -594.3;
-                $.busz = 10.0;
-                $.bus_heading = 275.0;
-              }
-              if ($.bus_position == 12) {
-                $.busx = -1200.6;
-                $.busy = -420.0;
-                $.busz = 9.3;
-                $.bus_heading = 5.8;
-              }
-              if ($.bus_position == 13) {
-                $.busx = -1061.0;
-                $.busy = -340.2;
-                $.busz = 9.3;
-                $.bus_heading = 278.5;
-              }
-              await creating_bus();  // SCM GOSUB creating_bus
-              if (Number($.bus_created) == 1) {
-                $.where_bus = 2;
-              }
-            }
-          }
-        }
-      }
-
-    }
-    else {
-      if ($.flag_player_in_stripclub == 1 || $.flag_player_in_hotel == 1 || $.flag_player_in_malibu == 1 || $.flag_player_in_mall == 1 || $.flag_player_in_bank == 1) {
-        await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-      }
-      if ($.flag_player_in_shooting_range == 1 || $.flag_player_in_cop_shop == 1) {
-        await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-      }
-
-      //BEACH ROUTE
-      if ($.where_bus == 1) {
-        if ($.player1.isPlaying()) {
-          if ($.player1.isInZone("BEACH1") || $.player1.isInZone("BEACH2") || $.player1.isInZone("BEACH3")) {
-            $.bus_coordx1 = -77.6;
-            $.bus_coordy1 = -982.5;
-            $.bus_coordz1 = 9.4;
-            $.bus_coordx2 = 120.0;
-            $.bus_coordy2 = -807.3;
-            $.bus_coordz2 = 9.4;
-            $.bus_coordx3 = 183.2;
-            $.bus_coordy3 = -488.9;
-            $.bus_coordz3 = 10.9;
-            $.bus_coordx4 = 318.6;
-            $.bus_coordy4 = -82.7;
-            $.bus_coordz4 = 9.6;
-            $.bus_coordx5 = 472.7;
-            $.bus_coordy5 = 627.8;
-            $.bus_coordz5 = 10.0;
-            $.bus_coordx6 = 226.5;
-            $.bus_coordy6 = 719.5;
-            $.bus_coordz6 = 9.7;
-            $.bus_coordx7 = 306.9;
-            $.bus_coordy7 = 1044.8;
-            $.bus_coordz7 = 11.9;
-            $.bus_coordx8 = 448.7;
-            $.bus_coordy8 = 1274.3;
-            $.bus_coordz8 = 16.1;
-            $.bus_coordx9 = 499.5;
-            $.bus_coordy9 = 1022.8;
-            $.bus_coordz9 = 16.8;
-            $.bus_coordx10 = 528.1;
-            $.bus_coordy10 = 632.5;
-            $.bus_coordz10 = 9.8;
-            $.bus_coordx11 = 516.2;
-            $.bus_coordy11 = 403.6;
-            $.bus_coordz11 = 9.7;
-            $.bus_coordx12 = 491.5;
-            $.bus_coordy12 = 0.6;
-            $.bus_coordz12 = 9.6;
-            $.bus_coordx13 = 434.1;
-            $.bus_coordy13 = -454.1;
-            $.bus_coordz13 = 9.7;
-            $.bus_coordx14 = 217.1;
-            $.bus_coordy14 = -974.4;
-            $.bus_coordz14 = 9.0;
-            $.bus_coordx15 = 160.6;
-            $.bus_coordy15 = -1329.6;
-            $.bus_coordz15 = 9.0;
-            $.bus_coordx16 = -26.6;
-            $.bus_coordy16 = -1566.2;
-            $.bus_coordz16 = 9.0;
-            $.bus_coordx17 = -21.6;
-            $.bus_coordy17 = -1307.4;
-            $.bus_coordz17 = 9.0;
-            await setting_speed();  // SCM GOSUB setting_speed
-          }
-          else {
-            await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-          }
-        }
-      }
-
-      //MAINLAND ROUTE
-      if ($.where_bus == 2) {
-        if ($.player1.isPlaying()) {
-          if ($.player1.isInZone("DTOWN") || $.player1.isInZone("HAITI") || $.player1.isInZone("HAVANA") || $.player1.isInZone("A_PORT") || $.player1.isInZone("JUNKY")) {
-            $.bus_coordx1 = -385.7;
-            $.bus_coordy1 = 1008.3;
-            $.bus_coordz1 = 8.4;
-            $.bus_coordx2 = -295.4;
-            $.bus_coordy2 = 1283.6;
-            $.bus_coordz2 = 10.1;
-            $.bus_coordx3 = -477.4;
-            $.bus_coordy3 = 1344.0;
-            $.bus_coordz3 = 10.1;
-            $.bus_coordx4 = -744.3;
-            $.bus_coordy4 = 1319.0;
-            $.bus_coordz4 = 10.1;
-            $.bus_coordx5 = -875.4;
-            $.bus_coordy5 = 1351.1;
-            $.bus_coordz5 = 9.8;
-            $.bus_coordx6 = -869.5;
-            $.bus_coordy6 = 1074.8;
-            $.bus_coordz6 = 9.4;
-            $.bus_coordx7 = -996.5;
-            $.bus_coordy7 = -513.8;
-            $.bus_coordz7 = 9.3;
-            $.bus_coordx8 = -910.1;
-            $.bus_coordy8 = -660.4;
-            $.bus_coordz8 = 9.6;
-            $.bus_coordx9 = -1432.9;
-            $.bus_coordy9 = -780.5;
-            $.bus_coordz9 = 13.2;
-            $.bus_coordx10 = -1017.7;
-            $.bus_coordy10 = -918.7;
-            $.bus_coordz10 = 12.9;
-            $.bus_coordx11 = -1130.8;
-            $.bus_coordy11 = -594.3;
-            $.bus_coordz11 = 10.0;
-            $.bus_coordx12 = -1200.6;
-            $.bus_coordy12 = -420.0;
-            $.bus_coordz12 = 9.3;
-            $.bus_coordx13 = -1061.0;
-            $.bus_coordy13 = -340.2;
-            $.bus_coordz13 = 9.3;
-            await setting_speed();  // SCM GOSUB setting_speed
-          }
-          else {
-            await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-          }
-        }
-      }
-    }
-  }
-  else {
-    if ($.stop_check_on_mission == 0) {
-      await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-      $.stop_check_on_mission = 1;
-    }
-  }
-
-    }
-
-  // MissionBoundary
-
+function isInBeachBusZone(): boolean {
+  return $.player1.isInZone('BEACH1') || $.player1.isInZone('BEACH2') || $.player1.isInZone('BEACH3');
 }
 
-async function creating_bus() {
-  if ($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 180.0, 180.0, 180.0, false /* FALSE */)) {
-    if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 115.0, 115.0, 115.0, false /* FALSE */))) {
-      Streaming.RequestModel(coach);
-      while (!(Streaming.HasModelLoaded(coach))) {
-        await asyncWait(0);
-      }
-    }
-    if ($.player1.isPlaying()) {
-      if (!($.player1.locateAnyMeans3D($.busx, $.busy, $.busz, 115.0, 115.0, 115.0, false /* FALSE */))) {
-        $.bus1 = Car.Create(coach, $.busx, $.busy, $.busz);
-        $.bus1.setToFadeIn(0);
-        $.bus1.setHeading($.bus_heading);
-        $.bus1.setDrivingStyle(0);
-        $.bus_driver = Char.CreateRandom($.busx, $.busy, 30.0);
-        $.bus_driver.warpIntoCar($.bus1);
-        $.bus_created = 1;
-      }
-      else {
-        Streaming.MarkModelAsNoLongerNeeded(coach);
-      }
-    }
-  }
+function isInMainlandBusZone(): boolean {
+  return (
+    $.player1.isInZone('DTOWN') ||
+    $.player1.isInZone('HAITI') ||
+    $.player1.isInZone('HAVANA') ||
+    $.player1.isInZone('A_PORT') ||
+    $.player1.isInZone('JUNKY')
+  );
 }
 
-async function setting_speed() {
-  if (!(Car.IsDead($.bus1))) {
-    if (!(Char.IsDead($.bus_driver))) {
-      if ($.bus_driver.isSittingInCar($.bus1)) {
-        if ($.bus_can_go == 0) {
-          if ($.bus_position == 1) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx1, $.bus_coordy1, $.bus_coordz1);
-          }
-          if ($.bus_position == 2) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx2, $.bus_coordy2, $.bus_coordz2);
-          }
-          if ($.bus_position == 3) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx3, $.bus_coordy3, $.bus_coordz3);
-          }
-          if ($.bus_position == 4) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx4, $.bus_coordy4, $.bus_coordz4);
-          }
-          if ($.bus_position == 5) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx5, $.bus_coordy5, $.bus_coordz5);
-          }
-          if ($.bus_position == 6) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx6, $.bus_coordy6, $.bus_coordz6);
-          }
-          if ($.bus_position == 7) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx7, $.bus_coordy7, $.bus_coordz7);
-          }
-          if ($.bus_position == 8) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx8, $.bus_coordy8, $.bus_coordz8);
-          }
-          if ($.bus_position == 9) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx9, $.bus_coordy9, $.bus_coordz9);
-          }
-          if ($.bus_position == 10) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx10, $.bus_coordy10, $.bus_coordz10);
-          }
-          if ($.bus_position == 11) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx11, $.bus_coordy11, $.bus_coordz11);
-          }
-          if ($.bus_position == 12) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx12, $.bus_coordy12, $.bus_coordz12);
-          }
-          if ($.bus_position == 13) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx13, $.bus_coordy13, $.bus_coordz13);
-          }
-          if ($.bus_position == 14) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx14, $.bus_coordy14, $.bus_coordz14);
-          }
-          if ($.bus_position == 15) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx15, $.bus_coordy15, $.bus_coordz15);
-          }
-          if ($.bus_position == 16) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx16, $.bus_coordy16, $.bus_coordz16);
-          }
-          if ($.bus_position == 17) {
-            $.bus1.gotoCoordinatesAccurate($.bus_coordx17, $.bus_coordy17, $.bus_coordz17);
-          }
-          $.bus1.setCruiseSpeed(15.0);
-          $.bus_can_go = 1;
-        }
-      }
-      else {
-        await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-      }
-    }
-    else {
-      await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-    }
-  }
-  else {
-    await deleting_bus_stuff();  // SCM GOSUB deleting_bus_stuff
-  }
+function isInsideBusExclusionInterior(): boolean {
+  return (
+    $.flag_player_in_stripclub == 1 ||
+    $.flag_player_in_hotel == 1 ||
+    $.flag_player_in_malibu == 1 ||
+    $.flag_player_in_mall == 1 ||
+    $.flag_player_in_bank == 1 ||
+    $.flag_player_in_shooting_range == 1 ||
+    $.flag_player_in_cop_shop == 1
+  );
 }
 
-async function deleting_bus_stuff() {
-
-  //PRINT OFF 1000 1 // Si, men?
-
-  if (!(Car.IsDead($.bus1))) {
-    if ($.player1.isPlaying()) {
-      if (!($.player1.isInCar($.bus1))) {
-        $.bus1.setDrivingStyle(2);
-        $.bus1.setCruiseSpeed(15.0);
-      }
-    }
+function releaseBus(): void {
+  if (!Car.IsDead($.bus1) && $.player1.isPlaying() && !$.player1.isInCar($.bus1)) {
+    $.bus1.setDrivingStyle(DrivingMode.AvoidCars);
+    $.bus1.setCruiseSpeed(15.0);
   }
   $.bus1.markAsNoLongerNeeded();
   $.bus_driver.markAsNoLongerNeeded();
-  Streaming.MarkModelAsNoLongerNeeded(coach);
+  releaseModels(coach);
   $.random_busped1.markAsNoLongerNeeded();
   $.random_busped2.markAsNoLongerNeeded();
   $.random_busped3.markAsNoLongerNeeded();
   $.bus_created = 0;
 }
 
+async function trySpawnBus(stop: Transform): Promise<boolean> {
+  if (!locatePlayerAnyMeans($.player1, stop, vec3(180.0, 180.0, 180.0))) {
+    return false;
+  }
+  if (!locatePlayerAnyMeans($.player1, stop, vec3(115.0, 115.0, 115.0))) {
+    await loadModels(coach);
+  }
+  if ($.player1.isPlaying() && !locatePlayerAnyMeans($.player1, stop, vec3(115.0, 115.0, 115.0))) {
+    $.bus1 = spawnVehicle(coach, stop);
+    $.bus1.setToFadeIn(0);
+    $.bus1.setDrivingStyle(DrivingMode.StopForCars);
+    $.bus_driver = Char.CreateRandom(stop.x, stop.y, 30.0);
+    $.bus_driver.warpIntoCar($.bus1);
+    $.bus_created = 1;
+    return true;
+  }
+  releaseModels(coach);
+  return false;
+}
+
+function driveBusToStop(route: Transform[]): void {
+  let stop: Transform;
+  if (Car.IsDead($.bus1) || Char.IsDead($.bus_driver) || !$.bus_driver.isSittingInCar($.bus1)) {
+    releaseBus();
+    return;
+  }
+  if ($.bus_can_go == 0) {
+    stop = route[($.bus_position - 1) % route.length];
+    $.bus1.gotoCoordinatesAccurate(stop.x, stop.y, stop.z);
+    $.bus1.setCruiseSpeed(15.0);
+    $.bus_can_go = 1;
+  }
+}
+
+export async function startBus(): Promise<void> {
+  let stop: Transform;
+
+  while (true) {
+    await asyncWait(500);
+    if ($.bus_created == 0) {
+      $.move_bus++;
+      if ($.move_bus > 30) {
+        $.bus_position++;
+        $.move_bus = 0;
+      }
+      if ($.bus_position > 17) {
+        $.bus_position = 1;
+      }
+    }
+
+    if (ONMISSION != 0) {
+      if ($.stop_check_on_mission == 0) {
+        releaseBus();
+        $.stop_check_on_mission = 1;
+      }
+      continue;
+    }
+
+    $.stop_check_on_mission = 0;
+
+    if ($.bus_created == 0) {
+      if ($.player1.isPlaying() && $.player1.isInAnyCar() && $.player1.isInModel(coach) && $.player1.isStopped()) {
+        $.time_to_get_end = Clock.GetGameTimer();
+        if ($.time_to_get_end - $.time_to_get_start > 1000) {
+          $.bus_fares = $.player1.getBusFaresCollected();
+          if ($.bus_fares > 0) {
+            Text.PrintWithNumberBig('BONUS', 5, 50, TextStyle.Middle);
+            Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+            $.player1.addScore(5);
+            $.time_to_get_start = Clock.GetGameTimer();
+            $.bus_fares = 0;
+          }
+        }
+      }
+
+      if ($.player1.isPlaying() && !isInsideBusExclusionInterior()) {
+        if (isInBeachBusZone()) {
+          stop = BEACH_ROUTE[($.bus_position - 1) % BEACH_ROUTE.length];
+          if (await trySpawnBus(stop)) {
+            $.where_bus = 1;
+          }
+        } else if (isInMainlandBusZone()) {
+          if ($.bus_position > MAINLAND_ROUTE.length) {
+            $.bus_position = 1;
+          }
+          stop = MAINLAND_ROUTE[($.bus_position - 1) % MAINLAND_ROUTE.length];
+          if (await trySpawnBus(stop)) {
+            $.where_bus = 2;
+          }
+        }
+      }
+    } else {
+      if (isInsideBusExclusionInterior()) {
+        releaseBus();
+      } else if ($.where_bus == 1 && $.player1.isPlaying()) {
+        if (isInBeachBusZone()) {
+          driveBusToStop(BEACH_ROUTE);
+        } else {
+          releaseBus();
+        }
+      } else if ($.where_bus == 2 && $.player1.isPlaying()) {
+        if (isInMainlandBusZone()) {
+          driveBusToStop(MAINLAND_ROUTE);
+        } else {
+          releaseBus();
+        }
+      }
+    }
+  }
+}

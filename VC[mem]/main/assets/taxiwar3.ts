@@ -1,845 +1,393 @@
-// Generated from main/taxiwar3.sc
+import {
+  CarLock,
+  CarMission,
+  DrivingMode,
+  PedStat,
+  PedType,
+  ScriptSound,
+  SwitchType,
+  TempAction,
+  TextStyle,
+  TimerDirection,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import {
+  clearMissionAudio,
+  fadeIn,
+  fadeOut,
+  loadMissionAudio,
+  loadModels,
+  releaseModels,
+  restoreCameraBehindPlayer,
+  setFixedCamera,
+  type Vec3,
+  waitSkippable,
+} from '../../core/index.mts';
+import { $ } from '../../utils';
 
-import { $, FAIL } from "../../utils";
-
-let kingcab_man: Char;
-let king_cab_obj_set = 0, taxiwar_cash_pickup = 0, Close_cab_gate = 0, kingcab_man_goes_radge = 0;
-
-// *******************************************************************************************
-// *******************************************************************************************
-// ****************************************TAXI WAR 3*****************************************
-// *************************************Destruction Derby*************************************
-// *******************************************************************************************
-// *******************************************************************************************
-// *******************************************************************************************
-
-async function body() {
-
-
-
-  Stat.RegisterMissionGiven();
-  ONMISSION = 1;
-  // SCRIPT_NAME taxwar3
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("TAXIWA3");
-  Shortcut.SetDropoffPointForMission(-1020.8, 191.1, 10.5, 350.0);
-
-
-  $.counter_taxiwar = 0;
-  $.dead_taxicab1 = 0;
-  $.dead_taxicab2 = 0;
-  $.dead_taxicab3 = 0;
-  $.dead_taxicab4 = 0;
-  $.dead_taxicab5 = 0;
-  $.dead_taxicab6 = 0;
-
-
-  $.cab1_obj_set = 0;
-  $.cab2_obj_set = 0;
-  $.cab3_obj_set = 0;
-  $.cab4_obj_set = 0;
-  $.cab5_obj_set = 0;
-  $.cab6_obj_set = 0;
-  king_cab_obj_set = 0;
-  Close_cab_gate = 0;
-  kingcab_man_goes_radge = 0;
-
-
-  Audio.LoadMissionAudio(1, "TAX3_1" as any);
-  Audio.LoadMissionAudio(2, "TAX3_2" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  Audio.PlayMissionAudio(1);
-  Text.PrintNow("TAX3_1", 4500, 1);
-
-
-  await asyncWait(500);
-
-
-  TIMERA = 0;
-
-
-  while (!(TIMERA > 4000)) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      // SCM GOTO → skip_passed_taxi3_cut (not lowered; manual jump required)
-      return await skip_passed_taxi3_cut();
-    }
-
-
-  }
-
-
-  Audio.PlayMissionAudio(2);
-  Text.PrintNow("TAX3_2", 3000, 1);
-
-
-  TIMERA = 0;
-
-
-  while (!(TIMERA > 3000)) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      // SCM GOTO → skip_passed_taxi3_cut (not lowered; manual jump required)
-      return await skip_passed_taxi3_cut();
-    }
-
-
-  }
-  return await skip_passed_taxi3_cut();
+interface AmbushCabSpec {
+  spawn: Vec3;
+  entrySpeed: number;
+  arenaTarget: Vec3;
+  ramSpeed: number;
 }
 
+interface AmbushCabState {
+  spec: AmbushCabSpec;
+  car: Car;
+  driver: Char;
+  blip: Blip;
+  dead: boolean;
+  aggro: boolean;
+}
 
+const AMBUSH_CABS: AmbushCabSpec[] = [
+  { spawn: { x: -983.5, y: -1248.9, z: 10.5 }, entrySpeed: 30.0, arenaTarget: { x: -1096.0, y: -1253.0, z: 10.5 }, ramSpeed: 40.0 },
+  { spawn: { x: -976.1, y: -1251.7, z: 10.5 }, entrySpeed: 28.0, arenaTarget: { x: -1090.1, y: -1257.2, z: 10.5 }, ramSpeed: 40.0 },
+  { spawn: { x: -970.5, y: -1253.6, z: 10.5 }, entrySpeed: 26.0, arenaTarget: { x: -1083.4, y: -1258.8, z: 10.5 }, ramSpeed: 40.0 },
+  { spawn: { x: -964.9, y: -1255.8, z: 10.5 }, entrySpeed: 24.0, arenaTarget: { x: -1075.7, y: -1261.5, z: 10.5 }, ramSpeed: 40.0 },
+  { spawn: { x: -959.0, y: -1257.9, z: 10.5 }, entrySpeed: 22.0, arenaTarget: { x: -1067.4, y: -1264.3, z: 10.5 }, ramSpeed: 40.0 },
+  { spawn: { x: -951.6, y: -1261.1, z: 10.5 }, entrySpeed: 19.0, arenaTarget: { x: -1060.7, y: -1266.1, z: 10.5 }, ramSpeed: 30.0 },
+];
 
-async function skip_passed_taxi3_cut() {
+const ENTRY_CORNER: Vec3 = { x: -1065.6, y: -1224.2, z: 10.5 };
+const GATE_OPEN_POS: Vec3 = { x: -989.9, y: -1252.2, z: 10.4 };
+const GATE_CLOSED_POS: Vec3 = { x: -986.272, y: -1243.532, z: 10.4 };
 
+let kingcabMan: Char;
 
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.RestoreJumpcut();
-  Audio.ClearMissionAudio(1);
-  Audio.ClearMissionAudio(2);
+/** Slide the dockyard electric gate open or closed with sound effects. */
+async function slideDepotGate(open: boolean): Promise<void> {
+  let startPos: Vec3, endPos: Vec3;
 
+  startPos = open ? GATE_CLOSED_POS : GATE_OPEN_POS;
+  endPos = open ? GATE_OPEN_POS : GATE_CLOSED_POS;
 
-  Streaming.RequestModel(TAXI);
-  Streaming.RequestModel(WMOCA);
-  Streaming.RequestModel(ZEBRA);
-  Streaming.RequestModel(KAUFMAN);
-  Streaming.RequestModel(katana);
-
-
-  while (!(Streaming.HasModelLoaded(TAXI)) || !(Streaming.HasModelLoaded(WMOCA)) || !(Streaming.HasModelLoaded(ZEBRA)) || !(Streaming.HasModelLoaded(KAUFMAN)) || !(Streaming.HasModelLoaded(katana))) {
+  Sound.AddOneOffSound(startPos.x, startPos.y, startPos.z, ScriptSound.SoundPoliceCellDoorClunk);
+  $.gate_slide_loop = Sound.AddContinuous(startPos.x, startPos.y, startPos.z, ScriptSound.SoundPoliceCellDoorSlidingLoop);
+  while (!$.cabmagedon_gate.slide(endPos.x, endPos.y, endPos.z, 0.05, 0.12, 0.0, false)) {
     await asyncWait(0);
+  }
+  $.gate_slide_loop.remove();
+  Sound.AddOneOffSound(endPos.x, endPos.y, endPos.z, ScriptSound.SoundPoliceCellDoorClunk);
+}
 
+/** Play the skippable radio dispatch intro for Cabmaggedon. */
+async function playRadioIntro(): Promise<void> {
+  let skipped: boolean;
 
+  await Promise.all([
+    loadMissionAudio(1, 'TAX3_1'),
+    loadMissionAudio(2, 'TAX3_2'),
+  ]);
+
+  Audio.PlayMissionAudio(1);
+  Text.PrintNow('TAX3_1', 4500, TextStyle.Middle);
+  await asyncWait(500);
+  skipped = await waitSkippable(4000);
+  if (!skipped) {
+    Audio.PlayMissionAudio(2);
+    Text.PrintNow('TAX3_2', 3000, TextStyle.Middle);
+    await waitSkippable(3000);
   }
 
-  // START OF MISSION
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  Camera.RestoreJumpcut();
+  clearMissionAudio(1, 2);
+}
 
+/** Wait for the player to arrive at Viceport in a Kaufman cab and honk. */
+async function waitForYardHorn(): Promise<void> {
+  await loadModels(TAXI, WMOCA, ZEBRA, KAUFMAN, katana);
+  Audio.LoadMissionAudio(1, 'TAX3_3' as any);
+  Audio.LoadMissionAudio(2, 'TAX3_4' as any);
 
-  Audio.LoadMissionAudio(1, "TAX3_3" as any);
-  Audio.LoadMissionAudio(2, "TAX3_4" as any);
-
-
-  Text.PrintNow("TAXW3_1", 10000, 1); //KILL THE CABS
-
-
+  Text.PrintNow('TAXW3_1', 10000, TextStyle.Middle);
   $.blip1_taxicab1 = Blip.AddForCoord(-1094.0, -1292.0, 10.5);
 
-
-  while (!($.player1.locateStoppedAnyMeans3D(-1094.0, -1292.0, 10.5, 3.0, 4.0, 4.0, true /* TRUE */)) || !($.player1.isInModel(KAUFMAN)) || !($.player1.isPressingHorn())) {
+  while (
+    !$.player1.locateStoppedAnyMeans3D(-1094.0, -1292.0, 10.5, 3.0, 4.0, 4.0, true) ||
+    !$.player1.isInModel(KAUFMAN) ||
+    !$.player1.isPressingHorn()
+  ) {
     await asyncWait(0);
     if ($.player1.isInModel(KAUFMAN)) {
       $.players_cab = $.player1.storeCarIsIn();
+    } else {
+      Text.PrintNow('TAXW1_5', 1000, TextStyle.Middle);
     }
-    else {
-      Text.PrintNow("TAXW1_5", 1000, 1); //You need to be in a KAUFMAN cab!
+    if (
+      $.player1.locateStoppedAnyMeans3D(-1094.0, -1292.0, 10.5, 3.0, 4.0, 4.0, true) &&
+      $.player1.isInModel(KAUFMAN)
+    ) {
+      Text.PrintNow('HORN', 1000, TextStyle.Middle);
     }
-    if ($.player1.locateStoppedAnyMeans3D(-1094.0, -1292.0, 10.5, 3.0, 4.0, 4.0, true /* TRUE */) && $.player1.isInModel(KAUFMAN)) {
-      Text.PrintNow("HORN", 1000, 1);
-    }
-
-
   }
 
-
-  if (!(Car.IsDead($.players_cab))) {
-    $.players_cab.lockDoors(4 /* CARLOCK_LOCKED_PLAYER_INSIDE */);
+  if (!Car.IsDead($.players_cab)) {
+    $.players_cab.lockDoors(CarLock.LockedPlayerInside);
   }
-
-
   $.blip1_taxicab1.remove();
+}
 
+/** Spawn the 6 ambush cabs, play the yard ambush cutscene, and survive the 60s wave. */
+async function runAmbushWave(): Promise<void> {
+  let cabs: AmbushCabState[], i: number, spec: AmbushCabSpec, car: Car, driver: Char, blip: Blip, cab: AmbushCabState, closeGateDone: boolean;
 
-  World.ClearArea(-989.9, -1252.2, 10.4, 50.0, true /* TRUE */);
-
-
-  $.taxicab1 = Car.Create(TAXI, -983.5, -1248.9, 10.5);
-  $.taximan1 = Char.CreateInsideCar($.taxicab1, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip1_taxicab1 = Blip.AddForCar($.taxicab1);
-  $.taxicab1.setHeading(70.0);
-  $.taxicab1.setCruiseSpeed(0.0);
-  $.taxicab1.setDrivingStyle(0);
-  $.taximan1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab1.setStraightLineDistance(255);
-
-
-  $.taxicab2 = Car.Create(TAXI, -976.1, -1251.7, 10.5);
-  $.taximan2 = Char.CreateInsideCar($.taxicab2, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip2_taxicab2 = Blip.AddForCar($.taxicab2);
-  $.taxicab2.setHeading(70.0);
-  $.taxicab2.setCruiseSpeed(0.0);
-  $.taxicab2.setDrivingStyle(0);
-  $.taximan2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab2.setStraightLineDistance(255);
-
-
-  $.taxicab3 = Car.Create(TAXI, -970.5, -1253.6, 10.5);
-  $.taximan3 = Char.CreateInsideCar($.taxicab3, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip3_taxicab3 = Blip.AddForCar($.taxicab3);
-  $.taxicab3.setHeading(70.0);
-  $.taxicab3.setCruiseSpeed(0.0);
-  $.taxicab3.setDrivingStyle(0);
-  $.taximan3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab3.setStraightLineDistance(255);
-
-
-  $.taxicab4 = Car.Create(TAXI, -964.9, -1255.8, 10.5);
-  $.taximan4 = Char.CreateInsideCar($.taxicab4, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip4_taxicab4 = Blip.AddForCar($.taxicab4);
-  $.taxicab4.setHeading(70.0);
-  $.taxicab4.setCruiseSpeed(0.0);
-  $.taxicab4.setDrivingStyle(0);
-  $.taximan4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab4.setStraightLineDistance(255);
-
-
-  $.taxicab5 = Car.Create(TAXI, -959.0, -1257.9, 10.5);
-  $.taximan5 = Char.CreateInsideCar($.taxicab5, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip5_taxicab5 = Blip.AddForCar($.taxicab5);
-  $.taxicab5.setHeading(70.0);
-  $.taxicab5.setCruiseSpeed(0.0);
-  $.taxicab5.setDrivingStyle(0);
-  $.taximan5.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab5.setStraightLineDistance(255);
-
-
-  $.taxicab6 = Car.Create(TAXI, -951.6, -1261.1, 10.5);
-  $.taximan6 = Char.CreateInsideCar($.taxicab6, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-  $.blip6_taxicab6 = Blip.AddForCar($.taxicab6);
-  $.taxicab6.setHeading(70.0);
-  $.taxicab6.setCruiseSpeed(0.0);
-  $.taxicab6.setDrivingStyle(0);
-  $.taximan6.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.taxicab6.setStraightLineDistance(255);
-
+  World.ClearArea(-989.9, -1252.2, 10.4, 50.0, true);
+  cabs = [];
+  for (i = 0; i < AMBUSH_CABS.length; i++) {
+    spec = AMBUSH_CABS[i];
+    car = Car.Create(TAXI, spec.spawn.x, spec.spawn.y, spec.spawn.z);
+    driver = Char.CreateInsideCar(car, PedType.CivMale, WMOCA);
+    blip = Blip.AddForCar(car);
+    car.setHeading(70.0);
+    car.setCruiseSpeed(0.0);
+    car.setDrivingStyle(DrivingMode.StopForCars);
+    driver.setPersonality(PedStat.ToughGuy);
+    car.setStraightLineDistance(255);
+    cabs.push({ spec, car, driver, blip, dead: false, aggro: false });
+  }
+  $.taxicab1 = cabs[0].car;
+  $.taximan1 = cabs[0].driver;
+  $.blip1_taxicab1 = cabs[0].blip;
+  $.taxicab2 = cabs[1].car;
+  $.taximan2 = cabs[1].driver;
+  $.blip2_taxicab2 = cabs[1].blip;
+  $.taxicab3 = cabs[2].car;
+  $.taximan3 = cabs[2].driver;
+  $.blip3_taxicab3 = cabs[2].blip;
+  $.taxicab4 = cabs[3].car;
+  $.taximan4 = cabs[3].driver;
+  $.blip4_taxicab4 = cabs[3].blip;
+  $.taxicab5 = cabs[4].car;
+  $.taximan5 = cabs[4].driver;
+  $.blip5_taxicab5 = cabs[4].blip;
+  $.taxicab6 = cabs[5].car;
+  $.taximan6 = cabs[5].driver;
+  $.blip6_taxicab6 = cabs[5].blip;
 
   await asyncWait(500);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
 
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  Camera.SetFixedPosition(-1089.808, -1286.083, 13.512, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1090.248, -1286.970, 13.374, 2 /* JUMP_CUT */);
-
-
+  setFixedCamera({ x: -1089.808, y: -1286.083, z: 13.512 }, { x: -1090.248, y: -1286.970, z: 13.374 }, SwitchType.JumpCut);
   await asyncWait(2000);
 
-
-  Camera.SetFixedPosition(-1098.031, -1296.028, 14.583, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1097.359, -1295.294, 14.484, 2 /* JUMP_CUT */);
-
-
+  setFixedCamera({ x: -1098.031, y: -1296.028, z: 14.583 }, { x: -1097.359, y: -1295.294, z: 14.484 }, SwitchType.JumpCut);
   if (Audio.HasMissionAudioLoaded(1)) {
     Audio.PlayMissionAudio(1);
-    Text.PrintNow("TAX3_3", 4000, 1);
+    Text.PrintNow('TAX3_3', 4000, TextStyle.Middle);
   }
-
-
   await asyncWait(2000);
 
-
-  Camera.SetFixedPosition(-989.263, -1239.276, 10.429, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-989.007, -1240.218, 10.646, 2 /* JUMP_CUT */);
-
-
+  setFixedCamera({ x: -989.263, y: -1239.276, z: 10.429 }, { x: -989.007, y: -1240.218, z: 10.646 }, SwitchType.JumpCut);
   TIMERB = 0;
-
-
-  if (!(Car.IsDead($.taxicab1))) {
-    $.taxicab1.setCruiseSpeed(30.0);
-    $.taxicab1.gotoCoordinates(-1065.6, -1224.2, 10.5);
+  for (i = 0; i < cabs.length; i++) {
+    cab = cabs[i];
+    if (!Car.IsDead(cab.car)) {
+      cab.car.setCruiseSpeed(cab.spec.entrySpeed);
+      cab.car.gotoCoordinates(ENTRY_CORNER.x, ENTRY_CORNER.y, ENTRY_CORNER.z);
+    }
   }
 
-
-  if (!(Car.IsDead($.taxicab2))) {
-    $.taxicab2.setCruiseSpeed(28.0);
-    $.taxicab2.gotoCoordinates(-1065.6, -1224.2, 10.5);
-  }
-
-
-  if (!(Car.IsDead($.taxicab3))) {
-    $.taxicab3.setCruiseSpeed(26.0);
-    $.taxicab3.gotoCoordinates(-1065.6, -1224.2, 10.5);
-  }
-
-
-  if (!(Car.IsDead($.taxicab4))) {
-    $.taxicab4.setCruiseSpeed(24.0);
-    $.taxicab4.gotoCoordinates(-1065.6, -1224.2, 10.5);
-  }
-
-
-  if (!(Car.IsDead($.taxicab5))) {
-    $.taxicab5.setCruiseSpeed(22.0);
-    $.taxicab5.gotoCoordinates(-1065.6, -1224.2, 10.5);
-  }
-
-
-  if (!(Car.IsDead($.taxicab6))) {
-    $.taxicab6.setCruiseSpeed(19.0);
-    $.taxicab6.gotoCoordinates(-1065.6, -1224.2, 10.5);
-  }
-
-
-  while (!(TIMERB > 10000)) {
+  while (TIMERB <= 10000) {
     await asyncWait(0);
-    if (!(Car.IsDead($.taxicab1))) {
-      if ($.taxicab1.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab1.gotoCoordinates(-1096.0, -1253.0, 10.5);
-      }
-    }
-    if (!(Car.IsDead($.taxicab2))) {
-      if ($.taxicab2.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab2.gotoCoordinates(-1090.1, -1257.2, 10.5);
-      }
-    }
-    if (!(Car.IsDead($.taxicab3))) {
-      if ($.taxicab3.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab3.gotoCoordinates(-1083.4, -1258.8, 10.5);
-      }
-    }
-    if (!(Car.IsDead($.taxicab4))) {
-      if ($.taxicab4.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab4.gotoCoordinates(-1075.7, -1261.5, 10.5);
-      }
-    }
-    if (!(Car.IsDead($.taxicab5))) {
-      if ($.taxicab5.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab5.gotoCoordinates(-1067.4, -1264.3, 10.5);
-      }
-    }
-    if (!(Car.IsDead($.taxicab6))) {
-      if ($.taxicab6.locate3D(-1065.6, -1224.2, 10.5, 6.0, 6.0, 5.0, false /* FALSE */)) {
-        $.taxicab6.gotoCoordinates(-1060.7, -1266.1, 10.5);
+    for (i = 0; i < cabs.length; i++) {
+      cab = cabs[i];
+      if (!Car.IsDead(cab.car) && cab.car.locate3D(ENTRY_CORNER.x, ENTRY_CORNER.y, ENTRY_CORNER.z, 6.0, 6.0, 5.0, false)) {
+        cab.car.gotoCoordinates(cab.spec.arenaTarget.x, cab.spec.arenaTarget.y, cab.spec.arenaTarget.z);
       }
     }
     if (TIMERB > 2500) {
-      Camera.SetFixedPosition(-1107.913, -1266.256, 12.023, 0.0, 0.0, 0.0);
-      Camera.PointAtPoint(-1107.038, -1265.790, 11.892, 2 /* JUMP_CUT */);
+      setFixedCamera({ x: -1107.913, y: -1266.256, z: 12.023 }, { x: -1107.038, y: -1265.790, z: 11.892 }, SwitchType.JumpCut);
     }
-
-
   }
 
-
-
-
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.RestoreJumpcut();
-  Camera.SetBehindPlayer();
-
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  restoreCameraBehindPlayer();
 
   $.countdown_taxiwar = 61000;
-  Hud.DisplayTimer($.$id.countdown_taxiwar, 1 /* TIMER_DOWN */);
-
-
-  Text.PrintNow("TAXW3_2", 8000, 1); //KILL THE CABS
-
-
-  if (!(Car.IsDead($.players_cab))) {
-    $.players_cab.lockDoors(1 /* CARLOCK_UNLOCKED */);
+  Hud.DisplayTimer($.$id.countdown_taxiwar, TimerDirection.Down);
+  Text.PrintNow('TAXW3_2', 8000, TextStyle.Middle);
+  if (!Car.IsDead($.players_cab)) {
+    $.players_cab.lockDoors(CarLock.Unlocked);
   }
-
 
   await asyncWait(1000);
+  closeGateDone = false;
 
-
-  while (!($.countdown_taxiwar < 1) && !($.counter_taxiwar == 6)) {
+  while ($.countdown_taxiwar >= 1 && $.counter_taxiwar !== 6) {
     await asyncWait(0);
-    if (Car.IsDead($.taxicab1) && $.dead_taxicab1 == 0) {
-      $.blip1_taxicab1.remove();
-      $.dead_taxicab1 = 1;
-      ++$.counter_taxiwar;
-    }
-
-
-    if (!(Car.IsDead($.taxicab1))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab1 999
-      if ($.cab1_obj_set == 0) {
-        if (!(Char.IsDead($.taximan1))) {
-          if ($.taximan1.isInCar($.taxicab1)) {
-            $.taxicab1.setCruiseSpeed(40.0);
-            $.taxicab1.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab1.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab1_obj_set = 1;
-          }
+    for (i = 0; i < cabs.length; i++) {
+      cab = cabs[i];
+      if (Car.IsDead(cab.car)) {
+        cab.blip.remove();
+        if (!cab.dead) {
+          cab.dead = true;
+          $.counter_taxiwar++;
         }
+      } else if (!cab.aggro && !Char.IsDead(cab.driver) && cab.driver.isInCar(cab.car)) {
+        cab.car.setCruiseSpeed(cab.spec.ramSpeed);
+        cab.car.setDrivingStyle(DrivingMode.PloughThrough);
+        cab.car.setMission(CarMission.RamPlayerFaraway);
+        cab.aggro = true;
       }
-      //ENDIF
-
     }
-    else {
-      $.blip1_taxicab1.remove();
+    if (!closeGateDone) {
+      await slideDepotGate(false);
+      closeGateDone = true;
     }
-
-
-    if (Car.IsDead($.taxicab2) && $.dead_taxicab2 == 0) {
-      $.blip2_taxicab2.remove();
-      $.dead_taxicab2 = 1;
-      ++$.counter_taxiwar;
-    }
-
-
-    if (!(Car.IsDead($.taxicab2))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab2 999
-      if ($.cab2_obj_set == 0) {
-        if (!(Char.IsDead($.taximan2))) {
-          if ($.taximan2.isInCar($.taxicab2)) {
-            $.taxicab2.setCruiseSpeed(40.0);
-            $.taxicab2.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab2.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab2_obj_set = 1;
-          }
-        }
-      }
-      //ENDIF
-
-    }
-    else {
-      $.blip2_taxicab2.remove();
-    }
-
-
-    if (Car.IsDead($.taxicab3) && $.dead_taxicab3 == 0) {
-      $.blip3_taxicab3.remove();
-      $.dead_taxicab3 = 1;
-      ++$.counter_taxiwar;
-    }
-
-
-    if (!(Car.IsDead($.taxicab3))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab3 999
-      if ($.cab3_obj_set == 0) {
-        if (!(Char.IsDead($.taximan3))) {
-          if ($.taximan3.isInCar($.taxicab3)) {
-            $.taxicab3.setCruiseSpeed(40.0);
-            $.taxicab3.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab3.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab3_obj_set = 1;
-          }
-        }
-      }
-      //ENDIF
-
-    }
-    else {
-      $.blip3_taxicab3.remove();
-    }
-
-
-    if (Car.IsDead($.taxicab4) && $.dead_taxicab4 == 0) {
-      $.blip4_taxicab4.remove();
-      $.dead_taxicab4 = 1;
-      ++$.counter_taxiwar;
-    }
-
-
-    if (!(Car.IsDead($.taxicab4))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab4 999
-      if ($.cab4_obj_set == 0) {
-        if (!(Char.IsDead($.taximan4))) {
-          if ($.taximan4.isInCar($.taxicab4)) {
-            $.taxicab4.setCruiseSpeed(40.0);
-            $.taxicab4.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab4.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab4_obj_set = 1;
-          }
-        }
-      }
-      //ENDIF
-
-    }
-    else {
-      $.blip4_taxicab4.remove();
-    }
-
-
-    if (Car.IsDead($.taxicab5) && $.dead_taxicab5 == 0) {
-      $.blip5_taxicab5.remove();
-      $.dead_taxicab5 = 1;
-      ++$.counter_taxiwar;
-    }
-
-
-    if (!(Car.IsDead($.taxicab5))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab5 999
-      if ($.cab5_obj_set == 0) {
-        if (!(Char.IsDead($.taximan5))) {
-          if ($.taximan5.isInCar($.taxicab5)) {
-            $.taxicab5.setCruiseSpeed(40.0);
-            $.taxicab5.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab5.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab5_obj_set = 1;
-          }
-        }
-      }
-      //ENDIF
-
-    }
-    else {
-      $.blip5_taxicab5.remove();
-    }
-
-
-    if (Car.IsDead($.taxicab6) && $.dead_taxicab6 == 0) {
-      $.blip6_taxicab6.remove();
-      $.dead_taxicab6 = 1;
-      ++$.counter_taxiwar;
-    }
-    if (!(Car.IsDead($.taxicab6))) {
-      //IF NOT IS_CAR_HEALTH_GREATER taxicab5 999
-      if ($.cab6_obj_set == 0) {
-        if (!(Char.IsDead($.taximan6))) {
-          if ($.taximan6.isInCar($.taxicab6)) {
-            $.taxicab6.setCruiseSpeed(30.0);
-            $.taxicab6.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.taxicab6.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            $.cab6_obj_set = 1;
-          }
-        }
-      }
-      //ENDIF
-
-    }
-    else {
-      $.blip6_taxicab6.remove();
-    }
-    if (Close_cab_gate == 0) {
-      Sound.AddOneOffSound(-989.9, -1252.2, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-      $.gate_slide_loop = Sound.AddContinuous(-989.9, -1252.2, 10.4, 2 /* SOUND_POLICE_CELL_DOOR_SLIDING_LOOP */);
-      while (!($.cabmagedon_gate.slide(-986.272, -1243.532, 10.4, 0.05, 0.12, 0.0, false /* FALSE */))) {
-        await asyncWait(0);
-      }
-      $.gate_slide_loop.remove();
-      Sound.AddOneOffSound(-986.272, -1243.532, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-      Close_cab_gate = 1;
-
-
-    }
-
-
   }
 
-
-  if (!(Car.IsDead($.taxicab1))) {
-    $.taxicab1.setCruiseSpeed(0.0);
+  for (i = 0; i < cabs.length; i++) {
+    cab = cabs[i];
+    if (!Car.IsDead(cab.car)) {
+      cab.car.setCruiseSpeed(0.0);
+    }
+    cab.blip.remove();
+    cab.car.markAsNoLongerNeeded();
+    cab.driver.markAsNoLongerNeeded();
   }
-
-
-  if (!(Car.IsDead($.taxicab2))) {
-    $.taxicab2.setCruiseSpeed(0.0);
-  }
-
-
-  if (!(Car.IsDead($.taxicab3))) {
-    $.taxicab3.setCruiseSpeed(0.0);
-  }
-
-
-  if (!(Car.IsDead($.taxicab4))) {
-    $.taxicab4.setCruiseSpeed(0.0);
-  }
-
-
-  if (!(Car.IsDead($.taxicab5))) {
-    $.taxicab5.setCruiseSpeed(0.0);
-  }
-
-
-  if (!(Car.IsDead($.taxicab6))) {
-    $.taxicab6.setCruiseSpeed(0.0);
-  }
-
-
-  $.blip1_taxicab1.remove();
-  $.blip2_taxicab2.remove();
-  $.blip3_taxicab3.remove();
-  $.blip4_taxicab4.remove();
-  $.blip5_taxicab5.remove();
-  $.blip6_taxicab6.remove();
-
-
-  $.taxicab1.markAsNoLongerNeeded();
-  $.taxicab2.markAsNoLongerNeeded();
-  $.taxicab3.markAsNoLongerNeeded();
-  $.taxicab4.markAsNoLongerNeeded();
-  $.taxicab5.markAsNoLongerNeeded();
-  $.taxicab6.markAsNoLongerNeeded();
-  $.taximan1.markAsNoLongerNeeded();
-  $.taximan2.markAsNoLongerNeeded();
-  $.taximan3.markAsNoLongerNeeded();
-  $.taximan4.markAsNoLongerNeeded();
-  $.taximan5.markAsNoLongerNeeded();
-  $.taximan6.markAsNoLongerNeeded();
-  Streaming.MarkModelAsNoLongerNeeded(TAXI);
-
-
+  releaseModels(TAXI);
   Hud.ClearTimer($.$id.countdown_taxiwar);
+}
 
+/** Spawn the Zebra Cab boss and battle him until he is eliminated. */
+async function runBossFight(): Promise<void> {
+  let kingCabObjSet: boolean, closeGateDone: boolean, kingcabGoesRadge: boolean;
 
   $.eviltaxi = Car.Create(ZEBRA, -983.5, -1248.9, 10.4);
-  kingcab_man = Char.CreateInsideCar($.eviltaxi, 4 /* PEDTYPE_CIVMALE */, WMOCA);
-
+  kingcabMan = Char.CreateInsideCar($.eviltaxi, PedType.CivMale, WMOCA);
 
   $.eviltaxi.setHealth(2000);
-  $.eviltaxi.lockDoors(3 /* CARLOCK_LOCKOUT_PLAYER_ONLY */);
-  kingcab_man.setHealth(300);
+  $.eviltaxi.lockDoors(CarLock.LockoutPlayerOnly);
+  kingcabMan.setHealth(300);
   $.eviltaxi.setHeading(66.0);
   $.eviltaxi.setCruiseSpeed(0.0);
-  $.eviltaxi.setDrivingStyle(0);
-  kingcab_man.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  //SET_CAR_HEALTH eviltaxi 600
-
+  $.eviltaxi.setDrivingStyle(DrivingMode.StopForCars);
+  kingcabMan.setPersonality(PedStat.ToughGuy);
   $.eviltaxi.setStraightLineDistance(255);
 
-
   await asyncWait(500);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
 
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-
-  if ($.player1.locateAnyMeans3D(-998.5, -1243.2, 10.5, 10.0, 10.0, 4.0, false /* FALSE */)) {
+  if ($.player1.locateAnyMeans3D(-998.5, -1243.2, 10.5, 10.0, 10.0, 4.0, false)) {
     $.player1.setCoordinates(-1028.3, -1237.6, 10.5);
   }
-
-
-  Camera.SetFixedPosition(-988.010, -1242.028, 10.362, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-987.595, -1242.919, 10.541, 2 /* JUMP_CUT */);
-
-
-  World.ClearArea(-983.5, -1248.9, 10.4, 30.0, true /* TRUE */);
-
-
+  setFixedCamera({ x: -988.010, y: -1242.028, z: 10.362 }, { x: -987.595, y: -1242.919, z: 10.541 }, SwitchType.JumpCut);
+  World.ClearArea(-983.5, -1248.9, 10.4, 30.0, true);
   await asyncWait(1000);
 
-
-  Sound.AddOneOffSound(-986.272, -1243.532, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-  $.gate_slide_loop = Sound.AddContinuous(-986.272, -1243.532, 10.4, 2 /* SOUND_POLICE_CELL_DOOR_SLIDING_LOOP */);
-
-
-  while (!($.cabmagedon_gate.slide(-989.9, -1252.2, 10.4, 0.05, 0.12, 0.0, false /* FALSE */))) {
-    await asyncWait(0);
-  }
-
-
-  $.gate_slide_loop.remove();
-  Sound.AddOneOffSound(-989.9, -1252.2, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-
-
+  await slideDepotGate(true);
 
   if (Audio.HasMissionAudioLoaded(2)) {
     Audio.PlayMissionAudio(2);
-    Text.PrintNow("TAX3_4", 4000, 1);
+    Text.PrintNow('TAX3_4', 4000, TextStyle.Middle);
   }
-
-
   await asyncWait(3500);
 
-
-  if (!(Car.IsDead($.eviltaxi))) {
+  if (!Car.IsDead($.eviltaxi)) {
     $.eviltaxi.setCruiseSpeed(30.0);
     $.eviltaxi.gotoCoordinates(-1017.4, -1235.7, 10.5);
   }
-
-
   await asyncWait(1000);
 
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  restoreCameraBehindPlayer();
 
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.RestoreJumpcut();
-  Camera.SetBehindPlayer();
-
-
-  Text.PrintNow("TAXW3_3", 8000, 1); //KILL THE CAB
-
-
-  if (!(Char.IsDead(kingcab_man))) {
-    $.blip_eviltaxi = Blip.AddForChar(kingcab_man);
+  Text.PrintNow('TAXW3_3', 8000, TextStyle.Middle);
+  if (!Char.IsDead(kingcabMan)) {
+    $.blip_eviltaxi = Blip.AddForChar(kingcabMan);
   }
 
+  kingCabObjSet = false;
+  closeGateDone = false;
+  kingcabGoesRadge = false;
 
-  Close_cab_gate = 0;
-
-
-  while (!(Char.IsDead(kingcab_man))) {
+  while (!Char.IsDead(kingcabMan)) {
     await asyncWait(0);
-    if (!(Car.IsDead($.eviltaxi))) {
-      if (!(Char.IsDead(kingcab_man))) {
-        if (kingcab_man.isInCar($.eviltaxi)) {
-          if (king_cab_obj_set == 0) {
-            $.eviltaxi.setCruiseSpeed(40.0);
-            $.eviltaxi.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-            $.eviltaxi.setMission(2 /* MISSION_RAMPLAYER_FARAWAY */);
-            king_cab_obj_set = 1;
-          }
+    if (!Car.IsDead($.eviltaxi) && !Char.IsDead(kingcabMan) && kingcabMan.isInCar($.eviltaxi) && !kingCabObjSet) {
+      $.eviltaxi.setCruiseSpeed(40.0);
+      $.eviltaxi.setDrivingStyle(DrivingMode.PloughThrough);
+      $.eviltaxi.setMission(CarMission.RamPlayerFaraway);
+      kingCabObjSet = true;
+    }
+
+    if (!$.player1.isInAnyCar()) {
+      if (TIMERA > 6000 && !Car.IsDead($.eviltaxi)) {
+        $.eviltaxi.setTempAction(TempAction.Reverse, 2000);
+        if (TIMERA > 8000) {
+          TIMERA = 0;
         }
       }
-    }
-    if (!($.player1.isInAnyCar())) {
-      if (TIMERA > 6000) {
-        if (!(Car.IsDead($.eviltaxi))) {
-          $.eviltaxi.setTempAction(2 /* TEMPACT_REVERSE */, 2000);
-          if (TIMERA > 8000) {
-            TIMERA = 0;
-          }
-        }
-      }
-    }
-    else {
+    } else {
       TIMERA = 0;
     }
-    if (Close_cab_gate == 0) {
-      Sound.AddOneOffSound(-989.9, -1252.2, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-      $.gate_slide_loop = Sound.AddContinuous(-989.9, -1252.2, 10.4, 2 /* SOUND_POLICE_CELL_DOOR_SLIDING_LOOP */);
-      while (!($.cabmagedon_gate.slide(-986.272, -1243.532, 10.4, 0.05, 0.12, 0.0, false /* FALSE */))) {
-        await asyncWait(0);
-      }
-      $.gate_slide_loop.remove();
-      Sound.AddOneOffSound(-986.272, -1243.532, 10.4, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-      Close_cab_gate = 1;
 
-
+    if (!closeGateDone) {
+      await slideDepotGate(false);
+      closeGateDone = true;
     }
-    if (!(Car.IsDead($.eviltaxi))) {
-      if (kingcab_man_goes_radge == 0) {
-        if (!($.eviltaxi.isHealthGreater(250))) {
-          if (!(Char.IsDead(kingcab_man))) {
-            kingcab_man.setObjLeaveCar($.eviltaxi);
-            kingcab_man.setPersonality(30 /* PEDSTAT_PSYCHO */);
-            kingcab_man.giveWeapon(10 /* WEAPONTYPE_KATANA */, 0);
-            kingcab_man.setCurrentWeapon(10 /* WEAPONTYPE_KATANA */);
-            $.eviltaxi.lockDoors(1 /* CARLOCK_UNLOCKED */);
-            while (kingcab_man.isInCar($.eviltaxi)) {
-              await asyncWait(0);
-              if (Char.IsDead(kingcab_man)) {
-                // SCM GOTO → kingcab_man_dead (not lowered; manual jump required)
-                return await kingcab_man_dead();
-              }
-              if (Car.IsDead($.eviltaxi)) {
-                // SCM GOTO → kingcab_man_dead (not lowered; manual jump required)
-                return await kingcab_man_dead();
-              }
 
-
-            }
-            if (!(Char.IsDead(kingcab_man))) {
-              kingcab_man.setObjKillCharOnFoot($.scplayer);
-            }
+    if (!Car.IsDead($.eviltaxi) && !kingcabGoesRadge && !$.eviltaxi.isHealthGreater(250)) {
+      if (!Char.IsDead(kingcabMan)) {
+        kingcabMan.setObjLeaveCar($.eviltaxi);
+        kingcabMan.setPersonality(PedStat.Psycho);
+        kingcabMan.giveWeapon(WeaponType.Katana, 0);
+        kingcabMan.setCurrentWeapon(WeaponType.Katana);
+        $.eviltaxi.lockDoors(CarLock.Unlocked);
+        while (kingcabMan.isInCar($.eviltaxi)) {
+          await asyncWait(0);
+          if (Char.IsDead(kingcabMan) || Car.IsDead($.eviltaxi)) {
+            return;
           }
-          kingcab_man_goes_radge = 1;
+        }
+        if (!Char.IsDead(kingcabMan)) {
+          kingcabMan.setObjKillCharOnFoot($.scplayer);
         }
       }
+      kingcabGoesRadge = true;
     }
-
-
-
   }
-  return await kingcab_man_dead();
 }
 
-
-
-async function kingcab_man_dead() {
-
-
+/** Play the Kaufman Cabs asset-acquired cutscene and apply mission pass rewards. */
+async function playAssetAcquiredAndPass(): Promise<void> {
   await asyncWait(2000);
-
-
   $.taxifirm_cash_pickup = Pickup.CreateProtection($.taxicashx, $.taxicashy, $.taxicashz, $.taxifirm_revenue, $.taxifirm_revenue);
 
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  Camera.DoFade(500, 0 /* FADE_OUT */);
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  await fadeOut(500);
 
   Streaming.LoadScene(-1017.904, 207.165, 15.090);
-  Camera.SetFixedPosition(-1018.540, 207.931, 15.185, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1017.904, 207.165, 15.090, 2 /* JUMP_CUT */);
-  Camera.DoFade(500, 1 /* FADE_IN */);
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
+  setFixedCamera({ x: -1018.540, y: 207.931, z: 15.185 }, { x: -1017.904, y: 207.165, z: 15.090 }, SwitchType.JumpCut);
+  await fadeIn(500);
 
   Audio.PlayMissionPassedTune(1);
-  Text.PrintBig("TAX_AS1", 5000, 6); //CAR ASSET ACQUIRED
-
-
+  Text.PrintBig('TAX_AS1', 5000, TextStyle.BlueMiddleSmaller);
   await asyncWait(5000);
+
   Streaming.LoadScene(-1002.412, 192.715, 13.452);
-  Camera.SetFixedPosition(-1003.200, 193.281, 13.694, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1002.412, 192.715, 13.452, 2 /* JUMP_CUT */);
-  Text.PrintWithNumberNow("TAX_AS2", $.taxifirm_revenue, 6000, 1); //CAR will now generate revenue upto a maximum of $~1~. Make sure you collect it regulary.
-
-
+  setFixedCamera({ x: -1003.200, y: 193.281, z: 13.694 }, { x: -1002.412, y: 192.715, z: 13.452 }, SwitchType.JumpCut);
+  Text.PrintWithNumberNow('TAX_AS2', $.taxifirm_revenue, 6000, TextStyle.Middle);
   await asyncWait(6000);
-  Camera.DoFade(500, 0 /* FADE_OUT */);
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
 
-
+  await fadeOut(500);
   Streaming.LoadScene(-1119.7, -1381.3, 11.5);
+  Camera.DoFade(500, 1);
 
-
-  Camera.DoFade(500, 1 /* FADE_IN */);
-
-
-
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
   Camera.RestoreJumpcut();
 
-
-
-
-  return await mission_taxiwar3_passed();
-}
-
-
-// Mission taxi3 failed
-
-
-async function onFailed() {
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
-}
-
-
-
-
-// mission taxi3 passed
-
-
-async function mission_taxiwar3_passed() {
-
-
   $.flag_taxiwar_mission3_passed = 1;
-  Text.PrintWithNumberBig("M_PASS", 5000, 5000, 1); //"Mission Passed!"
+  Text.PrintWithNumberBig('M_PASS', 5000, 5000, TextStyle.Middle);
   $.player1.clearWantedLevel();
   $.player1.addScore(5000);
   $.taxiwar_contact_blip.remove();
@@ -848,56 +396,77 @@ async function mission_taxiwar3_passed() {
   $.gen_car1.switch(0);
   $.gen_car110.switch(101);
   $.taxifirm_asset_acquired = 1;
-  ++$.counter_60_percent;
-  Stat.RegisterMissionPassed("TAXI_3");
-  Player.SetHasMetDebbieHarry(true /* TRUE */);
+  $.counter_60_percent++;
+  Stat.RegisterMissionPassed('TAXI_3');
+  Player.SetHasMetDebbieHarry(true);
   Stat.PlayerMadeProgress(1);
 }
 
+async function body(): Promise<void> {
+  Stat.RegisterMissionGiven();
+  ONMISSION = 1;
+  await asyncWait(0);
 
+  Text.LoadMissionText('TAXIWA3');
+  Shortcut.SetDropoffPointForMission(-1020.8, 191.1, 10.5, 350.0);
 
+  $.counter_taxiwar = 0;
+  $.dead_taxicab1 = 0;
+  $.dead_taxicab2 = 0;
+  $.dead_taxicab3 = 0;
+  $.dead_taxicab4 = 0;
+  $.dead_taxicab5 = 0;
+  $.dead_taxicab6 = 0;
+  $.cab1_obj_set = 0;
+  $.cab2_obj_set = 0;
+  $.cab3_obj_set = 0;
+  $.cab4_obj_set = 0;
+  $.cab5_obj_set = 0;
+  $.cab6_obj_set = 0;
 
-// mission cleanup
+  await playRadioIntro();
+  await waitForYardHorn();
+  await runAmbushWave();
+  await runBossFight();
+  await playAssetAcquiredAndPass();
+}
 
-
-async function cleanup() {
-
-
+function cleanup(): void {
   ONMISSION = 0;
   $.timer_mobile_start = Clock.GetGameTimer();
-  $.blip1_taxicab1.remove();
-  $.blip2_taxicab2.remove();
-  $.blip3_taxicab3.remove();
-  $.blip4_taxicab4.remove();
-  $.blip5_taxicab5.remove();
-  $.blip6_taxicab6.remove();
-  $.blip_eviltaxi.remove();
-  Streaming.MarkModelAsNoLongerNeeded(TAXI);
-  Streaming.MarkModelAsNoLongerNeeded(WMOCA);
-  Streaming.MarkModelAsNoLongerNeeded(KAUFMAN);
-  Streaming.MarkModelAsNoLongerNeeded(ZEBRA);
-  Streaming.MarkModelAsNoLongerNeeded(katana);
+  $.blip1_taxicab1?.remove();
+  $.blip2_taxicab2?.remove();
+  $.blip3_taxicab3?.remove();
+  $.blip4_taxicab4?.remove();
+  $.blip5_taxicab5?.remove();
+  $.blip6_taxicab6?.remove();
+  $.blip_eviltaxi?.remove();
+  releaseModels(TAXI, WMOCA, KAUFMAN, ZEBRA, katana);
   Hud.ClearTimer($.$id.countdown_taxiwar);
   $.flag_taxi1_mission_launched = 0;
-  $.cabmagedon_gate.delete();
-  if (!(Car.IsDead($.eviltaxi))) {
-    $.eviltaxi.lockDoors(1 /* CARLOCK_UNLOCKED */);
+  $.cabmagedon_gate?.delete();
+  if (!Car.IsDead($.eviltaxi)) {
+    $.eviltaxi.lockDoors(CarLock.Unlocked);
   }
-  $.cabmagedon_gate = ScriptObject.CreateNoOffset(electricgate, -989.9, -1252.2, 10.4);
+  $.cabmagedon_gate = ScriptObject.CreateNoOffset(electricgate, GATE_OPEN_POS.x, GATE_OPEN_POS.y, GATE_OPEN_POS.z);
   $.cabmagedon_gate.setHeading(249.0);
   $.cabmagedon_gate.dontRemove();
-  Audio.ClearMissionAudio(1);
-  Audio.ClearMissionAudio(2);
+  clearMissionAudio(1, 2);
   Mission.Finish();
 }
 
-export default async function () {
+export default async function (): Promise<void> {
   try {
     await body();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in assets/taxiwar3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await onFailed();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in assets/taxiwar3.ts: ' +
+          (e instanceof Error ? `${e.message}\n${e.stack || ''}` : String(e))
+      );
+    }
+    Text.PrintBig('M_FAIL', 5000, TextStyle.Middle);
   } finally {
-    await cleanup();
+    cleanup();
   }
 }

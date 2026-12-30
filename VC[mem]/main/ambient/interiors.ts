@@ -1,2650 +1,466 @@
-// Generated from main/interiors.sc
-
+import { Button, Fade, Interior, PadId, PedStat, PedType, SwitchType, WaitState, WeaponType } from "../../../.config/vc.enums.mts";
+import { type Vec3, loadModels, loadSpecialChars, releaseModels, restoreCameraBehindPlayer, unloadSpecialChars, vec3 } from "../../core/index.mts";
 import { $ } from "../../utils";
 
-export async function startInteriors() {
-  $.flag_eject = 0;
-  $.pooz_counter = 0;
-  $.counter_private_dancer = 0;
-  $.flag_player_on_rc_mission = 0;
-  return await interiors_inner();
+interface StripPedDef {
+  key: keyof typeof $;
+  pedType: PedType;
+  model: number;
+  pos: Vec3;
+  heading: number;
+  waitState?: WaitState;
+  idle?: boolean;
 }
 
-async function interiors_inner() {
-  interiors_loop: while (true) {
-
-    await asyncWait(0);
-    ++$.pooz_counter;
-
-    // **************************** THE STRIP CLUB ********************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.pooz_counter == 1) {
-        if ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission == 1) {
-          if ($.flag_membership == 1) {
-            if (ONMISSION == 0) {
-              if ($.flag_strip_doors_open == 0) {
-                $.strip_doors.delete();
-                $.strip_doors = ScriptObject.CreateNoOffset(stripclbdropen, 97.203, -1469.731, 10.578);
-                $.strip_doors.dontRemove();
-                $.flag_strip_doors_open = 1;
-                $.flag_strip_doors_closed = 0;
-              }
-            }
-            else {
-              if ($.flag_strip_doors_closed == 0) {
-                $.strip_doors.delete();
-                $.strip_doors = ScriptObject.CreateNoOffset(stripclbdrclsd, 97.203, -1469.731, 10.578);
-                $.strip_doors.dontRemove();
-                $.flag_strip_doors_closed = 1;
-                $.flag_strip_doors_open = 0;
-              }
-            }
-            if ($.player1.isPlaying()) {
-              if ($.flag_player_in_stripclub == 0 && ONMISSION == 0) {
-                if ($.player1.isInRemoteMode()) {
-                  $.player_car_interiors = Rc.GetCar($.player1);
-                  if (!(Car.IsDead($.player_car_interiors))) {
-                    if ($.player_car_interiors.locate3D(95.3, -1468.3, 9.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                      Rc.BlowUpBuggy();
-                    }
-                  }
-                }
-                else {
-                  if ($.player1.locateAnyMeans3D(95.3, -1468.3, 9.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                    if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                      continue interiors_loop;
-                    }
-                    $.flag_player_in_stripclub = 1;
-                    Text.PrintBig("STRIP", 3000, 2); //"The Malibu1"
-                    await transition_1();  // SCM GOSUB transition_1
-                    if ($.player1.isPlaying()) {
-                      if ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY)) {
-                        $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                        $.player1.warpFromCarToCoord(91.2, -1460.9, 10.0);
-                        $.player_car_interiors.delete();
-                      }
-                    }
-                    if (Game.IsAustralian()) {
-                      const _res283 = $.scplayer.getWeaponInSlot(1);
-$.jobby_1 = _res283.weaponType;
-$.ammo_slot_1 = _res283.weaponAmmo;
-$.weapon_model_slot_1 = _res283.weaponModel;
-                      const _res284 = $.scplayer.getWeaponInSlot(2);
-$.jobby_2 = _res284.weaponType;
-$.ammo_slot_2 = _res284.weaponAmmo;
-$.weapon_model_slot_2 = _res284.weaponModel;
-                      const _res285 = $.scplayer.getWeaponInSlot(3);
-$.jobby_3 = _res285.weaponType;
-$.ammo_slot_3 = _res285.weaponAmmo;
-$.weapon_model_slot_3 = _res285.weaponModel;
-                      const _res286 = $.scplayer.getWeaponInSlot(4);
-$.jobby_4 = _res286.weaponType;
-$.ammo_slot_4 = _res286.weaponAmmo;
-$.weapon_model_slot_4 = _res286.weaponModel;
-                      const _res287 = $.scplayer.getWeaponInSlot(5);
-$.jobby_5 = _res287.weaponType;
-$.ammo_slot_5 = _res287.weaponAmmo;
-$.weapon_model_slot_5 = _res287.weaponModel;
-                      const _res288 = $.scplayer.getWeaponInSlot(6);
-$.jobby_6 = _res288.weaponType;
-$.ammo_slot_6 = _res288.weaponAmmo;
-$.weapon_model_slot_6 = _res288.weaponModel;
-                      const _res289 = $.scplayer.getWeaponInSlot(7);
-$.jobby_7 = _res289.weaponType;
-$.ammo_slot_7 = _res289.weaponAmmo;
-$.weapon_model_slot_7 = _res289.weaponModel;
-                      const _res290 = $.scplayer.getWeaponInSlot(8);
-$.jobby_8 = _res290.weaponType;
-$.ammo_slot_8 = _res290.weaponAmmo;
-$.weapon_model_slot_8 = _res290.weaponModel;
-                      const _res291 = $.scplayer.getWeaponInSlot(9);
-$.jobby_9 = _res291.weaponType;
-$.ammo_slot_9 = _res291.weaponAmmo;
-$.weapon_model_slot_9 = _res291.weaponModel;
-                      $.player1.removeAllWeapons();
-                    }
-
-                    if ($.flag_eject == 0) {
-                      Streaming.SetAreaVisible(5 /* VIS_STRIP_CLUB */);
-                      Streaming.LoadScene(91.2, -1460.9, 10.6);
-                      $.player1.setCoordinates(91.2, -1460.9, 10.0);
-                      $.player1.setHeading(40.0);
-                      //SET_CAMERA_IN_FRONT_OF_PLAYER
-                      World.SetExtraColors(2, false /* FALSE */);
-                      World.SetCarDensityMultiplier(0.1);
-                      World.SwitchRubbish(false /* OFF */);
-                    }
-                    else {
-                      continue interiors_loop;
-                    }
-                    await transition_2();  // SCM GOSUB transition_2
-                  }
-                }
-              }
-              if ($.flag_player_in_stripclub == 1) {
-                if ($.player1.locateAnyMeans3D(92.23, -1463.1, 9.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  if ($.player1.isInAnyCar()) {
-                    //AND NOT IS_PLAYER_ON_ANY_BIKE player1
-                    continue interiors_loop;
-                  }
-                  Text.PrintBig("BEACH1", 3000, 2); //"The Malibu1"
-                  await transition_1();  // SCM GOSUB transition_1
-                  if ($.flag_eject == 0) {
-                    $.flag_player_in_stripclub = 0;
-                    await outgoing();  // SCM GOSUB outgoing
-                    World.ClearArea(97.7, -1472.2, 10.5, 1.0, false /* FALSE */);
-                    Streaming.LoadScene(97.7, -1472.2, 10.5);
-                    $.player1.setCoordinates(97.7, -1472.2, 9.7);
-                    $.player1.setHeading(280.0);
-                    Camera.SetInFrontOfPlayer();
-                    if (Game.IsAustralian()) {
-                      const _res292 = $.scplayer.getWeaponInSlot(1);
-$.stroop = _res292.weaponType;
-$.stroop = _res292.weaponAmmo;
-$.weapon_strip = _res292.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_1;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_1, $.ammo_slot_1);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res293 = $.scplayer.getWeaponInSlot(2);
-$.stroop = _res293.weaponType;
-$.stroop = _res293.weaponAmmo;
-$.weapon_strip = _res293.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_2;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_2, $.ammo_slot_2);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res294 = $.scplayer.getWeaponInSlot(3);
-$.stroop = _res294.weaponType;
-$.stroop = _res294.weaponAmmo;
-$.weapon_strip = _res294.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_3;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_3, $.ammo_slot_3);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res295 = $.scplayer.getWeaponInSlot(4);
-$.stroop = _res295.weaponType;
-$.stroop = _res295.weaponAmmo;
-$.weapon_strip = _res295.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_4;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_4, $.ammo_slot_4);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res296 = $.scplayer.getWeaponInSlot(5);
-$.stroop = _res296.weaponType;
-$.stroop = _res296.weaponAmmo;
-$.weapon_strip = _res296.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_5;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_5, $.ammo_slot_5);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res297 = $.scplayer.getWeaponInSlot(6);
-$.stroop = _res297.weaponType;
-$.stroop = _res297.weaponAmmo;
-$.weapon_strip = _res297.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_6;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_6, $.ammo_slot_6);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res298 = $.scplayer.getWeaponInSlot(7);
-$.stroop = _res298.weaponType;
-$.stroop = _res298.weaponAmmo;
-$.weapon_strip = _res298.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_7;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_7, $.ammo_slot_7);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res299 = $.scplayer.getWeaponInSlot(8);
-$.stroop = _res299.weaponType;
-$.stroop = _res299.weaponAmmo;
-$.weapon_strip = _res299.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_8;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_8, $.ammo_slot_8);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                      const _res300 = $.scplayer.getWeaponInSlot(9);
-$.stroop = _res300.weaponType;
-$.stroop = _res300.weaponAmmo;
-$.weapon_strip = _res300.weaponModel;
-                      if (!($.weapon_strip == 0 /* WEAPONTYPE_UNARMED */)) {
-                        $.weapon_strip = $.weapon_model_slot_9;
-                        await aussie();  // SCM GOSUB aussie
-                        if ($.player1.isPlaying()) {
-                          $.player1.giveWeapon($.jobby_9, $.ammo_slot_9);
-                        }
-                        await aussie2();  // SCM GOSUB aussie2
-                      }
-                    }
-
-                  }
-                  else {
-                    continue interiors_loop;
-                  }
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // ******************************* HOTEL **************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.pooz_counter == 2) {
-        if ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission == 1) {
-          if ($.flag_player_in_hotel == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(229.5, -1277.7, 11.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.isInArea3D(222.0, -1274.0, 11.0, 229.0, -1280.7, 14.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("HOTEL", 3000, 2); //"The Malibu1"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.player1.isPlaying()) {
-                  if ($.player1.isOnAnyBike()) {
-                    $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                    $.player1.warpFromCarToCoord(225.0, -1277.3, 11.5);
-                    $.player_car_interiors.delete();
-                  }
-                }
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_hotel = 1;
-                  Streaming.SetAreaVisible(1 /* VIS_HOTEL */);
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(225.0, -1277.3, 12.0);
-                  $.player1.setCoordinates(225.0, -1277.3, 11.5);
-                  $.player1.setHeading(80.0);
-                  World.SetExtraColors(3, false /* FALSE */);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_hotel == 1) {
-            if ($.player1.isInArea3D(235.0, -1274.0, 11.0, 227.5, -1280.7, 16.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH1", 3000, 2); //"Ocean Drive"
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                await outgoing();  // SCM GOSUB outgoing
-                $.flag_player_in_hotel = 0;
-                World.ClearArea(233.5, -1278.45, 11.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(233.5, -1278.45, 11.0);
-                $.player1.setCoordinates(233.5, -1278.45, 11.0);
-                $.player1.setHeading(270.0);
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // ******************************* SCAR FACE **************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.pooz_counter == 1) {
-        if ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission == 1) {
-          if ($.flag_player_in_apartment3c == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(26.73, -1329.8, 13.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(26.95, -1328.3, 13.0, 1.0, 1.0, 2.0, false /* FALSE */)) {
-                if ($.player1.isPlaying()) {
-                  if ($.player1.isOnAnyBike()) {
-                    //OR IS_PLAYER_IN_MODEL player1 CADDY
-                    $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                    $.player1.warpFromCarToCoord(27.19, -1327.0, 12.0);
-                    $.player_car_interiors.delete();
-                  }
-                }
-                if ($.player1.isInAnyCar()) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("SCARF", 3000, 2); //"The Malibu1"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_apartment3c = 1;
-                  Streaming.SetAreaVisible(11 /* VIS_BIKER_BAR */);
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(27.19, -1327.0, 12.0);
-                  $.player1.setCoordinates(27.19, -1327.0, 12.0);
-                  $.player1.setHeading(23.0);
-                  World.SetExtraColors(3, false /* FALSE */);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_apartment3c == 1) {
-            if ($.player1.locateAnyMeans3D(26.73, -1329.8, 13.0, 1.0, 1.0, 2.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH1", 3000, 2); //"The Malibu1"
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                await outgoing();  // SCM GOSUB outgoing
-                $.flag_player_in_apartment3c = 0;
-                World.ClearArea(27.33, -1331.1, 11.8, 1.0, false /* FALSE */);
-                Streaming.LoadScene(27.33, -1331.1, 11.8);
-                $.player1.setCoordinates(27.33, -1331.1, 11.8);
-                $.player1.setHeading(160.0);
-                Camera.SetInFrontOfPlayer();
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE POLICE HQ ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH2") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 1) {
-          if (ONMISSION == 0 || $.flag_player_on_bank1_mission == 1 || $.flag_player_on_colonel1_mission == 1) {
-            if ($.flag_cop_doors_open == 0) {
-              $.cop_doors.delete();
-              $.cop_doors = ScriptObject.CreateNoOffset(cop_dr_open, 396.458, -473.047, 12.6);
-              $.cop_doors.dontRemove();
-              $.flag_cop_doors_open = 1;
-              $.flag_cop_doors_closed = 0;
-            }
-          }
-          else {
-            if ($.flag_cop_doors_closed == 0) {
-              $.cop_doors.delete();
-              $.cop_doors = ScriptObject.CreateNoOffset(cop_dr_closed, 396.545, -472.883, 12.6);
-              $.cop_doors.dontRemove();
-              $.flag_cop_doors_closed = 1;
-              $.flag_cop_doors_open = 0;
-            }
-          }
-          if ($.player1.isPlaying()) {
-            if (ONMISSION == 0 || $.flag_player_on_bank1_mission == 1 || $.flag_player_on_colonel1_mission == 1) {
-              if ($.flag_player_in_cop_shop == 0) {
-                if ($.player1.isInRemoteMode()) {
-                  $.player_car_interiors = Rc.GetCar($.player1);
-                  if (!(Car.IsDead($.player_car_interiors))) {
-                    if ($.player_car_interiors.locate3D(397.0, -472.0, 12.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                      Rc.BlowUpBuggy();
-                    }
-                  }
-                }
-                else {
-                  if ($.player1.isInAngledArea3D(399.0, -474.5, 11.0, 394.3, -470.8, 14.5, 2.5, false /* FALSE */)) {
-                    if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                      continue interiors_loop;
-                    }
-                    Text.PrintBig("POL_HQ", 3000, 2); //"Diaz's Mansion"
-                    await transition_1();  // SCM GOSUB transition_1
-                    if ($.player1.isPlaying()) {
-                      if ($.player1.isOnAnyBike()) {
-                        $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                        $.player1.warpFromCarToCoord(393.8, -475.8, 11.4);
-                        $.player_car_interiors.delete();
-                      }
-                    }
-                    if ($.flag_eject == 0) {
-                      Streaming.SetAreaVisible(12 /* VIS_POLICE_STATION */);
-                      $.flag_player_in_cop_shop = 1;
-                      if ($.flag_player_on_bank1_mission == 0) {
-                        Zone.SetPedInfo("STREET2", 1 /* DAY */, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000);
-                        Zone.SetPedInfo("STREET2", 0 /* NIGHT */, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000);
-                        Path.SwitchPedRoadsOn(354.9, -483.1, 21.0, 406.0, -490.0, 0.0);
-                        Path.SwitchPedRoadsOn(376.66, -453.85, -10.0, 328.91, -504.02, 30.0); //Cop Shop (Used in bank1)
-                        World.ClearArea(400.0, -486.5, 10.0, 5.0, true /* TRUE */);
-                      }
-                      World.SwitchRubbish(false /* OFF */);
-                      Streaming.LoadScene(393.8, -475.8, 11.4);
-                      $.player1.setCoordinates(393.8, -475.8, 11.4);
-                      $.player1.setHeading(137.0);
-                      World.SetExtraColors(5, false /* FALSE */);
-                      //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                    }
-                    else {
-                      continue interiors_loop;
-                    }
-                    await transition_2();  // SCM GOSUB transition_2
-                  }
-                }
-              }
-            }
-            if ($.flag_player_in_cop_shop == 1) {
-              if ($.player1.isInAngledArea3D(399.3, -472.9, 11.0, 394.8, -469.3, 14.5, 1.5, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("BEACH2", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  await outgoing();  // SCM GOSUB outgoing
-                  Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 10.0); // LOWER FLOOR
-                  World.ClearArea(399.38, -468.6, 10.7, 1.0, false /* FALSE */);
-                  $.flag_player_in_cop_shop = 0;
-                  //CLEAR_AREA_OF_CHARS MinX MinY MinZ MaxX MaxY MaxZ
-                  if ($.flag_player_on_bank1_mission == 0) {
-                    Zone.SetPedInfo("STREET2", 1 /* DAY */, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20); //POLICE STATION
-                    Zone.SetPedInfo("STREET2", 0 /* NIGHT */, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10);
-                    Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 0.0);
-                    Path.SwitchPedRoadsOff(376.66, -453.85, -10.00, 328.91, -504.02, 30.0); //Cop Shop (Used in bank1)
-                  }
-                  Streaming.LoadScene(399.38, -468.6, 10.7);
-                  $.player1.setCoordinates(399.38, -468.6, 10.7);
-                  $.player1.setHeading(330.0);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALIBU ************************************************	   flag_malibu_doors_closed
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.pooz_counter == 1) {
-        if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-          if (ONMISSION == 0) {
-            //AND flag_kent_mission_active = 0
-            if ($.flag_player_in_malibu == 0) {
-              $.ground_z = 0.0000;
-              $.ground_z = World.GetGroundZFor3DCoord(492.5, -76.17, 10.5);
-              if ($.ground_z > 0.0000) {
-                if ($.flag_create_doorman == 0) {
-                  if (!(Camera.IsPointOnScreen(489.6, -79.8, 10.5, 2.0))) {
-                    if (!(Camera.IsPointOnScreen(492.5, -76.17, 10.5, 2.0))) {
-                      Streaming.LoadSpecialCharacter(15, "BGb");
-                      while (!(Streaming.HasSpecialCharacterLoaded(15))) {
-                        await asyncWait(0);
-                        Streaming.LoadSpecialCharacter(15, "BGb");
-                      }
-                      $.door_man1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL15, 489.6, -79.8, 10.5);
-                      $.door_man1.setHeading(225.0);
-                      $.door_man1.setPersonality(30 /* PEDSTAT_PSYCHO */);
-                      $.door_man1.setHealth(200);
-                      //ADD_ARMOUR_TO_CHAR door_man1 100
-                      $.door_man1.clearThreatSearch();
-                      $.door_man1.setHeedThreats(true /* TRUE */);
-                      $.door_man1.setPersonality(11 /* PEDSTAT_STREET_GUY */);
-                      $.door_man2 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL15, 492.5, -76.17, 10.5);
-                      $.door_man2.setHeading(225.0);
-                      $.door_man2.setPersonality(30 /* PEDSTAT_PSYCHO */);
-                      $.door_man2.setHealth(200);
-                      //ADD_ARMOUR_TO_CHAR door_man2 100
-                      $.door_man2.clearThreatSearch();
-                      $.door_man2.setHeedThreats(true /* TRUE */);
-                      $.door_man2.setPersonality(11 /* PEDSTAT_STREET_GUY */);
-                      $.flag_create_doorman = 1;
-                    }
-                  }
-                }
-              }
-              else {
-                await doorman_delete();  // SCM GOSUB doorman_delete
-              }
-              if ($.flag_create_doorman == 1 && $.flag_launch_doorman == 0) {
-                if (!(Char.IsDead($.door_man1))) {
-                  if (!($.door_man1.isHealthGreater(199))) {
-                    if (!(Char.IsDead($.door_man2))) {
-                      $.door_man2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-                      $.flag_launch_doorman = 1;
-                    }
-                  }
-                }
-                if (!(Char.IsDead($.door_man2))) {
-                  if (!($.door_man2.isHealthGreater(199))) {
-                    if (!(Char.IsDead($.door_man1))) {
-                      $.door_man1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-                      $.flag_launch_doorman = 1;
-                    }
-                  }
-                }
-              }
-            }
-            else {
-              await doorman_delete();  // SCM GOSUB doorman_delete
-            }
-            if ($.flag_malibu_doors_open == 0) {
-              $.malibu_doors.delete();
-              $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_open, 490.34, -77.017, 11.598);
-              $.malibu_doors.dontRemove();
-              $.flag_malibu_doors_open = 1;
-              $.flag_malibu_doors_closed = 0;
-            }
-          }
-          else {
-            if ($.flag_malibu_doors_closed == 0 && $.flag_player_on_lawyer_2 == 0 && $.flag_player_on_counter_1 == 0) {
-              $.malibu_doors.delete();
-              $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_close, 490.34, -77.017, 11.598);
-              $.malibu_doors.dontRemove();
-              $.flag_malibu_doors_closed = 1;
-              $.flag_malibu_doors_open = 0;
-            }
-            await doorman_delete();  // SCM GOSUB doorman_delete
-          }
-          if ($.flag_kent_mission_active == 0) {
-            if ($.player1.isPlaying()) {
-              if ($.flag_player_in_malibu == 0 && ONMISSION == 0) {
-                if ($.player1.isInRemoteMode()) {
-                  $.player_car_interiors = Rc.GetCar($.player1);
-                  if (!(Car.IsDead($.player_car_interiors))) {
-                    if ($.player_car_interiors.locate3D(491.0, -77.7, 10.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                      Rc.BlowUpBuggy();
-                    }
-                  }
-                }
-                else {
-                  if ($.player1.locateAnyMeans3D(491.0, -77.7, 10.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                    if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                      continue interiors_loop;
-                    }
-                    $.flag_player_in_malibu = 1;
-                    Text.PrintBig("MALIBU", 3000, 2); //"The Malibu"
-                    await transition_1();  // SCM GOSUB transition_1
-                    if ($.player1.isPlaying()) {
-                      if ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY)) {
-                        $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                        $.player1.warpFromCarToCoord(484.2, -72.5, 9.5);
-                        $.player_car_interiors.delete();
-                      }
-                    }
-                    if ($.flag_eject == 0) {
-                      Streaming.SetAreaVisible(17 /* VIS_MALIBU_CLUB */);
-                      Path.SwitchPedRoadsOn(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
-                      World.SwitchRubbish(false /* OFF */);
-                      Streaming.LoadScene(484.2, -72.5, 9.5);
-                      $.player1.setCoordinates(484.2, -72.5, 9.5);
-                      $.player1.setHeading(60.0);
-                      World.SetExtraColors(1, false /* FALSE */);
-                      World.ClearArea(491.0, -77.7, 10.4, 1.0, true /* TRUE */);
-                      //WAIT 50
-                      //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                    }
-                    else {
-                      continue interiors_loop;
-                    }
-                    if ($.flag_player_on_counter_1 == 0 && $.flag_player_on_lawyer_2 == 0) {
-                      await transition_2();  // SCM GOSUB transition_2
-                    }
-                  }
-                }
-              }
-              if ($.flag_player_in_malibu == 1) {
-                if ($.player1.locateAnyMeans3D(488.6, -75.4, 10.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                    continue interiors_loop;
-                  }
-                  if ($.flag_player_on_counter_1 == 0 && $.flag_player_on_lawyer_2 == 0) {
-                    await transition_1();  // SCM GOSUB transition_1
-                    Text.PrintBig("BEACH3", 3000, 2); //"Vice Point"
-                  }
-                  if ($.flag_eject == 0) {
-                    $.flag_player_in_malibu = 0;
-                    await outgoing();  // SCM GOSUB outgoing
-                    Path.SwitchPedRoadsOff(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
-                    World.ClearArea(493.1, -82.4, 10.8, 1.0, false /* FALSE */);
-                    Streaming.LoadScene(493.1, -82.4, 10.8);
-                    $.player1.setCoordinates(493.1, -82.4, 9.8);
-                    $.player1.setHeading(220.0);
-                    //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                  }
-                  else {
-                    continue interiors_loop;
-                  }
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-          }
-        }
-        else {
-          await doorman_delete();  // SCM GOSUB doorman_delete
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ UMBERTO'S COFFEE SHOP ]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
-    // [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ UMBERTO'S COFFEE SHOP ]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
-    // [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ UMBERTO'S COFFEE SHOP ]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 2) {
-          if ($.player1.isInRemoteMode()) {
-            $.player_car_interiors = Rc.GetCar($.player1);
-            if (!(Car.IsDead($.player_car_interiors))) {
-              if ($.player_car_interiors.locate3D(-1170.0, -609.0, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                Rc.BlowUpBuggy();
-              }
-            }
-          }
-          else {
-            if ($.flag_player_in_cafe == 0) {
-              if ($.player1.locateAnyMeans3D(-1170.0, -609.0, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("UMBERTO", 3000, 2); //Cafe Robina
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.player1.isPlaying()) {
-                  if ($.player1.isOnAnyBike()) {
-                    $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                    $.player1.warpFromCarToCoord(-1170.0, -611.0, 11.0);
-                    $.player_car_interiors.delete();
-                  }
-                }
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_cafe = 1;
-                  Streaming.SetAreaVisible(7 /* VIS_COFFEE_SHOP */);
-                  Streaming.LoadScene(-1170.0, -611.0, 11.0);
-                  World.ClearArea(-1170.0, -611.0, 11.0, 1.0, false /* FALSE */);
-                  World.SwitchRubbish(false /* OFF */);
-                  $.player1.setCoordinates(-1170.0, -611.5, 11.0);
-                  $.player1.setHeading(180.0);
-                  //SET_EXTRA_COLOURS 6 FALSE
-                  //SET_CAR_DENSITY_MULTIPLIER 0.1
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_cafe == 1) {
-            if ($.player1.locateAnyMeans3D(-1170.0, -606.5, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("HAVANA", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_cafe = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                World.ClearArea(-1170.0, -605.0, 11.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(-1170.0, -605.0, 11.0);
-                $.player1.setCoordinates(-1170.0, -605.0, 11.0);
-                $.player1.setHeading(0.0);
-                Camera.SetInFrontOfPlayer();
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 1 ************************************************
-    // **************************** THE MALL DOOR 1 ************************************************
-    // **************************** THE MALL DOOR 1 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 2) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(449.76, 996.22, 18.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(448.8, 999.9, 18.4, 3.5, 3.5, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(448.3, 1030.0, 18.0);
-                  $.player1.setCoordinates(448.3, 1006.0, 18.0);
-                  $.float_heading = 0.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(448.8, 999.9, 18.4, 3.5, 3.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(449.7, 992.2, 17.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(449.7, 992.2, 17.0);
-                $.player1.setCoordinates(449.7, 992.2, 17.0);
-                $.float_heading = 180.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 180.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 2 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 1) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(379.1, 995.16, 17.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(380.1, 999.0, 19.4, 3.5, 3.5, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(380.0, 1026.4, 18.2);
-                  $.player1.setCoordinates(380.0, 1006.4, 18.2);
-                  $.float_heading = 0.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 0.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(380.1, 999.0, 19.4, 3.5, 3.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(379.3, 991.4, 17.2, 1.0, false /* FALSE */);
-                Streaming.LoadScene(379.3, 991.4, 17.2);
-                $.player1.setCoordinates(379.3, 991.4, 17.0);
-                $.float_heading = 180.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 180.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 3 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 1) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(350.3, 1124.0, 17.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(353.3, 1124.5, 19.4, 3.2, 3.2, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(390.0, 1124.4, 17.5);
-                  $.player1.setCoordinates(363.0, 1124.4, 17.5);
-                  $.float_heading = 270.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 270.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(353.3, 1124.5, 19.4, 3.2, 3.2, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(344.5, 1123.5, 17.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(344.5, 1123.5, 17.0);
-                $.player1.setCoordinates(344.5, 1123.5, 17.0);
-                $.float_heading = 90.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 90.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 4 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 2) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(364.0, 1210.0, 24.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(367.8, 1210.3, 26.0, 2.7, 2.7, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(395.0, 1212.0, 24.4);
-                  $.player1.setCoordinates(372.0, 1210.0, 24.4);
-                  $.float_heading = 270.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 270.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(367.8, 1210.3, 26.0, 2.7, 2.70, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(366.0, 1210.0, 24.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(343.0, 1210.0, 24.0);
-                $.player1.setCoordinates(364.0, 1210.0, 24.0);
-                $.float_heading = 90.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 90.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 5 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 2) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(378.6, 1256.9, 17.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(380.6, 1253.5, 17.5, 3.5, 3.5, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(385.0, 1230.7, 18.0);
-                  $.player1.setCoordinates(380.0, 1246.7, 18.0);
-                  $.float_heading = 180.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 180.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(380.6, 1253.5, 17.5, 3.5, 3.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(378.0, 1263.6, 16.5, 1.0, false /* FALSE */);
-                Streaming.LoadScene(378.0, 1263.6, 16.5);
-                $.player1.setCoordinates(378.0, 1263.6, 16.5);
-                $.float_heading = 0.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 0.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 6 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 1) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(449.37, 1256.2, 17.2, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(448.0, 1253.0, 19.2, 3.0, 3.0, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(448.5, 1230.0, 18.0);
-                  $.player1.setCoordinates(448.5, 1245.0, 18.0);
-                  $.float_heading = 180.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 180.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(448.0, 1253.0, 19.2, 3.0, 3.0, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(449.0, 1263.0, 16.5, 1.0, false /* FALSE */);
-                Streaming.LoadScene(449.0, 1263.0, 16.5);
-                $.player1.setCoordinates(449.0, 1263.0, 16.5);
-                $.float_heading = 0.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 0.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE MALL DOOR 7 ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 2) {
-          if ($.flag_player_in_mall == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(477.6, 1124.4, 16.3, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(474.5, 1124.0, 19.3, 3.5, 3.5, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("MALL1", 3000, 2); //"Diaz's Mansion"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  $.flag_player_in_mall = 1;
-                  Streaming.SetAreaVisible(4 /* VIS_MALL */);
-                  Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(444.4, 1123.7, 17.0);
-                  $.player1.setCoordinates(467.4, 1123.7, 17.0);
-                  $.float_heading = 90.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 90.0
-                  World.SetExtraColors(6, false /* FALSE */);
-                  World.SetCarDensityMultiplier(0.1);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          if ($.flag_player_in_mall == 1) {
-            if ($.player1.locateAnyMeans3D(474.5, 1124.0, 19.3, 3.5, 3.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("BEACH3", 3000, 2); //
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_mall = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-                World.ClearArea(482.0, 1124.5, 15.3, 1.0, false /* FALSE */);
-                Streaming.LoadScene(482.0, 1124.5, 15.3);
-                $.player1.setCoordinates(482.0, 1124.5, 15.3);
-                $.float_heading = 0.0;
-                await vehicle_heading();  // SCM GOSUB vehicle_heading
-                //SET_PLAYER_HEADING player1 0.0
-                //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // **************************** THE SHOOTING RANGE ************************************************
-    // **************************** THE SHOOTING RANGE ************************************************
-    // **************************** THE SHOOTING RANGE ************************************************
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("DTOWN") || $.flag_player_on_rc_mission == 1) {
-        if ($.pooz_counter == 1) {
-          if ($.flag_player_in_shooting_range == 0) {
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(-667.85, 1211.9, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(-667.85, 1211.9, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                Text.PrintBig("RANGE", 3000, 2); //"The Malibu1"
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.player1.isPlaying()) {
-                  if ($.player1.isOnAnyBike()) {
-                    $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                    $.player1.warpFromCarToCoord(-667.8, 1221.0, 10.5);
-                    $.player_car_interiors.delete();
-                  }
-                }
-                if ($.flag_eject == 0) {
-                  Streaming.SetAreaVisible(10 /* VIS_RIFLE_RANGE */);
-                  $.flag_player_in_shooting_range = 1;
-                  World.SwitchRubbish(false /* OFF */);
-                  Streaming.LoadScene(-667.8, 1221.0, 11.0);
-                  $.player1.setCoordinates(-667.8, 1221.0, 10.3);
-                  $.player1.setHeading(0.0);
-                  World.SetExtraColors(7, false /* FALSE */);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                if ($.flag_player_on_bank_2 == 0) {
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-          }
-          if ($.flag_player_in_shooting_range == 1) {
-            if ($.player1.locateAnyMeans3D(-667.8, 1217.8, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-              //IF IS_PLAYER_IN_ANY_CAR player1
-              //AND NOT IS_PLAYER_ON_ANY_BIKE player1
-              //GOTO interiors_inner
-              //ENDIF
-              Text.PrintBig("DTOWN", 3000, 2); //"The Malibu1"
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                $.flag_player_in_shooting_range = 0;
-                await outgoing();  // SCM GOSUB outgoing
-                World.ClearArea(-667.8, 1210.0, 11.0, 1.0, false /* FALSE */);
-                Streaming.LoadScene(-667.8, 1210.0, 11.0);
-                $.player1.setCoordinates(-667.8, 1210.0, 10.3);
-                $.player1.setHeading(140.0);
-                Camera.SetInFrontOfPlayer();
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-    // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-    // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO DIAZ'S MANSION OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-
-    if ($.player1.isPlaying()) {
-      $.flag_interiors_cleanup = 0;
-      if ($.player1.isInZone("STARI") || $.flag_player_on_rc_mission == 1) {
-        if ($.flag_open_mansion > 0) {
-          if ($.flag_open_mansion > 1) {
-            // **************************** DIAZ'S MANSION FRONT DOOR************************************************
-            if ($.pooz_counter == 1) {
-              if ($.flag_player_in_mansion == 0) {
-                if ($.player1.isInRemoteMode()) {
-                  $.player_car_interiors = Rc.GetCar($.player1);
-                  if (!(Car.IsDead($.player_car_interiors))) {
-                    if ($.player_car_interiors.locate3D(-378.5, -554.382, 18.3, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                      Rc.BlowUpBuggy();
-                    }
-                  }
-                }
-                else {
-                  if ($.player1.isInArea3D(-382.0, -558.5, 18.537, -375.0, -554.5, 24.537, false /* FALSE */)) {
-                    if ($.flag_baron_mission5_passed == 0) {
-                      Text.PrintBig("MANSION", 3000, 2); //"Diaz's Mansion"
-                    }
-                    else {
-                      Text.PrintBig("TMANS", 3000, 2); //"Chez Tommy"
-                    }
-                    await transition_1();  // SCM GOSUB transition_1
-                    /*
-                    IF IS_PLAYER_PLAYING player1
-                    IF IS_PLAYER_IN_ANY_CAR player1
-                    AND NOT IS_PLAYER_ON_ANY_BIKE player1
-                    AND NOT IS_PLAYER_IN_MODEL player1 CADDY
-                    STORE_CAR_PLAYER_IS_IN_NO_SAVE player1 player_car_interiors
-                    WARP_PLAYER_FROM_CAR_TO_COORD player1 -378.5 -560.0 19.0
-                    DELETE_CAR player_car_interiors
-                    ENDIF
-                    ENDIF
-                    */
-                    if ($.flag_eject == 0) {
-                      Streaming.SetAreaVisible(2 /* VIS_MANSION */);
-                      $.flag_player_in_mansion = 1;
-                      Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                      World.SwitchRubbish(false /* OFF */);
-                      Streaming.LoadScene(-378.5, -560.03, 19.0);
-                      $.player1.setCoordinates(-378.5, -560.0, 19.0);
-                      $.float_heading = 190.0;
-                      await vehicle_heading();  // SCM GOSUB vehicle_heading
-                      //SET_PLAYER_HEADING player1 190.0
-                      World.SetExtraColors(8, false /* FALSE */);
-                      //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                    }
-                    else {
-                      continue interiors_loop;
-                    }
-                    await transition_2();  // SCM GOSUB transition_2
-                  }
-                }
-              }
-              if ($.flag_player_in_mansion == 1) {
-                if ($.player1.isInArea3D(-382.0, -554.5, 18.537, -375.0, -550.5, 24.537, false /* FALSE */)) {
-                  Text.PrintBig("STARI", 3000, 2);
-                  await transition_1();  // SCM GOSUB transition_1
-                  if ($.flag_eject == 0) {
-                    await outgoing();  // SCM GOSUB outgoing
-                    $.flag_player_in_mansion = 0;
-                    Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                    World.ClearArea(-377.06, -545.43, 17.0, 1.0, false /* FALSE */);
-                    Streaming.LoadScene(-377.06, -545.43, 17.0);
-                    $.player1.setCoordinates(-377.06, -545.43, 16.0);
-                    $.player1.setHeading(345.0);
-                    //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                  }
-                  else {
-                    continue interiors_loop;
-                  }
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-          }
-
-          // **************************** DIAZ'S MANSION ROOFTOP ENTRY************************************************
-          if ($.pooz_counter == 2) {
-            if ($.flag_player_in_mansion == 0) {
-              if ($.player1.isInRemoteMode()) {
-                $.player_car_interiors = Rc.GetCar($.player1);
-                if (!(Car.IsDead($.player_car_interiors))) {
-                  if ($.player_car_interiors.locate3D(-331.0, -576.6, 36.5, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                    Rc.BlowUpBuggy();
-                  }
-                }
-              }
-              else {
-                //IF IS_PLAYER_IN_AREA_3D	player1 -336.902 -577.589 34.52 -331.269 -569.893 38.113 FALSE
-                if ($.player1.isInArea3D(-340.402, -579.221, 34.52, -331.269, -568.389, 38.113, false /* FALSE */)) {
-                  if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                    continue interiors_loop;
-                  }
-                  if ($.flag_baron_mission5_passed == 0) {
-                    Text.PrintBig("MANSION", 3000, 2); //"Diaz's Mansion"
-                  }
-                  else {
-                    Text.PrintBig("TMANS", 3000, 2); //"Chez Tommy"
-                  }
-                  await transition_1();  // SCM GOSUB transition_1
-                  if ($.player1.isPlaying()) {
-                    if ($.player1.isOnAnyBike()) {
-                      $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                      $.player1.warpFromCarToCoord(-329.24, -582.5, 34.5);
-                      $.player_car_interiors.delete();
-                    }
-                  }
-                  if ($.flag_eject == 0) {
-                    Streaming.SetAreaVisible(2 /* VIS_MANSION */);
-                    $.flag_player_in_mansion = 1;
-                    Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                    World.SwitchRubbish(false /* OFF */);
-                    Streaming.LoadScene(-329.24, -582.5, 34.5);
-                    $.player1.setCoordinates(-329.24, -582.5, 34.5);
-                    $.player1.setHeading(270.0);
-                    World.SetExtraColors(8, false /* FALSE */);
-                    //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                  }
-                  else {
-                    continue interiors_loop;
-                  }
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-            if ($.flag_player_in_mansion == 1) {
-              if ($.player1.locateAnyMeans3D(-330.1, -578.9, 34.5, 2.0, 2.0, 3.0, false /* FALSE */)) {
-                Text.PrintBig("STARI", 3000, 2);
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  await outgoing();  // SCM GOSUB outgoing
-                  $.flag_player_in_mansion = 0;
-                  Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                  World.ClearArea(-343.3, -572.8, 36.0, 1.0, false /* FALSE */);
-                  Streaming.LoadScene(-343.3, -572.8, 36.0);
-                  //SET_PLAYER_COORDINATES player1 -338.738 -573.984 35.305
-                  $.player1.setCoordinates(-341.738, -573.984, 35.305);
-                  $.player1.setHeading(90.0);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-          // **************************** DIAZ'S MANSION POOL SIDE 1************************************************
-          if ($.pooz_counter == 1) {
-            if ($.flag_player_in_mansion == 0) {
-              if ($.player1.isInRemoteMode()) {
-                $.player_car_interiors = Rc.GetCar($.player1);
-                if (!(Car.IsDead($.player_car_interiors))) {
-                  if ($.player_car_interiors.locate3D(-354.0, -580.6, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                    Rc.BlowUpBuggy();
-                  }
-                }
-              }
-              else {
-                if ($.player1.locateAnyMeans3D(-354.0, -580.6, 11.0, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                    continue interiors_loop;
-                  }
-                  if ($.flag_baron_mission5_passed == 0) {
-                    Text.PrintBig("MANSION", 3000, 2); //"Diaz's Mansion"
-                  }
-                  else {
-                    Text.PrintBig("TMANS", 3000, 2); //"Chez Tommy"
-                  }
-                  await transition_1();  // SCM GOSUB transition_1
-                  /*
-                  IF IS_PLAYER_PLAYING player1
-                  IF IS_PLAYER_ON_ANY_BIKE player1
-                  OR IS_PLAYER_IN_MODEL player1 CADDY
-                  STORE_CAR_PLAYER_IS_IN_NO_SAVE player1 player_car_interiors
-                  WARP_PLAYER_FROM_CAR_TO_COORD player1 -338.5 -578.8 10.6
-                  DELETE_CAR player_car_interiors
-                  ENDIF
-                  ENDIF
-                  */
-                  if ($.flag_eject == 0) {
-                    Streaming.SetAreaVisible(2 /* VIS_MANSION */);
-                    $.flag_player_in_mansion = 1;
-                    Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                    World.SwitchRubbish(false /* OFF */);
-                    Streaming.LoadScene(-338.5, -578.8, 10.6);
-                    $.player1.setCoordinates(-338.5, -578.8, 10.6);
-                    $.float_heading = 270.0;
-                    await vehicle_heading();  // SCM GOSUB vehicle_heading
-                    //SET_PLAYER_HEADING player1 270.0
-                    World.SetExtraColors(8, false /* FALSE */);
-                    //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                  }
-                  else {
-                    continue interiors_loop;
-                  }
-                  await transition_2();  // SCM GOSUB transition_2
-                }
-              }
-            }
-            if ($.flag_player_in_mansion == 1) {
-              if ($.player1.locateAnyMeans3D(-346.3, -578.8, 10.6, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                Text.PrintBig("STARI", 3000, 2);
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.flag_eject == 0) {
-                  await outgoing();  // SCM GOSUB outgoing
-                  $.flag_player_in_mansion = 0;
-                  Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // LOWER FLOOR
-                  World.ClearArea(-354.0, -586.0, 10.6, 1.0, false /* FALSE */);
-                  Streaming.LoadScene(-354.0, -586.0, 10.6);
-                  $.player1.setCoordinates(-354.0, -586.0, 10.6);
-                  $.float_heading = 180.0;
-                  await vehicle_heading();  // SCM GOSUB vehicle_heading
-                  //SET_PLAYER_HEADING player1 180.0
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    if ($.player1.isPlaying()) {
-      if ($.flag_bankjob_mission4_passed == 1) {
-        if ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission == 1) {
-          if ($.pooz_counter == 2) {
-            // ******************** THE BANK ***********************************************************
-            if ($.player1.isInRemoteMode()) {
-              $.player_car_interiors = Rc.GetCar($.player1);
-              if (!(Car.IsDead($.player_car_interiors))) {
-                if ($.player_car_interiors.locate3D(-896.5, -341.0, 13.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-                  Rc.BlowUpBuggy();
-                }
-              }
-            }
-            else {
-              if ($.player1.locateAnyMeans3D(-896.5, -341.0, 13.4, 1.4, 1.4, 3.0, false /* FALSE */)) {
-                if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike()) && !($.player1.isInModel(CADDY))) {
-                  continue interiors_loop;
-                }
-                Text.PrintBig("BANKINT", 3000, 2);
-                await transition_1();  // SCM GOSUB transition_1
-                if ($.player1.isPlaying()) {
-                  if ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY)) {
-                    $.player_car_interiors = $.player1.storeCarIsInNoSave();
-                    $.player1.warpFromCarToCoord(-903.0, -341.0, 12.5);
-                    $.player_car_interiors.delete();
-                  }
-                }
-                if ($.flag_eject == 0) {
-                  Streaming.SetAreaVisible(3 /* VIS_BANK */);
-                  World.SwitchRubbish(false /* OFF */);
-                  if (ONMISSION == 0) {
-                    Path.SwitchPedRoadsOn(-918.5, -355.0, 5.0, -898.0, -328.0, 16.0); // LOWER FLOOR
-                  }
-                  Streaming.LoadScene(-903.0, -341.0, 13.4);
-                  $.player1.setCoordinates(-903.0, -341.0, 12.5);
-                  $.flag_player_in_bank = 1;
-                  $.player1.setHeading(90.0);
-                  World.SetExtraColors(4, false /* FALSE */);
-                  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-                }
-                else {
-                  continue interiors_loop;
-                }
-                await transition_2();  // SCM GOSUB transition_2
-              }
-            }
-            if ($.player1.locateAnyMeans3D(-900.0, -340.9, 13.4, 1.5, 1.5, 3.0, false /* FALSE */)) {
-              if ($.player1.isInAnyCar() && !($.player1.isOnAnyBike())) {
-                continue interiors_loop;
-              }
-              Text.PrintBig("HAVANA", 3000, 2);
-              await transition_1();  // SCM GOSUB transition_1
-              if ($.flag_eject == 0) {
-                await outgoing();  // SCM GOSUB outgoing
-                Path.SwitchPedRoadsOff(-956.0, -355.0, 5.0, -898.0, -328.0, 25.0);
-                World.ClearArea(-893.0, -341.0, 13.5, 1.0, false /* FALSE */);
-                Streaming.LoadScene(-893.0, -341.0, 13.5);
-                $.player1.setCoordinates(-893.0, -341.0, 12.0);
-                $.flag_player_in_bank = 0;
-                $.player1.setHeading(270.0);
-                Camera.SetInFrontOfPlayer();
-              }
-              else {
-                continue interiors_loop;
-              }
-              await transition_2();  // SCM GOSUB transition_2
-            }
-          }
-        }
-      }
-    }
-    else {
-      await interiors_cleanup();  // SCM GOSUB interiors_cleanup
-    }
-
-    await populate_strip();  // SCM GOSUB populate_strip
-    await populate_malibu();  // SCM GOSUB populate_malibu
-    if ($.pooz_counter > 1) {
-      $.pooz_counter = 0;
-    }
-    //GOSUB populate_shops
-
+interface MalibuDancerDef {
+  key: keyof typeof $;
+  pedType: PedType;
+  model: number;
+}
+
+const THREAT_PLAYER1 = 1;
+
+const STRIP_PEDS: StripPedDef[] = [
+  { key: "bouncer_1", pedType: PedType.CivMale, model: HMOST, pos: vec3(89.8, -1456.2, 9.4), heading: 287.0 },
+  { key: "bouncer_2", pedType: PedType.CivMale, model: WMYBU, pos: vec3(89.15, -1461.3, 9.6), heading: 48.7 },
+  { key: "dancer_2", pedType: PedType.CivFemale, model: BFYPR, pos: vec3(79.67, -1461.34, 10.6), heading: 168.0, waitState: WaitState.Stripper },
+  { key: "s_punter_6", pedType: PedType.CivMale, model: WMOST, pos: vec3(79.5, -1463.1, 9.6), heading: 5.0, waitState: 29 as WaitState },
+  { key: "s_punter_1", pedType: PedType.CivMale, model: WMOCA, pos: vec3(87.3, -1462.85, 9.6), heading: 117.0 },
+  { key: "dancer_3", pedType: PedType.CivFemale, model: WFYBE, pos: vec3(86.06, -1463.6, 10.4), heading: 295.0, waitState: WaitState.Stripper },
+  { key: "s_punter_2", pedType: PedType.CivMale, model: BKb, pos: vec3(79.0, -1466.31, 9.6), heading: 58.0 },
+  { key: "s_punter_3", pedType: PedType.CivMale, model: BKa, pos: vec3(77.46, -1466.06, 9.6), heading: 265.0 },
+  { key: "dancer_5", pedType: PedType.CivFemale, model: WFOBE, pos: vec3(78.07, -1465.7, 10.4), heading: 168.0, waitState: WaitState.Stripper },
+  { key: "s_punter_4", pedType: PedType.CivMale, model: BMYBB, pos: vec3(81.35, -1459.9, 9.6), heading: 5.0, waitState: 29 as WaitState },
+  { key: "s_punter_5", pedType: PedType.CivMale, model: WMOBE, pos: vec3(83.4, -1458.9, 9.6), heading: 60.0, waitState: 29 as WaitState },
+  { key: "dancer_1", pedType: PedType.CivFemale, model: WFYG1, pos: vec3(81.45, -1457.44, 10.6), heading: 210.0, waitState: WaitState.Stripper },
+  { key: "bar_staff1", pedType: PedType.CivFemale, model: BFYRI, pos: vec3(88.6, -1450.0, 9.6), heading: 325.0, idle: true },
+  { key: "bar_staff2", pedType: PedType.CivFemale, model: HFYMD, pos: vec3(91.44, -1455.3, 9.6), heading: 128.0, idle: true },
+];
+
+const MALIBU_DANCERS: MalibuDancerDef[] = [
+  { key: "dancer_1", pedType: PedType.CivMale, model: CBa },
+  { key: "dancer_2", pedType: PedType.CivFemale, model: BFYRI },
+  { key: "dancer_3", pedType: PedType.CivFemale, model: HFYRI },
+  { key: "dancer_4", pedType: PedType.CivFemale, model: BFYRI },
+  { key: "dancer_5", pedType: PedType.CivMale, model: CBa },
+  { key: "dancer_6", pedType: PedType.CivMale, model: BMYRI },
+  { key: "dancer_7", pedType: PedType.CivMale, model: BMYBB },
+  { key: "dancer_8", pedType: PedType.CivFemale, model: WFYG1 },
+  { key: "dancer_9", pedType: PedType.CivFemale, model: BFYRI },
+  { key: "dancer_10", pedType: PedType.CivFemale, model: HFYRI },
+  { key: "dancer_11", pedType: PedType.CivFemale, model: BFYRI },
+  { key: "dancer_12", pedType: PedType.CivFemale, model: WFYG1 },
+  { key: "dancer_13", pedType: PedType.CivMale, model: BMYRI },
+  { key: "dancer_14", pedType: PedType.CivMale, model: BMYBB },
+  { key: "dancer_15", pedType: PedType.CivFemale, model: HFYRI },
+  { key: "dancer_16", pedType: PedType.CivMale, model: BMYBB },
+  { key: "dancer_17", pedType: PedType.CivFemale, model: WFYG1 },
+  { key: "dancer_18", pedType: PedType.CivFemale, model: BFYRI },
+  { key: "dancer_19", pedType: PedType.CivFemale, model: HFYRI },
+  { key: "dancer_20", pedType: PedType.CivMale, model: BFYRI },
+  { key: "dancer_21", pedType: PedType.CivMale, model: BMYRI },
+  { key: "dancer_22", pedType: PedType.CivFemale, model: WFYG1 },
+  { key: "dancer_23", pedType: PedType.CivFemale, model: HFYRI },
+  { key: "dancer_24", pedType: PedType.CivFemale, model: WFYG1 },
+  { key: "dancer_25", pedType: PedType.CivFemale, model: BFYRI },
+];
+
+const VILLAGE_PEOPLE: Array<{ key: keyof typeof $; model: number; pos: Vec3 }> = [
+  { key: "dancer_26", model: FIREMAN, pos: vec3(474.0, -72.14, 9.5) },
+  { key: "dancer_27", model: WMYCW, pos: vec3(473.2, -70.9, 9.5) },
+  { key: "dancer_28", model: BKa, pos: vec3(472.4, -69.65, 9.5) },
+  { key: "dancer_29", model: ARMY, pos: vec3(471.6, -68.4, 9.5) },
+  { key: "dancer_30", model: COP, pos: vec3(470.8, -67.15, 9.5) },
+];
+
+const GROOVY_CAMS: Array<{ pos: Vec3; lookAt: Vec3 }> = [
+  { pos: vec3(68.45, -1456.37, 12.0), lookAt: vec3(66.0, -1454.5, 10.5) },
+  { pos: vec3(65.21, -1454.1, 9.56), lookAt: vec3(67.36, -1456.33, 11.58) },
+  { pos: vec3(68.0, -1455.6, 10.0), lookAt: vec3(64.9, -1454.5, 10.89) },
+  { pos: vec3(67.47, -1456.14, 10.0), lookAt: vec3(65.4, -1454.25, 11.37) },
+  { pos: vec3(65.93, -1454.6, 11.65), lookAt: vec3(68.42, -1458.24, 8.36) },
+];
+
+function randomFloat(min: number, max: number): number {
+  return Math.random() * (max - min) + min;
+}
+
+function blowUpRcIfAt(x: number, y: number, z: number): void {
+  $.player_car_interiors = Rc.GetCar($.player1);
+  if (!Car.IsDead($.player_car_interiors) && $.player_car_interiors.locate3D(x, y, z, 1.5, 1.5, 3.0, false)) {
+    Rc.BlowUpBuggy();
   }
 }
 
-async function transition_1() {
-  if ($.player1.isPlaying()) {
-    $.player1.setControl(false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-    //STORE_WANTED_LEVEL player1 wanted_interior
-    //CLEAR_WANTED_LEVEL player1
-    Camera.SetFadingColor(0, 0, 1);
-    if ($.flag_player_on_bank_2 == 0 && $.flag_player_on_lawyer_2 == 0 && $.flag_player_on_counter_1 == 0) {
-      Camera.DoFade(500, 0 /* FADE_OUT */);
-    }
-    else {
-      if ($.flag_player_in_malibu == 1) {
-        Camera.SetFadingColor(0, 0, 0);
-        Camera.DoFade(1500, 0 /* FADE_OUT */);
-      }
-      else {
-        Camera.DoFade(500, 0 /* FADE_OUT */);
-      }
-    }
-    while (Camera.GetFadingStatus()) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        //GOSUB interiors_cleanup
-        $.flag_eject = 1;
-      }
-      else {
-        $.flag_eject = 0;
-      }
-      if ($.flag_player_in_stripclub == 1) {
-        await populate_strip();  // SCM GOSUB populate_strip
-      }
-      if ($.flag_player_in_malibu == 1) {
-        await populate_malibu();  // SCM GOSUB populate_malibu
-      }
-    }
-    World.SetCarDensityMultiplier(0.0);
+function warpOutOfBikeTo(x: number, y: number, z: number): void {
+  if ($.player1.isPlaying() && ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY))) {
+    $.player_car_interiors = $.player1.storeCarIsInNoSave();
+    $.player1.warpFromCarToCoord(x, y, z);
+    $.player_car_interiors.delete();
   }
 }
 
-async function transition_2() {
+function setVehicleOrPlayerHeading(heading: number): void {
+  if (!$.player1.isPlaying()) return;
+  if ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY)) {
+    $.player_car_interiors = $.player1.storeCarIsInNoSave();
+    $.player_car_interiors.setHeading(heading);
+  } else {
+    $.player1.setHeading(heading);
+  }
+}
+
+function stripAustralianWeapons(): void {
+  const store: Record<string, any> = $;
+  let slot: number, res: { weaponType: WeaponType; weaponAmmo: number; weaponModel: number };
+
+  if (!Game.IsAustralian()) return;
+  for (slot = 1; slot <= 9; slot++) {
+    res = $.scplayer.getWeaponInSlot(slot);
+    store[`jobby_${slot}`] = res.weaponType;
+    store[`ammo_slot_${slot}`] = res.weaponAmmo;
+    store[`weapon_model_slot_${slot}`] = res.weaponModel;
+  }
+  $.player1.removeAllWeapons();
+}
+
+async function restoreAustralianWeapons(): Promise<void> {
+  const store: Record<string, any> = $;
+  let slot: number, res: { weaponType: WeaponType; weaponAmmo: number; weaponModel: number }, model: number;
+
+  if (!Game.IsAustralian()) return;
+  for (slot = 1; slot <= 9; slot++) {
+    res = $.scplayer.getWeaponInSlot(slot);
+    $.stroop = res.weaponAmmo;
+    $.weapon_strip = res.weaponModel;
+    if ($.weapon_strip !== WeaponType.Unarmed) {
+      model = store[`weapon_model_slot_${slot}`];
+      $.weapon_strip = model;
+      await loadModels(model);
+      if ($.player1.isPlaying()) {
+        $.player1.giveWeapon(store[`jobby_${slot}`], store[`ammo_slot_${slot}`]);
+      }
+      releaseModels(model);
+    }
+  }
+}
+
+async function transitionOut(): Promise<void> {
+  if (!$.player1.isPlaying()) return;
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
   Camera.SetFadingColor(0, 0, 1);
-  if ($.flag_player_on_bank_2 == 0 && $.flag_player_on_lawyer_2 == 0 && $.flag_player_on_counter_1 == 0) {
-    Camera.DoFade(500, 1 /* FADE_IN */);
+
+  if ($.flag_player_on_bank_2 === 0 && $.flag_player_on_lawyer_2 === 0 && $.flag_player_on_counter_1 === 0) {
+    Camera.DoFade(500, Fade.Out);
+  } else if ($.flag_player_in_malibu === 1) {
+    Camera.SetFadingColor(0, 0, 0);
+    Camera.DoFade(1500, Fade.Out);
+  } else {
+    Camera.DoFade(500, Fade.Out);
   }
-  else {
-    if ($.flag_player_in_malibu == 1) {
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1500, 1 /* FADE_IN */);
-    }
-    else {
-      Camera.DoFade(500, 1 /* FADE_IN */);
-    }
-  }
+
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-    if (!($.player1.isPlaying())) {
-      //GOSUB interiors_cleanup
-      $.flag_eject = 1;
-    }
-    else {
-      $.flag_eject = 0;
-    }
+    $.flag_eject = $.player1.isPlaying() ? 0 : 1;
+    if ($.flag_player_in_stripclub === 1) await populateStripClub();
+    if ($.flag_player_in_malibu === 1) await populateMalibuClub();
   }
+  World.SetCarDensityMultiplier(0.0);
+}
+
+async function transitionIn(): Promise<void> {
+  Camera.SetFadingColor(0, 0, 1);
+  if ($.flag_player_on_bank_2 === 0 && $.flag_player_on_lawyer_2 === 0 && $.flag_player_on_counter_1 === 0) {
+    Camera.DoFade(500, Fade.In);
+  } else if ($.flag_player_in_malibu === 1) {
+    Camera.SetFadingColor(0, 0, 0);
+    Camera.DoFade(1500, Fade.In);
+  } else {
+    Camera.DoFade(500, Fade.In);
+  }
+
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+    $.flag_eject = $.player1.isPlaying() ? 0 : 1;
+  }
+
   if ($.player1.isPlaying()) {
-    $.player1.setControl(true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
+    $.player1.setControl(true);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
   }
 }
 
-async function outgoing() {
-  World.ClearExtraColors(false /* FALSE */);
+function exitInteriorCommon(): void {
+  World.ClearExtraColors(false);
   World.SetCarDensityMultiplier(1.0);
-  World.SwitchRubbish(true /* ON */);
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
+  World.SwitchRubbish(true);
+  Streaming.SetAreaVisible(Interior.MainMap);
 }
 
-async function interiors_cleanup() {
+function cleanupInteriors(): void {
+  if ($.flag_interiors_cleanup !== 0) return;
+  World.SwitchRubbish(true);
+  World.ClearExtraColors(false);
+  Path.SwitchPedRoadsOff(-956.0, -355.0, 5.0, -898.0, -328.0, 25.0);
+  Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+  Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0);
+  Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 0.0);
+  Path.SwitchPedRoadsOff(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
+  Zone.SetPedInfo("STREET2", 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20);
+  Zone.SetPedInfo("STREET2", 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10);
 
-  if ($.flag_interiors_cleanup == 0) {
-    //SET_AREA_VISIBLE VIS_MAIN_MAP
-    World.SwitchRubbish(true /* ON */);
-    //CLEAR_MISSION_AUDIO 1
-    //CLEAR_MISSION_AUDIO 2
-    World.ClearExtraColors(false /* FALSE */);
-    Path.SwitchPedRoadsOff(-956.0, -355.0, 5.0, -898.0, -328.0, 25.0); // BANK
-    Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0); // MANSION
-    Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0); // LOWER FLOOR
-    Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 0.0); //POLICE STATION
-    Path.SwitchPedRoadsOff(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
-    Zone.SetPedInfo("STREET2", 1 /* DAY */, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20); //POLICE STATION
-    Zone.SetPedInfo("STREET2", 0 /* NIGHT */, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10);
-
-    //SET_PLAYER_CONTROL player1 ON
-    //SET_EVERYONE_IGNORE_PLAYER player1 OFF
-    //SET_CHAR_WAIT_STATE player_char	WAITSTATE_FALSE	0
-    //CLEAR_PRINTS
-    //CLEAR_HELP
-    $.flag_player_in_cafe = 0;
-    $.flag_player_in_malibu = 0;
-    $.flag_player_in_stripclub = 0;
-    $.flag_player_in_mall = 0;
-    $.flag_player_in_hotel = 0;
-    $.flag_player_in_cop_shop = 0;
-    $.flag_player_in_shooting_range = 0;
-    $.flag_player_in_apartment3c = 0;
-    $.flag_player_in_mansion = 0;
-    World.SetCarDensityMultiplier(1.0);
-    $.flag_interiors_cleanup = 1;
-  }
+  $.flag_player_in_cafe = 0;
+  $.flag_player_in_malibu = 0;
+  $.flag_player_in_stripclub = 0;
+  $.flag_player_in_mall = 0;
+  $.flag_player_in_hotel = 0;
+  $.flag_player_in_cop_shop = 0;
+  $.flag_player_in_shooting_range = 0;
+  $.flag_player_in_apartment3c = 0;
+  $.flag_player_in_mansion = 0;
+  World.SetCarDensityMultiplier(1.0);
+  $.flag_interiors_cleanup = 1;
 }
 
-async function populate_strip() {
-
-  if ($.flag_player_in_stripclub == 1) {
-    if ($.flag_strip_populate == 1) {
-      await waitstate_every_frame();  // SCM GOSUB waitstate_every_frame
-      if ($.player1.isPlaying() && $.player1.isScoreGreater(5) && ONMISSION == 0) {
-        if ($.player1.locateOnFoot2D(69.3, -1455.9, 1.0, 1.0, true /* TRUE */) && $.player1.canStartMission()) {
-          //MAKE_PLAYER_SAFE_FOR_CUTSCENE player1
-          await the_groovy_room();  // SCM GOSUB the_groovy_room
-        }
-      }
-      if ($.player1.isPlaying() && $.flag_strip_asset_cutscene == 1 && ONMISSION == 0) {
-        if ($.player1.locateOnFoot2D(70.0, -1443.64, 1.0, 1.0, true /* TRUE */) && $.player1.canStartMission()) {
-          $.player1.makeSafeForCutscene();
-          await the_groovier_room();  // SCM GOSUB the_groovier_room
-        }
-      }
-      /*
-      GET_GAME_TIMER timer_populate_now
-      timer_populate_lapsed = timer_populate_now - timer_populate_start
-      IF timer_populate_lapsed > 300000
-      GOSUB waitstate_every_frame
-      ENDIF
-      */
-
-    }
-    if ($.flag_strip_populate == 0) {
-      $.ped_routine_1 = 24;
-      $.ped_routine_2 = 24;
-      $.ped_routine_3 = 25;
-      $.ped_routine_4 = 29;
-      $.ped_routine_5 = 19;
-      //ped_routine_6 =
-      //ped_routine_7 =
-      //ped_routine_8 =
-      //ped_routine_9 =
-      //ped_routine_10 =
-
-      Streaming.RequestModel(WFYG1); //
-      Streaming.RequestModel(WFYBE); //
-      Streaming.RequestModel(BFYPR);
-      Streaming.RequestModel(WFOBE); // dancers
-
-      while (!(Streaming.HasModelLoaded(WFYG1)) || !(Streaming.HasModelLoaded(WFYBE)) || !(Streaming.HasModelLoaded(BFYPR)) || !(Streaming.HasModelLoaded(WFOBE))) {
-        Streaming.RequestModel(WFYG1);
-        Streaming.RequestModel(WFYBE);
-        Streaming.RequestModel(BFYPR);
-        Streaming.RequestModel(WFOBE);
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(BFYRI); // bar staff
-      Streaming.RequestModel(HFYMD); // bar staff
-      Streaming.RequestModel(WMOCA); // punter
-      Streaming.RequestModel(BKa); // punter
-      while (!(Streaming.HasModelLoaded(BFYRI)) || !(Streaming.HasModelLoaded(HFYMD)) || !(Streaming.HasModelLoaded(WMOCA)) || !(Streaming.HasModelLoaded(BKa))) {
-        Streaming.RequestModel(BFYRI); // bar staff
-        Streaming.RequestModel(HFYMD); // bar staff
-        Streaming.RequestModel(WMOCA); // punter
-        Streaming.RequestModel(BKa); // punter
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(BKb); // PUNTERS
-      Streaming.RequestModel(WMOST); // PUNTERS
-      Streaming.RequestModel(WMOBE); // Punter
-      Streaming.RequestModel(BMYBB); // punter
-      while (!(Streaming.HasModelLoaded(BKb)) || !(Streaming.HasModelLoaded(WMOST)) || !(Streaming.HasModelLoaded(WMOBE)) || !(Streaming.HasModelLoaded(BMYBB))) {
-        Streaming.RequestModel(BKb); // PUNTERS
-        Streaming.RequestModel(WMOST); // PUNTERS
-        Streaming.RequestModel(WMOBE); // Punter
-        Streaming.RequestModel(BMYBB); // punter
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(HMOST); // bouncer
-      Streaming.RequestModel(WMYBU); // bouncer
-      while (!(Streaming.HasModelLoaded(HMOST)) || !(Streaming.HasModelLoaded(WMYBU))) {
-        Streaming.RequestModel(HMOST); // bouncer
-        Streaming.RequestModel(WMYBU); // bouncer
-        await asyncWait(0);
-      }
-      Streaming.RequestAnimation("RIOT"); //riot
-      Streaming.RequestAnimation("STRIP"); //STRIP
-      while (!(Streaming.HasAnimationLoaded("RIOT")) || !(Streaming.HasAnimationLoaded("STRIP"))) {
-        Streaming.RequestAnimation("RIOT"); //riot
-        Streaming.RequestAnimation("STRIP"); //STRIP
-        await asyncWait(0);
-      }
-
-      // ********************* BOUNCERS **************************************************
-
-      $.bouncer_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, HMOST, 89.8, -1456.2, 9.4); // back room far right
-      $.bouncer_1.setHeading(287.0);
-      $.bouncer_1.clearThreatSearch();
-      $.bouncer_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMYBU, 89.15, -1461.3, 9.6); // back room far right
-      $.bouncer_2.setHeading(48.7);
-      $.bouncer_2.clearThreatSearch();
-
-      // ********************************************************************************
-      /*
-      CREATE_CHAR PEDTYPE_CIVMALE WFYG1 90.8 -1456.15 9.6 dancer_4 // back room far right
-      SET_CHAR_HEADING dancer_4 168.0
-      CLEAR_CHAR_THREAT_SEARCH dancer_4
-      //CHAR_SET_IDLE dancer_4
-      ///ADD_BLIP_FOR_CHAR  dancer_4	testblip_4
-      SET_CHAR_WAIT_STATE dancer_4 32 999999
-      */
-      // *********************** FAT BLOKE **********************************************
-
-      $.dancer_2 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYPR, 79.67, -1461.34, 10.6); // far left pole
-      $.dancer_2.setHeading(168.0);
-      $.dancer_2.clearThreatSearch();
-      //CHAR_SET_IDLE dancer_2
-      //ADD_BLIP_FOR_CHAR  dancer_2	testblip_2
-      $.dancer_2.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-      $.s_punter_6 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMOST, 79.5, -1463.1, 9.6); // back room far left
-      $.s_punter_6.setHeading(5.0);
-      $.s_punter_6.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_3
-      //CHAR_LOOK_AT_CHAR_ALWAYS s_punter_6 dancer_2
-      $.s_punter_6.setWaitState(29, 999999);
-
-      // ************ WEE CAB DRIVER ****************************
-
-      $.s_punter_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMOCA, 87.3, -1462.85, 9.6);
-      $.s_punter_1.setHeading(117.0);
-      $.s_punter_1.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_1
-      //ADD_BLIP_FOR_CHAR  s_punter_1 testblip_6
-
-      $.dancer_3 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYBE, 86.06, -1463.6, 10.4); // far left pole
-      $.dancer_3.setHeading(295.0);
-      $.dancer_3.clearThreatSearch();
-      //CHAR_SET_IDLE dancer_3
-      //ADD_BLIP_FOR_CHAR  dancer_3	testblip_3
-      $.dancer_3.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-
-      // ***************** BIKERS & FAT BINT **************************************
-
-      $.s_punter_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, BKb, 79.0, -1466.31, 9.6); // back room far right
-      $.s_punter_2.setHeading(58.0);
-      $.s_punter_2.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_2
-      //ADD_BLIP_FOR_CHAR  s_punter_2 testblip_7
-
-      $.s_punter_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, BKa, 77.46, -1466.06, 9.6); // back room far left
-      $.s_punter_3.setHeading(265.0);
-      $.s_punter_3.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_3
-      //ADD_BLIP_FOR_CHAR  s_punter_3 testblip_8
-
-      $.dancer_5 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFOBE, 78.07, -1465.7, 10.4); // back room far left
-      $.dancer_5.setHeading(168.0);
-      $.dancer_5.clearThreatSearch();
-      //CHAR_SET_IDLE dancer_5
-      //ADD_BLIP_FOR_CHAR  dancer_5	testblip_5
-      $.dancer_5.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-
-      // ************************** EXCITED PUNTERS & DANCER ***************************
-
-      $.s_punter_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYBB, 81.35, -1459.9, 9.6); // back room far left
-      $.s_punter_4.setHeading(5.0);
-      $.s_punter_4.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_3
-      $.s_punter_4.setWaitState(29, 999999);
-      $.s_punter_5 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMOBE, 83.4, -1458.9, 9.6); // back room far left
-      $.s_punter_5.setHeading(60.0);
-      $.s_punter_5.clearThreatSearch();
-      //CHAR_SET_IDLE s_punter_3
-      $.s_punter_5.setWaitState(29, 999999);
-      $.dancer_1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, 81.45, -1457.44, 10.6); // Central pole
-      $.dancer_1.setHeading(210.0);
-      $.dancer_1.clearThreatSearch();
-      //CHAR_SET_IDLE dancer_1
-      //ADD_BLIP_FOR_CHAR dancer_1 testblip_1
-      $.dancer_1.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-
-      // ****************** BAR STAFF **************************************************
-
-      $.bar_staff1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, 88.6, -1450.0, 9.6);
-      $.bar_staff1.setHeading(325.0);
-      $.bar_staff1.clearThreatSearch();
-      $.bar_staff1.setIdle();
-      $.bar_staff2 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYMD, 91.44, -1455.3, 9.6);
-      $.bar_staff2.setHeading(128.0);
-      $.bar_staff2.clearThreatSearch();
-      $.bar_staff2.setIdle();
-      await waitstate_every_frame();  // SCM GOSUB waitstate_every_frame
-      $.flag_strip_populate = 1;
-    }
-  }
-  else {
-    if ($.flag_strip_populate > 0) {
-      while (!($.player1.isPlaying())) {
-        await asyncWait(0);
-      }
-      /*
-      WAIT 500
-      WHILE GET_FADING_STATUS
-      WAIT 0
-      ENDWHILE
-      */
-      $.dancer_1.delete();
-      $.dancer_2.delete();
-      $.dancer_3.delete();
-      //DELETE_CHAR dancer_4
-      $.dancer_5.delete();
-      //DELETE_CHAR dancer_6
-      //DELETE_CHAR dancer_7
-      //DELETE_CHAR dancer_8
-
-      $.s_punter_1.delete();
-      $.s_punter_2.delete();
-      $.s_punter_3.delete();
-      $.s_punter_4.delete();
-      $.s_punter_5.delete();
-      $.s_punter_6.delete();
-      //DELETE_CHAR s_punter_7
-      //DELETE_CHAR s_punter_8
-
-      $.bar_staff1.delete();
-      $.bar_staff2.delete();
-      $.bouncer_1.delete();
-      $.bouncer_2.delete();
-
-      /*
-      REQUEST_MODEL WFYPR	// dancers
-      REQUEST_MODEL WFYG1
-      REQUEST_MODEL HFYBE
-      REQUEST_MODEL WFYBE
-      REQUEST_MODEL BFYPR
-      REQUEST_MODEL WFOBE	// dancers
-      REQUEST_MODEL BFYRI	// bar staff
-      REQUEST_MODEL HFYMD	// bar staff
-      REQUEST_MODEL WMOCA	// punter
-      REQUEST_MODEL BKb	 // PUNTERS
-      REQUEST_MODEL HMORI
-      REQUEST_MODEL BMYST
-      REQUEST_MODEL BMYBU
-      */
-      /*
-      ped_cancel_wait = dancer_1
-      GOSUB ped_cleanup
-      ped_cancel_wait = dancer_2
-      GOSUB ped_cleanup
-      ped_cancel_wait = dancer_3
-      GOSUB ped_cleanup
-      ped_cancel_wait = dancer_4
-      GOSUB ped_cleanup
-      ped_cancel_wait = dancer_5
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_1
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_2
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_3
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_4
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_5
-      GOSUB ped_cleanup
-      ped_cancel_wait = s_punter_6
-      GOSUB ped_cleanup
-      ped_cancel_wait = bar_staff1
-      GOSUB ped_cleanup
-      ped_cancel_wait = bar_staff2
-      GOSUB ped_cleanup
-      */
-
-      /*
-      MARK_CHAR_AS_NO_LONGER_NEEDED dancer_1
-      MARK_CHAR_AS_NO_LONGER_NEEDED dancer_2
-      MARK_CHAR_AS_NO_LONGER_NEEDED dancer_3
-      MARK_CHAR_AS_NO_LONGER_NEEDED dancer_4
-      MARK_CHAR_AS_NO_LONGER_NEEDED dancer_5
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_1
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_2
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_3
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_4
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_5
-      MARK_CHAR_AS_NO_LONGER_NEEDED s_punter_6
-      MARK_CHAR_AS_NO_LONGER_NEEDED bar_staff1
-      MARK_CHAR_AS_NO_LONGER_NEEDED bar_staff2
-
-      WFYPR	// dancers
-      WFYG1	//
-      WFYBE	//
-      BFYPR
-      WFOBE	// dancers
-      BFYRI	// bar staff
-      HFYMD	// bar staff
-      WMOCA	// punter
-      BKa	// punter
-      BKb	 // PUNTERS
-      HMOBE	 // PUNTERS
-      BMYST	 // Punter
-      BMYBU	 // punter
-      HMOST	 // bouncer
-      WMYBU	 // bouncer
-
-      */
-
-      //MARK_MODEL_AS_NO_LONGER_NEEDED WFYPR
-      Streaming.MarkModelAsNoLongerNeeded(WFYG1);
-      Streaming.MarkModelAsNoLongerNeeded(WFYBE);
-      Streaming.MarkModelAsNoLongerNeeded(BFYPR);
-      Streaming.MarkModelAsNoLongerNeeded(WFOBE);
-      Streaming.MarkModelAsNoLongerNeeded(BFYRI);
-      Streaming.MarkModelAsNoLongerNeeded(HFYMD);
-      Streaming.MarkModelAsNoLongerNeeded(WMOCA);
-      Streaming.MarkModelAsNoLongerNeeded(BKa);
-      Streaming.MarkModelAsNoLongerNeeded(BKb);
-      Streaming.MarkModelAsNoLongerNeeded(WMOST);
-      Streaming.MarkModelAsNoLongerNeeded(WMOBE);
-      Streaming.MarkModelAsNoLongerNeeded(BMYBB);
-      Streaming.MarkModelAsNoLongerNeeded(HMOST);
-      Streaming.MarkModelAsNoLongerNeeded(WMYBU);
-      Streaming.MarkModelAsNoLongerNeeded(machete);
-      Streaming.MarkModelAsNoLongerNeeded(knifecur);
-      Streaming.UnloadSpecialCharacter(19);
-      Streaming.UnloadSpecialCharacter(18);
-      Streaming.UnloadSpecialCharacter(17);
-      Streaming.RemoveAnimation("RIOT");
-      Streaming.RemoveAnimation("STRIP");
-      //SET_NEAR_CLIP 1.0
-      $.flag_arm_bouncers = 0;
-      $.flag_launch_bouncers = 0;
-      $.flag_arm_barstaff = 0;
-      $.flag_strip_populate = 0;
-    }
-  }
-}
-
-async function waitstate_every_frame() {
-
+function makeHostile(ped: Char): void {
+  if (Char.IsDead(ped)) return;
+  ped.setWaitState(WaitState.False, 0);
   if ($.player1.isPlaying()) {
-    if (!(Char.IsDead($.bouncer_1)) && !(Char.IsDead($.bouncer_2))) {
-      if (!($.bouncer_1.isHealthGreater(95)) || !($.bouncer_2.isHealthGreater(95))) {
-        await bouncers();  // SCM GOSUB bouncers
-      }
-    }
-    else {
-      await bouncers();  // SCM GOSUB bouncers
+    ped.setObjKillPlayerOnFoot($.player1);
+  }
+}
+
+function fleeStripClub(ped: Char): void {
+  if (Char.IsDead(ped)) return;
+  ped.setWaitState(WaitState.False, 0);
+  ped.setObjRunToCoord(65.8, -1444.0);
+  ped.markAsNoLongerNeeded();
+}
+
+async function alertStripBouncers(): Promise<void> {
+  if ($.flag_arm_bouncers === 0) {
+    await loadModels(bat);
+    $.flag_arm_bouncers = 1;
+  }
+  if (!Game.IsAustralian() && !Char.IsDead($.bouncer_1)) $.bouncer_1.giveWeapon(WeaponType.BaseballBat, 0);
+  makeHostile($.bouncer_1);
+  if (!Game.IsAustralian() && !Char.IsDead($.bouncer_2)) $.bouncer_2.giveWeapon(WeaponType.BaseballBat, 0);
+  makeHostile($.bouncer_2);
+}
+
+async function updateStripClubBehavior(): Promise<void> {
+  if ($.player1.isPlaying()) {
+    if (Char.IsDead($.bouncer_1) || Char.IsDead($.bouncer_2) || !$.bouncer_1.isHealthGreater(95) || !$.bouncer_2.isHealthGreater(95)) {
+      await alertStripBouncers();
     }
 
-    // ******************* The Wide-eyed Oggler & Blade Bitch **********
-
-    if (!(Char.IsDead($.dancer_2)) && !(Char.IsDead($.s_punter_6))) {
-      if (!($.dancer_2.isHealthGreater(95)) || !($.s_punter_6.isHealthGreater(95))) {
-        await geeble();  // SCM GOSUB geeble
+    if (Char.IsDead($.dancer_2) || Char.IsDead($.s_punter_6) || !$.dancer_2.isHealthGreater(95) || !$.s_punter_6.isHealthGreater(95)) {
+      if (!Char.IsDead($.s_punter_6)) $.s_punter_6.stopLooking();
+      fleeStripClub($.s_punter_6);
+      if ($.flag_arm_dancer2 === 0) {
+        if (!Game.IsAustralian()) await loadModels(knifecur);
+        if (!Char.IsDead($.dancer_2)) {
+          if (!Game.IsAustralian()) $.dancer_2.giveWeapon(WeaponType.Knife, 0);
+          makeHostile($.dancer_2);
+        }
+        $.flag_arm_dancer2 = 1;
       }
-    }
-    else {
-      await geeble();  // SCM GOSUB geeble
-    }
-
-    // ************ WEE CAB DRIVER ****************************
-    if (!(Char.IsDead($.s_punter_1)) && !(Char.IsDead($.dancer_3))) {
-      if ($.s_punter_1.isHealthGreater(95) && $.dancer_3.isHealthGreater(95)) {
-        $.s_punter_1.setWaitState($.ped_routine_2, 999999);
-      }
-      else {
-        await gubble();  // SCM GOSUB gubble
-      }
-    }
-    else {
-      await gubble();  // SCM GOSUB gubble
-    }
-    // ************ BIKERS & FAT CHICK ************************
-    if (!(Char.IsDead($.s_punter_2)) && !(Char.IsDead($.s_punter_3)) && !(Char.IsDead($.dancer_5))) {
-      if ($.s_punter_2.isHealthGreater(95) && $.s_punter_3.isHealthGreater(95) && $.dancer_5.isHealthGreater(95)) {
-        $.s_punter_2.setWaitState($.ped_routine_2, 999999);
-        $.s_punter_3.setWaitState($.ped_routine_2, 999999);
-      }
-      else {
-        await gobble();  // SCM GOSUB gobble
-      }
-    }
-    else {
-      await gobble();  // SCM GOSUB gobble
+      await alertStripBouncers();
     }
 
-    // ****************** EXCITED PUNTERS *********************
-    if (!(Char.IsDead($.s_punter_4)) && !(Char.IsDead($.s_punter_5)) && !(Char.IsDead($.dancer_1))) {
-      if (!($.s_punter_4.isHealthGreater(95)) || !($.s_punter_5.isHealthGreater(95)) || !($.dancer_1.isHealthGreater(95))) {
-        await gibble();  // SCM GOSUB gibble
-      }
-    }
-    else {
-      await gibble();  // SCM GOSUB gibble
+    if (!Char.IsDead($.s_punter_1) && !Char.IsDead($.dancer_3) && $.s_punter_1.isHealthGreater(95) && $.dancer_3.isHealthGreater(95)) {
+      $.s_punter_1.setWaitState($.ped_routine_2, 999999);
+    } else {
+      fleeStripClub($.s_punter_1);
+      makeHostile($.dancer_3);
+      await alertStripBouncers();
     }
 
-    /*
-    IF NOT IS_CHAR_DEAD s_punter_6
-    SET_CHAR_WAIT_STATE s_punter_6 ped_routine_1 999999
-    ENDIF
-    IF NOT IS_CHAR_DEAD s_punter_7
-    SET_CHAR_WAIT_STATE s_punter_7 ped_routine_1 999999
-    ENDIF
-    IF NOT IS_CHAR_DEAD s_punter_8
-    SET_CHAR_WAIT_STATE s_punter_8 ped_routine_1 999999
-    ENDIF
-    */
-    // ****************** BAR STAFF ***************************
-    if (!(Char.IsDead($.bar_staff1)) && !(Char.IsDead($.bar_staff2))) {
-      if ($.bar_staff1.isHealthGreater(95) && $.bar_staff2.isHealthGreater(95)) {
-        $.bar_staff1.setWaitState($.ped_routine_3, 999999);
-        $.bar_staff2.setWaitState($.ped_routine_5, 999999);
-      }
-      else {
-        await gabble();  // SCM GOSUB gabble
-      }
+    if (!Char.IsDead($.s_punter_2) && !Char.IsDead($.s_punter_3) && !Char.IsDead($.dancer_5) && $.s_punter_2.isHealthGreater(95) && $.s_punter_3.isHealthGreater(95) && $.dancer_5.isHealthGreater(95)) {
+      $.s_punter_2.setWaitState($.ped_routine_2, 999999);
+      $.s_punter_3.setWaitState($.ped_routine_2, 999999);
+    } else {
+      makeHostile($.s_punter_2);
+      makeHostile($.s_punter_3);
+      fleeStripClub($.dancer_5);
+      await alertStripBouncers();
     }
-    else {
-      await gabble();  // SCM GOSUB gabble
-    }
-    /*
-    IF NOT IS_CHAR_DEAD bouncer_1
-    SET_CHAR_WAIT_STATE bouncer_1 ped_routine_4 999999
-    ENDIF
-    IF NOT IS_CHAR_DEAD bouncer_2
-    SET_CHAR_WAIT_STATE bouncer_2 ped_routine_4 999999
-    ENDIF
-    */
 
+    if (Char.IsDead($.s_punter_4) || Char.IsDead($.s_punter_5) || Char.IsDead($.dancer_1) || !$.s_punter_4.isHealthGreater(95) || !$.s_punter_5.isHealthGreater(95) || !$.dancer_1.isHealthGreater(95)) {
+      makeHostile($.s_punter_4);
+      makeHostile($.s_punter_5);
+      fleeStripClub($.dancer_1);
+      await alertStripBouncers();
+    }
+
+    if (!Char.IsDead($.bar_staff1) && !Char.IsDead($.bar_staff2) && $.bar_staff1.isHealthGreater(95) && $.bar_staff2.isHealthGreater(95)) {
+      $.bar_staff1.setWaitState($.ped_routine_3, 999999);
+      $.bar_staff2.setWaitState($.ped_routine_5, 999999);
+    } else {
+      if ($.flag_arm_barstaff === 0) {
+        if (!Game.IsAustralian()) await loadModels(machete);
+        if (!Char.IsDead($.bar_staff1)) {
+          if (!Game.IsAustralian()) $.bar_staff1.giveWeapon(WeaponType.Machete, 0);
+          makeHostile($.bar_staff1);
+        }
+        $.flag_arm_barstaff = 1;
+      }
+      makeHostile($.bar_staff2);
+      await alertStripBouncers();
+    }
   }
   $.timer_populate_start = Clock.GetGameTimer();
 }
 
-async function bouncers() {
-  if ($.flag_arm_bouncers == 0) {
-    Streaming.RequestModel(bat);
-    while (!(Streaming.HasModelLoaded(bat))) {
-      Streaming.RequestModel(bat);
-      await asyncWait(0);
-    }
-    $.flag_arm_bouncers = 1;
-  }
-  $.ped_rumble = $.bouncer_1;
-  if (!(Game.IsAustralian())) {
-    await battage();  // SCM GOSUB battage
-  }
-  await rumble();  // SCM GOSUB rumble
-  $.ped_rumble = $.bouncer_2;
-  if (!(Game.IsAustralian())) {
-    await battage();  // SCM GOSUB battage
-  }
-  await rumble();  // SCM GOSUB rumble
-}
+async function runPrivateDanceRoom(): Promise<void> {
+  let stripperModel: string, camIdx: number;
 
-async function battage() {
-  if (!(Char.IsDead($.ped_rumble))) {
-    $.ped_rumble.giveWeapon(6 /* WEAPONTYPE_BASEBALLBAT */, 0);
-  }
-}
-
-async function geeble() {
-  if (!(Char.IsDead($.s_punter_6))) {
-    $.s_punter_6.stopLooking();
-  }
-  $.ped_flee = $.s_punter_6;
-  await flee();  // SCM GOSUB flee
-  if ($.flag_arm_dancer2 == 0) {
-    if (!(Game.IsAustralian())) {
-      Streaming.RequestModel(knifecur);
-      while (!(Streaming.HasModelLoaded(knifecur))) {
-        Streaming.RequestModel(knifecur);
-        await asyncWait(0);
-      }
-    }
-    if (!(Char.IsDead($.dancer_2))) {
-      if (!(Game.IsAustralian())) {
-        $.dancer_2.giveWeapon(5 /* WEAPONTYPE_KNIFE */, 0);
-      }
-      $.ped_rumble = $.dancer_2;
-      await rumble();  // SCM GOSUB rumble
-    }
-    $.flag_arm_dancer2 = 1;
-  }
-  await bouncers();  // SCM GOSUB bouncers
-}
-
-async function gubble() {
-  $.ped_flee = $.s_punter_1;
-  await flee();  // SCM GOSUB flee
-  $.ped_rumble = $.dancer_3;
-  await rumble();  // SCM GOSUB rumble
-  await bouncers();  // SCM GOSUB bouncers
-}
-
-async function gibble() {
-  $.ped_rumble = $.s_punter_4;
-  await rumble();  // SCM GOSUB rumble
-  $.ped_rumble = $.s_punter_5;
-  await rumble();  // SCM GOSUB rumble
-  $.ped_flee = $.dancer_1;
-  await flee();  // SCM GOSUB flee
-  await bouncers();  // SCM GOSUB bouncers
-}
-
-async function gobble() {
-  $.ped_rumble = $.s_punter_2;
-  await rumble();  // SCM GOSUB rumble
-  $.ped_rumble = $.s_punter_3;
-  await rumble();  // SCM GOSUB rumble
-  $.ped_flee = $.dancer_5;
-  await flee();  // SCM GOSUB flee
-  await bouncers();  // SCM GOSUB bouncers
-}
-
-async function gabble() {
-  if ($.flag_arm_barstaff == 0) {
-    if (!(Game.IsAustralian())) {
-      Streaming.RequestModel(machete);
-      while (!(Streaming.HasModelLoaded(machete))) {
-        Streaming.RequestModel(machete);
-        await asyncWait(0);
-      }
-    }
-    if (!(Char.IsDead($.bar_staff1))) {
-      if (!(Game.IsAustralian())) {
-        $.bar_staff1.giveWeapon(9 /* WEAPONTYPE_MACHETE */, 0);
-      }
-      $.ped_rumble = $.bar_staff1;
-      await rumble();  // SCM GOSUB rumble
-    }
-    $.flag_arm_barstaff = 1;
-  }
-  $.ped_rumble = $.bar_staff2;
-  await rumble();  // SCM GOSUB rumble
-  await bouncers();  // SCM GOSUB bouncers
-}
-
-async function rumble() {
-  if (!(Char.IsDead($.ped_rumble))) {
-    $.ped_rumble.setWaitState(0, 0);
-    if ($.player1.isPlaying()) {
-      $.ped_rumble.setObjKillPlayerOnFoot($.player1);
-    }
-    //TURN_CHAR_TO_FACE_PLAYER ped_rumble player1
-    //SET_CHAR_THREAT_SEARCH ped_rumble THREAT_PLAYER1
-
-  }
-}
-
-async function flee() {
-  if (!(Char.IsDead($.ped_flee))) {
-    $.ped_flee.setWaitState(0, 0);
-    $.ped_flee.setObjRunToCoord(65.8, -1444.0);
-    $.ped_flee.markAsNoLongerNeeded();
-  }
-}
-
-/*
-ped_cleanup:
-IF NOT IS_CHAR_DEAD ped_cancel_wait
-CLEAR_CHAR_WAIT_STATE ped_cancel_wait
-SET_CHAR_WAIT_STATE ped_cancel_wait 0 0
-MARK_CHAR_AS_NO_LONGER_NEEDED ped_cancel_wait
-ENDIF
-RETURN
-*/
-
-async function the_groovy_room() {
-  if ($.player1.isPlaying()) {
-    ONMISSION = 1;
-    $.player1.setControl(false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-    Camera.SetNearClip(0.1);
-    Camera.SetFadingColor(0, 0, 1);
-    Camera.DoFade(500, 0 /* FADE_OUT */);
-    while (Camera.GetFadingStatus()) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return;
-      }
-    }
-    if ($.counter_tittycash_spent < 100) {
-      Streaming.LoadSpecialCharacter(19, "stripc");
-      while (!(Streaming.HasSpecialCharacterLoaded(19))) {
-        Streaming.LoadSpecialCharacter(19, "stripc");
-        await asyncWait(0);
-      }
-      $.dancer_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 66.6, -1455.46, 9.56); // back room far right
-      //flag_stripper_create = 1
-
-    }
-    if ($.counter_tittycash_spent > 99 && $.counter_tittycash_spent < 200) {
-      Streaming.LoadSpecialCharacter(19, "stripa");
-      while (!(Streaming.HasSpecialCharacterLoaded(19))) {
-        Streaming.LoadSpecialCharacter(19, "stripa");
-        await asyncWait(0);
-      }
-      $.dancer_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 66.6, -1455.46, 9.56); // back room far right
-      //flag_stripper_create = 1
-
-    }
-    if ($.counter_tittycash_spent > 199) {
-      Streaming.LoadSpecialCharacter(19, "stripb");
-      while (!(Streaming.HasSpecialCharacterLoaded(19))) {
-        Streaming.LoadSpecialCharacter(19, "stripb");
-        await asyncWait(0);
-      }
-      $.dancer_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 66.6, -1455.46, 9.56); // back room far right
-      //flag_stripper_create = 1
-
-    }
-    $.dancer_4.setHeading(33.0);
-    $.dancer_4.clearThreatSearch();
-    $.dancer_4.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-    if (!(Char.IsDead($.scplayer))) {
-      $.scplayer.setCoordinates(65.5, -1453.7, 9.6);
-      $.scplayer.setWaitState($.ped_routine_2, 999999);
-      $.scplayer.setHeading(210.0);
-      //CHAR_LOOK_AT_CHAR_ALWAYS scplayer dancer_4
-
-    }
-    $.counter_strip_cam = 0;
-    Camera.SetFixedPosition(68.45, -1456.37, 12.0, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(66.0, -1454.5, 10.5, 2 /* JUMP_CUT */);
-    Camera.DoFade(500, 1 /* FADE_IN */);
-    while (Camera.GetFadingStatus()) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return;
-      }
-    }
-    Text.PrintHelp("EXIT_1"); // Press X button to exit.
-    TIMERA = 5000;
-    while ($.player1.isScoreGreater(5)) {
-      await asyncWait(0);
-      //GOSUB waitstate_every_frame
-      if (!($.player1.isPlaying())) {
-        return;
-      }
-      else {
-        $.scplayer.setWaitState($.ped_routine_2, 999999);
-      }
-      if (TIMERA > 5000) {
-        $.player1.addScore(-5);
-        TIMERA = 0;
-        $.counter_tittycash_spent = $.counter_tittycash_spent + 5;
-        ++$.counter_strip_cam;
-        if ($.counter_strip_cam == 6) {
-          $.counter_strip_cam = 0;
-        }
-        if ($.counter_strip_cam == 1) {
-          Camera.SetFixedPosition(68.45, -1456.37, 12.0, 0.0, 0.0, 0.0);
-          Camera.PointAtPoint(66.0, -1454.5, 10.5, 2 /* JUMP_CUT */);
-        }
-        if ($.counter_strip_cam == 2) {
-          Camera.SetFixedPosition(65.21, -1454.1, 9.56, 0.0, 0.0, 0.0);
-          Camera.PointAtPoint(67.36, -1456.33, 11.58, 2 /* JUMP_CUT */);
-        }
-        if ($.counter_strip_cam == 3) {
-          Camera.SetFixedPosition(68.0, -1455.6, 10.0, 0.0, 0.0, 0.0);
-          Camera.PointAtPoint(64.9, -1454.5, 10.89, 2 /* JUMP_CUT */);
-        }
-        if ($.counter_strip_cam == 4) {
-          Camera.SetFixedPosition(67.47, -1456.14, 10.0, 0.0, 0.0, 0.0);
-          Camera.PointAtPoint(65.4, -1454.25, 11.37, 2 /* JUMP_CUT */);
-        }
-        if ($.counter_strip_cam == 5) {
-          Camera.SetFixedPosition(65.93, -1454.6, 11.65, 0.0, 0.0, 0.0);
-          Camera.PointAtPoint(68.42, -1458.24, 8.36, 2 /* JUMP_CUT */);
-        }
-      }
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */)) {
-        while (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */)) {
-          await asyncWait(0);
-          if (!($.player1.isPlaying())) return;
-        }
-        break;
-      }
-
-    }
-    Text.PrintNow("STRIP_1", 5000, 1); // Not ehough cash, you cheap sleezebag.
-    // prude_2
-    // SCM label prude_2
-    Camera.DoFade(500, 0 /* FADE_OUT */);
-    while (Camera.GetFadingStatus()) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return;
-      }
-    }
-    $.dancer_4.delete();
-    Streaming.UnloadSpecialCharacter(19);
-
-    //counter_tittycash_spent = 600  // TEST! TEST! TEST!
-    Text.ClearHelp();
-    if ($.counter_tittycash_spent > 299 && $.flag_strip_asset_cutscene == 0) {
-      await outgoing();  // SCM GOSUB outgoing
-      Streaming.LoadScene(93.3, -1472.14, $.strpbuyz);
-      Camera.SetFixedPosition(103.0, -1488.0, 15.7, 0.0, 0.0, 0.0);
-      Camera.PointAtPoint(99.5, -1476.6, 16.75, 2 /* JUMP_CUT */);
-
-      //REMOVE_BLIP bankjob_contact_blip
-      //ADD_SHORT_RANGE_SPRITE_BLIP_FOR_COORD strpbuyX strpbuyY strpbuyZ the_bankjob_blip bankjob_contact_blip
-      $.strip_cash_pickup = Pickup.CreateProtection(93.3, -1472.14, $.strpbuyz, $.stripclub_revenue, $.stripclub_revenue);
-      Camera.DoFade(1000, 1 /* FADE_IN */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      TIMERA = 0;
-      while (TIMERA < 2000) {
-        await asyncWait(0);
-      }
-      Text.PrintBig("ASSET_C", 10000, 6); //BANK HEIST ASSET COMPLETED!
-      Text.PrintWithNumberNow("ASSET_D", $.stripclub_revenue, 10000, 1);
-
-      //SET_FIXED_CAMERA_POSITION 511.1 -61.0 14.0 0.0 0.0 0.0
-
-      Camera.PointAtPoint(93.3, -1472.14, $.strpbuyz, 1 /* INTERPOLATION */);
-      Audio.PlayMissionPassedTune(1);
-      TIMERA = 0;
-      while (TIMERA < 5000) {
-        await asyncWait(0);
-      }
-      Camera.DoFade(500, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Streaming.LoadScene(72.0, -1454.7, 9.45);
-      $.strip_door_poledance.delete();
-      Streaming.SetAreaVisible(5 /* VIS_STRIP_CLUB */);
-      World.SetExtraColors(2, false /* FALSE */);
-      World.SetCarDensityMultiplier(0.1);
-      World.SwitchRubbish(false /* OFF */);
-      $.flag_strip_asset_cutscene = 1;
-      ++$.counter_60_percent;
-      Stat.PlayerMadeProgress(1);
-    }
-    if ($.player1.isPlaying()) {
-      $.scplayer.setWaitState(0, 0);
-      $.player1.setCoordinates(72.0, -1454.7, 9.45);
-      $.player1.setHeading(208.0);
-    }
-    Text.ClearPrints();
-    Camera.RestoreJumpcut();
-    Camera.SetBehindPlayer();
-    //SET_NEAR_CLIP 1.0
-    Camera.DoFade(500, 1 /* FADE_IN */);
-    while (Camera.GetFadingStatus()) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return;
-      }
-    }
-    if ($.player1.isPlaying()) {
-      $.player1.setControl(true /* ON */);
-      Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-      ONMISSION = 0;
-    }
-  }
-}
-
-async function the_groovier_room() {
+  if (!$.player1.isPlaying()) return;
   ONMISSION = 1;
-  Hud.SwitchWidescreen(true /* ON */);
-  $.player1.setControl(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
   Camera.SetNearClip(0.1);
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(500, 0 /* FADE_OUT */);
+  Camera.DoFade(500, Fade.Out);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-    if (!($.player1.isPlaying())) {
-      return;
+    if (!$.player1.isPlaying()) return;
+  }
+
+  if ($.counter_tittycash_spent < 100) stripperModel = "stripc";
+  else if ($.counter_tittycash_spent < 200) stripperModel = "stripa";
+  else stripperModel = "stripb";
+
+  await loadSpecialChars([[19, stripperModel]]);
+  $.dancer_4 = Char.Create(PedType.CivMale, SPECIAL19, 66.6, -1455.46, 9.56);
+  $.dancer_4.setHeading(33.0);
+  $.dancer_4.clearThreatSearch();
+  $.dancer_4.setWaitState(WaitState.Stripper, 999999);
+
+  if (!Char.IsDead($.scplayer)) {
+    $.scplayer.setCoordinates(65.5, -1453.7, 9.6);
+    $.scplayer.setWaitState($.ped_routine_2, 999999);
+    $.scplayer.setHeading(210.0);
+  }
+
+  $.counter_strip_cam = 0;
+  Camera.SetFixedPosition(GROOVY_CAMS[0].pos.x, GROOVY_CAMS[0].pos.y, GROOVY_CAMS[0].pos.z, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(GROOVY_CAMS[0].lookAt.x, GROOVY_CAMS[0].lookAt.y, GROOVY_CAMS[0].lookAt.z, SwitchType.JumpCut);
+  Camera.DoFade(500, Fade.In);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) return;
+  }
+
+  Text.PrintHelp("EXIT_1");
+  TIMERA = 5000;
+  while ($.player1.isScoreGreater(5)) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) return;
+    $.scplayer.setWaitState($.ped_routine_2, 999999);
+
+    if (TIMERA > 5000) {
+      $.player1.addScore(-5);
+      TIMERA = 0;
+      $.counter_tittycash_spent += 5;
+      ++$.counter_strip_cam;
+      if ($.counter_strip_cam === 6) $.counter_strip_cam = 0;
+      if ($.counter_strip_cam >= 1 && $.counter_strip_cam <= 5) {
+        camIdx = $.counter_strip_cam - 1;
+        Camera.SetFixedPosition(GROOVY_CAMS[camIdx].pos.x, GROOVY_CAMS[camIdx].pos.y, GROOVY_CAMS[camIdx].pos.z, 0.0, 0.0, 0.0);
+        Camera.PointAtPoint(GROOVY_CAMS[camIdx].lookAt.x, GROOVY_CAMS[camIdx].lookAt.y, GROOVY_CAMS[camIdx].lookAt.z, SwitchType.JumpCut);
+      }
+    }
+
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      while (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        await asyncWait(0);
+        if (!$.player1.isPlaying()) return;
+      }
+      break;
     }
   }
 
-  Streaming.Switch(false /* OFF */);
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  if ($.counter_private_dancer == 0) {
-    //LOAD_SPECIAL_CHARACTER 19 stripc
-    Streaming.LoadSpecialCharacter(19, "stripa");
-  }
-  if ($.counter_private_dancer == 1) {
-    Streaming.LoadSpecialCharacter(19, "stripa");
-    //LOAD_SPECIAL_CHARACTER 19 stripc
-
-  }
-  if ($.counter_private_dancer == 2) {
-    Streaming.LoadSpecialCharacter(19, "stripa");
-    //LOAD_SPECIAL_CHARACTER 19 stripb
-
-  }
-
-  Streaming.LoadAllModelsNow();
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(19))) {
-    Streaming.LoadSpecialCharacter(1, "CSplay");
-    Streaming.LoadSpecialCharacter(19, "stripa");
+  Text.PrintNow("STRIP_1", 5000, 1);
+  Camera.DoFade(500, Fade.Out);
+  while (Camera.GetFadingStatus()) {
     await asyncWait(0);
+    if (!$.player1.isPlaying()) return;
+  }
+  $.dancer_4.delete();
+  unloadSpecialChars(19);
+  Text.ClearHelp();
+
+  if ($.counter_tittycash_spent > 299 && $.flag_strip_asset_cutscene === 0) {
+    exitInteriorCommon();
+    Streaming.LoadScene(93.3, -1472.14, $.strpbuyz);
+    Camera.SetFixedPosition(103.0, -1488.0, 15.7, 0.0, 0.0, 0.0);
+    Camera.PointAtPoint(99.5, -1476.6, 16.75, SwitchType.JumpCut);
+    $.strip_cash_pickup = Pickup.CreateProtection(93.3, -1472.14, $.strpbuyz, $.stripclub_revenue, $.stripclub_revenue);
+    Camera.DoFade(1000, Fade.In);
+    while (Camera.GetFadingStatus()) await asyncWait(0);
+    TIMERA = 0;
+    while (TIMERA < 2000) await asyncWait(0);
+    Text.PrintBig("ASSET_C", 10000, 6);
+    Text.PrintWithNumberNow("ASSET_D", $.stripclub_revenue, 10000, 1);
+    Camera.PointAtPoint(93.3, -1472.14, $.strpbuyz, SwitchType.Interpolation);
+    Audio.PlayMissionPassedTune(1);
+    TIMERA = 0;
+    while (TIMERA < 5000) await asyncWait(0);
+    Camera.DoFade(500, Fade.Out);
+    while (Camera.GetFadingStatus()) await asyncWait(0);
+    Streaming.LoadScene(72.0, -1454.7, 9.45);
+    $.strip_door_poledance.delete();
+    Streaming.SetAreaVisible(Interior.StripClub);
+    World.SetExtraColors(2, false);
+    World.SetCarDensityMultiplier(0.1);
+    World.SwitchRubbish(false);
+    $.flag_strip_asset_cutscene = 1;
+    ++$.counter_60_percent;
+    Stat.PlayerMadeProgress(1);
   }
 
-  Cutscene.Load("STRIPA");
+  if ($.player1.isPlaying()) {
+    $.scplayer.setWaitState(WaitState.False, 0);
+    $.player1.setCoordinates(72.0, -1454.7, 9.45);
+    $.player1.setHeading(208.0);
+  }
+  Text.ClearPrints();
+  restoreCameraBehindPlayer();
+  Camera.DoFade(500, Fade.In);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) return;
+  }
+  if ($.player1.isPlaying()) {
+    $.player1.setControl(true);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
+    ONMISSION = 0;
+  }
+}
 
+async function runVipDanceCutscene(): Promise<void> {
+  ONMISSION = 1;
+  Hud.SwitchWidescreen(true);
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Camera.SetNearClip(0.1);
+  Camera.SetFadingColor(0, 0, 1);
+  Camera.DoFade(500, Fade.Out);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) return;
+  }
+
+  Streaming.Switch(false);
+  await loadSpecialChars([[1, "CSplay"], [19, "stripa"]]);
+  Streaming.LoadAllModelsNow();
+  Cutscene.Load("STRIPA");
   Cutscene.SetOffset(69.5133, -1444.6984, 9.5255);
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
   $.cs_player.setAnim("CSplay");
-
   $.private_dancer = CutsceneObject.Create(SPECIAL19);
   $.private_dancer.setAnim("stripa");
 
@@ -2653,13 +469,10 @@ async function the_groovier_room() {
     $.player1.setHeading(220.0);
   }
 
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
-
-  // Displays cutscene text
 
   $.cs_time = Cutscene.GetTime();
   while ($.cs_time < 25000) {
@@ -2667,559 +480,258 @@ async function the_groovier_room() {
     $.cs_time = Cutscene.GetTime();
   }
 
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-  while (!(Cutscene.HasFinished())) {
-    await asyncWait(0);
-  }
+  Camera.DoFade(1500, Fade.Out);
+  while (Camera.GetFadingStatus()) await asyncWait(0);
+  while (!Cutscene.HasFinished()) await asyncWait(0);
 
   Cutscene.Clear();
-  Hud.SwitchWidescreen(false /* OFF */);
+  Hud.SwitchWidescreen(false);
   Camera.RestoreJumpcut();
   Camera.SetInFrontOfPlayer();
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(19);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
+  unloadSpecialChars(1, 19);
+  Camera.DoFade(1500, Fade.In);
   ++$.counter_private_dancer;
-  if ($.counter_private_dancer > 2) {
-    $.counter_private_dancer = 0;
-  }
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
+  if ($.counter_private_dancer > 2) $.counter_private_dancer = 0;
+
+  while (Camera.GetFadingStatus()) await asyncWait(0);
   if ($.player1.isPlaying()) {
-    $.player1.setControl(true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
+    $.player1.setControl(true);
+    Game.SetEveryoneIgnorePlayer($.player1, false);
     ONMISSION = 0;
   }
 }
 
-// oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-//     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-// oooo    oooo    oooo    oooo    oooo    oooo      POPULATE MALIBU       oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-//     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-// oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
-//     oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo    oooo
+async function populateStripClub(): Promise<void> {
+  const store: Record<string, any> = $;
+  let i: number, def: StripPedDef, ped: Char;
 
-async function populate_malibu() {
-  if ($.flag_player_in_malibu == 1) {
-    if ($.flag_malibu_populate == 0) {
+  if ($.flag_player_in_stripclub === 1) {
+    if ($.flag_strip_populate === 1) {
+      await updateStripClubBehavior();
+      if ($.player1.isPlaying() && $.player1.isScoreGreater(5) && ONMISSION === 0) {
+        if ($.player1.locateOnFoot2D(69.3, -1455.9, 1.0, 1.0, true) && $.player1.canStartMission()) {
+          await runPrivateDanceRoom();
+        }
+      }
+      if ($.player1.isPlaying() && $.flag_strip_asset_cutscene === 1 && ONMISSION === 0) {
+        if ($.player1.locateOnFoot2D(70.0, -1443.64, 1.0, 1.0, true) && $.player1.canStartMission()) {
+          $.player1.makeSafeForCutscene();
+          await runVipDanceCutscene();
+        }
+      }
+      return;
+    }
+
+    if ($.flag_strip_populate === 0) {
       $.ped_routine_1 = 24;
       $.ped_routine_2 = 24;
       $.ped_routine_3 = 25;
       $.ped_routine_4 = 29;
       $.ped_routine_5 = 19;
-      //ped_routine_6 =
-      //ped_routine_7 =
-      //ped_routine_8 =
-      //ped_routine_9 =
-      //ped_routine_10 =
 
-      Streaming.RequestModel(WFYG1); //
-      //REQUEST_MODEL BFYST	//
-      Streaming.RequestModel(HFYRI); //
-      Streaming.RequestModel(BFYRI); //
-
-      while (!(Streaming.HasModelLoaded(WFYG1)) || !(Streaming.HasModelLoaded(HFYRI)) || !(Streaming.HasModelLoaded(BFYRI))) {
-        //OR NOT HAS_MODEL_LOADED BFYST
-        Streaming.RequestModel(WFYG1); //
-        //REQUEST_MODEL BFYST	//
-        Streaming.RequestModel(HFYRI); //
-        Streaming.RequestModel(BFYRI); //
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(CBa); //
-      Streaming.RequestModel(BMYRI); //
-      Streaming.RequestModel(BMYBB); //
-      //REQUEST_MODEL BGa	//
-
-      while (!(Streaming.HasModelLoaded(CBa)) || !(Streaming.HasModelLoaded(BMYRI)) || !(Streaming.HasModelLoaded(BMYBB))) {
-        //OR NOT HAS_MODEL_LOADED BGa
-        Streaming.RequestModel(CBa); //
-        Streaming.RequestModel(BMYRI); //
-        Streaming.RequestModel(BMYBB); //
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(FIREMAN);
-      Streaming.RequestModel(WMYCW);
-      Streaming.RequestModel(ARMY);
-      Streaming.RequestModel(BKa);
-      while (!(Streaming.HasModelLoaded(FIREMAN)) || !(Streaming.HasModelLoaded(WMYCW)) || !(Streaming.HasModelLoaded(ARMY)) || !(Streaming.HasModelLoaded(BKa))) {
-        Streaming.RequestModel(FIREMAN);
-        Streaming.RequestModel(WMYCW);
-        Streaming.RequestModel(ARMY);
-        Streaming.RequestModel(BKa);
-        await asyncWait(0);
-      }
-      Streaming.LoadSpecialCharacter(19, "BGa");
-      while (!(Streaming.HasSpecialCharacterLoaded(19))) {
-        Streaming.LoadSpecialCharacter(19, "BGa");
+      await loadModels(WFYG1, WFYBE, BFYPR, WFOBE, BFYRI, HFYMD, WMOCA, BKa, BKb, WMOST, WMOBE, BMYBB, HMOST, WMYBU);
+      Streaming.RequestAnimation("RIOT");
+      Streaming.RequestAnimation("STRIP");
+      while (!Streaming.HasAnimationLoaded("RIOT") || !Streaming.HasAnimationLoaded("STRIP")) {
+        Streaming.RequestAnimation("RIOT");
+        Streaming.RequestAnimation("STRIP");
         await asyncWait(0);
       }
 
-      Streaming.RequestAnimation("STRIP"); //STRIP
-      while (!(Streaming.HasAnimationLoaded("STRIP"))) {
-        Streaming.RequestAnimation("STRIP"); //STRIP
-        await asyncWait(0);
-      }
-      Streaming.RequestModel(brassknuckle);
-      while (!(Streaming.HasModelLoaded(brassknuckle))) {
-        Streaming.RequestModel(brassknuckle);
-        await asyncWait(0);
-      }
-
-      while ($.counter_dancers < 26) {
-        await asyncWait(0);
-        await dance_floor_boogey();  // SCM GOSUB dance_floor_boogey
-        if ($.counter_dancers == 1) {
-          $.dancer_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_1;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 2) {
-          $.dancer_2 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_2;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 3) {
-          $.dancer_3 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_3;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 4) {
-          $.dancer_4 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_4;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 5) {
-          $.dancer_5 = Char.Create(4 /* PEDTYPE_CIVMALE */, CBa, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_5;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 6) {
-          $.dancer_6 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_6;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 7) {
-          $.dancer_7 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYBB, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_7;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 8) {
-          $.dancer_8 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_8;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 9) {
-          $.dancer_9 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_9;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 10) {
-          $.dancer_10 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_10;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 11) {
-          $.dancer_11 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_11;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 12) {
-          $.dancer_12 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_12;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 13) {
-          $.dancer_13 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_13;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 14) {
-          $.dancer_14 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYBB, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_14;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 15) {
-          $.dancer_15 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_15;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 16) {
-          $.dancer_16 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYBB, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_16;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 17) {
-          $.dancer_17 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_17;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 18) {
-          $.dancer_18 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_18;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 19) {
-          $.dancer_19 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_19;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 20) {
-          $.dancer_20 = Char.Create(4 /* PEDTYPE_CIVMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_20;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 21) {
-          $.dancer_21 = Char.Create(4 /* PEDTYPE_CIVMALE */, BMYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_21;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 22) {
-          $.dancer_22 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_22;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 23) {
-          $.dancer_23 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, HFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_23;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 24) {
-          $.dancer_24 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, WFYG1, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_24;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        if ($.counter_dancers == 25) {
-          $.dancer_25 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, $.dancer_x, $.dancer_y, $.dancer_z); // far left pole
-          $.var_dancer = $.dancer_25;
-          await dancer_stuff();  // SCM GOSUB dancer_stuff
-        }
-        /*
-        IF counter_dancers = 26
-        CREATE_CHAR PEDTYPE_CIVMALE BMYRI dancer_x dancer_y dancer_z dancer_26 // far left pole
-        var_dancer = dancer_26
-        GOSUB dancer_stuff
-        ENDIF
-        IF counter_dancers = 27
-        CREATE_CHAR PEDTYPE_CIVMALE CBa dancer_x dancer_y dancer_z dancer_27 // far left pole
-        var_dancer = dancer_27
-        GOSUB dancer_stuff
-        ENDIF
-        IF counter_dancers = 28
-        CREATE_CHAR PEDTYPE_CIVFEMALE HFYRI dancer_x dancer_y dancer_z dancer_28 // far left pole
-        var_dancer = dancer_28
-        GOSUB dancer_stuff
-        ENDIF
-        IF counter_dancers = 29
-        CREATE_CHAR PEDTYPE_CIVFEMALE WFYG1 dancer_x dancer_y dancer_z dancer_29 // far left pole
-        var_dancer = dancer_29
-        GOSUB dancer_stuff
-        ENDIF
-        IF counter_dancers = 30
-        CREATE_CHAR PEDTYPE_CIVFEMALE BFYST dancer_x dancer_y dancer_z dancer_30 // far left pole
-        var_dancer = dancer_30
-        GOSUB dancer_stuff
-        ENDIF
-        */
-
+      for (i = 0; i < STRIP_PEDS.length; i++) {
+        def = STRIP_PEDS[i];
+        ped = Char.Create(def.pedType, def.model, def.pos.x, def.pos.y, def.pos.z);
+        ped.setHeading(def.heading);
+        ped.clearThreatSearch();
+        if (def.waitState !== undefined) ped.setWaitState(def.waitState, 999999);
+        if (def.idle) ped.setIdle();
+        store[def.key] = ped;
       }
 
-      // ************************** VILLAGE PEOPLE ******************************************************************
+      await updateStripClubBehavior();
+      $.flag_strip_populate = 1;
+    }
+  } else if ($.flag_strip_populate > 0) {
+    while (!$.player1.isPlaying()) await asyncWait(0);
+    for (i = 0; i < STRIP_PEDS.length; i++) {
+      store[STRIP_PEDS[i].key].delete();
+    }
+    releaseModels(WFYG1, WFYBE, BFYPR, WFOBE, BFYRI, HFYMD, WMOCA, BKa, BKb, WMOST, WMOBE, BMYBB, HMOST, WMYBU, machete, knifecur);
+    unloadSpecialChars(19, 18, 17);
+    Streaming.RemoveAnimation("RIOT");
+    Streaming.RemoveAnimation("STRIP");
+    $.flag_arm_bouncers = 0;
+    $.flag_launch_bouncers = 0;
+    $.flag_arm_barstaff = 0;
+    $.flag_strip_populate = 0;
+  }
+}
 
-      $.dancer_26 = Char.Create(4 /* PEDTYPE_CIVMALE */, FIREMAN, 474.0, -72.14, 9.5);
-      $.dancer_26.setHeading(310.0);
-      $.var_dancer = $.dancer_26;
-      await dancer_stuff();  // SCM GOSUB dancer_stuff
-      $.dancer_27 = Char.Create(4 /* PEDTYPE_CIVMALE */, WMYCW, 473.2, -70.9, 9.5);
-      $.dancer_27.setHeading(310.0);
-      $.var_dancer = $.dancer_27;
-      await dancer_stuff();  // SCM GOSUB dancer_stuff
-      $.dancer_28 = Char.Create(4 /* PEDTYPE_CIVMALE */, BKa, 472.4, -69.65, 9.5);
-      $.dancer_28.setHeading(310.0);
-      $.var_dancer = $.dancer_28;
-      await dancer_stuff();  // SCM GOSUB dancer_stuff
-      $.dancer_29 = Char.Create(4 /* PEDTYPE_CIVMALE */, ARMY, 471.6, -68.4, 9.5);
-      $.dancer_29.setHeading(310.0);
-      $.var_dancer = $.dancer_29;
-      await dancer_stuff();  // SCM GOSUB dancer_stuff
-      $.dancer_30 = Char.Create(4 /* PEDTYPE_CIVMALE */, COP, 470.8, -67.15, 9.5);
-      $.dancer_30.setHeading(310.0);
-      $.var_dancer = $.dancer_30;
-      await dancer_stuff();  // SCM GOSUB dancer_stuff
+function setupMalibuDancer(ped: Char, heading: number): void {
+  if ($.flag_ymca < 1) {
+    ped.clearThreatSearch();
+    ped.setHeedThreats(true);
+    ped.setPersonality(PedStat.StreetGuy);
+    ped.setWaitState(WaitState.Stripper, 999999);
+  }
+  if ($.flag_ymca < 2) {
+    ped.setHeading(heading);
+  }
+}
 
-      // ************************** BOUNCERS *************************************************************************
+function attackMalibuPlayer(): void {
+  if (!$.player1.isPlaying()) return;
+  if (!Char.IsDead($.bouncer_1)) $.bouncer_1.setObjKillPlayerOnFoot($.player1);
+  if (!Char.IsDead($.bouncer_2)) $.bouncer_2.setObjKillPlayerOnFoot($.player1);
+  if (!Char.IsDead($.bouncer_3)) $.bouncer_3.setObjKillPlayerOnFoot($.player1);
+  if (!Char.IsDead($.bouncer_4)) $.bouncer_4.setObjKillPlayerOnFoot($.player1);
+}
 
-      $.bouncer_1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 487.8, -77.3, 10.5);
+async function populateMalibuClub(): Promise<void> {
+  const store: Record<string, any> = $;
+  let i: number, def: MalibuDancerDef, ped: Char;
+
+  if ($.flag_player_in_malibu === 1) {
+    if ($.flag_malibu_populate === 0) {
+      $.ped_routine_1 = 24;
+      $.ped_routine_2 = 24;
+      $.ped_routine_3 = 25;
+      $.ped_routine_4 = 29;
+      $.ped_routine_5 = 19;
+
+      await loadModels(WFYG1, HFYRI, BFYRI, CBa, BMYRI, BMYBB, FIREMAN, WMYCW, ARMY, BKa, brassknuckle);
+      await loadSpecialChars([[19, "BGa"]]);
+      Streaming.RequestAnimation("STRIP");
+      while (!Streaming.HasAnimationLoaded("STRIP")) {
+        Streaming.RequestAnimation("STRIP");
+        await asyncWait(0);
+      }
+
+      for (i = 0; i < MALIBU_DANCERS.length; i++) {
+        await asyncWait(0);
+        $.dancer_x = randomFloat(474.0, 481.0);
+        $.dancer_y = randomFloat(-69.0, -61.0);
+        $.radial_float = randomFloat(0.0, 360.0);
+        ++$.counter_dancers;
+        def = MALIBU_DANCERS[i];
+        ped = Char.Create(def.pedType, def.model, $.dancer_x, $.dancer_y, $.dancer_z);
+        setupMalibuDancer(ped, $.radial_float);
+        store[def.key] = ped;
+      }
+
+      for (i = 0; i < VILLAGE_PEOPLE.length; i++) {
+        ped = Char.Create(PedType.CivMale, VILLAGE_PEOPLE[i].model, VILLAGE_PEOPLE[i].pos.x, VILLAGE_PEOPLE[i].pos.y, VILLAGE_PEOPLE[i].pos.z);
+        ped.setHeading(310.0);
+        setupMalibuDancer(ped, $.radial_float);
+        store[VILLAGE_PEOPLE[i].key] = ped;
+      }
+
+      $.bouncer_1 = Char.Create(PedType.CivMale, SPECIAL19, 487.8, -77.3, 10.5);
       $.bouncer_1.setHeading(55.0);
-      $.bouncer_1.setPersonality(30 /* PEDSTAT_PSYCHO */);
-      $.bouncer_1.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-      $.bouncer_2 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 490.9, -74.4, 10.5);
+      $.bouncer_1.setPersonality(PedStat.Psycho);
+      $.bouncer_1.giveWeapon(WeaponType.BrassKnuckles, 0);
+
+      $.bouncer_2 = Char.Create(PedType.CivMale, SPECIAL19, 490.9, -74.4, 10.5);
       $.bouncer_2.setHeading(55.0);
-      $.bouncer_2.setPersonality(30 /* PEDSTAT_PSYCHO */);
-      $.bouncer_2.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-      if ($.flag_bought_malibu == 0) {
-        $.bouncer_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 463.2, -58.16, 10.5);
+      $.bouncer_2.setPersonality(PedStat.Psycho);
+      $.bouncer_2.giveWeapon(WeaponType.BrassKnuckles, 0);
+
+      if ($.flag_bought_malibu === 0) {
+        $.bouncer_3 = Char.Create(PedType.CivMale, SPECIAL19, 463.2, -58.16, 10.5);
         $.bouncer_3.setHeading(250.0);
-        $.bouncer_3.setPersonality(30 /* PEDSTAT_PSYCHO */);
+        $.bouncer_3.setPersonality(PedStat.Psycho);
         $.bouncer_3.setHealth(200);
-        $.bouncer_3.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-        $.bouncer_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 465.5, -51.7, 14.7);
+        $.bouncer_3.giveWeapon(WeaponType.BrassKnuckles, 0);
+
+        $.bouncer_4 = Char.Create(PedType.CivMale, SPECIAL19, 465.5, -51.7, 14.7);
         $.bouncer_4.setHeading(134.0);
-        $.bouncer_4.setPersonality(30 /* PEDSTAT_PSYCHO */);
-        $.bouncer_4.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-        $.bar_staff1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, BFYRI, 465.25, -54.66, 10.5);
+        $.bouncer_4.setPersonality(PedStat.Psycho);
+        $.bouncer_4.giveWeapon(WeaponType.BrassKnuckles, 0);
+
+        $.bar_staff1 = Char.Create(PedType.CivFemale, BFYRI, 465.25, -54.66, 10.5);
         $.bar_staff1.setHeading(50.0);
-        $.bar_staff1.setPersonality(30 /* PEDSTAT_PSYCHO */);
-
-      }
-      else {
-        $.bouncer_3 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 467.65, -60.36, 9.5);
+        $.bar_staff1.setPersonality(PedStat.Psycho);
+      } else {
+        $.bouncer_3 = Char.Create(PedType.CivMale, SPECIAL19, 467.65, -60.36, 9.5);
         $.bouncer_3.setHeading(250.0);
-        $.bouncer_3.setPersonality(30 /* PEDSTAT_PSYCHO */);
-        $.bouncer_3.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-        $.bouncer_4 = Char.Create(4 /* PEDTYPE_CIVMALE */, SPECIAL19, 468.0, -55.6, 10.5);
-        $.bouncer_4.setHeading(60.0);
-        $.bouncer_4.setPersonality(30 /* PEDSTAT_PSYCHO */);
-        $.bouncer_4.giveWeapon(1 /* WEAPONTYPE_BRASSKNUCKLE */, 0);
-        Streaming.LoadSpecialCharacter(18, "stripa");
-        while (!(Streaming.HasSpecialCharacterLoaded(18))) {
-          Streaming.LoadSpecialCharacter(18, "stripa");
-          await asyncWait(0);
-        }
-        $.bar_staff1 = Char.Create(5 /* PEDTYPE_CIVFEMALE */, SPECIAL18, 466.6, -54.56, 10.5);
-        $.bar_staff1.setHeading(245.0);
-        $.bar_staff1.setPersonality(30 /* PEDSTAT_PSYCHO */);
-        $.bar_staff1.setWaitState(25, 8000);
+        $.bouncer_3.setPersonality(PedStat.Psycho);
+        $.bouncer_3.giveWeapon(WeaponType.BrassKnuckles, 0);
 
+        $.bouncer_4 = Char.Create(PedType.CivMale, SPECIAL19, 468.0, -55.6, 10.5);
+        $.bouncer_4.setHeading(60.0);
+        $.bouncer_4.setPersonality(PedStat.Psycho);
+        $.bouncer_4.giveWeapon(WeaponType.BrassKnuckles, 0);
+
+        await loadSpecialChars([[18, "stripa"]]);
+        $.bar_staff1 = Char.Create(PedType.CivFemale, SPECIAL18, 466.6, -54.56, 10.5);
+        $.bar_staff1.setHeading(245.0);
+        $.bar_staff1.setPersonality(PedStat.Psycho);
+        $.bar_staff1.setWaitState(25, 8000);
       }
       TIMERA = 0;
       $.flag_malibu_populate = 1;
     }
 
-    if ($.flag_malibu_populate == 1) {
-      if ($.player1.isPlaying()) {
-        if ($.player1.isShooting() || $.player1.isWantedLevelGreater(0)) {
-          if ($.flag_bought_malibu == 0) {
-            await attack_the_bastard();  // SCM GOSUB attack_the_bastard
-            //					ELSE
-            //						IF NOT IS_CHAR_DEAD bouncer_1
-            //							SET_PLAYER_AS_LEADER bouncer_1 player1
-            //						ENDIF
-            //						IF NOT IS_CHAR_DEAD bouncer_2
-            //							SET_PLAYER_AS_LEADER bouncer_2 player1
-            //						ENDIF
-            //						IF NOT IS_CHAR_DEAD bouncer_3
-            //							SET_PLAYER_AS_LEADER bouncer_3 player1
-            //						ENDIF
-            //						IF NOT IS_CHAR_DEAD bouncer_4
-            //							SET_PLAYER_AS_LEADER bouncer_4 player1
-            //						ENDIF
-
+    if ($.flag_malibu_populate === 1 && $.player1.isPlaying()) {
+      if (($.player1.isShooting() || $.player1.isWantedLevelGreater(0)) && $.flag_bought_malibu === 0) {
+        attackMalibuPlayer();
+      }
+      if (TIMERA > 10000 && $.flag_launch_bouncers === 0 && !Char.IsDead($.bar_staff1)) {
+        $.bar_staff1.setWaitState(25, 8000);
+      }
+      if ($.flag_bought_malibu === 0 && $.flag_launch_bouncers === 0 && !Char.IsDead($.bar_staff1)) {
+        if ($.player1.locateOnFoot3D(462.7, -57.3, 11.5, 1.5, 1.5, 2.0, false)) {
+          await loadModels(buddyshot);
+          if (!Char.IsDead($.bar_staff1) && $.player1.isPlaying()) {
+            $.bar_staff1.giveWeapon(WeaponType.Stubby, 20);
+            $.bar_staff1.setObjKillPlayerOnFoot($.player1);
           }
+          attackMalibuPlayer();
+          $.flag_launch_bouncers = 1;
         }
-        if (TIMERA > 10000 && $.flag_launch_bouncers == 0) {
-          if (!(Char.IsDead($.bar_staff1))) {
-            $.bar_staff1.setWaitState(25, 8000);
-          }
+      }
+      if (TIMERA > 10000) {
+        $.flag_ymca = 1;
+        $.radial_float = randomFloat(0.0, 360.0);
+        for (i = 0; i < VILLAGE_PEOPLE.length; i++) {
+          ped = store[VILLAGE_PEOPLE[i].key];
+          if (!Char.IsDead(ped)) setupMalibuDancer(ped, $.radial_float);
         }
-        if ($.flag_bought_malibu == 0 && $.flag_launch_bouncers == 0 && !(Char.IsDead($.bar_staff1))) {
-          if ($.player1.locateOnFoot3D(462.7, -57.3, 11.5, 1.5, 1.5, 2.0, false /* FALSE */)) {
-            Streaming.RequestModel(buddyshot);
-            while (!(Streaming.HasModelLoaded(buddyshot))) {
-              Streaming.RequestModel(buddyshot);
-              await asyncWait(0);
-            }
-            if (!(Char.IsDead($.bar_staff1)) && $.player1.isPlaying()) {
-              $.bar_staff1.giveWeapon(21 /* WEAPONTYPE_STUBBY_SHOTGUN */, 20);
-              $.bar_staff1.setObjKillPlayerOnFoot($.player1);
-            }
-            await attack_the_bastard();  // SCM GOSUB attack_the_bastard
-            $.flag_launch_bouncers = 1;
-          }
-        }
-        if (TIMERA > 10000) {
-          $.flag_ymca = 1;
-          $.radial_float = Math.RandomFloatInRange(0.0, 360.0);
-          if (!(Char.IsDead($.dancer_26))) {
-            $.var_dancer = $.dancer_26;
-            await dancer_stuff();  // SCM GOSUB dancer_stuff
-          }
-          if (!(Char.IsDead($.dancer_27))) {
-            $.var_dancer = $.dancer_27;
-            await dancer_stuff();  // SCM GOSUB dancer_stuff
-          }
-          if (!(Char.IsDead($.dancer_28))) {
-            $.var_dancer = $.dancer_28;
-            await dancer_stuff();  // SCM GOSUB dancer_stuff
-          }
-          if (!(Char.IsDead($.dancer_29))) {
-            $.var_dancer = $.dancer_29;
-            await dancer_stuff();  // SCM GOSUB dancer_stuff
-          }
-          if (!(Char.IsDead($.dancer_30))) {
-            $.var_dancer = $.dancer_30;
-            await dancer_stuff();  // SCM GOSUB dancer_stuff
-          }
-          TIMERA = 0;
-
-        }
-
+        TIMERA = 0;
       }
     }
-  }
-  else {
-    if ($.flag_malibu_populate > 0) {
-      while (!($.player1.isPlaying())) {
-        await asyncWait(0);
-      }
-      $.dancer_1.delete();
-      $.dancer_2.delete();
-      $.dancer_3.delete();
-      $.dancer_4.delete();
-      $.dancer_5.delete();
-      $.dancer_6.delete();
-      $.dancer_7.delete();
-      $.dancer_8.delete();
-      $.dancer_9.delete();
-      $.dancer_10.delete();
-      $.dancer_11.delete();
-      $.dancer_12.delete();
-      $.dancer_13.delete();
-      $.dancer_14.delete();
-      $.dancer_15.delete();
-      $.dancer_16.delete();
-      $.dancer_17.delete();
-      $.dancer_18.delete();
-      $.dancer_19.delete();
-      $.dancer_20.delete();
-      $.dancer_21.delete();
-      $.dancer_22.delete();
-      $.dancer_23.delete();
-      $.dancer_24.delete();
-      $.dancer_25.delete();
-      $.dancer_26.delete();
-      $.dancer_27.delete();
-      $.dancer_28.delete();
-      $.dancer_29.delete();
-      $.dancer_30.delete();
-      $.bar_staff1.delete();
-      //DELETE_CHAR bar_staff2
+  } else if ($.flag_malibu_populate > 0) {
+    while (!$.player1.isPlaying()) await asyncWait(0);
+    for (i = 0; i < MALIBU_DANCERS.length; i++) store[MALIBU_DANCERS[i].key].delete();
+    for (i = 0; i < VILLAGE_PEOPLE.length; i++) store[VILLAGE_PEOPLE[i].key].delete();
+    $.bar_staff1.delete();
+    $.bouncer_1.delete();
+    $.bouncer_2.delete();
+    $.bouncer_3.delete();
+    $.bouncer_4.delete();
 
-      $.bouncer_1.delete();
-      $.bouncer_2.delete();
-      $.bouncer_3.delete();
-      $.bouncer_4.delete();
-      /*
-      REQUEST_MODEL FIREMAN
-      REQUEST_MODEL WMYCW
-      REQUEST_MODEL ARMYSKIN
-      REQUEST_MODEL BKa
-      REQUEST_MODEL BGa
-
-      REQUEST_MODEL WFYG1	//
-      REQUEST_MODEL BFYST	//
-      REQUEST_MODEL HFYRI	//
-      REQUEST_MODEL BFYRI	//
-      REQUEST_MODEL CBa	//
-      REQUEST_MODEL BMYRI	//
-      REQUEST_MODEL BMYBB	//
-      */
-      Streaming.MarkModelAsNoLongerNeeded(FIREMAN);
-      Streaming.MarkModelAsNoLongerNeeded(WMYCW);
-      Streaming.MarkModelAsNoLongerNeeded(ARMY);
-      Streaming.MarkModelAsNoLongerNeeded(BKa);
-      //MARK_MODEL_AS_NO_LONGER_NEEDED BGa
-
-      Streaming.MarkModelAsNoLongerNeeded(WFYG1);
-      //MARK_MODEL_AS_NO_LONGER_NEEDED BFYST
-      Streaming.MarkModelAsNoLongerNeeded(HFYRI);
-      Streaming.MarkModelAsNoLongerNeeded(BFYRI);
-      Streaming.MarkModelAsNoLongerNeeded(CBa);
-      Streaming.MarkModelAsNoLongerNeeded(BMYRI);
-      Streaming.MarkModelAsNoLongerNeeded(BMYBB);
-      Streaming.MarkModelAsNoLongerNeeded(brassknuckle);
-      //MARK_MODEL_AS_NO_LONGER_NEEDED PSYCHO
-      //MARK_MODEL_AS_NO_LONGER_NEEDED WFYBE
-
-      Streaming.UnloadSpecialCharacter(19);
-      if ($.flag_bought_malibu == 0) {
-        if ($.flag_launch_bouncers == 1) {
-          Streaming.MarkModelAsNoLongerNeeded(buddyshot);
-        }
-      }
-      else {
-        Streaming.UnloadSpecialCharacter(18);
-      }
-      Streaming.RemoveAnimation("STRIP");
-      $.flag_malibu_populate = 0;
-      $.counter_dancers = 0;
-      $.dancer_x = 0.0;
-      $.dancer_y = 0.0;
-      $.radius = 0.0;
-      $.radial_float = 0.0;
-      $.flag_launch_bouncers = 0;
-      $.flag_ymca = 0;
+    releaseModels(FIREMAN, WMYCW, ARMY, BKa, WFYG1, HFYRI, BFYRI, CBa, BMYRI, BMYBB, brassknuckle);
+    unloadSpecialChars(19);
+    if ($.flag_bought_malibu === 0) {
+      if ($.flag_launch_bouncers === 1) releaseModels(buddyshot);
+    } else {
+      unloadSpecialChars(18);
     }
+    Streaming.RemoveAnimation("STRIP");
+    $.flag_malibu_populate = 0;
+    $.counter_dancers = 0;
+    $.dancer_x = 0.0;
+    $.dancer_y = 0.0;
+    $.radius = 0.0;
+    $.radial_float = 0.0;
+    $.flag_launch_bouncers = 0;
+    $.flag_ymca = 0;
   }
 }
 
-async function dance_floor_boogey() {
-
-  $.dancer_x = Math.RandomFloatInRange(474.0, 481.0);
-  $.dancer_y = Math.RandomFloatInRange(-69.0, -61.0);
-  $.radial_float = Math.RandomFloatInRange(0.0, 360.0);
-  /*
-  radial_float = radial_float + radial_step
-  radius = radius + radius_increment
-  SIN radial_float dancer_x
-  dancer_x = dancer_x * radius
-  dancer_x = dancer_x + dancefloor_x
-  COS radial_float dancer_y
-  dancer_y = dancer_y * radius
-  dancer_y = dancer_y + dancefloor_y
-  */
-
-  ++$.counter_dancers;
-}
-
-async function dancer_stuff() {
-  if ($.flag_ymca < 1) {
-    $.var_dancer.clearThreatSearch();
-    $.var_dancer.setHeedThreats(true /* TRUE */);
-    $.var_dancer.setPersonality(11 /* PEDSTAT_STREET_GUY */);
-    $.var_dancer.setWaitState(32 /* WAITSTATE_STRIPPER */, 999999);
-    /*
-    GENERATE_RANDOM_INT_IN_RANGE 1 3 var_pedstat
-    IF var_pedstat = 1
-    SET_CHAR_PERSONALITY var_dancer PEDSTAT_TOUGH_GUY
-    ENDIF
-    IF var_pedstat = 2
-    SET_CHAR_PERSONALITY var_dancer PEDSTAT_STREET_GUY
-    ENDIF
-    IF var_pedstat = 3
-    SET_CHAR_PERSONALITY var_dancer PEDSTAT_GEEK_GIRL
-    ENDIF
-    */
-
-  }
-  if ($.flag_ymca < 2) {
-    $.var_dancer.setHeading($.radial_float);
-  }
-  //TURN_CHAR_TO_FACE_COORD var_dancer dancefloor_x dancefloor_y dancefloor_z
-}
-
-async function doorman_delete() {
-  if ($.flag_create_doorman == 1) {
-    Streaming.UnloadSpecialCharacter(15);
-    //DELETE_CHAR door_man1
-    //DELETE_CHAR door_man2
+function deleteMalibuDoormen(): void {
+  if ($.flag_create_doorman === 1) {
+    unloadSpecialChars(15);
     $.door_man1.removeElegantly();
     $.door_man2.removeElegantly();
     $.flag_create_doorman = 0;
@@ -3227,43 +739,615 @@ async function doorman_delete() {
   }
 }
 
-async function attack_the_bastard() {
-  if ($.player1.isPlaying()) {
-    if (!(Char.IsDead($.bouncer_1))) {
-      $.bouncer_1.setObjKillPlayerOnFoot($.player1);
-    }
-    if (!(Char.IsDead($.bouncer_2))) {
-      $.bouncer_2.setObjKillPlayerOnFoot($.player1);
-    }
-    if (!(Char.IsDead($.bouncer_3))) {
-      $.bouncer_3.setObjKillPlayerOnFoot($.player1);
-    }
-    if (!(Char.IsDead($.bouncer_4))) {
-      $.bouncer_4.setObjKillPlayerOnFoot($.player1);
+async function handleMallDoor(
+  rcPos: Vec3, triggerPos: Vec3, triggerRadius: Vec3,
+  enterScene: Vec3, enterPos: Vec3, enterHeading: number,
+  exitPos: Vec3, exitHeading: number
+): Promise<boolean> {
+  if ($.flag_player_in_mall === 0) {
+    if ($.player1.isInRemoteMode()) {
+      blowUpRcIfAt(rcPos.x, rcPos.y, rcPos.z);
+    } else if ($.player1.locateAnyMeans3D(triggerPos.x, triggerPos.y, triggerPos.z, triggerRadius.x, triggerRadius.y, triggerRadius.z, false)) {
+      if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike() && !$.player1.isInModel(CADDY)) return true;
+      Text.PrintBig("MALL1", 3000, 2);
+      await transitionOut();
+      if ($.flag_eject === 0) {
+        $.flag_player_in_mall = 1;
+        Streaming.SetAreaVisible(Interior.Mall);
+        Path.SwitchPedRoadsOn(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0);
+        World.SwitchRubbish(false);
+        Streaming.LoadScene(enterScene.x, enterScene.y, enterScene.z);
+        $.player1.setCoordinates(enterPos.x, enterPos.y, enterPos.z);
+        setVehicleOrPlayerHeading(enterHeading);
+        World.SetExtraColors(6, false);
+        World.SetCarDensityMultiplier(0.1);
+        await transitionIn();
+      } else {
+        return true;
+      }
     }
   }
+
+  if ($.flag_player_in_mall === 1) {
+    if ($.player1.locateAnyMeans3D(triggerPos.x, triggerPos.y, triggerPos.z, triggerRadius.x, triggerRadius.y, triggerRadius.z, false)) {
+      if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike() && !$.player1.isInModel(CADDY)) return true;
+      Text.PrintBig("BEACH3", 3000, 2);
+      await transitionOut();
+      if ($.flag_eject === 0) {
+        $.flag_player_in_mall = 0;
+        exitInteriorCommon();
+        Path.SwitchPedRoadsOff(474.0, 1250.0, 17.0, 356.0, 1003.0, 32.0);
+        World.ClearArea(exitPos.x, exitPos.y, exitPos.z, 1.0, false);
+        Streaming.LoadScene(exitPos.x, exitPos.y, exitPos.z);
+        $.player1.setCoordinates(exitPos.x, exitPos.y, exitPos.z);
+        setVehicleOrPlayerHeading(exitHeading);
+        await transitionIn();
+      } else {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
-async function aussie() {
-  Streaming.RequestModel($.weapon_strip);
-  while (!(Streaming.HasModelLoaded($.weapon_strip))) {
+/** Run the interior portals, lighting, door toggles, and club population loops. */
+export async function startInteriors(): Promise<void> {
+  $.flag_eject = 0;
+  $.pooz_counter = 0;
+  $.counter_private_dancer = 0;
+  $.flag_player_on_rc_mission = 0;
+
+  while (true) {
     await asyncWait(0);
+    ++$.pooz_counter;
+
+    if (!$.player1.isPlaying()) {
+      cleanupInteriors();
+      await populateStripClub();
+      await populateMalibuClub();
+      if ($.pooz_counter > 1) $.pooz_counter = 0;
+      continue;
+    }
+
+    $.flag_interiors_cleanup = 0;
+
+    // Strip Club (tick 1)
+    if ($.pooz_counter === 1 && ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission === 1) && $.flag_membership === 1) {
+      if (ONMISSION === 0 && $.flag_strip_doors_open === 0) {
+        $.strip_doors.delete();
+        $.strip_doors = ScriptObject.CreateNoOffset(stripclbdropen, 97.203, -1469.731, 10.578);
+        $.strip_doors.dontRemove();
+        $.flag_strip_doors_open = 1;
+        $.flag_strip_doors_closed = 0;
+      } else if (ONMISSION !== 0 && $.flag_strip_doors_closed === 0) {
+        $.strip_doors.delete();
+        $.strip_doors = ScriptObject.CreateNoOffset(stripclbdrclsd, 97.203, -1469.731, 10.578);
+        $.strip_doors.dontRemove();
+        $.flag_strip_doors_closed = 1;
+        $.flag_strip_doors_open = 0;
+      }
+
+      if ($.player1.isPlaying()) {
+        if ($.flag_player_in_stripclub === 0 && ONMISSION === 0) {
+          if ($.player1.isInRemoteMode()) {
+            blowUpRcIfAt(95.3, -1468.3, 9.5);
+          } else if ($.player1.locateAnyMeans3D(95.3, -1468.3, 9.5, 1.5, 1.5, 3.0, false)) {
+            if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike() && !$.player1.isInModel(CADDY)) continue;
+            $.flag_player_in_stripclub = 1;
+            Text.PrintBig("STRIP", 3000, 2);
+            await transitionOut();
+            warpOutOfBikeTo(91.2, -1460.9, 10.0);
+            stripAustralianWeapons();
+            if ($.flag_eject !== 0) continue;
+            Streaming.SetAreaVisible(Interior.StripClub);
+            Streaming.LoadScene(91.2, -1460.9, 10.6);
+            $.player1.setCoordinates(91.2, -1460.9, 10.0);
+            $.player1.setHeading(40.0);
+            World.SetExtraColors(2, false);
+            World.SetCarDensityMultiplier(0.1);
+            World.SwitchRubbish(false);
+            await transitionIn();
+          }
+        }
+        if ($.flag_player_in_stripclub === 1 && $.player1.locateAnyMeans3D(92.23, -1463.1, 9.5, 1.5, 1.5, 3.0, false)) {
+          if ($.player1.isInAnyCar()) continue;
+          Text.PrintBig("BEACH1", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          $.flag_player_in_stripclub = 0;
+          exitInteriorCommon();
+          World.ClearArea(97.7, -1472.2, 10.5, 1.0, false);
+          Streaming.LoadScene(97.7, -1472.2, 10.5);
+          $.player1.setCoordinates(97.7, -1472.2, 9.7);
+          $.player1.setHeading(280.0);
+          Camera.SetInFrontOfPlayer();
+          await restoreAustralianWeapons();
+          await transitionIn();
+        }
+      }
+    }
+
+    // Ocean View Hotel (tick 2)
+    if ($.pooz_counter === 2 && ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission === 1)) {
+      if ($.flag_player_in_hotel === 0) {
+        if ($.player1.isInRemoteMode()) {
+          blowUpRcIfAt(229.5, -1277.7, 11.5);
+        } else if ($.player1.isInArea3D(222.0, -1274.0, 11.0, 229.0, -1280.7, 14.0, false)) {
+          if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+          Text.PrintBig("HOTEL", 3000, 2);
+          await transitionOut();
+          warpOutOfBikeTo(225.0, -1277.3, 11.5);
+          if ($.flag_eject !== 0) continue;
+          $.flag_player_in_hotel = 1;
+          Streaming.SetAreaVisible(Interior.Hotel);
+          World.SwitchRubbish(false);
+          Streaming.LoadScene(225.0, -1277.3, 12.0);
+          $.player1.setCoordinates(225.0, -1277.3, 11.5);
+          $.player1.setHeading(80.0);
+          World.SetExtraColors(3, false);
+          await transitionIn();
+        }
+      }
+      if ($.flag_player_in_hotel === 1 && $.player1.isInArea3D(235.0, -1274.0, 11.0, 227.5, -1280.7, 16.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+        Text.PrintBig("BEACH1", 3000, 2);
+        await transitionOut();
+        if ($.flag_eject !== 0) continue;
+        exitInteriorCommon();
+        $.flag_player_in_hotel = 0;
+        World.ClearArea(233.5, -1278.45, 11.0, 1.0, false);
+        Streaming.LoadScene(233.5, -1278.45, 11.0);
+        $.player1.setCoordinates(233.5, -1278.45, 11.0);
+        $.player1.setHeading(270.0);
+        await transitionIn();
+      }
+    }
+
+    // Apartment 3c (tick 1)
+    if ($.pooz_counter === 1 && ($.player1.isInZone("BEACH1") || $.flag_player_on_rc_mission === 1)) {
+      if ($.flag_player_in_apartment3c === 0) {
+        if ($.player1.isInRemoteMode()) {
+          blowUpRcIfAt(26.73, -1329.8, 13.0);
+        } else if ($.player1.locateAnyMeans3D(26.95, -1328.3, 13.0, 1.0, 1.0, 2.0, false)) {
+          warpOutOfBikeTo(27.19, -1327.0, 12.0);
+          if ($.player1.isInAnyCar()) continue;
+          Text.PrintBig("SCARF", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          $.flag_player_in_apartment3c = 1;
+          Streaming.SetAreaVisible(Interior.BikerBar);
+          World.SwitchRubbish(false);
+          Streaming.LoadScene(27.19, -1327.0, 12.0);
+          $.player1.setCoordinates(27.19, -1327.0, 12.0);
+          $.player1.setHeading(23.0);
+          World.SetExtraColors(3, false);
+          await transitionIn();
+        }
+      }
+      if ($.flag_player_in_apartment3c === 1 && $.player1.locateAnyMeans3D(26.73, -1329.8, 13.0, 1.0, 1.0, 2.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+        Text.PrintBig("BEACH1", 3000, 2);
+        await transitionOut();
+        if ($.flag_eject !== 0) continue;
+        exitInteriorCommon();
+        $.flag_player_in_apartment3c = 0;
+        World.ClearArea(27.33, -1331.1, 11.8, 1.0, false);
+        Streaming.LoadScene(27.33, -1331.1, 11.8);
+        $.player1.setCoordinates(27.33, -1331.1, 11.8);
+        $.player1.setHeading(160.0);
+        Camera.SetInFrontOfPlayer();
+        await transitionIn();
+      }
+    }
+
+    // Police HQ (tick 1)
+    if ($.pooz_counter === 1 && ($.player1.isInZone("BEACH2") || $.flag_player_on_rc_mission === 1)) {
+      if (ONMISSION === 0 || $.flag_player_on_bank1_mission === 1 || $.flag_player_on_colonel1_mission === 1) {
+        if ($.flag_cop_doors_open === 0) {
+          $.cop_doors.delete();
+          $.cop_doors = ScriptObject.CreateNoOffset(cop_dr_open, 396.458, -473.047, 12.6);
+          $.cop_doors.dontRemove();
+          $.flag_cop_doors_open = 1;
+          $.flag_cop_doors_closed = 0;
+        }
+      } else if ($.flag_cop_doors_closed === 0) {
+        $.cop_doors.delete();
+        $.cop_doors = ScriptObject.CreateNoOffset(cop_dr_closed, 396.545, -472.883, 12.6);
+        $.cop_doors.dontRemove();
+        $.flag_cop_doors_closed = 1;
+        $.flag_cop_doors_open = 0;
+      }
+
+      if ($.player1.isPlaying()) {
+        if ((ONMISSION === 0 || $.flag_player_on_bank1_mission === 1 || $.flag_player_on_colonel1_mission === 1) && $.flag_player_in_cop_shop === 0) {
+          if ($.player1.isInRemoteMode()) {
+            blowUpRcIfAt(397.0, -472.0, 12.0);
+          } else if ($.player1.isInAngledArea3D(399.0, -474.5, 11.0, 394.3, -470.8, 14.5, 2.5, false)) {
+            if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+            Text.PrintBig("POL_HQ", 3000, 2);
+            await transitionOut();
+            warpOutOfBikeTo(393.8, -475.8, 11.4);
+            if ($.flag_eject !== 0) continue;
+            Streaming.SetAreaVisible(Interior.PoliceStation);
+            $.flag_player_in_cop_shop = 1;
+            if ($.flag_player_on_bank1_mission === 0) {
+              Zone.SetPedInfo("STREET2", 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000);
+              Zone.SetPedInfo("STREET2", 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000);
+              Path.SwitchPedRoadsOn(354.9, -483.1, 21.0, 406.0, -490.0, 0.0);
+              Path.SwitchPedRoadsOn(376.66, -453.85, -10.0, 328.91, -504.02, 30.0);
+              World.ClearArea(400.0, -486.5, 10.0, 5.0, true);
+            }
+            World.SwitchRubbish(false);
+            Streaming.LoadScene(393.8, -475.8, 11.4);
+            $.player1.setCoordinates(393.8, -475.8, 11.4);
+            $.player1.setHeading(137.0);
+            World.SetExtraColors(5, false);
+            await transitionIn();
+          }
+        }
+        if ($.flag_player_in_cop_shop === 1 && $.player1.isInAngledArea3D(399.3, -472.9, 11.0, 394.8, -469.3, 14.5, 1.5, false)) {
+          if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+          Text.PrintBig("BEACH2", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          exitInteriorCommon();
+          Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 10.0);
+          World.ClearArea(399.38, -468.6, 10.7, 1.0, false);
+          $.flag_player_in_cop_shop = 0;
+          if ($.flag_player_on_bank1_mission === 0) {
+            Zone.SetPedInfo("STREET2", 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20);
+            Zone.SetPedInfo("STREET2", 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10);
+            Path.SwitchPedRoadsOff(354.9, -483.1, 21.0, 406.0, -490.0, 0.0);
+            Path.SwitchPedRoadsOff(376.66, -453.85, -10.0, 328.91, -504.02, 30.0);
+          }
+          Streaming.LoadScene(399.38, -468.6, 10.7);
+          $.player1.setCoordinates(399.38, -468.6, 10.7);
+          $.player1.setHeading(330.0);
+          await transitionIn();
+        }
+      }
+    }
+
+    // The Malibu Club (tick 1)
+    if ($.pooz_counter === 1) {
+      if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission === 1) {
+        if (ONMISSION === 0) {
+          if ($.flag_player_in_malibu === 0) {
+            $.ground_z = World.GetGroundZFor3DCoord(492.5, -76.17, 10.5);
+            if ($.ground_z > 0.0) {
+              if ($.flag_create_doorman === 0 && !Camera.IsPointOnScreen(489.6, -79.8, 10.5, 2.0) && !Camera.IsPointOnScreen(492.5, -76.17, 10.5, 2.0)) {
+                await loadSpecialChars([[15, "BGb"]]);
+                $.door_man1 = Char.Create(PedType.CivMale, SPECIAL15, 489.6, -79.8, 10.5);
+                $.door_man1.setHeading(225.0);
+                $.door_man1.setHealth(200);
+                $.door_man1.clearThreatSearch();
+                $.door_man1.setHeedThreats(true);
+                $.door_man1.setPersonality(PedStat.StreetGuy);
+
+                $.door_man2 = Char.Create(PedType.CivMale, SPECIAL15, 492.5, -76.17, 10.5);
+                $.door_man2.setHeading(225.0);
+                $.door_man2.setHealth(200);
+                $.door_man2.clearThreatSearch();
+                $.door_man2.setHeedThreats(true);
+                $.door_man2.setPersonality(PedStat.StreetGuy);
+                $.flag_create_doorman = 1;
+              }
+            } else {
+              deleteMalibuDoormen();
+            }
+            if ($.flag_create_doorman === 1 && $.flag_launch_doorman === 0) {
+              if (!Char.IsDead($.door_man1) && !$.door_man1.isHealthGreater(199) && !Char.IsDead($.door_man2)) {
+                $.door_man2.setThreatSearch(THREAT_PLAYER1);
+                $.flag_launch_doorman = 1;
+              }
+              if (!Char.IsDead($.door_man2) && !$.door_man2.isHealthGreater(199) && !Char.IsDead($.door_man1)) {
+                $.door_man1.setThreatSearch(THREAT_PLAYER1);
+                $.flag_launch_doorman = 1;
+              }
+            }
+          } else {
+            deleteMalibuDoormen();
+          }
+
+          if ($.flag_malibu_doors_open === 0) {
+            $.malibu_doors.delete();
+            $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_open, 490.34, -77.017, 11.598);
+            $.malibu_doors.dontRemove();
+            $.flag_malibu_doors_open = 1;
+            $.flag_malibu_doors_closed = 0;
+          }
+        } else {
+          if ($.flag_malibu_doors_closed === 0 && $.flag_player_on_lawyer_2 === 0 && $.flag_player_on_counter_1 === 0) {
+            $.malibu_doors.delete();
+            $.malibu_doors = ScriptObject.CreateNoOffset(od_clbdr_close, 490.34, -77.017, 11.598);
+            $.malibu_doors.dontRemove();
+            $.flag_malibu_doors_closed = 1;
+            $.flag_malibu_doors_open = 0;
+          }
+          deleteMalibuDoormen();
+        }
+
+        if ($.flag_kent_mission_active === 0 && $.player1.isPlaying()) {
+          if ($.flag_player_in_malibu === 0 && ONMISSION === 0) {
+            if ($.player1.isInRemoteMode()) {
+              blowUpRcIfAt(491.0, -77.7, 10.4);
+            } else if ($.player1.locateAnyMeans3D(491.0, -77.7, 10.4, 1.5, 1.5, 3.0, false)) {
+              if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+              $.flag_player_in_malibu = 1;
+              Text.PrintBig("MALIBU", 3000, 2);
+              await transitionOut();
+              warpOutOfBikeTo(484.2, -72.5, 9.5);
+              if ($.flag_eject !== 0) continue;
+              Streaming.SetAreaVisible(Interior.MalibuClub);
+              Path.SwitchPedRoadsOn(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
+              World.SwitchRubbish(false);
+              Streaming.LoadScene(484.2, -72.5, 9.5);
+              $.player1.setCoordinates(484.2, -72.5, 9.5);
+              $.player1.setHeading(60.0);
+              World.SetExtraColors(1, false);
+              World.ClearArea(491.0, -77.7, 10.4, 1.0, true);
+              if ($.flag_player_on_counter_1 === 0 && $.flag_player_on_lawyer_2 === 0) {
+                await transitionIn();
+              }
+            }
+          }
+          if ($.flag_player_in_malibu === 1 && $.player1.locateAnyMeans3D(488.6, -75.4, 10.4, 1.5, 1.5, 3.0, false)) {
+            if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+            if ($.flag_player_on_counter_1 === 0 && $.flag_player_on_lawyer_2 === 0) {
+              await transitionOut();
+              Text.PrintBig("BEACH3", 3000, 2);
+            }
+            if ($.flag_eject !== 0) continue;
+            $.flag_player_in_malibu = 0;
+            exitInteriorCommon();
+            Path.SwitchPedRoadsOff(468.0, -77.0, 0.0, 490.0, -54.0, 30.0);
+            World.ClearArea(493.1, -82.4, 10.8, 1.0, false);
+            Streaming.LoadScene(493.1, -82.4, 10.8);
+            $.player1.setCoordinates(493.1, -82.4, 9.8);
+            $.player1.setHeading(220.0);
+            await transitionIn();
+          }
+        }
+      } else {
+        deleteMalibuDoormen();
+      }
+    }
+
+    // Cafe Robina (tick 2)
+    if ($.pooz_counter === 2 && ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission === 1)) {
+      if ($.player1.isInRemoteMode()) {
+        blowUpRcIfAt(-1170.0, -609.0, 11.0);
+      } else if ($.flag_player_in_cafe === 0 && $.player1.locateAnyMeans3D(-1170.0, -609.0, 11.0, 1.5, 1.5, 3.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+        Text.PrintBig("UMBERTO", 3000, 2);
+        await transitionOut();
+        warpOutOfBikeTo(-1170.0, -611.0, 11.0);
+        if ($.flag_eject !== 0) continue;
+        $.flag_player_in_cafe = 1;
+        Streaming.SetAreaVisible(Interior.CoffeeShop);
+        Streaming.LoadScene(-1170.0, -611.0, 11.0);
+        World.ClearArea(-1170.0, -611.0, 11.0, 1.0, false);
+        World.SwitchRubbish(false);
+        $.player1.setCoordinates(-1170.0, -611.5, 11.0);
+        $.player1.setHeading(180.0);
+        await transitionIn();
+      }
+      if ($.flag_player_in_cafe === 1 && $.player1.locateAnyMeans3D(-1170.0, -606.5, 11.0, 1.5, 1.5, 3.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+        Text.PrintBig("HAVANA", 3000, 2);
+        await transitionOut();
+        if ($.flag_eject !== 0) continue;
+        $.flag_player_in_cafe = 0;
+        exitInteriorCommon();
+        World.ClearArea(-1170.0, -605.0, 11.0, 1.0, false);
+        Streaming.LoadScene(-1170.0, -605.0, 11.0);
+        $.player1.setCoordinates(-1170.0, -605.0, 11.0);
+        $.player1.setHeading(0.0);
+        Camera.SetInFrontOfPlayer();
+        await transitionIn();
+      }
+    }
+
+    // North Point Mall Doors 1-7
+    if ($.player1.isInZone("BEACH3") || $.flag_player_on_rc_mission === 1) {
+      if ($.pooz_counter === 2) {
+        if (await handleMallDoor(vec3(449.76, 996.22, 18.4), vec3(448.8, 999.9, 18.4), vec3(3.5, 3.5, 3.0), vec3(448.3, 1030.0, 18.0), vec3(448.3, 1006.0, 18.0), 0.0, vec3(449.7, 992.2, 17.0), 180.0)) continue;
+        if (await handleMallDoor(vec3(364.0, 1210.0, 24.0), vec3(367.8, 1210.3, 26.0), vec3(2.7, 2.7, 3.0), vec3(395.0, 1212.0, 24.4), vec3(372.0, 1210.0, 24.4), 270.0, vec3(364.0, 1210.0, 24.0), 90.0)) continue;
+        if (await handleMallDoor(vec3(378.6, 1256.9, 17.5), vec3(380.6, 1253.5, 17.5), vec3(3.5, 3.5, 3.0), vec3(385.0, 1230.7, 18.0), vec3(380.0, 1246.7, 18.0), 180.0, vec3(378.0, 1263.6, 16.5), 0.0)) continue;
+        if (await handleMallDoor(vec3(477.6, 1124.4, 16.3), vec3(474.5, 1124.0, 19.3), vec3(3.5, 3.5, 3.0), vec3(444.4, 1123.7, 17.0), vec3(467.4, 1123.7, 17.0), 90.0, vec3(482.0, 1124.5, 15.3), 0.0)) continue;
+      } else if ($.pooz_counter === 1) {
+        if (await handleMallDoor(vec3(379.1, 995.16, 17.4), vec3(380.1, 999.0, 19.4), vec3(3.5, 3.5, 3.0), vec3(380.0, 1026.4, 18.2), vec3(380.0, 1006.4, 18.2), 0.0, vec3(379.3, 991.4, 17.0), 180.0)) continue;
+        if (await handleMallDoor(vec3(350.3, 1124.0, 17.4), vec3(353.3, 1124.5, 19.4), vec3(3.2, 3.2, 3.0), vec3(390.0, 1124.4, 17.5), vec3(363.0, 1124.4, 17.5), 270.0, vec3(344.5, 1123.5, 17.0), 90.0)) continue;
+        if (await handleMallDoor(vec3(449.37, 1256.2, 17.2), vec3(448.0, 1253.0, 19.2), vec3(3.0, 3.0, 3.0), vec3(448.5, 1230.0, 18.0), vec3(448.5, 1245.0, 18.0), 180.0, vec3(449.0, 1263.0, 16.5), 0.0)) continue;
+      }
+    }
+
+    // Downtown Shooting Range (tick 1)
+    if ($.pooz_counter === 1 && ($.player1.isInZone("DTOWN") || $.flag_player_on_rc_mission === 1)) {
+      if ($.flag_player_in_shooting_range === 0) {
+        if ($.player1.isInRemoteMode()) {
+          blowUpRcIfAt(-667.85, 1211.9, 11.0);
+        } else if ($.player1.locateAnyMeans3D(-667.85, 1211.9, 11.0, 1.5, 1.5, 3.0, false)) {
+          Text.PrintBig("RANGE", 3000, 2);
+          await transitionOut();
+          warpOutOfBikeTo(-667.8, 1221.0, 10.5);
+          if ($.flag_eject !== 0) continue;
+          Streaming.SetAreaVisible(Interior.RifleRange);
+          $.flag_player_in_shooting_range = 1;
+          World.SwitchRubbish(false);
+          Streaming.LoadScene(-667.8, 1221.0, 11.0);
+          $.player1.setCoordinates(-667.8, 1221.0, 10.3);
+          $.player1.setHeading(0.0);
+          World.SetExtraColors(7, false);
+          if ($.flag_player_on_bank_2 === 0) await transitionIn();
+        }
+      }
+      if ($.flag_player_in_shooting_range === 1 && $.player1.locateAnyMeans3D(-667.8, 1217.8, 11.0, 1.5, 1.5, 3.0, false)) {
+        Text.PrintBig("DTOWN", 3000, 2);
+        await transitionOut();
+        if ($.flag_eject !== 0) continue;
+        $.flag_player_in_shooting_range = 0;
+        exitInteriorCommon();
+        World.ClearArea(-667.8, 1210.0, 11.0, 1.0, false);
+        Streaming.LoadScene(-667.8, 1210.0, 11.0);
+        $.player1.setCoordinates(-667.8, 1210.0, 10.3);
+        $.player1.setHeading(140.0);
+        Camera.SetInFrontOfPlayer();
+        await transitionIn();
+      }
+    }
+
+    // Vercetti / Diaz Mansion (Starfish Island)
+    if (($.player1.isInZone("STARI") || $.flag_player_on_rc_mission === 1) && $.flag_open_mansion > 0) {
+      if ($.flag_open_mansion > 1 && $.pooz_counter === 1) {
+        if ($.flag_player_in_mansion === 0) {
+          if ($.player1.isInRemoteMode()) {
+            blowUpRcIfAt(-378.5, -554.382, 18.3);
+          } else if ($.player1.isInArea3D(-382.0, -558.5, 18.537, -375.0, -554.5, 24.537, false)) {
+            Text.PrintBig($.flag_baron_mission5_passed === 0 ? "MANSION" : "TMANS", 3000, 2);
+            await transitionOut();
+            if ($.flag_eject !== 0) continue;
+            Streaming.SetAreaVisible(Interior.Mansion);
+            $.flag_player_in_mansion = 1;
+            Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+            World.SwitchRubbish(false);
+            Streaming.LoadScene(-378.5, -560.03, 19.0);
+            $.player1.setCoordinates(-378.5, -560.0, 19.0);
+            setVehicleOrPlayerHeading(190.0);
+            World.SetExtraColors(8, false);
+            await transitionIn();
+          }
+        }
+        if ($.flag_player_in_mansion === 1 && $.player1.isInArea3D(-382.0, -554.5, 18.537, -375.0, -550.5, 24.537, false)) {
+          Text.PrintBig("STARI", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          exitInteriorCommon();
+          $.flag_player_in_mansion = 0;
+          Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+          World.ClearArea(-377.06, -545.43, 17.0, 1.0, false);
+          Streaming.LoadScene(-377.06, -545.43, 17.0);
+          $.player1.setCoordinates(-377.06, -545.43, 16.0);
+          $.player1.setHeading(345.0);
+          await transitionIn();
+        }
+      }
+
+      // Mansion Rooftop (tick 2)
+      if ($.pooz_counter === 2) {
+        if ($.flag_player_in_mansion === 0) {
+          if ($.player1.isInRemoteMode()) {
+            blowUpRcIfAt(-331.0, -576.6, 36.5);
+          } else if ($.player1.isInArea3D(-340.402, -579.221, 34.52, -331.269, -568.389, 38.113, false)) {
+            if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+            Text.PrintBig($.flag_baron_mission5_passed === 0 ? "MANSION" : "TMANS", 3000, 2);
+            await transitionOut();
+            warpOutOfBikeTo(-329.24, -582.5, 34.5);
+            if ($.flag_eject !== 0) continue;
+            Streaming.SetAreaVisible(Interior.Mansion);
+            $.flag_player_in_mansion = 1;
+            Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+            World.SwitchRubbish(false);
+            Streaming.LoadScene(-329.24, -582.5, 34.5);
+            $.player1.setCoordinates(-329.24, -582.5, 34.5);
+            $.player1.setHeading(270.0);
+            World.SetExtraColors(8, false);
+            await transitionIn();
+          }
+        }
+        if ($.flag_player_in_mansion === 1 && $.player1.locateAnyMeans3D(-330.1, -578.9, 34.5, 2.0, 2.0, 3.0, false)) {
+          Text.PrintBig("STARI", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          exitInteriorCommon();
+          $.flag_player_in_mansion = 0;
+          Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+          World.ClearArea(-343.3, -572.8, 36.0, 1.0, false);
+          Streaming.LoadScene(-343.3, -572.8, 36.0);
+          $.player1.setCoordinates(-341.738, -573.984, 35.305);
+          $.player1.setHeading(90.0);
+          await transitionIn();
+        }
+      }
+
+      // Mansion Pool Side (tick 1)
+      if ($.pooz_counter === 1) {
+        if ($.flag_player_in_mansion === 0) {
+          if ($.player1.isInRemoteMode()) {
+            blowUpRcIfAt(-354.0, -580.6, 11.0);
+          } else if ($.player1.locateAnyMeans3D(-354.0, -580.6, 11.0, 1.5, 1.5, 3.0, false)) {
+            if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike() && !$.player1.isInModel(CADDY)) continue;
+            Text.PrintBig($.flag_baron_mission5_passed === 0 ? "MANSION" : "TMANS", 3000, 2);
+            await transitionOut();
+            if ($.flag_eject !== 0) continue;
+            Streaming.SetAreaVisible(Interior.Mansion);
+            $.flag_player_in_mansion = 1;
+            Path.SwitchPedRoadsOn(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+            World.SwitchRubbish(false);
+            Streaming.LoadScene(-338.5, -578.8, 10.6);
+            $.player1.setCoordinates(-338.5, -578.8, 10.6);
+            setVehicleOrPlayerHeading(270.0);
+            World.SetExtraColors(8, false);
+            await transitionIn();
+          }
+        }
+        if ($.flag_player_in_mansion === 1 && $.player1.locateAnyMeans3D(-346.3, -578.8, 10.6, 1.5, 1.5, 3.0, false)) {
+          Text.PrintBig("STARI", 3000, 2);
+          await transitionOut();
+          if ($.flag_eject !== 0) continue;
+          exitInteriorCommon();
+          $.flag_player_in_mansion = 0;
+          Path.SwitchPedRoadsOff(-414.0, -597.0, 12.0, -332.0, -555.0, 30.0);
+          World.ClearArea(-354.0, -586.0, 10.6, 1.0, false);
+          Streaming.LoadScene(-354.0, -586.0, 10.6);
+          $.player1.setCoordinates(-354.0, -586.0, 10.6);
+          setVehicleOrPlayerHeading(180.0);
+          await transitionIn();
+        }
+      }
+    }
+
+    // El Banco Corrupto Grande (tick 2)
+    if ($.flag_bankjob_mission4_passed === 1 && $.pooz_counter === 2 && ($.player1.isInZone("HAVANA") || $.flag_player_on_rc_mission === 1)) {
+      if ($.player1.isInRemoteMode()) {
+        blowUpRcIfAt(-896.5, -341.0, 13.4);
+      } else if ($.player1.locateAnyMeans3D(-896.5, -341.0, 13.4, 1.4, 1.4, 3.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike() && !$.player1.isInModel(CADDY)) continue;
+        Text.PrintBig("BANKINT", 3000, 2);
+        await transitionOut();
+        warpOutOfBikeTo(-903.0, -341.0, 12.5);
+        if ($.flag_eject !== 0) continue;
+        Streaming.SetAreaVisible(Interior.Bank);
+        World.SwitchRubbish(false);
+        if (ONMISSION === 0) {
+          Path.SwitchPedRoadsOn(-918.5, -355.0, 5.0, -898.0, -328.0, 16.0);
+        }
+        Streaming.LoadScene(-903.0, -341.0, 13.4);
+        $.player1.setCoordinates(-903.0, -341.0, 12.5);
+        $.flag_player_in_bank = 1;
+        $.player1.setHeading(90.0);
+        World.SetExtraColors(4, false);
+        await transitionIn();
+      }
+      if ($.player1.locateAnyMeans3D(-900.0, -340.9, 13.4, 1.5, 1.5, 3.0, false)) {
+        if ($.player1.isInAnyCar() && !$.player1.isOnAnyBike()) continue;
+        Text.PrintBig("HAVANA", 3000, 2);
+        await transitionOut();
+        if ($.flag_eject !== 0) continue;
+        exitInteriorCommon();
+        Path.SwitchPedRoadsOff(-956.0, -355.0, 5.0, -898.0, -328.0, 25.0);
+        World.ClearArea(-893.0, -341.0, 13.5, 1.0, false);
+        Streaming.LoadScene(-893.0, -341.0, 13.5);
+        $.player1.setCoordinates(-893.0, -341.0, 12.0);
+        $.flag_player_in_bank = 0;
+        $.player1.setHeading(270.0);
+        Camera.SetInFrontOfPlayer();
+        await transitionIn();
+      }
+    }
+
+    await populateStripClub();
+    await populateMalibuClub();
+    if ($.pooz_counter > 1) $.pooz_counter = 0;
   }
 }
-
-async function aussie2() {
-  Streaming.MarkModelAsNoLongerNeeded($.weapon_strip);
-}
-
-async function vehicle_heading() {
-  if ($.player1.isPlaying()) {
-    if ($.player1.isOnAnyBike() || $.player1.isInModel(CADDY)) {
-      $.player_car_interiors = $.player1.storeCarIsInNoSave();
-      $.player_car_interiors.setHeading($.float_heading);
-    }
-    else {
-      $.player1.setHeading($.float_heading);
-    }
-  }
-}
-
