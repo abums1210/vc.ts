@@ -1,505 +1,264 @@
-// Generated from main/hait1.sc
+import {
+  Button,
+  Fade,
+  Interior,
+  MissionAudioSlot,
+  PadId,
+  PedStat,
+  PedType,
+  PickupType,
+  PlayerMood,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  TimerDirection,
+  WaitState,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import { type CutsceneLine, type Transform, type Vec3, loadModels, releaseModels, runMission } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface Case1CopSpec {
+  pos: Vec3;
+  heading: number;
+  duckMs: number;
+}
 
-async function mission_start_haitian1() {
+const THREAT_PLAYER1 = 1;
+const PATH_RUN = 1;
 
-  Stat.RegisterMissionGiven();
+const HAIT1_MODELS = [SWAT, MP5LNG, 7 /* SNIPER */, NITESTICK];
 
-  ONMISSION = 1;
+const CASE1_POS: Vec3 = { x: -1162.82, y: -19.06, z: 16.14 };
+const CASE2_POS: Vec3 = { x: -995.87, y: -32.49, z: 10.89 };
+const CASE2_APPROACH: Vec3 = { x: -990.11, y: -34.5, z: 9.72 };
+const CASE3_POS: Vec3 = { x: -914.55, y: 344.73, z: -100.0 };
+const CASE3_APPROACH: Vec3 = { x: -913.827, y: 325.343, z: 10.249 };
+const HIDEOUT_POS: Vec3 = { x: -957.891, y: 139.084, z: 8.26 };
+const HIDEOUT_WALK_TARGET: Vec3 = { x: -962.708, y: 145.443, z: 8.23 };
+const HIDEOUT_END_TRANSFORM: Transform = { x: -965.265, y: 142.855, z: 8.23, heading: 190.53 };
 
-  // Briefcase1
+const CASE1_COP_SPECS: Case1CopSpec[] = [
+  { pos: { x: -1154.48, y: -30.59, z: 19.08 }, heading: 12.22, duckMs: 800 },
+  { pos: { x: -1160.49, y: -30.37, z: 19.08 }, heading: 12.22, duckMs: 2200 },
+  { pos: { x: -1142.84, y: -6.34, z: 22.97 }, heading: 84.66, duckMs: 5000 },
+  { pos: { x: -1143.56, y: -16.69, z: 22.9 }, heading: 84.66, duckMs: 5000 },
+];
 
-  // case1
+const HAIT1_CUTSCENE_LINES: CutsceneLine[] = [
+  { time: 2089, key: 'HAM1_A' },
+  { time: 6844, key: 'HAM1_B' },
+  { time: 9955, key: 'HAM1_C' },
+  { time: 13943, key: 'HAM1_D' },
+  { time: 16609, key: 'HAM1_E' },
+  { time: 19208, key: 'HAM1_F' },
+  { time: 21822, key: 'HAM1_G' },
+  { time: 24520, key: 'HAM1_H' },
+  { time: 26563, key: 'HAM1_I' },
+  { time: 28200, key: 'HAM1_J' },
+  { time: 32697, key: 'HAM1_K' },
+  { time: 35049, key: 'HAM1_L' },
+  { time: 39949, key: 'HAM1_M' },
+  { time: 43624, key: 'HAM1_N' },
+  { time: 47531, key: 'HAM1_O' },
+  { time: 49412, key: 'HAM1_P' },
+  { time: 53234, key: 'HAM1_Q' },
+  { time: 57817, key: 'HAM1_R' },
+  { time: 61451, key: 'HAM1_S' },
+  { time: 64655, key: 'HAM1_T' },
+  { time: 68336, key: 'HAM1_U' },
+  { time: 74373, key: 'HAM1_V' },
+];
 
+function initHait1State(): void {
   $.case1_created_hait1 = 0;
-
   $.case1_collected_hait1 = 0;
-
-  $.case1_x_hait1 = -1162.82;
-
-  $.case1_y_hait1 = -19.06;
-
-  $.case1_z_hait1 = 16.14;
-
+  $.case1_x_hait1 = CASE1_POS.x;
+  $.case1_y_hait1 = CASE1_POS.y;
+  $.case1_z_hait1 = CASE1_POS.z;
   $.flag_cutscene_case1_done_hait1 = 0;
 
-  // cop1 case1
-
-  $.cop1_x_case1_hait1 = -1154.48;
-
-  $.cop1_y_case1_hait1 = -30.59;
-
-  $.cop1_z_case1_hait1 = 19.08;
-
-  $.cop1_case1_heading_hait1 = 12.22;
-
-  // cop2 case1
-
-  $.cop2_x_case1_hait1 = -1160.49;
-
-  $.cop2_y_case1_hait1 = -30.37;
-
-  $.cop2_z_case1_hait1 = 19.08;
-
-  $.cop2_case1_heading_hait1 = 12.22;
-
-  // cop3 case1
-
-  $.cop3_x_case1_hait1 = -1142.84;
-
-  $.cop3_y_case1_hait1 = -6.34;
-
-  $.cop3_z_case1_hait1 = 22.97;
-
-  $.cop3_case1_heading_hait1 = 84.66;
-
-  // cop4 case1
-
-  $.cop4_x_case1_hait1 = -1143.56;
-
-  $.cop4_y_case1_hait1 = -16.69;
-
-  $.cop4_z_case1_hait1 = 22.90;
-
-  $.cop4_case1_heading_hait1 = 84.66;
-
-  // Briefcase 2
-
-  // case2
+  $.cop1_x_case1_hait1 = CASE1_COP_SPECS[0].pos.x;
+  $.cop1_y_case1_hait1 = CASE1_COP_SPECS[0].pos.y;
+  $.cop1_z_case1_hait1 = CASE1_COP_SPECS[0].pos.z;
+  $.cop1_case1_heading_hait1 = CASE1_COP_SPECS[0].heading;
+  $.cop2_x_case1_hait1 = CASE1_COP_SPECS[1].pos.x;
+  $.cop2_y_case1_hait1 = CASE1_COP_SPECS[1].pos.y;
+  $.cop2_z_case1_hait1 = CASE1_COP_SPECS[1].pos.z;
+  $.cop2_case1_heading_hait1 = CASE1_COP_SPECS[1].heading;
+  $.cop3_x_case1_hait1 = CASE1_COP_SPECS[2].pos.x;
+  $.cop3_y_case1_hait1 = CASE1_COP_SPECS[2].pos.y;
+  $.cop3_z_case1_hait1 = CASE1_COP_SPECS[2].pos.z;
+  $.cop3_case1_heading_hait1 = CASE1_COP_SPECS[2].heading;
+  $.cop4_x_case1_hait1 = CASE1_COP_SPECS[3].pos.x;
+  $.cop4_y_case1_hait1 = CASE1_COP_SPECS[3].pos.y;
+  $.cop4_z_case1_hait1 = CASE1_COP_SPECS[3].pos.z;
+  $.cop4_case1_heading_hait1 = CASE1_COP_SPECS[3].heading;
 
   $.case2_created_hait1 = 0;
-
   $.case2_collected_hait1 = 0;
-
-  $.case2_x_hait1 = -995.87;
-
-  $.case2_y_hait1 = -32.49;
-
-  $.case2_z_hait1 = 10.89;
-
+  $.case2_x_hait1 = CASE2_POS.x;
+  $.case2_y_hait1 = CASE2_POS.y;
+  $.case2_z_hait1 = CASE2_POS.z;
   $.timer_case2_hait1 = 61000;
-
   $.flag_car1_do_stuff_hait1 = 0;
-
   $.flag_cops_got_away_hait1 = 0;
-
   $.case2_collected_again_hait1 = 0;
-
   $.case2_created_again_hait1 = 0;
-
   $.flag_case2_destroyed_hait1 = 0;
 
-  // cop1 case 2
-
   $.flag_cop1_case2_dead_hait1 = 0;
-
   $.cop1_x_case2_hait1 = -966.67;
-
-  $.cop1_y_case2_hait1 = -36.70;
-
+  $.cop1_y_case2_hait1 = -36.7;
   $.cop1_z_case2_hait1 = -100.0;
-
   $.cop1_case2_heading_hait1 = 90.0;
-
   $.cop1_case2_health_hait1 = 100;
-
   $.flag_cop1_case3_got_stash_hait1 = 0;
 
-  // cop2 case2
-
   $.flag_cop2_case2_dead_hait1 = 0;
-
   $.cop2_x_case2_hait1 = -969.82;
-
   $.cop2_y_case2_hait1 = -46.22;
-
   $.cop2_z_case2_hait1 = 9.91;
-
   $.cop2_case2_heading_hait1 = 0.0;
-
   $.cop2_case2_health_hait1 = 100;
-
   $.flag_cop2_case2_got_stash_hait1 = 0;
-
   $.flag_cop2_case2_in_car_hait1 = 0;
 
-  // cop3 case2
-
   $.flag_cop3_case2_dead_hait1 = 0;
-
-  $.cop3_x_case2_hait1 = -968.10;
-
+  $.cop3_x_case2_hait1 = -968.1;
   $.cop3_y_case2_hait1 = -28.41;
-
   $.cop3_z_case2_hait1 = 9.94;
-
   $.cop3_case2_heading_hait1 = 0.0;
-
   $.cop3_case2_health_hait1 = 100;
-
   $.flag_cop3_case2_in_car_hait1 = 0;
-
   $.flag_cop3_case2_got_stash_hait1 = 0;
 
-  // Briefcase 3
-
-  // case3
-
   $.case3_created_hait1 = 0;
-
   $.case3_collected_hait1 = 0;
-
-  $.case3_x_hait1 = -914.55;
-
-  $.case3_y_hait1 = 344.73;
-
-  $.case3_z_hait1 = -100.0;
-
+  $.case3_x_hait1 = CASE3_POS.x;
+  $.case3_y_hait1 = CASE3_POS.y;
+  $.case3_z_hait1 = CASE3_POS.z;
   $.timer_case3_hait1 = 61000;
-
   $.flag_cop2_case3_in_car_hait1 = 0;
-
   $.flag_case3_destroyed_hait1 = 0;
-
   $.case3_created_again_hait1 = 0;
-
-  $.case3_created_again_hait1 = 0;
-
   $.case3_collected_again_hait1 = 0;
 
-  // cop1 case3
-
   $.flag_cop1_case3_dead_hait1 = 0;
-
   $.cop1_x_case3_hait1 = -904.85;
-
   $.cop1_y_case3_hait1 = 299.418;
-
   $.cop1_z_case3_hait1 = 10.26;
-
   $.cop1_case3_heading_hait1 = 0.0;
-
   $.cop1_case3_health_hait1 = 100;
-
   $.flag_cop1_case3_in_car_hait1 = 0;
 
-  // cop2 case3
-
   $.flag_cop2_case3_dead_hait1 = 0;
-
   $.cop2_x_case3_hait1 = -903.07;
-
   $.cop2_y_case3_hait1 = 299.196;
-
   $.cop2_z_case3_hait1 = 10.26;
-
   $.cop2_case3_heading_hait1 = 0.0;
-
-  $.cop2_destin_x_case3_hait1 = -914.55;
-
-  $.cop2_destin_y_case3_hait1 = 344.73;
-
+  $.cop2_destin_x_case3_hait1 = CASE3_POS.x;
+  $.cop2_destin_y_case3_hait1 = CASE3_POS.y;
   $.cop2_destin_z_case3_hait1 = 10.26;
-
   $.cop2_case3_health_hait1 = 100;
 
-  // Gerneral stuff
-
   $.counter_cases_collected_hait1 = 0;
-
   $.all_cases_recoverd_hait1 = 0;
-
-  $.home_x_hait1 = -957.891;
-
-  $.home_y_hait1 = 139.084;
-
-  $.home_z_hait1 = 8.26;
-
+  $.home_x_hait1 = HIDEOUT_POS.x;
+  $.home_y_hait1 = HIDEOUT_POS.y;
+  $.home_z_hait1 = HIDEOUT_POS.z;
   $.flag_home_blip_on_hait1 = 0;
-
   $.flag_go_for_case2_hait1 = 0;
-
   $.flag_cops_got_case2_hait1 = 0;
-
   $.police_created_case3_hait1 = 0;
-
   $.flag_guards_case2_act_hait1 = 0;
-
   $.flag_go_for_case3_hait1 = 0;
-
   $.flag_cops_got_case3_hait1 = 0;
-
   $.flag_guards_case3_act_hait1 = 0;
 
-  // Player stuff
-
   $.player_x_hait1 = 0.0;
-
   $.player_y_hait1 = 0.0;
-
   $.player_z_hait1 = 0.0;
-
-  // Cop5 for arresting player case1
-
   $.flag_cop5_case1_dead_hait1 = 0;
 
-  // 2nd set of case2 stuff
-
-  $.case2_x2_hait1 = -990.11;
-
-  $.case2_y2_hait1 = -34.50;
-
-  $.case2_z2_hait1 = 9.72;
-
+  $.case2_x2_hait1 = CASE2_APPROACH.x;
+  $.case2_y2_hait1 = CASE2_APPROACH.y;
+  $.case2_z2_hait1 = CASE2_APPROACH.z;
   $.flag_cop2_case2_location_hait1 = 0;
-
   $.flag_cop3_case2_location_hait1 = 0;
 
-  // 2nd set of case3 stuff
-
-  $.case3_x2_hait1 = -913.827;
-
-  $.case3_y2_hait1 = 325.343;
-
-  $.case3_z2_hait1 = 10.249;
-
+  $.case3_x2_hait1 = CASE3_APPROACH.x;
+  $.case3_y2_hait1 = CASE3_APPROACH.y;
+  $.case3_z2_hait1 = CASE3_APPROACH.z;
   $.flag_cop1_case3_location_hait1 = 0;
-
   $.flag_cop2_case3_location_hait1 = 0;
 
-  // SET_CHAR_FOLLOW_PATH stuff only every 1 sec
-
   $.cop2_case2_follow_1sttime_hait1 = 0;
-
   $.cop3_case2_follow_1sttime_hait1 = 0;
-
   $.cop2_case3_follow_1sttime_hait1 = 0;
-
   $.cop3_case3_follow_1sttime_hait1 = 0;
-
   $.timer_cops_case2_act_hait1 = 0;
-
   $.timer_cops_case3_act_hait1 = 0;
+}
 
-  await asyncWait(0);
+async function playHait1Cutscene(): Promise<void> {
+  let lineIdx;
+  let line;
 
-  Text.LoadMissionText("HAIT1");
-
-  Shortcut.SetDropoffPointForMission(-957.904, 122.843, 8.278, 356.948);
-
-  // ****************************************START OF CUTSCENE********************************
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "apoulet");
-
-  Streaming.LoadSpecialModel(CUTOBJ01, "htable");
-  Streaming.LoadSpecialModel(CUTOBJ02, "kettle");
-
+  Streaming.LoadSpecialCharacter(1, 'CSplay');
+  Streaming.LoadSpecialCharacter(2, 'apoulet');
+  Streaming.LoadSpecialModel(CUTOBJ01, 'htable');
+  Streaming.LoadSpecialModel(CUTOBJ02, 'kettle');
   Streaming.LoadScene(-962.697, 149.793, 10.21);
-
-  Streaming.SetAreaVisible(12 /* VIS_POLICE_STATION */); // this is correct
-
-  World.SetExtraColors(13, false /* FALSE */);
-
+  Streaming.SetAreaVisible(Interior.PoliceStation);
+  World.SetExtraColors(13, false);
   Streaming.LoadAllModelsNow();
 
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasModelLoaded(CUTOBJ01) ||
+    !Streaming.HasModelLoaded(CUTOBJ02)
+  ) {
     await asyncWait(0);
-
   }
 
-  Cutscene.Load("hat_1");
-
+  Cutscene.Load('hat_1');
   Cutscene.SetOffset(-962.799, 148.391, 8.355);
-
   Camera.SetNearClip(0.1);
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
+  $.cs_player.setAnim('CSplay');
   $.cs_apoulet = CutsceneObject.Create(SPECIAL02);
-  $.cs_apoulet.setAnim("apoulet");
-
+  $.cs_apoulet.setAnim('apoulet');
   $.cs_htable = CutsceneObject.Create(CUTOBJ01);
-  $.cs_htable.setAnim("htable");
-
+  $.cs_htable.setAnim('htable');
   $.cs_kettle = CutsceneObject.Create(CUTOBJ02);
-  $.cs_kettle.setAnim("kettle");
+  $.cs_kettle.setAnim('kettle');
 
-  World.ClearArea(-962.53, 141.69, 8.25, 2.0, true /* TRUE */);
+  World.ClearArea(-962.53, 141.69, 8.25, 2.0, true);
   $.player1.setCoordinates(-962.53, 141.69, 8.25);
   $.player1.setHeading(183.42);
 
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(2000, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
 
-  // Displays cutscene text
-
   $.cs_time = Cutscene.GetTime();
-
-  while ($.cs_time < 2089) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (lineIdx = 0; lineIdx < HAIT1_CUTSCENE_LINES.length; lineIdx++) {
+    line = HAIT1_CUTSCENE_LINES[lineIdx];
+    while ($.cs_time < line.time) {
+      await asyncWait(0);
+      $.cs_time = Cutscene.GetTime();
+    }
+    Text.PrintNow(line.key, 10000, TextStyle.Middle);
   }
-
-  Text.PrintNow("HAM1_A", 10000, 1); //"Hello? Hello?"
-
-  while ($.cs_time < 6844) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_B", 10000, 1); //"Come in and take de weight off your soles.
-
-  while ($.cs_time < 9955) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_C", 10000, 1); //"You must be the big bad man me grandaddy been chattin' about.
-
-  while ($.cs_time < 13943) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_D", 10000, 1); //"Tells me tings about you, when he visits,
-
-  while ($.cs_time < 16609) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_E", 10000, 1); //"and about the others who wait for you.
-
-  while ($.cs_time < 19208) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_F", 10000, 1); //"Now, we all a long time dead, but you.
-
-  while ($.cs_time < 21822) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_G", 10000, 1); //"I wouldn't want to be in your shoes, eh? heh heh heh!
-
-  while ($.cs_time < 24520) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_H", 10000, 1); //"I got a message. To come here.
-
-  while ($.cs_time < 26563) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_I", 10000, 1); //"Can you hear dem?
-
-  while ($.cs_time < 28200) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_J", 10000, 1); //"Dey whispering your name boy, must want you pretty bad, don't you tink?
-
-  while ($.cs_time < 32697) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_K", 10000, 1); //"Now you do old Auntie Poulet a turn and maybe she help you.
-
-  while ($.cs_time < 35049) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_L", 10000, 1); //"Maybe she give you juju for after all of dis.
-
-  while ($.cs_time < 39949) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_M", 10000, 1); //"Give you some magic to give law man the stink eye, hmmmmm?
-
-  while ($.cs_time < 43624) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_N", 10000, 1); //"Look, this is all very uh..Give me a what?
-
-  while ($.cs_time < 47531) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_O", 10000, 1); //"I,I, I think I've got the wrong address...
-
-  while ($.cs_time < 49412) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_P", 10000, 1); //"Do me these things Tommy......
-
-  while ($.cs_time < 53234) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_Q", 10000, 1); //"The Cubans, nasty proud foofoos, hmmm.
-
-  while ($.cs_time < 57817) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_R", 10000, 1); //"been making my lovely Haitian boys shake de heads.
-
-  while ($.cs_time < 61451) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_S", 10000, 1); //"Now they told the policemen where I been stashing my powders.
-
-  while ($.cs_time < 64655) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_T", 10000, 1); //"Dey tink it's drugs, dey stupid.
-
-  while ($.cs_time < 68336) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_U", 10000, 1); //Now be a good boy Tommy and go and get me powders for Auntie Poulet.
-
-  while ($.cs_time < 74373) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-  Text.PrintNow("HAM1_V", 10000, 1); //"Yeah, sure
 
   while ($.cs_time < 77824) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
-
   Text.ClearPrints();
 
   while ($.cs_time < 80912) {
@@ -507,19 +266,15 @@ async function mission_start_haitian1() {
     $.cs_time = Cutscene.GetTime();
   }
 
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
+  Camera.DoFade(2000, Fade.Out);
   Text.ClearPrints();
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-  World.ClearExtraColors(false /* FALSE */);
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
-  World.SwitchRubbish(true /* ON */);
+  World.ClearExtraColors(false);
+  Streaming.SetAreaVisible(Interior.MainMap);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
   Camera.SetBehindPlayer();
 
@@ -527,401 +282,860 @@ async function mission_start_haitian1() {
   Streaming.UnloadSpecialCharacter(2);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
-
   Streaming.LoadScene(-962.53, 141.69, 8.25);
+}
 
-  // ******************************************END OF CUTSCENE********************************
+function createAmbushSwatCop(spec: Case1CopSpec): Char {
+  let cop;
 
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
+  World.ClearArea(spec.pos.x, spec.pos.y, spec.pos.z, 1.0, false);
+  cop = Char.Create(PedType.CivMale, SWAT, spec.pos.x, spec.pos.y, spec.pos.z);
+  cop.clearThreatSearch();
+  cop.giveWeapon(WeaponType.Mp5, 30000);
+  cop.turnToFacePlayer($.player1);
+  cop.setWaitState(WaitState.PlayAnimDuck, spec.duckMs);
+  cop.setObjAimGunAtChar($.scplayer);
+  return cop;
+}
 
-  // Requesting models
+async function runCase1AmbushCutscene(): Promise<void> {
+  let coords;
 
-  Streaming.RequestModel(SWAT);
-
-  Streaming.RequestModel(MP5LNG);
-
-  Streaming.RequestModel(7 /* SNIPER */);
-
-  Streaming.RequestModel(NITESTICK);
-
-  Audio.LoadMissionAudio(1, "HAT_1a" as any); //"Don't move a muscle, chump!"
-
-  while (!(Streaming.HasModelLoaded(SWAT)) || !(Streaming.HasModelLoaded(MP5LNG)) || !(Streaming.HasModelLoaded(7 /* SNIPER */)) || !(Streaming.HasModelLoaded(NITESTICK))) {
-    await asyncWait(0);
-
+  if ($.flag_cutscene_case1_done_hait1 !== 0) {
+    return;
   }
 
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
+  Hud.SwitchWidescreen(true);
+  $.player1.setControl(false);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  $.scplayer = $.player1.getChar();
+  coords = $.player1.getCoordinates();
+  $.player_x_hait1 = coords.x;
+  $.player_y_hait1 = coords.y;
+  $.player_z_hait1 = coords.z;
 
-  }
-
-  // Need this to stop compiler complaining
-
-  $.cop2_case2_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case2_hait1, $.cop2_y_case2_hait1, $.cop2_z_case2_hait1);
-
-  $.blip_chase_cop2_case2_hait1 = Blip.AddForChar($.cop2_case2_hait1);
-
-  $.blip_chase_cop2_case2_hait1.remove();
-
-  $.cop2_case2_hait1.delete();
-
-  $.cop3_case2_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop3_x_case2_hait1, $.cop3_y_case2_hait1, $.cop3_z_case2_hait1);
-
-  $.blip_chase_cop3_case2_hait1 = Blip.AddForChar($.cop3_case2_hait1);
-
-  $.blip_chase_cop3_case2_hait1.remove();
-
-  $.cop3_case2_hait1.delete();
-
-  $.case2_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
-
-  $.radar_blip2_case2_hait1 = Blip.AddForPickup($.case2_hait1);
-
-  $.radar_blip2_case2_hait1.remove();
-
-  $.case2_hait1.remove();
-
-  $.cop2_case3_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case3_hait1, $.cop2_y_case3_hait1, $.cop2_z_case3_hait1);
-
-  $.blip_chase_cop2_case3_hait1 = Blip.AddForChar($.cop2_case3_hait1);
-
-  $.blip_chase_cop2_case3_hait1.remove();
-
-  $.cop2_case3_hait1.delete();
-
-  $.cop1_case3_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop1_x_case3_hait1, $.cop1_y_case3_hait1, $.cop1_z_case3_hait1);
-
-  $.blip_chase_cop1_case3_hait1 = Blip.AddForChar($.cop1_case3_hait1);
-
-  $.blip_chase_cop1_case3_hait1.remove();
-
-  $.cop1_case3_hait1.delete();
-
-  $.case3_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
-
-  $.radar_blip2_case3_hait1 = Blip.AddForPickup($.case3_hait1);
-
-  $.radar_blip2_case3_hait1.remove();
-
-  $.case3_hait1.remove();
-
-  $.cop1_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop1_x_case1_hait1, $.cop1_y_case1_hait1, $.cop1_z_case1_hait1);
-
-  $.cop1_case1_hait1.delete();
-
-  $.cop2_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case1_hait1, $.cop2_y_case1_hait1, $.cop2_z_case1_hait1);
-
-  $.cop2_case1_hait1.delete();
-
-  $.cop3_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop3_x_case1_hait1, $.cop3_y_case1_hait1, $.cop3_z_case1_hait1);
-
-  $.cop3_case1_hait1.delete();
-
-  $.cop4_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop4_x_case1_hait1, $.cop4_y_case1_hait1, $.cop4_z_case1_hait1);
-
-  $.cop4_case1_hait1.delete();
-
-  $.cop5_case1_hait1 = Char.Create(6 /* PEDTYPE_COP */, SWAT, -1168.36, -8.738, 15.72);
-
-  $.cop5_case1_hait1.delete();
-
-  // fades the screen in
-
-  Camera.SetFadingColor(0, 0, 0);
-
+  $.cop1_case1_hait1 = createAmbushSwatCop(CASE1_COP_SPECS[0]);
+  $.cop1_case1_hait1.setVisible(false);
+  $.cop1_case1_hait1.setProofs(true, true, true, true, true);
   await asyncWait(500);
 
-  Camera.DoFade(1500, 1 /* FADE_IN */);
+  Streaming.LoadScene($.cop1_x_case1_hait1, $.cop1_y_case1_hait1, $.cop1_z_case1_hait1);
+  Camera.SetFixedPosition(-1153.551, -32.372, 21.675, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1153.833, -31.475, 21.334, SwitchType.JumpCut);
 
-  // creates briefcase1
+  $.cop5_case1_hait1 = Char.Create(PedType.Cop, SWAT, -1176.8, -22.2, 15.62);
+  $.cop5_case1_hait1.clearThreatSearch();
+  $.cop5_case1_hait1.giveWeapon(WeaponType.NightStick, 1);
+  $.cop5_case1_hait1.turnToFacePlayer($.player1);
 
-  $.case1_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case1_x_hait1, $.case1_y_hait1, $.case1_z_hait1);
+  if (!Char.IsDead($.cop1_case1_hait1)) {
+    $.cop1_case1_hait1.setVisible(true);
+    $.cop1_case1_hait1.setProofs(false, false, false, false, false);
+  }
 
+  $.scplayer.turnToFaceCoord(-1159.61, -31.04, 20.09);
+  Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+  Text.PrintNow('HAT_1A', 5000, TextStyle.Middle);
+  $.scplayer.setWaitState(WaitState.PlayanimHandsUp, 1000000);
+
+  TIMERA = 0;
+  while (TIMERA < 4000) {
+    await asyncWait(0);
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      break;
+    }
+    if (Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+      Text.ClearThisPrint('HAT_1A');
+    }
+  }
+
+  $.cop2_case1_hait1 = createAmbushSwatCop(CASE1_COP_SPECS[1]);
+  $.cop3_case1_hait1 = createAmbushSwatCop(CASE1_COP_SPECS[2]);
+  $.cop4_case1_hait1 = createAmbushSwatCop(CASE1_COP_SPECS[3]);
+
+  if (Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+    Text.ClearThisPrint('HAT_1A');
+  }
+  $.player1.stopLooking();
+  Hud.SwitchWidescreen(false);
+  $.scplayer.setWaitState(WaitState.False, 1);
+  $.player1.setControl(true);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Camera.RestoreJumpcut();
+  $.player1.alterWantedLevelNoDrop(2);
+  Text.PrintNow('HAM1_4', 5000, TextStyle.Middle);
+  $.flag_cutscene_case1_done_hait1 = 1;
+}
+
+function spawnCase2AndGuards(): void {
+  World.ClearArea($.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1, 1.0, false);
+  $.case2_hait1 = Pickup.Create(briefcase, PickupType.Once, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
+  $.radar_blip_case2_hait1 = Blip.AddForPickup($.case2_hait1);
+  Hud.DisplayTimer($.$id.timer_case2_hait1, TimerDirection.Down);
+
+  World.ClearArea($.cop1_x_case2_hait1, $.cop1_y_case2_hait1, $.cop1_z_case2_hait1, 1.0, false);
+  $.cop1_case2_hait1 = Char.Create(
+    PedType.CivMale,
+    SWAT,
+    $.cop1_x_case2_hait1,
+    $.cop1_y_case2_hait1,
+    $.cop1_z_case2_hait1
+  );
+  $.cop1_case2_hait1.clearThreatSearch();
+  $.cop1_case2_hait1.setPersonality(PedStat.ToughGuy);
+  $.cop1_case2_hait1.setThreatSearch(THREAT_PLAYER1);
+  $.cop1_case2_hait1.giveWeapon(WeaponType.Sniper, 30000);
+  $.cop1_case2_hait1.setStayInSamePlace(true);
+  $.cop1_case2_hait1.setObjKillPlayerOnFoot($.player1);
+
+  World.ClearArea($.cop2_x_case2_hait1, $.cop2_y_case2_hait1, $.cop2_z_case2_hait1, 1.0, false);
+  $.cop2_case2_hait1 = Char.Create(
+    PedType.CivMale,
+    SWAT,
+    $.cop2_x_case2_hait1,
+    $.cop2_y_case2_hait1,
+    $.cop2_z_case2_hait1
+  );
+  $.cop2_case2_hait1.clearThreatSearch();
+  $.cop2_case2_hait1.setPersonality(PedStat.ToughGuy);
+  $.cop2_case2_hait1.giveWeapon(WeaponType.Mp5, 30000);
+  $.cop2_case2_hait1.setThreatSearch(THREAT_PLAYER1);
+  $.cop2_case2_hait1.setHeedThreats(true);
+  $.cop2_case2_hait1.setHeading(90.0);
+
+  World.ClearArea($.cop3_x_case2_hait1, $.cop3_y_case2_hait1, $.cop3_z_case2_hait1, 1.0, false);
+  $.cop3_case2_hait1 = Char.Create(
+    PedType.CivMale,
+    SWAT,
+    $.cop3_x_case2_hait1,
+    $.cop3_y_case2_hait1,
+    $.cop3_z_case2_hait1
+  );
+  $.cop3_case2_hait1.clearThreatSearch();
+  $.cop3_case2_hait1.setPersonality(PedStat.ToughGuy);
+  $.cop3_case2_hait1.giveWeapon(WeaponType.Mp5, 30000);
+  $.cop3_case2_hait1.setThreatSearch(THREAT_PLAYER1);
+  $.cop3_case2_hait1.setHeedThreats(true);
+  $.cop3_case2_hait1.setHeading(90.0);
+
+  $.case2_created_hait1 = 1;
+}
+
+function spawnCase3AndGuards(): void {
+  if (!Char.IsDead($.cop1_case1_hait1)) {
+    $.cop1_case1_hait1.markAsNoLongerNeeded();
+  }
+  if (!Char.IsDead($.cop2_case1_hait1)) {
+    $.cop2_case1_hait1.markAsNoLongerNeeded();
+  }
+
+  World.ClearArea($.cop1_x_case3_hait1, $.cop1_y_case3_hait1, $.cop1_z_case3_hait1, 2.0, false);
+  $.cop1_case3_hait1 = Char.Create(
+    PedType.CivMale,
+    SWAT,
+    $.cop1_x_case3_hait1,
+    $.cop1_y_case3_hait1,
+    $.cop1_z_case3_hait1
+  );
+  $.cop1_case3_hait1.setHeading($.cop1_case3_heading_hait1);
+  $.cop1_case3_hait1.clearThreatSearch();
+  $.cop1_case3_hait1.setPersonality(PedStat.ToughGuy);
+  $.cop1_case3_hait1.setThreatSearch(THREAT_PLAYER1);
+  $.cop1_case3_hait1.giveWeapon(WeaponType.Mp5, 30000);
+  $.cop1_case3_hait1.setHeedThreats(true);
+
+  World.ClearArea($.cop2_x_case3_hait1, $.cop2_y_case3_hait1, $.cop2_z_case3_hait1, 2.0, false);
+  $.cop2_case3_hait1 = Char.Create(
+    PedType.CivMale,
+    SWAT,
+    $.cop2_x_case3_hait1,
+    $.cop2_y_case3_hait1,
+    $.cop2_z_case3_hait1
+  );
+  $.cop2_case3_hait1.clearThreatSearch();
+  $.cop2_case3_hait1.setPersonality(PedStat.ToughGuy);
+  $.cop2_case3_hait1.setThreatSearch(THREAT_PLAYER1);
+  $.cop2_case3_hait1.giveWeapon(WeaponType.Mp5, 30000);
+  $.cop2_case3_hait1.setHeedThreats(true);
+
+  Char.SetThreatReactionRangeMultiplier(8.0);
+  $.police_created_case3_hait1 = 1;
+}
+
+function updateFleeingStashCop(cop: Char, car: Car | undefined, inCarFlag: number): { car: Car | undefined; inCarFlag: number } {
+  let nextCar, nextFlag;
+
+  nextCar = car;
+  nextFlag = inCarFlag;
+  if (Char.IsDead(cop)) {
+    return { car: nextCar, inCarFlag: nextFlag };
+  }
+
+  if (nextFlag === 0) {
+    if (!cop.isInAnyCar()) {
+      if (cop.isOnScreen()) {
+        cop.setObjFleePlayerOnFootAlways($.player1);
+      } else {
+        cop.setRunning(true);
+        cop.setObjStealAnyCar();
+      }
+    } else {
+      cop.setObjNoObj();
+      nextCar = cop.storeCarIsIn();
+      StuckCarCheck.Add(nextCar, 0.5, 1000);
+      nextCar.addUpsidedownCheck();
+      nextCar.setCruiseSpeed(40.0);
+      nextCar.setDrivingStyle(2);
+      nextCar.wanderRandomly();
+      nextFlag = 1;
+    }
+  } else {
+    if (nextCar && !Car.IsDead(nextCar)) {
+      if (nextCar.isStuckOnRoof() || StuckCarCheck.IsCarStuck(nextCar)) {
+        cop.setObjLeaveCar(nextCar);
+      }
+    }
+    if (!cop.isInAnyCar()) {
+      if (nextCar && !Car.IsDead(nextCar)) {
+        StuckCarCheck.Remove(nextCar);
+        nextCar.removeUpsidedownCheck();
+        nextCar.markAsNoLongerNeeded();
+      }
+      nextFlag = 0;
+    }
+  }
+
+  return { car: nextCar, inCarFlag: nextFlag };
+}
+
+function updateAllFleeingCopsCase2(): void {
+  let res;
+
+  if ($.flag_cop2_case2_got_stash_hait1 === 1) {
+    res = updateFleeingStashCop($.cop2_case2_hait1, $.car1_hait1, $.flag_cop2_case2_in_car_hait1);
+    if (res.car) {
+      $.car1_hait1 = res.car;
+    }
+    $.flag_cop2_case2_in_car_hait1 = res.inCarFlag;
+  }
+  if ($.flag_cop3_case2_got_stash_hait1 === 1) {
+    res = updateFleeingStashCop($.cop3_case2_hait1, $.car2_hait1, $.flag_cop3_case2_in_car_hait1);
+    if (res.car) {
+      $.car2_hait1 = res.car;
+    }
+    $.flag_cop3_case2_in_car_hait1 = res.inCarFlag;
+  }
+}
+
+function updateAllFleeingCopsCase3(): void {
+  let res;
+
+  if ($.flag_cop1_case3_got_stash_hait1 === 1) {
+    res = updateFleeingStashCop($.cop1_case3_hait1, $.car3_hait1, $.flag_cop1_case3_in_car_hait1);
+    if (res.car) {
+      $.car3_hait1 = res.car;
+    }
+    $.flag_cop1_case3_in_car_hait1 = res.inCarFlag;
+  }
+  if ($.flag_cop2_case3_got_stash_hait1 === 1) {
+    res = updateFleeingStashCop($.cop2_case3_hait1, $.car4_hait1, $.flag_cop2_case3_in_car_hait1);
+    if (res.car) {
+      $.car4_hait1 = res.car;
+    }
+    $.flag_cop2_case3_in_car_hait1 = res.inCarFlag;
+  }
+}
+
+function handleDeadCase2Cop(cop: Char, blip: Blip, gotStash: number, inCar: number): void {
+  let dropCoords;
+
+  if ($.flag_cops_got_case2_hait1 === 1 && gotStash === 1) {
+    if (inCar === 1) {
+      $.flag_case2_destroyed_hait1 = 1;
+    } else if (Char.DoesExist(cop)) {
+      if ($.case2_created_again_hait1 === 0) {
+        if (blip) {
+          blip.remove();
+        }
+        dropCoords = World.GetDeadCharPickupCoords(cop);
+        $.case2_x_hait1 = dropCoords.x;
+        $.case2_y_hait1 = dropCoords.y;
+        $.case2_z_hait1 = dropCoords.z;
+        $.case2_hait1 = Pickup.Create(briefcase, PickupType.Once, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
+        $.radar_blip2_case2_hait1 = Blip.AddForPickup($.case2_hait1);
+        $.case2_created_again_hait1 = 1;
+      }
+    } else {
+      $.flag_case2_destroyed_hait1 = 1;
+    }
+  }
+  $.flag_go_for_case2_hait1 = 1;
+  $.flag_guards_case2_act_hait1 = 1;
+}
+
+function handleDeadCase3Cop(cop: Char, blip: Blip, gotStash: number, inCar: number): void {
+  let dropCoords;
+
+  if ($.flag_cops_got_case3_hait1 === 1 && gotStash === 1) {
+    if (inCar === 1) {
+      $.flag_case3_destroyed_hait1 = 1;
+    } else if (Char.DoesExist(cop)) {
+      if ($.case3_created_again_hait1 === 0) {
+        if (blip) {
+          blip.remove();
+        }
+        dropCoords = World.GetDeadCharPickupCoords(cop);
+        $.case3_x_hait1 = dropCoords.x;
+        $.case3_y_hait1 = dropCoords.y;
+        $.case3_z_hait1 = dropCoords.z;
+        $.case3_hait1 = Pickup.Create(briefcase, PickupType.Once, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
+        $.radar_blip2_case3_hait1 = Blip.AddForPickup($.case3_hait1);
+        $.case3_created_again_hait1 = 1;
+      }
+    } else {
+      $.flag_case3_destroyed_hait1 = 1;
+    }
+  }
+  $.flag_guards_case3_act_hait1 = 1;
+  $.flag_go_for_case3_hait1 = 1;
+}
+
+function advanceCopToCase2(
+  cop: Char,
+  locState: number,
+  followFirstTime: number
+): { locState: number; followFirstTime: number; stole: boolean } {
+  let nextLoc, nextFollow, stole;
+
+  nextLoc = locState;
+  nextFollow = followFirstTime;
+  stole = false;
+
+  if (nextLoc === 0) {
+    cop.setHeedThreats(false);
+    cop.clearThreatSearch();
+    cop.setObjNoObj();
+    Text.PrintNow('HAM1_8', 5000, TextStyle.Middle);
+    Hud.ClearTimer($.$id.timer_case2_hait1);
+    nextLoc = 1;
+  }
+
+  if (nextLoc === 1) {
+    if (!cop.isWanderPathClear($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 4.0)) {
+      if (nextFollow === 0) {
+        cop.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, PATH_RUN);
+        nextFollow = 1;
+      } else if ($.timer_cops_case2_act_hait1 === 2) {
+        cop.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, PATH_RUN);
+      }
+      if (cop.locateOnFoot3D($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 2.5, 2.5, 2.5, false)) {
+        nextLoc = 2;
+      }
+    } else {
+      cop.setRunning(true);
+      cop.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
+      nextLoc = 3;
+    }
+  }
+
+  if (nextLoc === 2) {
+    cop.setRunning(true);
+    cop.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
+    nextLoc = 3;
+  }
+
+  if (!Char.IsDead(cop) && nextLoc === 3) {
+    if (cop.locateOnFoot2D($.case2_x_hait1, $.case2_y_hait1, 1.5, 1.5, false)) {
+      if ($.case2_collected_hait1 === 0) {
+        $.radar_blip_case2_hait1.remove();
+        Hud.ClearTimer($.$id.timer_case2_hait1);
+        $.case2_hait1.remove();
+        Text.PrintNow('HAM1_7', 5000, TextStyle.Middle);
+        $.flag_cops_got_case2_hait1 = 1;
+        stole = true;
+      }
+    }
+  }
+
+  return { locState: nextLoc, followFirstTime: nextFollow, stole };
+}
+
+function advanceCopToCase3(
+  cop: Char,
+  locState: number,
+  followFirstTime: number
+): { locState: number; followFirstTime: number; stole: boolean } {
+  let nextLoc, nextFollow, stole;
+
+  nextLoc = locState;
+  nextFollow = followFirstTime;
+  stole = false;
+
+  if (nextLoc === 0) {
+    cop.setHeedThreats(false);
+    cop.clearThreatSearch();
+    cop.setObjNoObj();
+    Text.PrintNow('HAM1_8', 5000, TextStyle.Middle);
+    Hud.ClearTimer($.$id.timer_case3_hait1);
+    nextLoc = 1;
+  }
+
+  if (nextLoc === 1) {
+    if (!cop.isWanderPathClear($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 4.0)) {
+      if (nextFollow === 0) {
+        cop.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, PATH_RUN);
+        nextFollow = 1;
+      } else if ($.timer_cops_case3_act_hait1 === 2) {
+        cop.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, PATH_RUN);
+      }
+      if (cop.locateOnFoot3D($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 1.0, 1.0, 1.0, false)) {
+        nextLoc = 2;
+      }
+    } else {
+      cop.setRunning(true);
+      cop.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
+      nextLoc = 3;
+    }
+  }
+
+  if (nextLoc === 2) {
+    cop.setRunning(true);
+    cop.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
+    nextLoc = 3;
+  }
+
+  if (!Char.IsDead(cop) && nextLoc === 3) {
+    if (cop.locateOnFoot2D($.case3_x_hait1, $.case3_y_hait1, 1.5, 1.5, false)) {
+      if ($.case3_collected_hait1 === 0) {
+        $.radar_blip_case3_hait1.remove();
+        Hud.ClearTimer($.$id.timer_case3_hait1);
+        $.case3_hait1.remove();
+        Text.PrintNow('HAM1_7', 5000, TextStyle.Middle);
+        $.flag_cops_got_case3_hait1 = 1;
+        stole = true;
+      }
+    }
+  }
+
+  return { locState: nextLoc, followFirstTime: nextFollow, stole };
+}
+
+function updateCase2Guards(): void {
+  let res;
+
+  if ($.flag_cop1_case2_dead_hait1 === 0) {
+    if (Char.IsDead($.cop1_case2_hait1)) {
+      $.flag_cop1_case2_dead_hait1 = 1;
+    } else {
+      $.cop1_case2_health_hait1 = $.cop1_case2_hait1.getHealth();
+      if ($.cop1_case2_health_hait1 <= 90) {
+        $.flag_guards_case2_act_hait1 = 1;
+        $.flag_go_for_case2_hait1 = 1;
+      }
+    }
+  }
+
+  if ($.flag_cop2_case2_dead_hait1 === 0) {
+    if (Char.IsDead($.cop2_case2_hait1)) {
+      handleDeadCase2Cop(
+        $.cop2_case2_hait1,
+        $.blip_chase_cop2_case2_hait1,
+        $.flag_cop2_case2_got_stash_hait1,
+        $.flag_cop2_case2_in_car_hait1
+      );
+      $.flag_cop2_case2_dead_hait1 = 1;
+    } else {
+      $.cop2_case2_health_hait1 = $.cop2_case2_hait1.getHealth();
+      if ($.flag_cops_got_case2_hait1 === 1) {
+        updateAllFleeingCopsCase2();
+      }
+      if ($.cop2_case2_health_hait1 <= 90) {
+        $.flag_guards_case2_act_hait1 = 1;
+        $.flag_go_for_case2_hait1 = 1;
+      }
+      if ($.case2_collected_hait1 === 1 || $.flag_guards_case2_act_hait1 === 1) {
+        if ($.flag_cop3_case2_dead_hait1 === 0) {
+          $.cop2_case2_hait1.setThreatSearch(THREAT_PLAYER1);
+          $.cop2_case2_hait1.setObjKillPlayerOnFoot($.player1);
+        } else if (
+          $.case2_collected_hait1 === 0 &&
+          $.flag_cops_got_case2_hait1 === 0 &&
+          $.flag_go_for_case2_hait1 === 1
+        ) {
+          res = advanceCopToCase2(
+            $.cop2_case2_hait1,
+            $.flag_cop2_case2_location_hait1,
+            $.cop2_case2_follow_1sttime_hait1
+          );
+          $.flag_cop2_case2_location_hait1 = res.locState;
+          $.cop2_case2_follow_1sttime_hait1 = res.followFirstTime;
+          if (res.stole) {
+            $.blip_chase_cop2_case2_hait1 = Blip.AddForChar($.cop2_case2_hait1);
+            $.flag_cop2_case2_got_stash_hait1 = 1;
+          }
+        }
+      }
+    }
+  }
+
+  if ($.flag_cop3_case2_dead_hait1 === 0) {
+    if (Char.IsDead($.cop3_case2_hait1)) {
+      handleDeadCase2Cop(
+        $.cop3_case2_hait1,
+        $.blip_chase_cop3_case2_hait1,
+        $.flag_cop3_case2_got_stash_hait1,
+        $.flag_cop3_case2_in_car_hait1
+      );
+      $.flag_cop3_case2_dead_hait1 = 1;
+    } else {
+      $.cop3_case2_health_hait1 = $.cop3_case2_hait1.getHealth();
+      if ($.flag_cops_got_case2_hait1 === 1) {
+        updateAllFleeingCopsCase2();
+      }
+      if ($.cop3_case2_health_hait1 <= 90) {
+        $.flag_guards_case2_act_hait1 = 1;
+        $.flag_go_for_case2_hait1 = 1;
+      }
+      if ($.flag_guards_case2_act_hait1 === 1 || $.flag_go_for_case2_hait1 === 1) {
+        if ($.case2_collected_hait1 === 0) {
+          if ($.flag_cops_got_case2_hait1 === 0 && $.flag_go_for_case2_hait1 === 1) {
+            res = advanceCopToCase2(
+              $.cop3_case2_hait1,
+              $.flag_cop3_case2_location_hait1,
+              $.cop3_case2_follow_1sttime_hait1
+            );
+            $.flag_cop3_case2_location_hait1 = res.locState;
+            $.cop3_case2_follow_1sttime_hait1 = res.followFirstTime;
+            if (res.stole) {
+              $.blip_chase_cop3_case2_hait1 = Blip.AddForChar($.cop3_case2_hait1);
+              $.flag_cop3_case2_got_stash_hait1 = 1;
+            }
+          }
+        } else if ($.flag_cops_got_case2_hait1 === 0) {
+          $.cop3_case2_hait1.setThreatSearch(THREAT_PLAYER1);
+          $.cop3_case2_hait1.setObjKillPlayerOnFoot($.player1);
+        }
+      }
+    }
+  }
+
+  if ($.timer_cops_case2_act_hait1 === 2) {
+    $.timer_cops_case2_act_hait1 = 0;
+  }
+}
+
+function updateCase3Guards(): void {
+  let res;
+
+  if ($.flag_cop1_case3_dead_hait1 === 0) {
+    if (Char.IsDead($.cop1_case3_hait1)) {
+      handleDeadCase3Cop(
+        $.cop1_case3_hait1,
+        $.blip_chase_cop1_case3_hait1,
+        $.flag_cop1_case3_got_stash_hait1,
+        $.flag_cop1_case3_in_car_hait1
+      );
+      $.flag_cop1_case3_dead_hait1 = 1;
+    } else {
+      $.cop1_case3_health_hait1 = $.cop1_case3_hait1.getHealth();
+      if ($.flag_cops_got_case3_hait1 === 1) {
+        updateAllFleeingCopsCase3();
+      }
+      if ($.cop1_case3_health_hait1 <= 90) {
+        $.flag_guards_case3_act_hait1 = 1;
+        $.flag_go_for_case3_hait1 = 1;
+      }
+      if ($.flag_guards_case3_act_hait1 === 1 || $.flag_go_for_case3_hait1 === 1) {
+        if ($.flag_cop2_case3_dead_hait1 === 0) {
+          if (!Char.IsDead($.cop1_case3_hait1)) {
+            $.cop1_case3_hait1.setThreatSearch(THREAT_PLAYER1);
+            $.cop1_case3_hait1.setObjKillPlayerOnFoot($.player1);
+          }
+        } else if ($.case3_collected_hait1 === 0) {
+          if ($.flag_cops_got_case3_hait1 === 0 && $.flag_go_for_case3_hait1 === 1) {
+            res = advanceCopToCase3(
+              $.cop1_case3_hait1,
+              $.flag_cop1_case3_location_hait1,
+              $.cop2_case3_follow_1sttime_hait1
+            );
+            $.flag_cop1_case3_location_hait1 = res.locState;
+            $.cop2_case3_follow_1sttime_hait1 = res.followFirstTime;
+            if (res.stole) {
+              $.blip_chase_cop1_case3_hait1 = Blip.AddForChar($.cop1_case3_hait1);
+              $.flag_cop1_case3_got_stash_hait1 = 1;
+            }
+          }
+        } else if ($.flag_cops_got_case3_hait1 === 0) {
+          $.cop1_case3_hait1.setThreatSearch(THREAT_PLAYER1);
+          $.cop1_case3_hait1.setObjKillPlayerOnFoot($.player1);
+        }
+      }
+    }
+  }
+
+  if ($.flag_cop2_case3_dead_hait1 === 0) {
+    if (Char.IsDead($.cop2_case3_hait1)) {
+      handleDeadCase3Cop(
+        $.cop2_case3_hait1,
+        $.blip_chase_cop2_case3_hait1,
+        $.flag_cop2_case3_got_stash_hait1,
+        $.flag_cop2_case3_in_car_hait1
+      );
+      $.flag_cop2_case3_dead_hait1 = 1;
+    } else {
+      $.cop2_case3_health_hait1 = $.cop2_case3_hait1.getHealth();
+      if ($.flag_cops_got_case3_hait1 === 1) {
+        updateAllFleeingCopsCase3();
+      }
+      if ($.cop2_case3_health_hait1 <= 90) {
+        $.flag_guards_case3_act_hait1 = 1;
+        $.flag_go_for_case3_hait1 = 1;
+      }
+      if ($.flag_guards_case3_act_hait1 === 1 || $.flag_go_for_case3_hait1 === 1) {
+        if ($.case3_collected_hait1 === 0) {
+          if ($.flag_cops_got_case3_hait1 === 0 && $.flag_go_for_case3_hait1 === 1) {
+            res = advanceCopToCase3(
+              $.cop2_case3_hait1,
+              $.flag_cop2_case3_location_hait1,
+              $.cop3_case3_follow_1sttime_hait1
+            );
+            $.flag_cop2_case3_location_hait1 = res.locState;
+            $.cop3_case3_follow_1sttime_hait1 = res.followFirstTime;
+            if (res.stole) {
+              $.blip_chase_cop2_case3_hait1 = Blip.AddForChar($.cop2_case3_hait1);
+              $.flag_cop2_case3_got_stash_hait1 = 1;
+            }
+          }
+        } else if ($.flag_cops_got_case3_hait1 === 0) {
+          $.cop2_case3_hait1.setThreatSearch(THREAT_PLAYER1);
+          $.cop2_case3_hait1.setObjKillPlayerOnFoot($.player1);
+        }
+      }
+    }
+  }
+
+  if ($.timer_cops_case3_act_hait1 === 2) {
+    $.timer_cops_case3_act_hait1 = 0;
+  }
+}
+
+function checkCopEscapedWithStash(cop: Char): void {
+  if (!Char.IsDead(cop) && !cop.isOnScreen() && !$.player1.locateAnyMeansChar2D(cop, 120.0, 120.0, false)) {
+    Text.PrintNow('HAM1_2', 5000, TextStyle.Middle);
+    FAIL('mission_failed');
+  }
+}
+
+function releaseCase1Cops(): void {
+  $.cop1_case1_hait1.markAsNoLongerNeeded();
+  $.cop2_case1_hait1.markAsNoLongerNeeded();
+  $.cop3_case1_hait1.markAsNoLongerNeeded();
+  $.cop4_case1_hait1.markAsNoLongerNeeded();
+  $.cop5_case1_hait1.markAsNoLongerNeeded();
+}
+
+function checkStashPickups(): void {
+  if ($.case1_collected_hait1 === 0 && $.case1_created_hait1 === 1 && $.case1_hait1.hasBeenCollected()) {
+    $.radar_blip_case1_hait1.remove();
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+    ++$.counter_cases_collected_hait1;
+    $.case1_collected_hait1 = 1;
+  }
+
+  if (
+    $.case2_collected_hait1 === 0 &&
+    $.case2_created_hait1 === 1 &&
+    $.flag_cops_got_case2_hait1 === 0 &&
+    $.case2_hait1.hasBeenCollected()
+  ) {
+    releaseCase1Cops();
+    $.radar_blip_case2_hait1.remove();
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+    Hud.ClearTimer($.$id.timer_case2_hait1);
+    $.player1.alterWantedLevelNoDrop(4);
+    Text.PrintNow('HAM1_4', 5000, TextStyle.Middle);
+    ++$.counter_cases_collected_hait1;
+    $.flag_guards_case2_act_hait1 = 1;
+    $.case2_collected_hait1 = 1;
+  }
+
+  if ($.case2_created_again_hait1 === 1 && $.case2_collected_again_hait1 === 0 && $.case2_hait1.hasBeenCollected()) {
+    releaseCase1Cops();
+    $.radar_blip2_case2_hait1.remove();
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+    Text.PrintNow('HAM1_4', 5000, TextStyle.Middle);
+    $.player1.alterWantedLevelNoDrop(4);
+    ++$.counter_cases_collected_hait1;
+    $.flag_guards_case2_act_hait1 = 1;
+    $.case2_collected_again_hait1 = 1;
+  }
+
+  if (
+    $.case3_collected_hait1 === 0 &&
+    $.case3_created_hait1 === 1 &&
+    $.flag_cops_got_case3_hait1 === 0 &&
+    $.case3_hait1.hasBeenCollected()
+  ) {
+    $.cop1_case2_hait1.markAsNoLongerNeeded();
+    $.cop2_case2_hait1.markAsNoLongerNeeded();
+    $.cop3_case2_hait1.markAsNoLongerNeeded();
+    $.radar_blip_case3_hait1.remove();
+    Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+    Hud.ClearTimer($.$id.timer_case3_hait1);
+    $.player1.alterWantedLevelNoDrop(5);
+    ++$.counter_cases_collected_hait1;
+    $.flag_guards_case3_act_hait1 = 1;
+    $.case3_collected_hait1 = 1;
+  }
+}
+
+async function runStashCollectionLoop(): Promise<void> {
+  $.case1_hait1 = Pickup.Create(briefcase, PickupType.Once, $.case1_x_hait1, $.case1_y_hait1, $.case1_z_hait1);
   $.radar_blip_case1_hait1 = Blip.AddForPickup($.case1_hait1);
-
   $.case1_created_hait1 = 1;
-
-  Text.PrintNow("HAM1_1", 5000, 1); //"The cops are getting close to finding our stashes go and get them before they find them."
-
+  Text.PrintNow('HAM1_1', 5000, TextStyle.Middle);
   $.blob_flag = 0;
 
-  // ****************************** Main mission checking for the briefcases *****************
-
-  while ($.all_cases_recoverd_hait1 == 0) {
+  while ($.all_cases_recoverd_hait1 === 0) {
     await asyncWait(0);
-    if ($.flag_go_for_case2_hait1 == 1) {
-      if ($.timer_cops_case2_act_hait1 == 0) {
+
+    if ($.flag_go_for_case2_hait1 === 1) {
+      if ($.timer_cops_case2_act_hait1 === 0) {
         TIMERA = 0;
         $.timer_cops_case2_act_hait1 = 1;
+      } else if ($.timer_cops_case2_act_hait1 === 1 && TIMERA >= 1000) {
+        $.timer_cops_case2_act_hait1 = 2;
       }
-      if ($.timer_cops_case2_act_hait1 == 1) {
-        if (TIMERA >= 1000) {
-          $.timer_cops_case2_act_hait1 = 2;
-        }
-
-      }
-
     }
-    if ($.flag_go_for_case3_hait1 == 1) {
-      if ($.timer_cops_case3_act_hait1 == 0) {
+
+    if ($.flag_go_for_case3_hait1 === 1) {
+      if ($.timer_cops_case3_act_hait1 === 0) {
         TIMERA = 0;
         $.timer_cops_case3_act_hait1 = 1;
+      } else if ($.timer_cops_case3_act_hait1 === 1 && TIMERA >= 1000) {
+        $.timer_cops_case3_act_hait1 = 2;
       }
-      if ($.timer_cops_case3_act_hait1 == 1) {
-        if (TIMERA >= 1000) {
-          $.timer_cops_case3_act_hait1 = 2;
-        }
+    }
 
+    checkStashPickups();
+
+    if ($.case1_collected_hait1 === 1 && $.flag_cutscene_case1_done_hait1 === 0) {
+      await runCase1AmbushCutscene();
+    }
+
+    if ($.case1_collected_hait1 === 1 && $.flag_cutscene_case1_done_hait1 === 1 && $.case2_created_hait1 === 0) {
+      spawnCase2AndGuards();
+    }
+
+    if (
+      $.flag_cutscene_case1_done_hait1 === 1 &&
+      (!$.player1.locateOnFoot2D($.player_x_hait1, $.player_y_hait1, 3.0, 3.0, false) ||
+        $.player1.isShooting() ||
+        Char.IsDead($.cop5_case1_hait1))
+    ) {
+      if (!Char.IsDead($.cop1_case1_hait1)) {
+        $.cop1_case1_hait1.setStayInSamePlace(true);
+        $.cop1_case1_hait1.setObjKillPlayerOnFoot($.player1);
       }
-
-    }
-
-    // case1
-
-    if ($.case1_collected_hait1 == 0) {
-      if ($.case1_created_hait1 == 1) {
-        await case1_collection_hait1();  // SCM GOSUB case1_collection_hait1
+      if (!Char.IsDead($.cop2_case1_hait1)) {
+        $.cop2_case1_hait1.setStayInSamePlace(true);
+        $.cop2_case1_hait1.setObjKillPlayerOnFoot($.player1);
       }
-
-    }
-
-    // cutscene case1
-
-    if ($.case1_collected_hait1 == 1) {
-      if ($.flag_cutscene_case1_done_hait1 == 0) {
-        await cutscene_case1_hait1();  // SCM GOSUB cutscene_case1_hait1
+      if (!Char.IsDead($.cop3_case1_hait1)) {
+        $.cop3_case1_hait1.setStayInSamePlace(true);
+        $.cop3_case1_hait1.setObjKillPlayerOnFoot($.player1);
       }
-
-    }
-
-    // case2
-
-    if ($.case1_collected_hait1 == 1) {
-      if ($.flag_cutscene_case1_done_hait1 == 1) {
-        if ($.case2_created_hait1 == 0) {
-          World.ClearArea($.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1, 1.0, false /* FALSE */);
-          $.case2_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
-          $.radar_blip_case2_hait1 = Blip.AddForPickup($.case2_hait1);
-          Hud.DisplayTimer($.$id.timer_case2_hait1, 1 /* TIMER_DOWN */);
-
-          // creates cop1 case 2
-
-          World.ClearArea($.cop1_x_case2_hait1, $.cop1_y_case2_hait1, $.cop1_z_case2_hait1, 1.0, false /* FALSE */);
-          $.cop1_case2_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop1_x_case2_hait1, $.cop1_y_case2_hait1, $.cop1_z_case2_hait1);
-          $.cop1_case2_hait1.clearThreatSearch();
-          $.cop1_case2_hait1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          $.cop1_case2_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.cop1_case2_hait1.giveWeapon(28 /* WEAPONTYPE_SNIPERRIFLE */, 30000); // Set to infinate ammo
-          $.cop1_case2_hait1.setStayInSamePlace(true /* TRUE */);
-          $.cop1_case2_hait1.setObjKillPlayerOnFoot($.player1);
-          World.ClearArea($.cop2_x_case2_hait1, $.cop2_y_case2_hait1, $.cop2_z_case2_hait1, 1.0, false /* FALSE */);
-          $.cop2_case2_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case2_hait1, $.cop2_y_case2_hait1, $.cop2_z_case2_hait1);
-          $.cop2_case2_hait1.clearThreatSearch();
-          $.cop2_case2_hait1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          $.cop2_case2_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // Set to infinate ammo
-          $.cop2_case2_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.cop2_case2_hait1.setHeedThreats(true /* TRUE */);
-          $.cop2_case2_hait1.setHeading(90.0);
-          World.ClearArea($.cop3_x_case2_hait1, $.cop3_y_case2_hait1, $.cop3_z_case2_hait1, 1.0, false /* FALSE */);
-          $.cop3_case2_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop3_x_case2_hait1, $.cop3_y_case2_hait1, $.cop3_z_case2_hait1);
-          $.cop3_case2_hait1.clearThreatSearch();
-          $.cop3_case2_hait1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          $.cop3_case2_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // Set to infinate ammo
-          $.cop3_case2_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.cop3_case2_hait1.setHeedThreats(true /* TRUE */);
-          $.cop3_case2_hait1.setHeading(90.0);
-          $.case2_created_hait1 = 1;
-        }
-
+      if (!Char.IsDead($.cop4_case1_hait1)) {
+        $.cop4_case1_hait1.setStayInSamePlace(true);
+        $.cop4_case1_hait1.setObjKillPlayerOnFoot($.player1);
       }
-
     }
-    if ($.flag_cutscene_case1_done_hait1 == 1) {
-      if (!($.player1.locateOnFoot2D($.player_x_hait1, $.player_y_hait1, 3.0, 3.0, false /* FALSE */)) || $.player1.isShooting() || Char.IsDead($.cop5_case1_hait1)) {
-        if (!(Char.IsDead($.cop1_case1_hait1))) {
-          $.cop1_case1_hait1.setStayInSamePlace(true /* TRUE */);
-          $.cop1_case1_hait1.setObjKillPlayerOnFoot($.player1);
-        }
-        if (!(Char.IsDead($.cop2_case1_hait1))) {
-          $.cop2_case1_hait1.setStayInSamePlace(true /* TRUE */);
-          $.cop2_case1_hait1.setObjKillPlayerOnFoot($.player1);
-        }
-        if (!(Char.IsDead($.cop3_case1_hait1))) {
-          $.cop3_case1_hait1.setStayInSamePlace(true /* TRUE */);
-          $.cop3_case1_hait1.setObjKillPlayerOnFoot($.player1);
-        }
-        if (!(Char.IsDead($.cop4_case1_hait1))) {
-          $.cop4_case1_hait1.setStayInSamePlace(true /* TRUE */);
-          $.cop4_case1_hait1.setObjKillPlayerOnFoot($.player1);
-        }
 
+    if ($.case2_created_hait1 === 1) {
+      updateCase2Guards();
+      if ($.case2_collected_hait1 === 0 && $.timer_case2_hait1 === 0) {
+        $.flag_go_for_case2_hait1 = 1;
       }
+    }
 
-    }
-    if ($.case2_created_hait1 == 1) {
-      await guards_case2_checks();  // SCM GOSUB guards_case2_checks
-    }
-    if ($.case2_created_again_hait1 == 1) {
-      await case2_collection2_hait1();  // SCM GOSUB case2_collection2_hait1
-    }
-    if ($.case2_collected_hait1 == 0) {
-      if ($.case2_created_hait1 == 1) {
-        await case2_collection_hait1();  // SCM GOSUB case2_collection_hait1
+    if ($.flag_cops_got_case2_hait1 === 1) {
+      if ($.flag_cop2_case2_got_stash_hait1 === 1) {
+        checkCopEscapedWithStash($.cop2_case2_hait1);
       }
-
-    }
-    if ($.case2_collected_hait1 == 0) {
-      if ($.case2_created_hait1 == 1) {
-        if ($.timer_case2_hait1 == 0) {
-          $.flag_go_for_case2_hait1 = 1;
-        }
-
+      if ($.flag_cop3_case2_got_stash_hait1 === 1) {
+        checkCopEscapedWithStash($.cop3_case2_hait1);
       }
-
     }
 
-    // Fail conditions for case2
-
-    if ($.flag_cops_got_case2_hait1 == 1) {
-      if ($.flag_cop2_case2_got_stash_hait1 == 1) {
-        if (!(Char.IsDead($.cop2_case2_hait1))) {
-          if (!($.cop2_case2_hait1.isOnScreen())) {
-            if (!($.player1.locateAnyMeansChar2D($.cop2_case2_hait1, 120.0, 120.0, false /* FALSE */))) {
-              Text.PrintNow("HAM1_2", 5000, 1); //"The cops got to the stash first!
-              return FAIL("mission_failed");
-            }
-
-          }
-
-        }
-
-      }
-      if ($.flag_cop3_case2_got_stash_hait1 == 1) {
-        if (!(Char.IsDead($.cop3_case2_hait1))) {
-          if (!($.cop3_case2_hait1.isOnScreen())) {
-            if (!($.player1.locateAnyMeansChar2D($.cop3_case2_hait1, 120.0, 120.0, false /* FALSE */))) {
-              Text.PrintNow("HAM1_2", 5000, 1); //"The cops got to the stash first!
-              return FAIL("mission_failed");
-            }
-
-          }
-
-        }
-
-      }
-
-    }
-    if ($.flag_case2_destroyed_hait1 == 1) {
-      Text.PrintNow("HAM1_6", 5000, 1); //"The Stash was destroyed, you idiot!"
-      return FAIL("mission_failed");
+    if ($.flag_case2_destroyed_hait1 === 1) {
+      Text.PrintNow('HAM1_6', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
 
-    // case3
-
-    if ($.case2_collected_hait1 == 1 || $.case2_collected_again_hait1 == 1) {
-      if ($.case3_created_hait1 == 0) {
-        World.ClearArea($.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1, 1.0, false /* FALSE */);
-        $.case3_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
+    if ($.case2_collected_hait1 === 1 || $.case2_collected_again_hait1 === 1) {
+      if ($.case3_created_hait1 === 0) {
+        World.ClearArea($.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1, 1.0, false);
+        $.case3_hait1 = Pickup.Create(briefcase, PickupType.Once, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
         $.radar_blip_case3_hait1 = Blip.AddForPickup($.case3_hait1);
-        Hud.DisplayTimer($.$id.timer_case3_hait1, 1 /* TIMER_DOWN */);
+        Hud.DisplayTimer($.$id.timer_case3_hait1, TimerDirection.Down);
         $.case3_created_hait1 = 1;
       }
-
-    }
-    if ($.case3_collected_hait1 == 0) {
-      if ($.case3_created_hait1 == 1) {
-        await case3_collection_hait1();  // SCM GOSUB case3_collection_hait1
+      if ($.police_created_case3_hait1 === 0) {
+        spawnCase3AndGuards();
       }
-
     }
 
-    // case 3 fail conditions
+    if ($.case3_created_hait1 === 1 && $.case3_collected_hait1 === 0 && $.timer_case3_hait1 === 0) {
+      $.flag_go_for_case3_hait1 = 1;
+    }
 
-    if ($.flag_cops_got_case3_hait1 == 1) {
-      if ($.flag_cop1_case3_got_stash_hait1 == 1) {
-        if (!(Char.IsDead($.cop1_case3_hait1))) {
-          if (!($.cop1_case3_hait1.isOnScreen())) {
-            if (!($.player1.locateAnyMeansChar2D($.cop1_case3_hait1, 120.0, 120.0, false /* FALSE */))) {
-              Text.PrintNow("HAM1_2", 5000, 1); //"The cops got to the stash first!
-              return FAIL("mission_failed");
-            }
-
-          }
-
-        }
-
+    if ($.flag_cops_got_case3_hait1 === 1) {
+      if ($.flag_cop1_case3_got_stash_hait1 === 1) {
+        checkCopEscapedWithStash($.cop1_case3_hait1);
       }
-      if ($.flag_cop2_case3_got_stash_hait1 == 1) {
-        if (!(Char.IsDead($.cop2_case3_hait1))) {
-          if (!($.cop2_case3_hait1.isOnScreen())) {
-            if (!($.player1.locateAnyMeansChar2D($.cop2_case3_hait1, 120.0, 120.0, false /* FALSE */))) {
-              Text.PrintNow("HAM1_2", 5000, 1); //"The cops got to the stash first!
-              return FAIL("mission_failed");
-            }
-
-          }
-
-        }
-
+      if ($.flag_cop2_case3_got_stash_hait1 === 1) {
+        checkCopEscapedWithStash($.cop2_case3_hait1);
       }
-
-    }
-    if ($.flag_case3_destroyed_hait1 == 1) {
-      Text.PrintNow("HAM1_6", 5000, 1); //"The Stash was destroyed, you idiot!"
-      return FAIL("mission_failed");
-    }
-    if ($.case3_collected_hait1 == 0) {
-      if ($.case3_created_hait1 == 1) {
-        if ($.timer_case3_hait1 == 0) {
-          $.flag_go_for_case3_hait1 = 1;
-        }
-
-      }
-
-    }
-    if ($.case2_collected_hait1 == 1 || $.case2_collected_again_hait1 == 1) {
-      if ($.police_created_case3_hait1 == 0) {
-        await cop_creation_case3_hait1();  // SCM GOSUB cop_creation_case3_hait1
-      }
-
-    }
-    if ($.police_created_case3_hait1 == 1) {
-      await cops_case3_death_hait1();  // SCM GOSUB cops_case3_death_hait1
     }
 
-    // adds blip for destination
+    if ($.flag_case3_destroyed_hait1 === 1) {
+      Text.PrintNow('HAM1_6', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
 
-    if ($.counter_cases_collected_hait1 == 3) {
-      if ($.flag_home_blip_on_hait1 == 0) {
-        Text.PrintNow("HAM1_3", 5000, 1); //"Get this stuff back to the hideout!"
+    if ($.police_created_case3_hait1 === 1) {
+      updateCase3Guards();
+    }
+
+    if ($.counter_cases_collected_hait1 === 3) {
+      if ($.flag_home_blip_on_hait1 === 0) {
+        Text.PrintNow('HAM1_3', 5000, TextStyle.Middle);
         $.radar_blip_coord1_hait1 = Blip.AddForCoord($.home_x_hait1, $.home_y_hait1, $.home_z_hait1);
         $.blob_flag = 1;
         $.flag_home_blip_on_hait1 = 1;
       }
       if ($.player1.locateAnyMeans3D($.home_x_hait1, $.home_y_hait1, $.home_z_hait1, 2.0, 2.0, 2.0, Boolean($.blob_flag))) {
-        if ($.all_cases_recoverd_hait1 == 0) {
-          $.all_cases_recoverd_hait1 = 1;
-        }
-
+        $.all_cases_recoverd_hait1 = 1;
       }
-
     }
-
   }
+}
 
-  Hud.SwitchWidescreen(true /* ON */);
-  $.player1.setControl(false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
+async function runHideoutReturnCutscene(): Promise<void> {
+  Hud.SwitchWidescreen(true);
+  $.player1.setControl(false);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
   $.scplayer.setObjNoObj();
 
   $.cop1_case3_hait1.markAsNoLongerNeeded();
   $.cop2_case3_hait1.markAsNoLongerNeeded();
 
-  World.ClearArea(-964.776, 145.189, 9.52, 1.0, false /* FALSE */);
+  World.ClearArea(-964.776, 145.189, 9.52, 1.0, false);
   Camera.SetFixedPosition(-964.776, 145.189, 9.52, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-964.032, 144.523, 9.479, 2 /* JUMP_CUT */);
+  Camera.PointAtPoint(-964.032, 144.523, 9.479, SwitchType.JumpCut);
 
   if ($.player1.isInAnyCar()) {
     $.player_car_hait1 = $.player1.storeCarIsIn();
@@ -929,1148 +1143,116 @@ async function mission_start_haitian1() {
     while ($.player1.isInAnyCar()) {
       await asyncWait(0);
       if (Car.IsDead($.player_car_hait1)) {
-        return FAIL("mission_failed");
+        FAIL('mission_failed');
       }
-
     }
-
   }
 
-  $.scplayer.setObjGotoCoordOnFoot(-962.708, 145.443);
-
+  $.scplayer.setObjGotoCoordOnFoot(HIDEOUT_WALK_TARGET.x, HIDEOUT_WALK_TARGET.y);
   TIMERA = 0;
-
   while (TIMERA < 4500) {
     await asyncWait(0);
-
   }
 
   $.scplayer.setObjNoObj();
-  World.ClearArea(-965.265, 142.855, 8.23, 1.0, false /* FALSE */);
-  $.player1.setCoordinates(-965.265, 142.855, 8.23);
-  $.player1.setHeading(190.53);
+  World.ClearArea(HIDEOUT_END_TRANSFORM.x, HIDEOUT_END_TRANSFORM.y, HIDEOUT_END_TRANSFORM.z, 1.0, false);
+  $.player1.setCoordinates(HIDEOUT_END_TRANSFORM.x, HIDEOUT_END_TRANSFORM.y, HIDEOUT_END_TRANSFORM.z);
+  $.player1.setHeading(HIDEOUT_END_TRANSFORM.heading);
   Camera.SetInFrontOfPlayer();
   Camera.RestoreJumpcut();
-  Hud.SwitchWidescreen(false /* OFF */);
-  $.player1.setControl(true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-
-  return await mission_haitian1_passed();
-}
-
-// *************************************** MISSION FAILED **********************************
-
-// Mission haitian1 failed
-
-async function mission_haitian1_failed() {
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
-}
-
-// *************************************** MISSION PASSED **********************************
-
-// mission haitian1 passed
-
-async function mission_haitian1_passed() {
-
+  Hud.SwitchWidescreen(false);
+  $.player1.setControl(true);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
   $.flag_haitian_mission1_passed = 1;
-  Audio.PlayMissionPassedTune(1);
-  Stat.RegisterMissionPassed("HAT_1"); // Haitian Mission 1
-  Stat.PlayerMadeProgress(1);
-  Text.PrintWithNumberBig("M_PASS", 1000, 5000, 1); //"Mission Passed!"
-  $.player1.addScore(1000);
-  $.player1.clearWantedLevel();
-  // START_NEW_SCRIPT haitian_mission2_loop
 }
 
-// ************************************** MISSION CLEANUP **********************************
+async function runHait1Body(): Promise<void> {
+  initHait1State();
+  await playHait1Cutscene();
 
-// mission cleanup
+  $.player1.setMood(PlayerMood.Calm, 60000);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'HAT_1a' as any);
+  await loadModels(...HAIT1_MODELS);
+  while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    await asyncWait(0);
+  }
 
-async function mission_cleanup_haitian1() {
+  Camera.SetFadingColor(0, 0, 0);
+  await asyncWait(500);
+  Camera.DoFade(1500, Fade.In);
 
-  ONMISSION = 0;
-  Streaming.MarkModelAsNoLongerNeeded(SWAT);
-  Streaming.MarkModelAsNoLongerNeeded(MP5LNG);
-  Streaming.MarkModelAsNoLongerNeeded(7 /* SNIPER */);
-  Streaming.MarkModelAsNoLongerNeeded(NITESTICK);
-  $.radar_blip_case1_hait1.remove();
-  $.radar_blip_case2_hait1.remove();
-  $.radar_blip2_case2_hait1.remove();
-  $.radar_blip_case3_hait1.remove();
-  $.radar_blip2_case3_hait1.remove();
-  $.radar_blip_coord1_hait1.remove();
-  $.blip_chase_cop2_case2_hait1.remove();
-  $.blip_chase_cop3_case2_hait1.remove();
-  $.blip_chase_cop1_case3_hait1.remove();
-  $.blip_chase_cop2_case3_hait1.remove();
+  await runStashCollectionLoop();
+  await runHideoutReturnCutscene();
+}
+
+function cleanupHait1(): void {
+  releaseModels(...HAIT1_MODELS);
+
+  if ($.radar_blip_case1_hait1) {
+    $.radar_blip_case1_hait1.remove();
+  }
+  if ($.radar_blip_case2_hait1) {
+    $.radar_blip_case2_hait1.remove();
+  }
+  if ($.radar_blip2_case2_hait1) {
+    $.radar_blip2_case2_hait1.remove();
+  }
+  if ($.radar_blip_case3_hait1) {
+    $.radar_blip_case3_hait1.remove();
+  }
+  if ($.radar_blip2_case3_hait1) {
+    $.radar_blip2_case3_hait1.remove();
+  }
+  if ($.radar_blip_coord1_hait1) {
+    $.radar_blip_coord1_hait1.remove();
+  }
+  if ($.blip_chase_cop2_case2_hait1) {
+    $.blip_chase_cop2_case2_hait1.remove();
+  }
+  if ($.blip_chase_cop3_case2_hait1) {
+    $.blip_chase_cop3_case2_hait1.remove();
+  }
+  if ($.blip_chase_cop1_case3_hait1) {
+    $.blip_chase_cop1_case3_hait1.remove();
+  }
+  if ($.blip_chase_cop2_case3_hait1) {
+    $.blip_chase_cop2_case3_hait1.remove();
+  }
+
   Hud.ClearTimer($.$id.timer_case2_hait1);
   Hud.ClearTimer($.$id.timer_case3_hait1);
 
-  // case1
-
-  if ($.case1_created_hait1 == 1) {
-    if ($.case1_collected_hait1 == 0) {
-      $.case1_hait1.remove();
-    }
-
+  if ($.case1_created_hait1 === 1 && $.case1_collected_hait1 === 0) {
+    $.case1_hait1.remove();
   }
-
-  // case2
-
-  if ($.case2_created_hait1 == 1) {
-    if ($.case2_collected_hait1 == 0 || $.flag_cops_got_case2_hait1 == 0) {
-      $.case2_hait1.remove();
-    }
-
+  if ($.case2_created_hait1 === 1 && ($.case2_collected_hait1 === 0 || $.flag_cops_got_case2_hait1 === 0)) {
+    $.case2_hait1.remove();
   }
-
-  if ($.case2_collected_again_hait1 == 0) {
-    if ($.case2_created_again_hait1 == 1) {
-      $.radar_blip2_case2_hait1.remove();
-      $.case2_hait1.remove();
-    }
-
+  if ($.case2_collected_again_hait1 === 0 && $.case2_created_again_hait1 === 1) {
+    $.case2_hait1.remove();
   }
-
-  // case3
-
-  if ($.case3_created_hait1 == 1) {
-    if ($.case3_collected_hait1 == 0) {
-      $.case3_hait1.remove();
-    }
-
+  if ($.case3_created_hait1 === 1 && $.case3_collected_hait1 === 0) {
+    $.case3_hait1.remove();
   }
-
-  if ($.case3_collected_again_hait1 == 0) {
-    if ($.case3_created_again_hait1 == 1) {
-      $.radar_blip2_case3_hait1.remove();
-      $.case3_hait1.remove();
-    }
-
+  if ($.case3_collected_again_hait1 === 0 && $.case3_created_again_hait1 === 1) {
+    $.case3_hait1.remove();
   }
 
   $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
-}
-
-// Checks to see if the cases have been collected
-
-// case1
-
-async function case1_collection_hait1() {
-
-  if ($.case1_collected_hait1 == 0) {
-    if ($.case1_created_hait1 == 1) {
-      if ($.case1_hait1.hasBeenCollected()) {
-        $.radar_blip_case1_hait1.remove();
-        Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        ++$.counter_cases_collected_hait1;
-        $.case1_collected_hait1 = 1;
-      }
-
-    }
-
-  }
-}
-
-// case2
-
-async function case2_collection_hait1() {
-
-  if ($.case2_collected_hait1 == 0) {
-    if ($.case2_created_hait1 == 1) {
-      if ($.flag_cops_got_case2_hait1 == 0) {
-        if ($.case2_hait1.hasBeenCollected()) {
-          $.cop1_case1_hait1.markAsNoLongerNeeded();
-          $.cop2_case1_hait1.markAsNoLongerNeeded();
-          $.cop3_case1_hait1.markAsNoLongerNeeded();
-          $.cop4_case1_hait1.markAsNoLongerNeeded();
-          $.cop5_case1_hait1.markAsNoLongerNeeded();
-          $.radar_blip_case2_hait1.remove();
-          Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-          Hud.ClearTimer($.$id.timer_case2_hait1);
-          $.player1.alterWantedLevelNoDrop(4);
-          Text.PrintNow("HAM1_4", 5000, 1); //"Good now get the next one!"
-          ++$.counter_cases_collected_hait1;
-          $.flag_guards_case2_act_hait1 = 1;
-          $.case2_collected_hait1 = 1;
-        }
-
-      }
-
-    }
-
-  }
-}
-
-// case2 created again
-
-async function case2_collection2_hait1() {
-
-  if ($.case2_collected_again_hait1 == 0) {
-    if ($.case2_hait1.hasBeenCollected()) {
-      $.cop1_case1_hait1.markAsNoLongerNeeded();
-      $.cop2_case1_hait1.markAsNoLongerNeeded();
-      $.cop3_case1_hait1.markAsNoLongerNeeded();
-      $.cop4_case1_hait1.markAsNoLongerNeeded();
-      $.cop5_case1_hait1.markAsNoLongerNeeded();
-      $.radar_blip2_case2_hait1.remove();
-      Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-      Text.PrintNow("HAM1_4", 5000, 1); //"Good now on to the nest one!"
-      $.player1.alterWantedLevelNoDrop(4);
-      ++$.counter_cases_collected_hait1;
-      $.flag_guards_case2_act_hait1 = 1;
-      $.case2_collected_again_hait1 = 1;
-    }
-
-  }
-}
-
-// case3
-
-async function case3_collection_hait1() {
-
-  if ($.case3_collected_hait1 == 0) {
-    if ($.case3_created_hait1 == 1) {
-      if ($.flag_cops_got_case3_hait1 == 0) {
-        if ($.case3_hait1.hasBeenCollected()) {
-          $.cop1_case2_hait1.markAsNoLongerNeeded();
-          $.cop2_case2_hait1.markAsNoLongerNeeded();
-          $.cop3_case2_hait1.markAsNoLongerNeeded();
-          $.radar_blip_case3_hait1.remove();
-          Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-          Hud.ClearTimer($.$id.timer_case3_hait1);
-          $.player1.alterWantedLevelNoDrop(5);
-          ++$.counter_cases_collected_hait1;
-          $.flag_guards_case3_act_hait1 = 1;
-          $.case3_collected_hait1 = 1;
-        }
-
-      }
-
-    }
-
-  }
-}
-
-// cutscene for case one
-
-async function cutscene_case1_hait1() {
-
-  if ($.flag_cutscene_case1_done_hait1 == 0) {
-    Hud.SwitchWidescreen(true /* ON */);
-    $.player1.setControl(false /* OFF */);
-    Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-    Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-    $.scplayer = $.player1.getChar();
-    const _res264 = $.player1.getCoordinates();
-$.player_x_hait1 = _res264.x;
-$.player_y_hait1 = _res264.y;
-$.player_z_hait1 = _res264.z;
-
-    // cop1 in front of player1
-
-    World.ClearArea($.cop1_x_case1_hait1, $.cop1_y_case1_hait1, $.cop1_z_case1_hait1, 1.0, false /* FALSE */);
-    $.cop1_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop1_x_case1_hait1, $.cop1_y_case1_hait1, $.cop1_z_case1_hait1);
-    $.cop1_case1_hait1.clearThreatSearch();
-    $.cop1_case1_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop1_case1_hait1.turnToFacePlayer($.player1);
-    $.cop1_case1_hait1.setWaitState(14 /* WAITSTATE_PLAYANIM_DUCK */, 800);
-    $.cop1_case1_hait1.setObjAimGunAtChar($.scplayer);
-    $.cop1_case1_hait1.setVisible(false /* FALSE */);
-    $.cop1_case1_hait1.setProofs(true /* TRUE */, true /* TRUE */, true /* TRUE */, true /* TRUE */, true /* TRUE */);
-    await asyncWait(500);
-    Streaming.LoadScene($.cop1_x_case1_hait1, $.cop1_y_case1_hait1, $.cop1_z_case1_hait1);
-    Camera.SetFixedPosition(-1153.551, -32.372, 21.675, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(-1153.833, -31.475, 21.334, 2 /* JUMP_CUT */);
-
-    // Cop5
-
-    $.cop5_case1_hait1 = Char.Create(6 /* PEDTYPE_COP */, SWAT, -1176.80, -22.20, 15.62);
-    $.cop5_case1_hait1.clearThreatSearch();
-    $.cop5_case1_hait1.giveWeapon(4 /* WEAPONTYPE_NIGHTSTICK */, 1); // set to infinate ammo
-    $.cop5_case1_hait1.turnToFacePlayer($.player1);
-    if (!(Char.IsDead($.cop1_case1_hait1))) {
-      $.cop1_case1_hait1.setVisible(true /* TRUE */);
-      $.cop1_case1_hait1.setProofs(false /* FALSE */, false /* FALSE */, false /* FALSE */, false /* FALSE */, false /* FALSE */);
-    }
-    $.scplayer.turnToFaceCoord(-1159.61, -31.04, 20.09);
-    Audio.PlayMissionAudio(1);
-    Text.PrintNow("HAT_1A", 5000, 1); //"Don't move a muscle, chump!"
-    $.scplayer.setWaitState(17 /* WAITSTATE_PLAYANIM_HANDSUP */, 1000000);
-    TIMERA = 0;
-    while (TIMERA < 4000) {
-      await asyncWait(0);
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */)) {
-        // SCM GOTO → end_cut_hait1 (not lowered; manual jump required)
-        break;
-      }
-      if (Audio.HasMissionAudioFinished(1)) {
-        Text.ClearThisPrint("HAT_1A");
-      }
-
-    }
-    // SCM label end_cut_hait1
-
-    // cop2
-
-    World.ClearArea($.cop2_x_case1_hait1, $.cop2_y_case1_hait1, $.cop2_z_case1_hait1, 1.0, false /* FALSE */);
-    $.cop2_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case1_hait1, $.cop2_y_case1_hait1, $.cop2_z_case1_hait1);
-    $.cop2_case1_hait1.clearThreatSearch();
-    $.cop2_case1_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop2_case1_hait1.turnToFacePlayer($.player1);
-    $.cop2_case1_hait1.setWaitState(14 /* WAITSTATE_PLAYANIM_DUCK */, 2200);
-    $.cop2_case1_hait1.setObjAimGunAtChar($.scplayer);
-
-    // cop3 in front of player1
-
-    World.ClearArea($.cop3_x_case1_hait1, $.cop3_y_case1_hait1, $.cop3_z_case1_hait1, 1.0, false /* FALSE */);
-    $.cop3_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop3_x_case1_hait1, $.cop3_y_case1_hait1, $.cop3_z_case1_hait1);
-    $.cop3_case1_hait1.clearThreatSearch();
-    $.cop3_case1_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop3_case1_hait1.turnToFacePlayer($.player1);
-    $.cop3_case1_hait1.setWaitState(14 /* WAITSTATE_PLAYANIM_DUCK */, 5000);
-    $.cop3_case1_hait1.setObjAimGunAtChar($.scplayer);
-
-    // cop4
-
-    World.ClearArea($.cop4_x_case1_hait1, $.cop4_y_case1_hait1, $.cop4_z_case1_hait1, 1.0, false /* FALSE */);
-    $.cop4_case1_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop4_x_case1_hait1, $.cop4_y_case1_hait1, $.cop4_z_case1_hait1);
-    $.cop4_case1_hait1.clearThreatSearch();
-    $.cop4_case1_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop4_case1_hait1.turnToFacePlayer($.player1);
-    $.cop4_case1_hait1.setWaitState(14 /* WAITSTATE_PLAYANIM_DUCK */, 5000);
-    $.cop4_case1_hait1.setObjAimGunAtChar($.scplayer);
-    if (Audio.HasMissionAudioFinished(1)) {
-      Text.ClearThisPrint("HAT_1A");
-    }
-    $.player1.stopLooking();
-    Hud.SwitchWidescreen(false /* OFF */);
-    $.scplayer.setWaitState(0 /* WAITSTATE_FALSE */, 1);
-    $.player1.setControl(true /* ON */);
-    Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-    Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-    Camera.RestoreJumpcut();
-    $.player1.alterWantedLevelNoDrop(2);
-    Text.PrintNow("HAM1_4", 5000, 1); //"Good now get the next one!"
-    $.flag_cutscene_case1_done_hait1 = 1;
-
-  }
-}
-
-// Checks to see if any of the guards are dead and will tell them to run to the case
-
-async function guards_case2_checks() {
-
-  // cop1 sniper of roof across form case
-
-  if ($.flag_cop1_case2_dead_hait1 == 0) {
-    if (Char.IsDead($.cop1_case2_hait1)) {
-      $.flag_cop1_case2_dead_hait1 = 1;
-    }
-    else {
-      $.cop1_case2_health_hait1 = $.cop1_case2_hait1.getHealth();
-      if ($.cop1_case2_health_hait1 <= 90) {
-        $.flag_guards_case2_act_hait1 = 1;
-        $.flag_go_for_case2_hait1 = 1;
-      }
-
-    }
-
-  }
-
-  // cop2
-
-  if ($.flag_cop2_case2_dead_hait1 == 0) {
-    if (Char.IsDead($.cop2_case2_hait1)) {
-      if ($.flag_cops_got_case2_hait1 == 1) {
-        if ($.flag_cop2_case2_got_stash_hait1 == 1) {
-          if ($.flag_cop2_case2_in_car_hait1 == 1) {
-            $.flag_case2_destroyed_hait1 = 1;
-          }
-          else {
-            if (Char.DoesExist($.cop2_case2_hait1)) {
-              if ($.case2_created_again_hait1 == 0) {
-                $.blip_chase_cop2_case2_hait1.remove();
-                const _res265 = World.GetDeadCharPickupCoords($.cop2_case2_hait1);
-$.case2_x_hait1 = _res265.x;
-$.case2_y_hait1 = _res265.y;
-$.case2_z_hait1 = _res265.z;
-                $.case2_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
-                $.radar_blip2_case2_hait1 = Blip.AddForPickup($.case2_hait1);
-                $.case2_created_again_hait1 = 1;
-              }
-
-            }
-            else {
-              $.flag_case2_destroyed_hait1 = 1;
-            }
-
-          }
-
-        }
-
-      }
-      $.flag_go_for_case2_hait1 = 1;
-      $.flag_guards_case2_act_hait1 = 1;
-      $.flag_cop2_case2_dead_hait1 = 1;
-    }
-    else {
-      $.cop2_case2_health_hait1 = $.cop2_case2_hait1.getHealth();
-      if ($.flag_cops_got_case2_hait1 == 1) {
-        await case2_chase_stuff_hait1_hait1();  // SCM GOSUB case2_chase_stuff_hait1_hait1
-      }
-      if ($.cop2_case2_health_hait1 <= 90) {
-        $.flag_guards_case2_act_hait1 = 1;
-        $.flag_go_for_case2_hait1 = 1;
-      }
-      if ($.case2_collected_hait1 == 1 || $.flag_guards_case2_act_hait1 == 1) {
-        if ($.flag_cop3_case2_dead_hait1 == 0) {
-          $.cop2_case2_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.cop2_case2_hait1.setObjKillPlayerOnFoot($.player1);
-        }
-        else {
-          if ($.case2_collected_hait1 == 0) {
-            if ($.flag_cops_got_case2_hait1 == 0) {
-              if ($.flag_go_for_case2_hait1 == 1) {
-                if ($.flag_cop2_case2_location_hait1 == 0) {
-                  $.cop2_case2_hait1.setHeedThreats(false /* FALSE */);
-                  $.cop2_case2_hait1.clearThreatSearch();
-                  $.cop2_case2_hait1.setObjNoObj();
-                  Text.PrintNow("HAM1_8", 5000, 1); //"The cops are on the way to pick up the stash, get a move on!"
-                  Hud.ClearTimer($.$id.timer_case2_hait1);
-                  $.flag_cop2_case2_location_hait1 = 1;
-                }
-                if ($.flag_cop2_case2_location_hait1 == 1) {
-                  if (!($.cop2_case2_hait1.isWanderPathClear($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 4.0))) {
-                    if ($.cop2_case2_follow_1sttime_hait1 == 0) {
-                      $.cop2_case2_hait1.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, 1 /* RUN */);
-                      $.cop2_case2_follow_1sttime_hait1 = 1;
-                    }
-                    if ($.timer_cops_case2_act_hait1 == 2) {
-                      $.cop2_case2_hait1.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, 1 /* RUN */);
-                    }
-
-                  }
-                  else {
-                    $.cop2_case2_hait1.setRunning(true /* TRUE */);
-                    $.cop2_case2_hait1.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
-                    $.flag_cop2_case2_location_hait1 = 3;
-                  }
-
-                }
-                if ($.flag_cop2_case2_location_hait1 == 1) {
-                  if ($.cop2_case2_hait1.locateOnFoot3D($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 2.5, 2.5, 2.5, false /* FALSE */)) {
-                    $.flag_cop2_case2_location_hait1 = 2;
-                  }
-                  if ($.flag_cop2_case2_location_hait1 == 2) {
-                    $.cop2_case2_hait1.setRunning(true /* TRUE */);
-                    $.cop2_case2_hait1.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
-                    $.flag_cop2_case2_location_hait1 = 3;
-                  }
-
-                }
-
-              }
-              if (!(Char.IsDead($.cop2_case2_hait1))) {
-                if ($.flag_cop2_case2_location_hait1 == 3) {
-                  if ($.cop2_case2_hait1.locateOnFoot2D($.case2_x_hait1, $.case2_y_hait1, 1.5, 1.5, false /* FALSE */)) {
-                    if ($.case2_collected_hait1 == 0) {
-                      $.radar_blip_case2_hait1.remove();
-                      Hud.ClearTimer($.$id.timer_case2_hait1);
-                      $.case2_hait1.remove();
-                      $.blip_chase_cop2_case2_hait1 = Blip.AddForChar($.cop2_case2_hait1);
-                      Text.PrintNow("HAM1_7", 5000, 1); //"Idiot! the cops have got our stash, retrieve it!
-                      $.flag_cop2_case2_got_stash_hait1 = 1;
-                      $.flag_cops_got_case2_hait1 = 1;
-                    }
-
-                  }
-
-                }
-
-              }
-
-            }
-
-          }
-
-        }
-
-      }
-
-    }
-
-  }
-
-  // cop3 runs for the case if the timer is out
-
-  if ($.flag_cop3_case2_dead_hait1 == 0) {
-    if (Char.IsDead($.cop3_case2_hait1)) {
-      if ($.flag_cops_got_case2_hait1 == 1) {
-        if ($.flag_cop3_case2_got_stash_hait1 == 1) {
-          if ($.flag_cop3_case2_in_car_hait1 == 1) {
-            $.flag_case2_destroyed_hait1 = 1;
-          }
-          else {
-            if (Char.DoesExist($.cop3_case2_hait1)) {
-              if ($.case2_created_again_hait1 == 0) {
-                $.blip_chase_cop3_case2_hait1.remove();
-                const _res266 = World.GetDeadCharPickupCoords($.cop3_case2_hait1);
-$.case2_x_hait1 = _res266.x;
-$.case2_y_hait1 = _res266.y;
-$.case2_z_hait1 = _res266.z;
-                $.case2_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case2_x_hait1, $.case2_y_hait1, $.case2_z_hait1);
-                $.radar_blip2_case2_hait1 = Blip.AddForPickup($.case2_hait1);
-                $.case2_created_again_hait1 = 1;
-              }
-
-            }
-            else {
-              $.flag_case2_destroyed_hait1 = 1;
-            }
-
-          }
-
-        }
-
-      }
-      $.flag_go_for_case2_hait1 = 1;
-      $.flag_guards_case2_act_hait1 = 1;
-      $.flag_cop3_case2_dead_hait1 = 1;
-    }
-    else {
-      $.cop3_case2_health_hait1 = $.cop3_case2_hait1.getHealth();
-      if ($.flag_cops_got_case2_hait1 == 1) {
-        await case2_chase_stuff_hait1_hait1();  // SCM GOSUB case2_chase_stuff_hait1_hait1
-      }
-      if ($.cop3_case2_health_hait1 <= 90) {
-        $.flag_guards_case2_act_hait1 = 1;
-        $.flag_go_for_case2_hait1 = 1;
-      }
-      if ($.flag_guards_case2_act_hait1 == 1 || $.flag_go_for_case2_hait1 == 1) {
-        //OR case2_collected_hait1 = 1
-
-        if ($.case2_collected_hait1 == 0) {
-          if ($.flag_cops_got_case2_hait1 == 0) {
-            if ($.flag_go_for_case2_hait1 == 1) {
-              if ($.flag_cop3_case2_location_hait1 == 0) {
-                $.cop3_case2_hait1.setHeedThreats(false /* FALSE */);
-                $.cop3_case2_hait1.clearThreatSearch();
-                $.cop3_case2_hait1.setObjNoObj();
-                Text.PrintNow("HAM1_8", 5000, 1); //"The cops are on the way to pick up the stash, get a move on!"
-                Hud.ClearTimer($.$id.timer_case2_hait1);
-                $.flag_cop3_case2_location_hait1 = 1;
-              }
-              if ($.flag_cop3_case2_location_hait1 == 1) {
-                if (!($.cop3_case2_hait1.isWanderPathClear($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 4.0))) {
-                  if ($.cop3_case2_follow_1sttime_hait1 == 0) {
-                    $.cop3_case2_hait1.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, 1 /* RUN */);
-                    $.cop3_case2_follow_1sttime_hait1 = 1;
-                  }
-                  if ($.timer_cops_case2_act_hait1 == 2) {
-                    $.cop3_case2_hait1.followPath($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 0.1, 1 /* RUN */);
-                  }
-
-                }
-                else {
-                  $.cop3_case2_hait1.setRunning(true /* TRUE */);
-                  $.cop3_case2_hait1.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
-                  $.flag_cop3_case2_location_hait1 = 3;
-                }
-
-              }
-              if ($.flag_cop3_case2_location_hait1 == 1) {
-                if ($.cop3_case2_hait1.locateOnFoot3D($.case2_x2_hait1, $.case2_y2_hait1, $.case2_z2_hait1, 2.5, 2.5, 2.5, false /* FALSE */)) {
-                  $.flag_cop3_case2_location_hait1 = 2;
-                }
-
-              }
-              if ($.flag_cop3_case2_location_hait1 == 2) {
-                $.cop3_case2_hait1.setRunning(true /* TRUE */);
-                $.cop3_case2_hait1.setObjRunToCoord($.case2_x_hait1, $.case2_y_hait1);
-                $.flag_cop3_case2_location_hait1 = 3;
-              }
-
-            }
-            if (!(Char.IsDead($.cop3_case2_hait1))) {
-              if ($.flag_cop3_case2_location_hait1 == 3) {
-                if ($.cop3_case2_hait1.locateOnFoot2D($.case2_x_hait1, $.case2_y_hait1, 1.5, 1.5, false /* FALSE */)) {
-                  if ($.case2_collected_hait1 == 0) {
-                    $.radar_blip_case2_hait1.remove();
-                    Hud.ClearTimer($.$id.timer_case2_hait1);
-                    $.case2_hait1.remove();
-                    $.blip_chase_cop3_case2_hait1 = Blip.AddForChar($.cop3_case2_hait1);
-                    Text.PrintNow("HAM1_7", 5000, 1); //"Idiot! the cops have got our stash, retrieve it!
-                    $.flag_cop3_case2_got_stash_hait1 = 1;
-                    $.flag_cops_got_case2_hait1 = 1;
-                  }
-
-                }
-
-              }
-
-            }
-
-          }
-
-        }
-        else {
-          if ($.flag_cops_got_case2_hait1 == 0) {
-            $.cop3_case2_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-            $.cop3_case2_hait1.setObjKillPlayerOnFoot($.player1);
-          }
-
-        }
-
-      }
-
-    }
-
-  }
-
-  if ($.timer_cops_case2_act_hait1 == 2) {
-    $.timer_cops_case2_act_hait1 = 0;
-  }
-}
-
-// creates the cops for case3
-
-async function cop_creation_case3_hait1() {
-
-  if ($.police_created_case3_hait1 == 0) {
-    if (!(Char.IsDead($.cop1_case1_hait1))) {
-      $.cop1_case1_hait1.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.cop2_case1_hait1))) {
-      $.cop2_case1_hait1.markAsNoLongerNeeded();
-    }
-
-    // cop1 on roof
-
-    World.ClearArea($.cop1_x_case3_hait1, $.cop1_y_case3_hait1, $.cop1_z_case3_hait1, 2.0, false /* FALSE */);
-    $.cop1_case3_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop1_x_case3_hait1, $.cop1_y_case3_hait1, $.cop1_z_case3_hait1);
-    $.cop1_case3_hait1.setHeading($.cop1_case3_heading_hait1);
-    $.cop1_case3_hait1.clearThreatSearch();
-    $.cop1_case3_hait1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-    $.cop1_case3_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.cop1_case3_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop1_case3_hait1.setHeedThreats(true /* TRUE */);
-
-    // cop2
-
-    World.ClearArea($.cop2_x_case3_hait1, $.cop2_y_case3_hait1, $.cop2_z_case3_hait1, 2.0, false /* FALSE */);
-    $.cop2_case3_hait1 = Char.Create(4 /* PEDTYPE_CIVMALE */, SWAT, $.cop2_x_case3_hait1, $.cop2_y_case3_hait1, $.cop2_z_case3_hait1);
-    $.cop2_case3_hait1.clearThreatSearch();
-    $.cop2_case3_hait1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-    $.cop2_case3_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.cop2_case3_hait1.giveWeapon(25 /* WEAPONTYPE_MP5 */, 30000); // set to infinate ammo
-    $.cop2_case3_hait1.setHeedThreats(true /* TRUE */);
-    Char.SetThreatReactionRangeMultiplier(8.0);
-    $.police_created_case3_hait1 = 1;
-
-  }
-}
-
-// checks to see if any of the cops are dead case3
-
-async function cops_case3_death_hait1() {
-
-  if ($.flag_cop1_case3_dead_hait1 == 0) {
-    if (Char.IsDead($.cop1_case3_hait1)) {
-      if ($.flag_cops_got_case3_hait1 == 1) {
-        if ($.flag_cop1_case3_got_stash_hait1 == 1) {
-          if ($.flag_cop1_case3_in_car_hait1 == 1) {
-            $.flag_case3_destroyed_hait1 = 1;
-          }
-          else {
-            if (Char.DoesExist($.cop1_case3_hait1)) {
-              if ($.case3_created_again_hait1 == 0) {
-                $.blip_chase_cop1_case3_hait1.remove();
-                const _res267 = World.GetDeadCharPickupCoords($.cop1_case3_hait1);
-$.case3_x_hait1 = _res267.x;
-$.case3_y_hait1 = _res267.y;
-$.case3_z_hait1 = _res267.z;
-                $.case3_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
-                $.radar_blip2_case3_hait1 = Blip.AddForPickup($.case3_hait1);
-                $.case3_created_again_hait1 = 1;
-              }
-
-            }
-            else {
-              $.flag_case3_destroyed_hait1 = 1;
-            }
-
-          }
-
-        }
-
-      }
-      $.flag_guards_case3_act_hait1 = 1;
-      $.flag_go_for_case3_hait1 = 1;
-      $.flag_cop1_case3_dead_hait1 = 1;
-    }
-    else {
-      $.cop1_case3_health_hait1 = $.cop1_case3_hait1.getHealth();
-      if ($.flag_cops_got_case3_hait1 == 1) {
-        await case3_chase_stuff_hait1();  // SCM GOSUB case3_chase_stuff_hait1
-      }
-      if ($.cop1_case3_health_hait1 <= 90) {
-        $.flag_guards_case3_act_hait1 = 1;
-        $.flag_go_for_case3_hait1 = 1;
-      }
-      if ($.flag_guards_case3_act_hait1 == 1 || $.flag_go_for_case3_hait1 == 1) {
-        if ($.flag_cop2_case3_dead_hait1 == 0) {
-          if (!(Char.IsDead($.cop1_case3_hait1))) {
-            $.cop1_case3_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-            $.cop1_case3_hait1.setObjKillPlayerOnFoot($.player1);
-          }
-        }
-        else {
-          if ($.case3_collected_hait1 == 0) {
-            if ($.flag_cops_got_case3_hait1 == 0) {
-              if ($.flag_go_for_case3_hait1 == 1) {
-                if ($.flag_cop1_case3_location_hait1 == 0) {
-                  $.cop1_case3_hait1.setHeedThreats(false /* FALSE */);
-                  $.cop1_case3_hait1.clearThreatSearch();
-                  $.cop1_case3_hait1.setObjNoObj();
-                  Text.PrintNow("HAM1_8", 5000, 1); //"The cops are on the way to pick up the stash, get a move on!"
-                  Hud.ClearTimer($.$id.timer_case3_hait1);
-                  $.flag_cop1_case3_location_hait1 = 1;
-                }
-                if ($.flag_cop1_case3_location_hait1 == 1) {
-                  if (!($.cop1_case3_hait1.isWanderPathClear($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 4.0))) {
-                    if ($.cop2_case3_follow_1sttime_hait1 == 0) {
-                      $.cop1_case3_hait1.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, 1 /* RUN */);
-                      $.cop2_case3_follow_1sttime_hait1 = 1;
-                    }
-                    if ($.timer_cops_case3_act_hait1 == 2) {
-                      $.cop1_case3_hait1.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, 1 /* RUN */);
-                    }
-
-                  }
-                  else {
-                    $.cop1_case3_hait1.setRunning(true /* TRUE */);
-                    $.cop1_case3_hait1.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
-                    $.flag_cop1_case3_location_hait1 = 3;
-                  }
-
-                }
-                if ($.flag_cop1_case3_location_hait1 == 1) {
-                  $.cop1_case3_hait1.locateOnFoot3D($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 1.0, 1.0, 1.0, false /* FALSE */);
-                  $.flag_cop1_case3_location_hait1 = 2;
-                }
-                if ($.flag_cop1_case3_location_hait1 == 2) {
-                  $.cop1_case3_hait1.setRunning(true /* TRUE */);
-                  $.cop1_case3_hait1.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
-                  $.flag_cop1_case3_location_hait1 = 3;
-                }
-
-              }
-              if (!(Char.IsDead($.cop1_case3_hait1))) {
-                if ($.flag_cop1_case3_location_hait1 == 3) {
-                  if ($.cop1_case3_hait1.locateOnFoot2D($.case3_x_hait1, $.case3_y_hait1, 1.5, 1.5, false /* FALSE */)) {
-                    if ($.case3_collected_hait1 == 0) {
-                      $.radar_blip_case3_hait1.remove();
-                      Hud.ClearTimer($.$id.timer_case3_hait1);
-                      $.case3_hait1.remove();
-                      $.blip_chase_cop1_case3_hait1 = Blip.AddForChar($.cop1_case3_hait1);
-                      Text.PrintNow("HAM1_7", 5000, 1); //"Idiot! the cops have got our stash, retrieve it!
-                      $.flag_cop1_case3_got_stash_hait1 = 1;
-                      $.flag_cops_got_case3_hait1 = 1;
-                    }
-
-                  }
-
-                }
-
-              }
-
-            }
-
-          }
-          else {
-            if ($.flag_cops_got_case3_hait1 == 0) {
-              $.cop1_case3_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-              $.cop1_case3_hait1.setObjKillPlayerOnFoot($.player1);
-            }
-
-          }
-
-        }
-
-      }
-
-    }
-
-  }
-
-  if ($.flag_cop2_case3_dead_hait1 == 0) {
-    if (Char.IsDead($.cop2_case3_hait1)) {
-      if ($.flag_cops_got_case3_hait1 == 1) {
-        if ($.flag_cop2_case3_got_stash_hait1 == 1) {
-          if ($.flag_cop2_case3_in_car_hait1 == 1) {
-            $.flag_case3_destroyed_hait1 = 1;
-          }
-          else {
-            if (Char.DoesExist($.cop2_case3_hait1)) {
-              if ($.case3_created_again_hait1 == 0) {
-                $.blip_chase_cop2_case3_hait1.remove();
-                const _res268 = World.GetDeadCharPickupCoords($.cop2_case3_hait1);
-$.case3_x_hait1 = _res268.x;
-$.case3_y_hait1 = _res268.y;
-$.case3_z_hait1 = _res268.z;
-                $.case3_hait1 = Pickup.Create(briefcase, 3 /* PICKUP_ONCE */, $.case3_x_hait1, $.case3_y_hait1, $.case3_z_hait1);
-                $.radar_blip2_case3_hait1 = Blip.AddForPickup($.case3_hait1);
-                $.case3_created_again_hait1 = 1;
-              }
-
-            }
-            else {
-              $.flag_case3_destroyed_hait1 = 1;
-            }
-
-          }
-
-        }
-
-      }
-      $.flag_guards_case3_act_hait1 = 1;
-      $.flag_go_for_case3_hait1 = 1;
-      $.flag_cop2_case3_dead_hait1 = 1;
-    }
-    else {
-      $.cop2_case3_health_hait1 = $.cop2_case3_hait1.getHealth();
-      if ($.flag_cops_got_case3_hait1 == 1) {
-        await case3_chase_stuff_hait1();  // SCM GOSUB case3_chase_stuff_hait1
-      }
-      if ($.cop2_case3_health_hait1 <= 90) {
-        $.flag_guards_case3_act_hait1 = 1;
-        $.flag_go_for_case3_hait1 = 1;
-      }
-      if ($.flag_guards_case3_act_hait1 == 1 || $.flag_go_for_case3_hait1 == 1) {
-        if ($.case3_collected_hait1 == 0) {
-          if ($.flag_cops_got_case3_hait1 == 0) {
-            if ($.flag_go_for_case3_hait1 == 1) {
-              if ($.flag_cop2_case3_location_hait1 == 0) {
-                $.cop2_case3_hait1.setHeedThreats(false /* FALSE */);
-                $.cop2_case3_hait1.clearThreatSearch();
-                $.cop2_case3_hait1.setObjNoObj();
-                Text.PrintNow("HAM1_8", 5000, 1); //"The cops are on the way to pick up the stash, get a move on!"
-                Hud.ClearTimer($.$id.timer_case3_hait1);
-                $.flag_cop2_case3_location_hait1 = 1;
-              }
-              if ($.flag_cop2_case3_location_hait1 == 1) {
-                if (!($.cop2_case3_hait1.isWanderPathClear($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 4.0))) {
-                  if ($.cop3_case3_follow_1sttime_hait1 == 0) {
-                    $.cop2_case3_hait1.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, 1 /* RUN */);
-                    $.cop3_case3_follow_1sttime_hait1 = 1;
-                  }
-                  if ($.timer_cops_case3_act_hait1 == 2) {
-                    $.cop2_case3_hait1.followPath($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 0.1, 1 /* RUN */);
-                  }
-
-                }
-                else {
-                  $.cop2_case3_hait1.setRunning(true /* TRUE */);
-                  $.cop2_case3_hait1.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
-                  $.flag_cop2_case3_location_hait1 = 3;
-                }
-
-              }
-              if ($.flag_cop2_case3_location_hait1 == 1) {
-                if ($.cop2_case3_hait1.locateOnFoot3D($.case3_x2_hait1, $.case3_y2_hait1, $.case3_z2_hait1, 1.0, 1.0, 1.0, false /* FALSE */)) {
-                  $.flag_cop2_case3_location_hait1 = 2;
-                }
-
-              }
-              if ($.flag_cop2_case3_location_hait1 == 2) {
-                $.cop2_case3_hait1.setRunning(true /* TRUE */);
-                $.cop2_case3_hait1.setObjRunToCoord($.case3_x_hait1, $.case3_y_hait1);
-                $.flag_cop2_case3_location_hait1 = 3;
-              }
-
-            }
-            if (!(Char.IsDead($.cop2_case3_hait1))) {
-              if ($.flag_cop2_case3_location_hait1 == 3) {
-                if ($.cop2_case3_hait1.locateOnFoot2D($.case3_x_hait1, $.case3_y_hait1, 1.5, 1.5, false /* FALSE */)) {
-                  if ($.case3_collected_hait1 == 0) {
-                    $.radar_blip_case3_hait1.remove();
-                    Hud.ClearTimer($.$id.timer_case3_hait1);
-                    $.case3_hait1.remove();
-                    $.blip_chase_cop2_case3_hait1 = Blip.AddForChar($.cop2_case3_hait1);
-                    Text.PrintNow("HAM1_7", 5000, 1); //"Idiot! the cops have got our stash, retrieve it!
-                    $.flag_cop2_case3_got_stash_hait1 = 1;
-                    $.flag_cops_got_case3_hait1 = 1;
-                  }
-
-                }
-
-              }
-
-            }
-
-          }
-
-        }
-        else {
-          if ($.flag_cops_got_case3_hait1 == 0) {
-            $.cop2_case3_hait1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-            $.cop2_case3_hait1.setObjKillPlayerOnFoot($.player1);
-          }
-
-        }
-
-      }
-
-    }
-
-  }
-
-  if ($.timer_cops_case3_act_hait1 == 2) {
-    $.timer_cops_case3_act_hait1 = 0;
-  }
-}
-
-// If cops have got case bloke runs/drives away
-
-async function case2_chase_stuff_hait1_hait1() {
-
-  // cop2 case2
-
-  if ($.flag_cop2_case2_got_stash_hait1 == 1) {
-    if (!(Char.IsDead($.cop2_case2_hait1))) {
-      if ($.flag_cop2_case2_in_car_hait1 == 0) {
-        if (!($.cop2_case2_hait1.isInAnyCar())) {
-          if ($.cop2_case2_hait1.isOnScreen()) {
-            $.cop2_case2_hait1.setObjFleePlayerOnFootAlways($.player1);
-          }
-          else {
-            $.cop2_case2_hait1.setRunning(true /* TRUE */);
-            $.cop2_case2_hait1.setObjStealAnyCar();
-          }
-
-        }
-
-      }
-      if ($.flag_cop2_case2_in_car_hait1 == 0) {
-        if ($.cop2_case2_hait1.isInAnyCar()) {
-          $.cop2_case2_hait1.setObjNoObj();
-          $.car1_hait1 = $.cop2_case2_hait1.storeCarIsIn();
-          StuckCarCheck.Add($.car1_hait1, 0.5, 1000);
-          $.car1_hait1.addUpsidedownCheck();
-          $.car1_hait1.setCruiseSpeed(40.0);
-          $.car1_hait1.setDrivingStyle(2);
-          $.car1_hait1.wanderRandomly();
-          $.flag_cop2_case2_in_car_hait1 = 1;
-        }
-
-      }
-      if ($.flag_cop2_case2_in_car_hait1 == 1) {
-        if (!(Car.IsDead($.car1_hait1))) {
-          if ($.car1_hait1.isStuckOnRoof() || StuckCarCheck.IsCarStuck($.car1_hait1)) {
-            $.cop2_case2_hait1.setObjLeaveCar($.car1_hait1);
-          }
-
-        }
-
-      }
-      if ($.flag_cop2_case2_in_car_hait1 == 1) {
-        if (!($.cop2_case2_hait1.isInAnyCar())) {
-          if (!(Car.IsDead($.car1_hait1))) {
-            StuckCarCheck.Remove($.car1_hait1);
-            $.car1_hait1.removeUpsidedownCheck();
-            $.car1_hait1.markAsNoLongerNeeded();
-          }
-          $.flag_cop2_case2_in_car_hait1 = 0;
-        }
-
-      }
-
-    }
-
-  }
-
-  // cop3 case2
-
-  if ($.flag_cop3_case2_got_stash_hait1 == 1) {
-    if (!(Char.IsDead($.cop3_case2_hait1))) {
-      if ($.flag_cop3_case2_in_car_hait1 == 0) {
-        if (!($.cop3_case2_hait1.isInAnyCar())) {
-          if ($.cop3_case2_hait1.isOnScreen()) {
-            $.cop3_case2_hait1.setObjFleePlayerOnFootAlways($.player1);
-          }
-          else {
-            $.cop3_case2_hait1.setRunning(true /* TRUE */);
-            $.cop3_case2_hait1.setObjStealAnyCar();
-          }
-
-        }
-
-      }
-      if ($.flag_cop3_case2_in_car_hait1 == 0) {
-        if ($.cop3_case2_hait1.isInAnyCar()) {
-          $.cop3_case2_hait1.setObjNoObj();
-          $.car2_hait1 = $.cop3_case2_hait1.storeCarIsIn();
-          StuckCarCheck.Add($.car2_hait1, 0.5, 1000);
-          $.car2_hait1.addUpsidedownCheck();
-          $.car2_hait1.setCruiseSpeed(40.0);
-          $.car2_hait1.setDrivingStyle(2);
-          $.car2_hait1.wanderRandomly();
-          $.flag_cop3_case2_in_car_hait1 = 1;
-        }
-
-      }
-      if ($.flag_cop3_case2_in_car_hait1 == 1) {
-        if (!(Car.IsDead($.car2_hait1))) {
-          if ($.car2_hait1.isStuckOnRoof() || StuckCarCheck.IsCarStuck($.car2_hait1)) {
-            $.cop3_case2_hait1.setObjLeaveCar($.car2_hait1);
-          }
-
-        }
-
-      }
-      if ($.flag_cop3_case2_in_car_hait1 == 1) {
-        if (!($.cop3_case2_hait1.isInAnyCar())) {
-          if (!(Car.IsDead($.car2_hait1))) {
-            StuckCarCheck.Remove($.car2_hait1);
-            $.car2_hait1.removeUpsidedownCheck();
-            $.car2_hait1.markAsNoLongerNeeded();
-          }
-          $.flag_cop3_case2_in_car_hait1 = 0;
-        }
-
-      }
-
-    }
-
-  }
-}
-
-// If cops have got case 3
-
-async function case3_chase_stuff_hait1() {
-
-  // Cop1 case3
-
-  if ($.flag_cop1_case3_got_stash_hait1 == 1) {
-    if (!(Char.IsDead($.cop1_case3_hait1))) {
-      if ($.flag_cop1_case3_in_car_hait1 == 0) {
-        if (!($.cop1_case3_hait1.isInAnyCar())) {
-          if ($.cop1_case3_hait1.isOnScreen()) {
-            $.cop1_case3_hait1.setObjFleePlayerOnFootAlways($.player1);
-          }
-          else {
-            $.cop1_case3_hait1.setRunning(true /* TRUE */);
-            $.cop1_case3_hait1.setObjStealAnyCar();
-          }
-
-        }
-
-      }
-      if ($.flag_cop1_case3_in_car_hait1 == 0) {
-        if ($.cop1_case3_hait1.isInAnyCar()) {
-          $.cop1_case3_hait1.setObjNoObj();
-          $.car3_hait1 = $.cop1_case3_hait1.storeCarIsIn();
-          StuckCarCheck.Add($.car3_hait1, 0.5, 1000);
-          $.car3_hait1.addUpsidedownCheck();
-          $.car3_hait1.setCruiseSpeed(40.0);
-          $.car3_hait1.setDrivingStyle(2);
-          $.car3_hait1.wanderRandomly();
-          $.flag_cop1_case3_in_car_hait1 = 1;
-        }
-
-      }
-      if ($.flag_cop1_case3_in_car_hait1 == 1) {
-        if (!(Car.IsDead($.car3_hait1))) {
-          if ($.car3_hait1.isStuckOnRoof() || StuckCarCheck.IsCarStuck($.car3_hait1)) {
-            $.cop1_case3_hait1.setObjLeaveCar($.car3_hait1);
-          }
-
-        }
-
-      }
-      if ($.flag_cop1_case3_in_car_hait1 == 1) {
-        if (!($.cop1_case3_hait1.isInAnyCar())) {
-          if (!(Car.IsDead($.car3_hait1))) {
-            StuckCarCheck.Remove($.car3_hait1);
-            $.car3_hait1.removeUpsidedownCheck();
-            $.car3_hait1.markAsNoLongerNeeded();
-          }
-          $.flag_cop1_case3_in_car_hait1 = 0;
-        }
-
-      }
-
-    }
-
-  }
-
-  // cop2 case 3
-
-  if ($.flag_cop2_case3_got_stash_hait1 == 1) {
-    if (!(Char.IsDead($.cop2_case3_hait1))) {
-      if ($.flag_cop2_case3_in_car_hait1 == 0) {
-        if (!($.cop2_case3_hait1.isInAnyCar())) {
-          if ($.cop2_case3_hait1.isOnScreen()) {
-            $.cop2_case3_hait1.setObjFleePlayerOnFootAlways($.player1);
-          }
-          else {
-            $.cop2_case3_hait1.setRunning(true /* TRUE */);
-            $.cop2_case3_hait1.setObjStealAnyCar();
-          }
-
-        }
-
-      }
-      if ($.flag_cop2_case3_in_car_hait1 == 0) {
-        if ($.cop2_case3_hait1.isInAnyCar()) {
-          $.cop2_case3_hait1.setObjNoObj();
-          $.car4_hait1 = $.cop2_case3_hait1.storeCarIsIn();
-          StuckCarCheck.Add($.car4_hait1, 0.5, 1000);
-          $.car4_hait1.addUpsidedownCheck();
-          $.car4_hait1.setCruiseSpeed(40.0);
-          $.car4_hait1.setDrivingStyle(2);
-          $.car4_hait1.wanderRandomly();
-          $.flag_cop2_case3_in_car_hait1 = 1;
-        }
-
-      }
-      if ($.flag_cop2_case3_in_car_hait1 == 1) {
-        if (!(Car.IsDead($.car4_hait1))) {
-          if ($.car4_hait1.isStuckOnRoof() || StuckCarCheck.IsCarStuck($.car4_hait1)) {
-            $.cop2_case3_hait1.setObjLeaveCar($.car4_hait1);
-          }
-
-        }
-
-      }
-      if ($.flag_cop2_case3_in_car_hait1 == 1) {
-        if (!($.cop2_case3_hait1.isInAnyCar())) {
-          if (!(Car.IsDead($.car4_hait1))) {
-            StuckCarCheck.Remove($.car4_hait1);
-            $.car4_hait1.removeUpsidedownCheck();
-            $.car4_hait1.markAsNoLongerNeeded();
-          }
-          $.flag_cop2_case3_in_car_hait1 = 0;
-        }
-
-      }
-
-    }
-
-  }
 }
 
 export default async function () {
-  try {
-    await mission_start_haitian1();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/hait1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_haitian1_failed();
-  } finally {
-    await mission_cleanup_haitian1();
-  }
+  await runMission(
+    {
+      name: 'side/hait1.ts',
+      textTable: 'HAIT1',
+      passedKey: 'HAT_1',
+      reward: 1000,
+      progress: 1,
+      dropoff: { x: -957.904, y: 122.843, z: 8.278, heading: 356.948 },
+    },
+    runHait1Body,
+    cleanupHait1
+  );
 }

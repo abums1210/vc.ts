@@ -1,23 +1,389 @@
-// Generated from main/taxi1.sc
+import {
+  Button,
+  CounterDisplay,
+  PadId,
+  RadarSprite,
+  ScriptSound,
+  TextStyle,
+  TimerDirection,
+} from '../../../.config/vc.enums.mts';
+import { type Vec3 } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface TaxiFareSpec {
+  zone: string;
+  textKey: string;
+  dest: Vec3;
+}
 
-// *******************************************************************************************
-// *******************************************************************************************
-// *************************************CRRRRRAZY TAXI****************************************
-// *******************************LETS MAKE SOME CRRRRRAZY MONEY!*****************************
-// *******************************************************************************************
-// *******************************************************************************************
-// *******************************************************************************************
+interface SprayShopZone {
+  zones: string[];
+  pos: Vec3;
+}
 
-async function body() {
+const MAINLAND_ZONES = ['DTOWN', 'A_PORT', 'JUNKY', 'DOCKS', 'HAVANA', 'HAITI'];
 
+const MAINLAND_FARES: TaxiFareSpec[] = [
+  { zone: 'DTOWN', textKey: 'MFARE1', dest: { x: -679.1, y: 1193.5, z: 9.4 } },
+  { zone: 'A_PORT', textKey: 'MFARE2', dest: { x: -1457.7, y: -825.1, z: 13.1 } },
+  { zone: 'HAVANA', textKey: 'WFARE3', dest: { x: -1009.0, y: -880.9, z: 11.9 } },
+  { zone: 'HAITI', textKey: 'WFARE4', dest: { x: -1018.4, y: 195.9, z: 10.1 } },
+  { zone: 'HAVANA', textKey: 'WFARE5', dest: { x: -971.2, y: -677.2, z: 10.4 } },
+  { zone: 'DTOWN', textKey: 'WFARE6', dest: { x: -600.6, y: 667.3, z: 9.9 } },
+  { zone: 'HAVANA', textKey: 'WFARE7', dest: { x: -865.6, y: -677.0, z: 10.0 } },
+  { zone: 'DTOWN', textKey: 'WFARE8', dest: { x: -661.7, y: 755.7, z: 9.8 } },
+  { zone: 'DTOWN', textKey: 'WFARE9', dest: { x: -800.4, y: 1167.8, z: 9.6 } },
+  { zone: 'HAVANA', textKey: 'WFARE10', dest: { x: -871.9, y: -467.2, z: 9.8 } },
+  { zone: 'DTOWN', textKey: 'WFARE11', dest: { x: -1024.6, y: 1332.8, z: 7.4 } },
+  { zone: 'HAITI', textKey: 'WFARE12', dest: { x: -1064.6, y: 84.0, z: 10.2 } },
+  { zone: 'DTOWN', textKey: 'WFARE13', dest: { x: -878.6, y: 795.7, z: 10.0 } },
+  { zone: 'DOCKS', textKey: 'WFARE14', dest: { x: -745.0, y: -1264.0, z: 10.1 } },
+  { zone: 'HAITI', textKey: 'WFARE15', dest: { x: -850.6, y: -92.4, z: 10.1 } },
+];
 
-  // SCRIPT_NAME TAXI
+const BEACH_FARES: TaxiFareSpec[] = [
+  { zone: 'BEACH1', textKey: 'FARE1', dest: { x: 100.7, y: -1476.8, z: 9.4 } },
+  { zone: 'BEACH3', textKey: 'FARE2', dest: { x: 505.8, y: -93.9, z: 9.4 } },
+  { zone: 'BEACH1', textKey: 'FARE3', dest: { x: -244.7, y: -1301.8, z: 6.9 } },
+  { zone: 'BEACH1', textKey: 'FARE4', dest: { x: -53.5, y: -1481.7, z: 8.1 } },
+  { zone: 'BEACH2', textKey: 'FARE5', dest: { x: 201.6, y: -491.7, z: 10.3 } },
+  { zone: 'BEACH3', textKey: 'FARE6', dest: { x: 483.3, y: 1124.3, z: 15.4 } },
+  { zone: 'BEACH3', textKey: 'FARE7', dest: { x: 394.8, y: 203.8, z: 9.9 } },
+  { zone: 'BEACH1', textKey: 'FARE8', dest: { x: 482.3, y: -1218.7, z: 9.7 } },
+  { zone: 'BEACH2', textKey: 'FARE9', dest: { x: 600.0, y: -618.2, z: 11.2 } },
+  { zone: 'BEACH3', textKey: 'FARE10', dest: { x: 736.2, y: 493.1, z: 10.9 } },
+  { zone: 'BEACH1', textKey: 'FARE11', dest: { x: -99.7, y: -975.7, z: 9.4 } },
+  { zone: 'BEACH3', textKey: 'FARE12', dest: { x: 431.1, y: 705.3, z: 10.4 } },
+  { zone: 'BEACH2', textKey: 'FARE13', dest: { x: 403.9, y: -467.5, z: 9.1 } },
+  { zone: 'BEACH3', textKey: 'FARE14', dest: { x: 520.7, y: 507.5, z: 10.1 } },
+  { zone: 'BEACH3', textKey: 'FARE15', dest: { x: 433.0, y: 68.1, z: 10.0 } },
+];
 
+const SPRAY_SHOP_ZONES: SprayShopZone[] = [
+  { zones: ['BEACH1', 'BEACH2', 'STARI'], pos: { x: -3.8, y: -1265.8, z: 12.0 } },
+  { zones: ['BEACH3', 'PORNI', 'GOLFC'], pos: { x: 319.0, y: 441.3, z: 12.0 } },
+  { zones: ['DOCKS', 'A_PORT'], pos: { x: -903.0, y: -1261.1, z: 12.0 } },
+  { zones: ['HAITI', 'HAVANA', 'DTOWN', 'JUNKY'], pos: { x: -876.2, y: -105.5, z: 12.0 } },
+];
 
-  // SET_DEATHARREST_STATE(false /* OFF */);
+function isPlayerInAnyZone(zones: string[]): boolean {
+  let i;
 
+  for (i = 0; i < zones.length; i++) {
+    if ($.player1.isInZone(zones[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isTaxiCancelPressed(): boolean {
+  $.controlmode = Pad.GetControllerMode();
+  return Pad.IsButtonPressed(PadId.Pad1, $.controlmode === 3 ? Button.Square : Button.RightShock) && ONMISSION === 1;
+}
+
+async function waitCancelButtonReleaseAndFail(): Promise<never> {
+  $.controlmode = Pad.GetControllerMode();
+  while (Pad.IsButtonPressed(PadId.Pad1, $.controlmode === 3 ? Button.Square : Button.RightShock)) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) {
+      FAIL('mission_failed');
+    }
+  }
+  return FAIL('mission_failed');
+}
+
+function checkTaxiStillValid(): void {
+  if (!$.player1.isPlaying() || Car.IsDead($.taxi_car1) || !$.player1.isInCar($.taxi_car1)) {
+    FAIL('mission_failed');
+  }
+  if ($.taxi_countdown_already_started === 1 && $.taxi_countdown === 0) {
+    Text.PrintNow('TAXI2', 5000, TextStyle.Middle);
+    FAIL('mission_failed');
+  }
+}
+
+function clearSprayBlipIfRepaired(): void {
+  if (!Car.IsDead($.taxi_car1) && $.taxi_car1.isHealthGreater(400) && $.spray_blip_onscreen === 1) {
+    if ($.spray_taxi) {
+      $.spray_taxi.remove();
+    }
+    $.spray_blip_onscreen = 0;
+    $.taxi_fucked_flag = 0;
+  }
+}
+
+function addSprayBlipForDamagedTaxi(): void {
+  let i, entry;
+
+  for (i = 0; i < SPRAY_SHOP_ZONES.length; i++) {
+    entry = SPRAY_SHOP_ZONES[i];
+    if (isPlayerInAnyZone(entry.zones)) {
+      if ($.spray_taxi) {
+        $.spray_taxi.remove();
+      }
+      $.spray_taxi = Blip.AddSpriteForCoord(entry.pos.x, entry.pos.y, entry.pos.z, RadarSprite.Spray);
+    }
+  }
+  if ($.spray_blip_onscreen === 0) {
+    $.spray_blip_onscreen = 1;
+    $.taxi_fucked_flag = 1;
+  }
+}
+
+function getFareTimeMultiplier(faresDone: number, isMainland: boolean): number {
+  let base;
+
+  if (faresDone === 0) base = 80;
+  else if (faresDone === 1) base = 75;
+  else if (faresDone === 2) base = 70;
+  else if (faresDone === 3) base = 69;
+  else if (faresDone === 4) base = 68;
+  else if (faresDone === 5) base = 66;
+  else if (faresDone <= 10) base = 65;
+  else if (faresDone <= 20) base = 60;
+  else if (faresDone <= 50) base = 55;
+  else base = 50;
+
+  return isMainland ? base : base + 10;
+}
+
+async function findAndBoardPassenger(): Promise<boolean> {
+  let coords;
+
+  if ($.done_taxi_help === 0) {
+    Text.PrintHelp('TAXIH1');
+    $.done_taxi_help = 1;
+  }
+  $.score_for_this_fare = 0;
+  checkTaxiStillValid();
+  if (isTaxiCancelPressed()) {
+    await waitCancelButtonReleaseAndFail();
+  }
+
+  $.taxi_ped1 = Zone.GetRandomChar('VICE_C', true, true, true) as any;
+  if (+$.taxi_ped1 === -1) {
+    await asyncWait(0);
+    return false;
+  }
+
+  $.taxi_ped1.setIdle();
+  $.taxi_ped1.clearThreatSearch();
+  $.taxi_ped1.setHeedThreats(false);
+  $.blip1_ct1 = Blip.AddForChar($.taxi_ped1);
+  $.taxi_ped1.setObjHailTaxi();
+
+  while (true) {
+    while (!$.player1.locateInCarChar3D($.taxi_ped1, 7.0, 7.0, 2.0, false) || !$.taxi_car1.isStopped()) {
+      await asyncWait(0);
+      checkTaxiStillValid();
+      if (isTaxiCancelPressed()) {
+        await waitCancelButtonReleaseAndFail();
+      }
+      if (Char.IsDead($.taxi_ped1) || !$.player1.locateInCarChar3D($.taxi_ped1, 90.0, 90.0, 20.0, false)) {
+        return false;
+      }
+      clearSprayBlipIfRepaired();
+      $.taxi_ped1.turnToFacePlayer($.player1);
+    }
+
+    if (!$.taxi_car1.isHealthGreater(400)) {
+      Text.PrintNow('TAXI7', 4000, TextStyle.Middle);
+      addSprayBlipForDamagedTaxi();
+      return false;
+    }
+
+    $.taxi_ped1.setRunning(true);
+    $.taxi_ped1.setObjEnterCarAsPassenger($.taxi_car1);
+
+    while (!$.taxi_ped1.isInCar($.taxi_car1)) {
+      await asyncWait(0);
+      checkTaxiStillValid();
+      if (isTaxiCancelPressed()) {
+        await waitCancelButtonReleaseAndFail();
+      }
+      if (Char.IsDead($.taxi_ped1) || !$.player1.locateInCarChar3D($.taxi_ped1, 90.0, 90.0, 20.0, false)) {
+        return false;
+      }
+      clearSprayBlipIfRepaired();
+      if (!$.player1.locateInCarChar3D($.taxi_ped1, 7.0, 7.0, 2.0, false)) {
+        break;
+      }
+    }
+
+    if ($.taxi_ped1.isInCar($.taxi_car1)) {
+      coords = $.taxi_ped1.getCoordinates();
+      $.taxi_ped_x = coords.x;
+      $.taxi_ped_y = coords.y;
+      $.taxi_ped_z = coords.z;
+      $.blip1_ct1.remove();
+      $.taxi_car1.setTaxiLights(false);
+      return true;
+    }
+  }
+}
+
+async function pickPassengerDestination(): Promise<void> {
+  let isMainland, list, spec, xDiff, yDiff;
+
+  while (true) {
+    await asyncWait(0);
+    if (!$.player1.isPlaying()) {
+      FAIL('mission_failed');
+    }
+
+    isMainland = isPlayerInAnyZone(MAINLAND_ZONES);
+    list = isMainland ? MAINLAND_FARES : BEACH_FARES;
+    spec = list[Math.RandomIntInRange(0, list.length)];
+    if (!$.player1.isInZone(spec.zone)) {
+      Text.PrintNow(spec.textKey, 5000, TextStyle.Middle);
+      $.taxi_destx1 = spec.dest.x;
+      $.taxi_desty1 = spec.dest.y;
+      $.taxi_destz1 = spec.dest.z;
+      break;
+    }
+  }
+
+  $.blip2_ct1 = Blip.AddForCoord($.taxi_destx1, $.taxi_desty1, $.taxi_destz1);
+  $.blip2_ct1.changeDisplay(2 /* BLIP_ONLY */);
+
+  if (Car.IsDead($.taxi_car1)) {
+    FAIL('mission_failed');
+  }
+
+  xDiff = $.taxi_ped_x - $.taxi_blipx;
+  yDiff = $.taxi_ped_y - $.taxi_blipy;
+  $.taxi_distance_int = Math.floor(Math.sqrt(xDiff * xDiff + yDiff * yDiff));
+  $.taxi_distance_int_old = $.taxi_distance_int;
+  $.taxi_distance_int *= getFareTimeMultiplier($.taxi_passed_this_shot, isMainland);
+  $.taxi_countdown += $.taxi_distance_int;
+
+  $.speedbonus = Math.floor(($.taxi_distance_int / 100) * 65);
+  TIMERB = 0;
+
+  if ($.taxi_countdown_already_started === 0) {
+    Hud.DisplayTimerWithString($.$id.taxi_countdown, TimerDirection.Down, 'SEG3_1');
+    $.taxi_countdown_already_started = 1;
+  }
+  if ($.taxi_passed_this_shot === 0) {
+    $.taxi_countdown += 5000;
+  }
+}
+
+async function drivePassengerToDestination(): Promise<void> {
+  while (
+    !$.player1.locateStoppedInCar3D($.taxi_destx1, $.taxi_desty1, $.taxi_destz1, 4.0, 4.0, 4.0, true) ||
+    !$.player1.isInCar($.taxi_car1)
+  ) {
+    await asyncWait(0);
+    checkTaxiStillValid();
+    if (isTaxiCancelPressed()) {
+      await waitCancelButtonReleaseAndFail();
+    }
+
+    if (!$.taxi_car1.isHealthGreater(400) && $.spray_blip_onscreen === 0) {
+      if ($.spray_taxi) {
+        $.spray_taxi.remove();
+      }
+      $.spray_blip_onscreen = 1;
+      Text.PrintNow('TAXI3', 5000, TextStyle.Middle);
+      if (!Char.IsDead($.taxi_ped1)) {
+        $.taxi_ped1.setObjFleeOnFootTillSafe();
+      }
+      $.taxi_fucked_flag = 1;
+      FAIL('mission_failed');
+    }
+
+    clearSprayBlipIfRepaired();
+
+    if ($.taxi_car1.isUpsidedown() && $.taxi_car1.isStopped()) {
+      Text.PrintNow('TAXI3', 5000, TextStyle.Middle);
+      if (!Char.IsDead($.taxi_ped1)) {
+        $.taxi_ped1.setObjFleeOnFootTillSafe();
+      }
+      $.taxi_fucked_flag = 1;
+      FAIL('mission_failed');
+    }
+  }
+}
+
+async function ejectPassengerSafe(): Promise<void> {
+  if (!Char.IsDead($.taxi_ped1) && !Car.IsDead($.taxi_car1) && $.taxi_ped1.isInCar($.taxi_car1)) {
+    $.taxi_ped1.setObjLeaveCar($.taxi_car1);
+    if ($.player1.isPlaying()) {
+      $.player1.setControl(false);
+    }
+    while ($.taxi_ped1.isInCar($.taxi_car1)) {
+      await asyncWait(0);
+      if (
+        Char.IsDead($.taxi_ped1) ||
+        Car.IsDead($.taxi_car1) ||
+        !$.player1.isPlaying() ||
+        !$.player1.isInCar($.taxi_car1) ||
+        isTaxiCancelPressed()
+      ) {
+        break;
+      }
+    }
+  }
+
+  await asyncWait(0);
+  if (!Char.IsDead($.taxi_ped1) && !Car.IsDead($.taxi_car1) && !$.taxi_ped1.isInCar($.taxi_car1)) {
+    $.taxi_ped1.wanderDir(0);
+    $.taxi_ped1.markAsNoLongerNeeded();
+  }
+  if ($.player1.isPlaying()) {
+    $.player1.setControl(true);
+  }
+}
+
+async function awardFareScore(): Promise<void> {
+  if (TIMERB > $.speedbonus) {
+    $.score_for_this_fare = Math.floor($.taxi_distance_int_old / 10);
+    Text.PrintBig('TAXI4', 5000, TextStyle.MiddleSmallerHigher);
+  } else {
+    $.score_for_this_fare = Math.floor($.taxi_distance_int_old / 8);
+    Text.PrintBig('TAXI5', 5000, TextStyle.MiddleSmallerHigher);
+  }
+
+  $.player1.addScore($.score_for_this_fare);
+  Text.PrintWithNumberBig('TSCORE2', $.score_for_this_fare, 6000, TextStyle.BlueMiddleSmaller);
+  Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+  $.taxi_score += $.score_for_this_fare;
+
+  $.taxi_passed++;
+  Stat.RegisterPassengerDroppedOffTaxi();
+  $.taxi_passed_this_shot++;
+
+  if ($.new_taxi_created_before === 0 && $.taxi_passed > 99) {
+    Stat.RegisterMissionGiven();
+    Stat.RegisterOddjobMissionPassed();
+    Game.SetAllTaxisHaveNitro(true);
+    Text.PrintHelp('NITRO');
+    Stat.PlayerMadeProgress(1);
+    $.new_taxi_created_before = 1;
+  }
+
+  $.taxi_countdown += 10000;
+  await ejectPassengerSafe();
+
+  if ($.taxi_passed_this_shot === $.in_a_row_number) {
+    Text.PrintWith2NumbersBig(
+      'IN_ROW',
+      $.taxi_passed_this_shot,
+      $.in_a_row_cash,
+      5000,
+      TextStyle.BlueMiddleSmaller
+    );
+    $.player1.addScore($.in_a_row_cash);
+    $.taxi_score += $.in_a_row_cash;
+    $.in_a_row_number += 5;
+    $.in_a_row_cash += 500;
+  }
+}
+
+async function runTaxiBody(): Promise<void> {
+  let boarded;
 
   ONMISSION = 1;
   $.flag_player_on_oddjob = 1;
@@ -31,983 +397,58 @@ async function body() {
   $.in_a_row_number = 5;
   $.in_a_row_cash = 500;
 
-
-  Text.LoadMissionText("TAXI1");
-
-
+  Text.LoadMissionText('TAXI1');
   await asyncWait(0);
+  Hud.DisplayCounterWithString($.$id.taxi_passed_this_shot, CounterDisplay.Number, 'FARES');
 
-
-  Hud.DisplayCounterWithString($.$id.taxi_passed_this_shot, 0 /* COUNTER_DISPLAY_NUMBER */, "FARES"); //TEST STUFF!!!!!!!!!!!!!
-
-
-  if (!($.player1.isPlaying())) {
-    return FAIL("mission_failed");
+  if (!$.player1.isPlaying() || !$.player1.isInAnyCar()) {
+    FAIL('mission_failed');
   }
+  $.taxi_car1 = $.player1.storeCarIsIn();
+  $.taxi_car1.setTaxiLights(true);
+  Text.PrintNow('TAXI1', 1500, TextStyle.Middle);
 
-
-  if ($.player1.isInAnyCar()) {
-    $.taxi_car1 = $.player1.storeCarIsIn();
-  }
-  else {
-    return FAIL("mission_failed");
-  }
-
-
-  $.taxi_car1.setTaxiLights(true /* On */);
-  Text.PrintNow("TAXI1", 1500, 1); //Pick up a fare
-
-
-  await asyncWait(0);
-  return await Start_taxi_mission();
-}
-
-
-
-async function Start_taxi_mission() {
-  //////////////////////////////////////////////////////////
-
-
-  if ($.done_taxi_help == 0) {
-    Text.PrintHelp("TAXIH1");
-    $.done_taxi_help = 1;
-  }
-
-
-  $.score_for_this_fare = 0;
-
-
-  if (!($.player1.isPlaying())) {
-    return FAIL("mission_failed");
-  }
-
-
-  if (Car.IsDead($.taxi_car1)) {
-    return FAIL("mission_failed");
-  }
-
-
-  if (!($.player1.isInCar($.taxi_car1))) {
-    return FAIL("mission_failed");
-  }
-
-
-
-  //	random_ped_grabber:
-
-
-  if (!($.controlmode == 3)) {
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */) && ONMISSION == 1) {
-      return await taxi_fail_button_pressed();
+  while (true) {
+    boarded = await findAndBoardPassenger();
+    if (boarded) {
+      await pickPassengerDestination();
+      await drivePassengerToDestination();
+      await awardFareScore();
     }
-  }
-  else {
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */) && ONMISSION == 1) {
-      return await taxi_fail_button_pressed();
+
+    if ($.blip1_ct1) $.blip1_ct1.remove();
+    if ($.blip2_ct1) $.blip2_ct1.remove();
+    if (+$.taxi_ped1 !== -1) {
+      $.taxi_ped1.markAsNoLongerNeeded();
     }
-  }
-
-
-  if ($.taxi_countdown_already_started == 1 && $.taxi_countdown == 0) {
-    //PRINT_NOW ( TAXI2 ) 5000 2 //You SUCK!
-    return FAIL("mission_failed");
-  }
-
-
-
-  $.taxi_ped1 = Zone.GetRandomChar("VICE_C", true /* TRUE */, true /* TRUE */, true /* TRUE */) as any;
-
-
-
-  if (+$.taxi_ped1 == -1) {
+    if (!Car.IsDead($.taxi_car1)) {
+      $.taxi_car1.setTaxiLights(true);
+    }
     await asyncWait(0);
-    return await Start_taxi_mission();
-  }
-
-  // START OF TAXI MISSION
-
-
-  $.taxi_ped1.setIdle();
-  $.taxi_ped1.clearThreatSearch();
-  $.taxi_ped1.setHeedThreats(false /* False */);
-  $.blip1_ct1 = Blip.AddForChar($.taxi_ped1);
-  $.taxi_ped1.setObjHailTaxi();
-  return await ped_get_in_taxi();
-}
-
-
-
-async function ped_get_in_taxi() {
-
-
-  while (!($.player1.locateInCarChar3D($.taxi_ped1, 7.0, 7.0, 2.0, false /* FALSE */)) || !($.taxi_car1.isStopped())) {
-    await asyncWait(0);
-    if (!($.player1.isPlaying())) {
-      return FAIL("mission_failed");
-    }
-    if (Car.IsDead($.taxi_car1)) {
-      return FAIL("mission_failed");
-    }
-    if (Char.IsDead($.taxi_ped1)) {
-      return await mission_taxi1_passed();
-    }
-    if (!($.player1.isInCar($.taxi_car1))) {
-      return FAIL("mission_failed");
-    }
-    if (!($.player1.locateInCarChar3D($.taxi_ped1, 90.0, 90.0, 20.0, false /* FALSE */))) {
-      return await mission_taxi1_passed();
-    }
-    if (!($.controlmode == 3)) {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    else {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    if ($.taxi_countdown_already_started == 1 && $.taxi_countdown == 0) {
-      return FAIL("mission_failed");
-    }
-    if ($.taxi_car1.isHealthGreater(400) && $.spray_blip_onscreen == 1) {
-      $.spray_taxi.remove();
-      $.spray_blip_onscreen = 0;
-      $.taxi_fucked_flag = 0;
-    }
-    if (!(Char.IsDead($.taxi_ped1))) {
-      $.taxi_ped1.turnToFacePlayer($.player1);
-    }
-
-
-  }
-
-
-  if (!($.taxi_car1.isHealthGreater(400))) {
-    Text.PrintNow("TAXI7", 4000, 1); //I ain't getting in that heap of shit!!
-    if ($.player1.isInZone("BEACH1") || $.player1.isInZone("BEACH2") || $.player1.isInZone("STARI")) {
-      $.spray_taxi.remove();
-      $.spray_taxi = Blip.AddSpriteForCoord(-3.8, -1265.8, 12.0, 27 /* RADAR_SPRITE_SPRAY */); //South beach
-    }
-    if ($.player1.isInZone("BEACH3") || $.player1.isInZone("PORNI") || $.player1.isInZone("GOLFC")) {
-      $.spray_taxi.remove();
-      $.spray_taxi = Blip.AddSpriteForCoord(319.0, 441.3, 12.0, 27 /* RADAR_SPRITE_SPRAY */); //Vice Point
-    }
-    if ($.player1.isInZone("DOCKS") || $.player1.isInZone("A_PORT")) {
-      $.spray_taxi.remove();
-      $.spray_taxi = Blip.AddSpriteForCoord(-903.0, -1261.1, 12.0, 27 /* RADAR_SPRITE_SPRAY */); //Docks
-    }
-    if ($.player1.isInZone("HAITI") || $.player1.isInZone("HAVANA") || $.player1.isInZone("DTOWN") || $.player1.isInZone("JUNKY")) {
-      $.spray_taxi.remove();
-      $.spray_taxi = Blip.AddSpriteForCoord(-876.2, -105.5, 12.0, 27 /* RADAR_SPRITE_SPRAY */); //Main road haiti
-    }
-    if ($.spray_blip_onscreen == 0) {
-      $.spray_blip_onscreen = 1;
-      $.taxi_fucked_flag = 1;
-    }
-    return await mission_taxi1_passed();
-  }
-
-
-  $.taxi_ped1.setRunning(true /* TRUE */);
-  $.taxi_ped1.setObjEnterCarAsPassenger($.taxi_car1);
-
-
-
-  while (!($.taxi_ped1.isInCar($.taxi_car1))) {
-    await asyncWait(0);
-    if (!($.player1.isPlaying())) {
-      return FAIL("mission_failed");
-    }
-    if (Car.IsDead($.taxi_car1)) {
-      return FAIL("mission_failed");
-    }
-    if (Char.IsDead($.taxi_ped1)) {
-      return await mission_taxi1_passed();
-    }
-    if (!($.player1.isInCar($.taxi_car1))) {
-      return FAIL("mission_failed");
-    }
-    if (!($.player1.locateInCarChar3D($.taxi_ped1, 90.0, 90.0, 20.0, false /* FALSE */))) {
-      return await mission_taxi1_passed();
-    }
-    if (!($.controlmode == 3)) {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    else {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    if ($.taxi_countdown_already_started == 1 && $.taxi_countdown == 0) {
-      //PRINT_NOW ( TAXI2 ) 5000 2 //You SUCK!
-      return FAIL("mission_failed");
-    }
-    if ($.taxi_car1.isHealthGreater(400) && $.spray_blip_onscreen == 1) {
-      $.spray_taxi.remove();
-      $.spray_blip_onscreen = 0;
-    }
-    if (!($.player1.locateInCarChar3D($.taxi_ped1, 7.0, 7.0, 2.0, false /* FALSE */))) {
-      return await ped_get_in_taxi();
-    }
-
-
-  }
-
-
-  const _res495 = $.taxi_ped1.getCoordinates();
-$.taxi_ped_x = _res495.x;
-$.taxi_ped_y = _res495.y;
-$.taxi_ped_z = _res495.z;
-
-
-  $.blip1_ct1.remove();
-  $.taxi_car1.setTaxiLights(false /* Off */);
-  return await passenger_destination();
-}
-
-
-
-async function passenger_destination() {
-
-
-  await asyncWait(0);
-
-  //DTOWN
-  //A_PORT
-  //JUNKY
-  //DOCKS
-  //HAVANA
-  //HAITI
-
-
-  if (!($.player1.isPlaying())) {
-    return FAIL("mission_failed");
-  }
-
-
-  $.been_in_taxi1_before = Math.RandomIntInRange(1, 16);
-
-
-  if (!($.player1.isPlaying())) {
-    return FAIL("mission_failed");
-  }
-
-
-  if ($.player1.isInZone("DTOWN") || $.player1.isInZone("A_PORT") || $.player1.isInZone("JUNKY") || $.player1.isInZone("DOCKS") || $.player1.isInZone("HAVANA") || $.player1.isInZone("HAITI")) {
-    if ($.been_in_taxi1_before == 1) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("MFARE1", 5000, 1); //Take me to ammunation
-      $.taxi_destx1 = -679.1;
-      $.taxi_desty1 = 1193.5;
-      $.taxi_destz1 = 9.4;
-    }
-    if ($.been_in_taxi1_before == 2) {
-      if ($.player1.isInZone("A_PORT")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("MFARE2", 5000, 1); //Take me to the Airport
-      $.taxi_destx1 = -1457.7;
-      $.taxi_desty1 = -825.1;
-      $.taxi_destz1 = 13.1;
-    }
-    if ($.been_in_taxi1_before == 3) {
-      if ($.player1.isInZone("HAVANA")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE3", 5000, 1); //Take me to the car show room
-      $.taxi_destx1 = -1009.0;
-      $.taxi_desty1 = -880.9;
-      $.taxi_destz1 = 11.9;
-
-
-    }
-    if ($.been_in_taxi1_before == 4) {
-      if ($.player1.isInZone("HAITI")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE4", 5000, 1); //Take me to the KAUFMAN cabs
-      $.taxi_destx1 = -1018.4;
-      $.taxi_desty1 = 195.9;
-      $.taxi_destz1 = 10.1;
-
-
-    }
-    if ($.been_in_taxi1_before == 5) {
-      if ($.player1.isInZone("HAVANA")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE5", 5000, 1); //Take me to the harware store
-      $.taxi_destx1 = -971.2;
-      $.taxi_desty1 = -677.2;
-      $.taxi_destz1 = 10.4;
-
-
-    }
-    if ($.been_in_taxi1_before == 6) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE6", 5000, 1); //Take me to the bike shop
-      $.taxi_destx1 = -600.6;
-      $.taxi_desty1 = 667.3;
-      $.taxi_destz1 = 9.9;
-
-
-    }
-    if ($.been_in_taxi1_before == 7) {
-      if ($.player1.isInZone("HAVANA")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE7", 5000, 1); //Take me to the Cop shop
-      $.taxi_destx1 = -865.6;
-      $.taxi_desty1 = -677.0;
-      $.taxi_destz1 = 10.0;
-
-
-    }
-    if ($.been_in_taxi1_before == 8) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE8", 5000, 1); //Take me to the Cop shop
-      $.taxi_destx1 = -661.7;
-      $.taxi_desty1 = 755.7;
-      $.taxi_destz1 = 9.8;
-
-
-    }
-    if ($.been_in_taxi1_before == 9) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE9", 5000, 1); //Take me to the Hospital
-      $.taxi_destx1 = -800.4;
-      $.taxi_desty1 = 1167.8;
-      $.taxi_destz1 = 9.6;
-
-
-    }
-    if ($.been_in_taxi1_before == 10) {
-      if ($.player1.isInZone("HAVANA")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE10", 5000, 1); //Take me to the Hospital
-      $.taxi_destx1 = -871.9;
-      $.taxi_desty1 = -467.2;
-      $.taxi_destz1 = 9.8;
-
-
-    }
-    if ($.been_in_taxi1_before == 11) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE11", 5000, 1); //Take me to the Stadium
-      $.taxi_destx1 = -1024.6;
-      $.taxi_desty1 = 1332.8;
-      $.taxi_destz1 = 7.4;
-
-
-    }
-    if ($.been_in_taxi1_before == 12) {
-      if ($.player1.isInZone("HAITI")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE12", 5000, 1); //Take me to the pizza shop
-      $.taxi_destx1 = -1064.6;
-      $.taxi_desty1 = 84.0;
-      $.taxi_destz1 = 10.2;
-    }
-    if ($.been_in_taxi1_before == 13) {
-      if ($.player1.isInZone("DTOWN")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE13", 5000, 1); //Take me to the pizza shop
-      $.taxi_destx1 = -878.6;
-      $.taxi_desty1 = 795.7;
-      $.taxi_destz1 = 10.0;
-    }
-    if ($.been_in_taxi1_before == 14) {
-      if ($.player1.isInZone("DOCKS")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE14", 5000, 1); //Take me to the docks
-      $.taxi_destx1 = -745.0;
-      $.taxi_desty1 = -1264.0;
-      $.taxi_destz1 = 10.1;
-    }
-    if ($.been_in_taxi1_before == 15) {
-      if ($.player1.isInZone("HAITI")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("WFARE15", 5000, 1); //Take me to the chemist
-      $.taxi_destx1 = -850.6;
-      $.taxi_desty1 = -92.4;
-      $.taxi_destz1 = 10.1;
-    }
-
-
-  }
-  else {
-    if ($.been_in_taxi1_before == 1) {
-      if ($.player1.isInZone("BEACH1")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE1", 5000, 1); //Take me to the strip club
-      $.taxi_destx1 = 100.7;
-      $.taxi_desty1 = -1476.8;
-      $.taxi_destz1 = 9.4;
-    }
-    if ($.been_in_taxi1_before == 2) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE2", 5000, 1); //Take me to The Malibu club
-      $.taxi_destx1 = 505.8;
-      $.taxi_desty1 = -93.9;
-      $.taxi_destz1 = 9.4;
-    }
-    if ($.been_in_taxi1_before == 3) {
-      if ($.player1.isInZone("BEACH1")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE3", 5000, 1); //Take me to the marina
-      $.taxi_destx1 = -244.7;
-      $.taxi_desty1 = -1301.8;
-      $.taxi_destz1 = 6.9;
-    }
-    if ($.been_in_taxi1_before == 4) {
-      if ($.player1.isInZone("BEACH1")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE4", 5000, 1); //Take me to AMMUNATION
-      $.taxi_destx1 = -53.5;
-      $.taxi_desty1 = -1481.7;
-      $.taxi_destz1 = 8.1;
-    }
-    if ($.been_in_taxi1_before == 5) {
-      if ($.player1.isInZone("BEACH2")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE5", 5000, 1); //Take me to the hardware store
-      $.taxi_destx1 = 201.6;
-      $.taxi_desty1 = -491.7;
-      $.taxi_destz1 = 10.3;
-    }
-    if ($.been_in_taxi1_before == 6) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE6", 5000, 1); //Take me to the Mall
-      $.taxi_destx1 = 483.3;
-      $.taxi_desty1 = 1124.3;
-      $.taxi_destz1 = 15.4;
-    }
-    if ($.been_in_taxi1_before == 7) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE7", 5000, 1); //Take me Jewllers
-      $.taxi_destx1 = 394.8;
-      $.taxi_desty1 = 203.8;
-      $.taxi_destz1 = 9.9;
-    }
-    if ($.been_in_taxi1_before == 8) {
-      if ($.player1.isInZone("BEACH1")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE8", 5000, 1); //Take me to the Beach
-      $.taxi_destx1 = 482.3;
-      $.taxi_desty1 = -1218.7;
-      $.taxi_destz1 = 9.7;
-    }
-    if ($.been_in_taxi1_before == 9) {
-      if ($.player1.isInZone("BEACH2")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE9", 5000, 1); //Take me to the Beach
-      $.taxi_destx1 = 600.0;
-      $.taxi_desty1 = -618.2;
-      $.taxi_destz1 = 11.2;
-    }
-    if ($.been_in_taxi1_before == 10) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE10", 5000, 1); //Take me to the Beach
-      $.taxi_destx1 = 736.2;
-      $.taxi_desty1 = 493.1;
-      $.taxi_destz1 = 10.9;
-    }
-    if ($.been_in_taxi1_before == 11) {
-      if ($.player1.isInZone("BEACH1")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE11", 5000, 1); //Take me to the Hospital
-      $.taxi_destx1 = -99.7;
-      $.taxi_desty1 = -975.7;
-      $.taxi_destz1 = 9.4;
-    }
-    if ($.been_in_taxi1_before == 12) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE12", 5000, 1); //Take me to the Hospital
-      $.taxi_destx1 = 431.1;
-      $.taxi_desty1 = 705.3;
-      $.taxi_destz1 = 10.4;
-    }
-    if ($.been_in_taxi1_before == 13) {
-      if ($.player1.isInZone("BEACH2")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE13", 5000, 1); //Take me to the Cop Shop
-      $.taxi_destx1 = 403.9;
-      $.taxi_desty1 = -467.5;
-      $.taxi_destz1 = 9.1;
-    }
-    if ($.been_in_taxi1_before == 14) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE14", 5000, 1); //Take me to the Cop Shop
-      $.taxi_destx1 = 520.7;
-      $.taxi_desty1 = 507.5;
-      $.taxi_destz1 = 10.1;
-    }
-    if ($.been_in_taxi1_before == 15) {
-      if ($.player1.isInZone("BEACH3")) {
-        return await passenger_destination();
-      }
-      Text.PrintNow("FARE15", 5000, 1); //Take me to the Pizza shop
-      $.taxi_destx1 = 433.0;
-      $.taxi_desty1 = 68.1;
-      $.taxi_destz1 = 10.0;
-    }
-
-
-  }
-
-
-  $.blip2_ct1 = Blip.AddForCoord($.taxi_destx1, $.taxi_desty1, $.taxi_destz1);
-  $.blip2_ct1.changeDisplay(2 /* BLIP_ONLY */);
-
-
-
-  if (Car.IsDead($.taxi_car1)) {
-    return FAIL("mission_failed");
-  }
-
-
-  $.x_diff = $.taxi_ped_x - $.taxi_blipx;
-  $.y_diff = $.taxi_ped_y - $.taxi_blipy;
-
-
-  $.x_diff_sq = $.x_diff * $.x_diff;
-  $.y_diff_sq = $.y_diff * $.y_diff;
-
-
-  $.taxi_distance_sq = $.x_diff_sq + $.y_diff_sq;
-  $.taxi_distance = Math.sqrt($.taxi_distance_sq);
-  $.taxi_distance_int = $.taxi_distance;
-  $.taxi_distance_int_old = $.taxi_distance_int;
-
-
-
-  if ($.player1.isInZone("DTOWN") || $.player1.isInZone("A_PORT") || $.player1.isInZone("JUNKY") || $.player1.isInZone("DOCKS") || $.player1.isInZone("HAVANA") || $.player1.isInZone("HAITI")) {
-    if ($.taxi_passed_this_shot == 0) {
-      $.taxi_distance_int = $.taxi_distance_int * 80;
-    }
-    if ($.taxi_passed_this_shot == 1) {
-      $.taxi_distance_int = $.taxi_distance_int * 75;
-    }
-    if ($.taxi_passed_this_shot == 2) {
-      $.taxi_distance_int = $.taxi_distance_int * 70;
-    }
-    if ($.taxi_passed_this_shot == 3) {
-      $.taxi_distance_int = $.taxi_distance_int * 69;
-    }
-    if ($.taxi_passed_this_shot == 4) {
-      $.taxi_distance_int = $.taxi_distance_int * 68;
-    }
-    if ($.taxi_passed_this_shot == 5) {
-      $.taxi_distance_int = $.taxi_distance_int * 66;
-    }
-    if ($.taxi_passed_this_shot > 5 && $.taxi_passed_this_shot <= 10) {
-      $.taxi_distance_int = $.taxi_distance_int * 65;
-    }
-    if ($.taxi_passed_this_shot > 11 && $.taxi_passed_this_shot <= 20) {
-      $.taxi_distance_int = $.taxi_distance_int * 60;
-    }
-    if ($.taxi_passed_this_shot > 20 && $.taxi_passed_this_shot <= 50) {
-      $.taxi_distance_int = $.taxi_distance_int * 55;
-    }
-    if ($.taxi_passed_this_shot > 50) {
-      $.taxi_distance_int = $.taxi_distance_int * 50;
-    }
-
-
-  }
-  else {
-    if ($.taxi_passed_this_shot == 0) {
-      $.taxi_distance_int = $.taxi_distance_int * 90;
-    }
-    if ($.taxi_passed_this_shot == 1) {
-      $.taxi_distance_int = $.taxi_distance_int * 85;
-    }
-    if ($.taxi_passed_this_shot == 2) {
-      $.taxi_distance_int = $.taxi_distance_int * 80;
-    }
-    if ($.taxi_passed_this_shot == 3) {
-      $.taxi_distance_int = $.taxi_distance_int * 79;
-    }
-    if ($.taxi_passed_this_shot == 4) {
-      $.taxi_distance_int = $.taxi_distance_int * 78;
-    }
-    if ($.taxi_passed_this_shot == 5) {
-      $.taxi_distance_int = $.taxi_distance_int * 76;
-    }
-    if ($.taxi_passed_this_shot > 5 && $.taxi_passed_this_shot <= 10) {
-      $.taxi_distance_int = $.taxi_distance_int * 75;
-    }
-    if ($.taxi_passed_this_shot > 11 && $.taxi_passed_this_shot <= 20) {
-      $.taxi_distance_int = $.taxi_distance_int * 70;
-    }
-    if ($.taxi_passed_this_shot > 20 && $.taxi_passed_this_shot <= 50) {
-      $.taxi_distance_int = $.taxi_distance_int * 65;
-    }
-    if ($.taxi_passed_this_shot > 50) {
-      $.taxi_distance_int = $.taxi_distance_int * 60;
-    }
-
-
-  }
-
-
-  $.taxi_countdown = $.taxi_countdown + $.taxi_distance_int;
-
-
-  $.speedbonus = $.taxi_distance_int;
-  $.speedbonus = $.speedbonus / 100;
-  $.speedbonus = $.speedbonus * 65;
-
-
-  TIMERB = 0;
-
-
-  if ($.taxi_countdown_already_started == 0) {
-    //DISPLAY_ONSCREEN_TIMER taxi_countdown TIMER_DOWN
-    Hud.DisplayTimerWithString($.$id.taxi_countdown, 1 /* TIMER_DOWN */, "SEG3_1");
-    $.taxi_countdown_already_started = 1;
-  }
-
-
-  if ($.taxi_passed_this_shot == 0) {
-    $.taxi_countdown = $.taxi_countdown + 5000;
-  }
-
-
-  while (!($.player1.locateStoppedInCar3D($.taxi_destx1, $.taxi_desty1, $.taxi_destz1, 4.0, 4.0, 4.0, true /* TRUE */)) || !($.player1.isInCar($.taxi_car1))) {
-    await asyncWait(0);
-    if (!($.player1.isPlaying())) {
-      return FAIL("mission_failed");
-    }
-    if (Car.IsDead($.taxi_car1)) {
-      return FAIL("mission_failed");
-    }
-    if (!($.player1.isInCar($.taxi_car1))) {
-      return FAIL("mission_failed");
-    }
-    $.controlmode = Pad.GetControllerMode();
-    if (!($.controlmode == 3)) {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    else {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */) && ONMISSION == 1) {
-        return await taxi_fail_button_pressed();
-      }
-    }
-    if ($.taxi_countdown == 0) {
-      return await taxi_out_of_time();
-    }
-    if (!($.taxi_car1.isHealthGreater(400))) {
-      if ($.spray_blip_onscreen == 0) {
-        $.spray_taxi.remove();
-        $.spray_blip_onscreen = 1;
-        await taxi_fucked();  // SCM GOSUB taxi_fucked
-        return await mission_taxi1_passed();
-      }
-    }
-    if (!(Car.IsDead($.taxi_car1))) {
-      if ($.taxi_car1.isHealthGreater(400) && $.spray_blip_onscreen == 1) {
-        $.spray_taxi.remove();
-        $.spray_blip_onscreen = 0;
-        $.taxi_fucked_flag = 0;
-      }
-    }
-    if ($.taxi_car1.isUpsidedown() && $.taxi_car1.isStopped()) {
-      return await taxi_fucked();
-    }
-
-
-  }
-  return await score();
-}
-
-
-
-
-async function score() {
-
-
-  if (TIMERB > $.speedbonus) {
-    $.score_for_this_fare = $.taxi_distance_int_old / 10;
-    Text.PrintBig("TAXI4", 5000, 5); //Fare delivered
-  }
-  else {
-    $.score_for_this_fare = $.taxi_distance_int_old / 8;
-    Text.PrintBig("TAXI5", 5000, 5); //Speed Bonus!!
-  }
-
-
-
-
-
-  $.player1.addScore($.score_for_this_fare);
-  Text.PrintWithNumberBig("TSCORE2", $.score_for_this_fare, 6000, 6); //Your score is...
-  Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-  $.taxi_score = $.taxi_score + $.score_for_this_fare;
-
-
-  $.taxi_passed++;
-  Stat.RegisterPassengerDroppedOffTaxi();
-  $.taxi_passed_this_shot++;
-
-  //GIVE NITRO AFTER COMPLETING 100 TAXI MISSIONS
-
-  if ($.new_taxi_created_before == 0 && $.taxi_passed > 99) {
-    Stat.RegisterMissionGiven();
-    Stat.RegisterOddjobMissionPassed();
-    Game.SetAllTaxisHaveNitro(true /* TRUE */);
-    Text.PrintHelp("NITRO");
-    Stat.PlayerMadeProgress(1);
-    $.new_taxi_created_before = 1;
-  }
-
-
-  $.taxi_countdown = $.taxi_countdown + 10000;
-
-
-  await mission_taxi1_failed();  // SCM GOSUB mission_taxi1_failed
-
-
-  if ($.taxi_passed_this_shot == $.in_a_row_number) {
-    Text.PrintWith2NumbersBig("IN_ROW", $.taxi_passed_this_shot, $.in_a_row_cash, 5000, 6); //Bonus!
-    $.player1.addScore($.in_a_row_cash);
-    $.taxi_score = $.taxi_score + $.in_a_row_cash;
-    $.in_a_row_number = $.in_a_row_number + 5;
-    $.in_a_row_cash = $.in_a_row_cash + 500;
-  }
-
-
-  return await mission_taxi1_passed();
-}
-
-
-
-//Taxi_fail_conditions
-
-
-async function taxi_out_of_time() {
-
-
-  Text.PrintNow("TAXI2", 5000, 1); //Out of time
-
-
-  return FAIL("mission_failed");
-}
-
-
-
-async function taxi_fucked() {
-
-
-  await asyncWait(0);
-
-
-  Text.PrintNow("TAXI3", 5000, 1); //TAXI is trashed
-
-
-  if (!(Char.IsDead($.taxi_ped1))) {
-    $.taxi_ped1.setObjFleeOnFootTillSafe();
-  }
-  $.taxi_fucked_flag = 1;
-
-
-  return FAIL("mission_failed");
-}
-
-
-
-
-async function taxi_fail_button_pressed() {
-
-
-  $.controlmode = Pad.GetControllerMode();
-  if (!($.controlmode == 3)) {
-    while (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */)) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return FAIL("mission_failed");
-      }
-    }
-  }
-  else {
-    while (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */)) {
-      await asyncWait(0);
-      if (!($.player1.isPlaying())) {
-        return FAIL("mission_failed");
-      }
-    }
-  }
-
-
-  return FAIL("mission_failed");
-}
-
-
-
-// mission taxi1 passed
-
-
-async function mission_taxi1_passed() {
-
-
-  $.blip1_ct1.remove();
-  $.blip2_ct1.remove();
-  $.taxi_ped1.markAsNoLongerNeeded();
-
-
-  if (!(Car.IsDead($.taxi_car1))) {
-    $.taxi_car1.setTaxiLights(true /* On */);
-  }
-
-  //WAIT 1000
-
-  await asyncWait(0);
-  Text.Print("TAXI1", 1500, 1); //Pick up a fare
-
-
-  return await Start_taxi_mission();
-}
-
-
-
-async function mission_taxi1_failed() {
-
-
-  if (!(Char.IsDead($.taxi_ped1))) {
-    if (!(Car.IsDead($.taxi_car1))) {
-      if ($.taxi_ped1.isInCar($.taxi_car1)) {
-        $.taxi_ped1.setObjLeaveCar($.taxi_car1);
-        if ($.player1.isPlaying()) {
-          $.player1.setControl(false /* OFF */);
-        }
-        while ($.taxi_ped1.isInCar($.taxi_car1)) {
-          await asyncWait(0);
-          if (Char.IsDead($.taxi_ped1) || Car.IsDead($.taxi_car1)) {
-            return await taxi_ped_leave2();
-          }
-          if (!($.player1.isPlaying())) {
-            return await taxi_ped_leave2();
-          }
-          if (!($.player1.isInCar($.taxi_car1))) {
-            return await taxi_ped_leave2();
-          }
-          $.controlmode = Pad.GetControllerMode();
-          if (!($.controlmode == 3)) {
-            if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */) && ONMISSION == 1) {
-              return await taxi_ped_leave2();
-            }
-          }
-          else {
-            if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */) && ONMISSION == 1) {
-              return await taxi_ped_leave2();
-            }
-          }
-        }
-
-
-      }
-    }
-  }
-
-
-  if ($.player1.isPlaying()) {
-    $.player1.setControl(true /* ON */);
-  }
-
-
-  if ($.taxi_fucked_flag == 1) {
-    return;
+    Text.Print('TAXI1', 1500, TextStyle.Middle);
   }
 }
 
-
-
-async function taxi_ped_leave2() {
-
-
-  await asyncWait(0);
-
-
-  if (!(Char.IsDead($.taxi_ped1))) {
-    if (!(Car.IsDead($.taxi_car1))) {
-      if (!($.taxi_ped1.isInCar($.taxi_car1))) {
-        $.taxi_ped1.wanderDir(0);
-        $.taxi_ped1.markAsNoLongerNeeded();
-      }
-    }
-  }
-
-
-  if ($.player1.isPlaying()) {
-    $.player1.setControl(true /* ON */);
-  }
-}
-
-
-// mission cleanup
-
-
-async function cleanup() {
-
-
+function cleanupTaxi(): void {
   Hud.ClearTimer($.$id.taxi_countdown);
-  Hud.ClearCounter($.$id.taxi_passed_this_shot); //TEST STUFF!!!!!!!!
-  if (!(Car.IsDead($.taxi_car1))) {
-    $.taxi_car1.setTaxiLights(false /* Off */);
+  Hud.ClearCounter($.$id.taxi_passed_this_shot);
+  if ($.taxi_car1 && !Car.IsDead($.taxi_car1)) {
+    $.taxi_car1.setTaxiLights(false);
   }
-  $.blip1_ct1.remove();
-  $.blip2_ct1.remove();
-  $.spray_taxi.remove();
-  $.taxi_ped1.markAsNoLongerNeeded();
-  Text.PrintBig("TAXI6", 5000, 5); //TAXI mission over
-  Text.PrintWithNumberBig("TSCORE", $.taxi_score, 6000, 6); //Your score is...
+  if ($.blip1_ct1) $.blip1_ct1.remove();
+  if ($.blip2_ct1) $.blip2_ct1.remove();
+  if ($.spray_taxi) $.spray_taxi.remove();
+  if (+$.taxi_ped1 !== -1) {
+    $.taxi_ped1.markAsNoLongerNeeded();
+  }
+  Text.PrintBig('TAXI6', 5000, TextStyle.MiddleSmallerHigher);
+  Text.PrintWithNumberBig('TSCORE', $.taxi_score, 6000, TextStyle.BlueMiddleSmaller);
   Stat.RegisterMoneyMadeTaxi($.taxi_score);
-  // SET_DEATHARREST_STATE(true /* on */);
   ONMISSION = 0;
   $.flag_player_on_oddjob = 0;
   $.flag_taxi1_mission_launched = 0;
   if ($.player1.isPlaying()) {
-    $.player1.setControl(true /* ON */);
+    $.player1.setControl(true);
   }
   Text.ClearHelp();
   Mission.Finish();
@@ -1015,11 +456,16 @@ async function cleanup() {
 
 export default async function () {
   try {
-    await body();
+    await runTaxiBody();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/taxi1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_taxi1_failed();
+    if ((e as any)?.message !== 'mission_failed') {
+      log(
+        '[!] Mission runtime error in side/taxi1.ts: ' +
+          (e instanceof Error ? e.message + '\n' + (e.stack || '') : e)
+      );
+    }
+    await ejectPassengerSafe();
   } finally {
-    await cleanup();
+    cleanupTaxi();
   }
 }

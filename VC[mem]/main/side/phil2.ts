@@ -1,16 +1,60 @@
-// Generated from main/phil2.sc
+import {
+  AnimGroup,
+  CounterDisplay,
+  ExplosionType,
+  Fade,
+  MissionAudioSlot,
+  PadId,
+  PedType,
+  PickupType,
+  PlayerMood,
+  SwitchType,
+  TextStyle,
+} from '../../../.config/vc.enums.mts';
+import { type CutsceneLine, type Vec3, loadModels, releaseModels, runMission } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface PhilSpeechLine {
+  threshold: number;
+  audioKey: string;
+  textKey: string;
+}
 
-async function mission_start_phil2() {
-  Text.ClearThisPrint("M_FAIL");
-  ONMISSION = 1;
-  Stat.RegisterMissionGiven();
-  await asyncWait(0);
-  Text.LoadMissionText("PHIL2");
-  Shortcut.SetDropoffPointForMission(-1004.5, 311.1, 9.9, 155.7);
-  // *****************************************Set Flags/variables************************************
+const PARTICLE_TEST = 76;
+const PARTICLE_BLOOD_SMALL = 7;
+const PARTICLE_BLOOD_SPURT = 8;
+const PARTICLE_BLOODDROP = 41;
 
+const HOSPITAL_POS: Vec3 = { x: -871.6, y: -469.5, z: 9.9 };
+const SURGEON_POS: Vec3 = { x: -1183.0, y: -664.2, z: 10.5 };
+const PHIL_WALK_TARGET: Vec3 = { x: -1218.9, y: -665.1, z: 10.5 };
+
+const PHIL2_CUTSCENE_LINES: CutsceneLine[] = [
+  { time: 1073, key: 'PHIL2_A' },
+  { time: 2713, key: 'PHIL2_B' },
+  { time: 8842, key: 'PHIL2_C' },
+  { time: 10547, key: 'PHIL2_D' },
+  { time: 13397, key: 'PHIL2_E' },
+  { time: 16619, key: 'PHIL2_F' },
+  { time: 20734, key: 'PHIL2_G' },
+  { time: 24299, key: 'PHIL2_H' },
+  { time: 32636, key: 'PHIL2_I' },
+  { time: 44824, key: 'PHIL2_J' },
+];
+
+const BLOOD_BURST_TIMES = [48307, 48807, 49907, 50007, 51007, 52207];
+
+const PHIL_SPEECH_LINES: PhilSpeechLine[] = [
+  { threshold: 85, audioKey: 'PHIL2_4', textKey: 'PHI2_08' },
+  { threshold: 75, audioKey: 'PHIL2_5', textKey: 'PHI2_09' },
+  { threshold: 65, audioKey: 'PHIL2_6', textKey: 'PHI2_10' },
+  { threshold: 55, audioKey: 'PHIL2_7', textKey: 'PHI2_11' },
+  { threshold: 45, audioKey: 'PHIL2_8', textKey: 'PHI2_12' },
+  { threshold: 35, audioKey: 'PHIL2_9', textKey: 'PHI2_13' },
+  { threshold: 25, audioKey: 'PHIL210', textKey: 'PHI2_14' },
+];
+
+function initPhil2State(): void {
   $.phil2_goals = 0;
   $.flag_player_not_in_phil2_car = 0;
   $.flag_phil2_car_upsidedown = 0;
@@ -23,8 +67,6 @@ async function mission_start_phil2() {
   $.motion_blur = 255;
   $.phil_speech = 0;
   $.at_hospital = 0;
-
-
   $.player_x = 0.0;
   $.player_y = 0.0;
   $.player_z = 0.0;
@@ -34,1087 +76,502 @@ async function mission_start_phil2() {
   $.area_plyry2 = 0.0;
   $.phil_car_speed = 0.0;
   $.car_heading = 0.0;
-  // ****************************************START OF CUTSCENE********************************
+}
 
+function spawnBloodBurst(x: number, y: number, z: number, spurtVelY: number, includeDrops: boolean): void {
+  let i;
 
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSphil");
+  Fx.CreateSingleParticle(PARTICLE_TEST, x, y, z, 0.0, 0.0, 0.0, 0.1);
+  for (i = 0; i < 15; i++) {
+    Fx.CreateSingleParticle(PARTICLE_BLOOD_SMALL, x, y, z, 0.0, 0.0, 0.03, 0.0);
+  }
+  for (i = 0; i < 7; i++) {
+    Fx.CreateSingleParticle(PARTICLE_BLOOD_SPURT, x, y, z, 0.0, spurtVelY, 0.03, 0.0);
+  }
+  if (includeDrops) {
+    for (i = 0; i < 5; i++) {
+      Fx.CreateSingleParticle(PARTICLE_BLOODDROP, x, y, z, 0.0, 0.0, 0.03, 0.0);
+    }
+  }
+}
 
+function triggerCutsceneBloodVolley(): void {
+  let i, pos;
 
-  Streaming.LoadSpecialModel(CUTOBJ01, "philbmb");
+  if (Cutscene.WasSkipped() || Game.IsGerman() || Game.IsFrench()) {
+    return;
+  }
+  for (i = 0; i < 3; i++) {
+    if (!Pad.IsButtonPressed(PadId.Pad1, 16)) {
+      pos = $.cs_phil.getOffsetInWorldCoords(0.3, 0.3, 0.3);
+      $.player_x = pos.x;
+      $.player_y = pos.y;
+      $.player_z = pos.z;
+      spawnBloodBurst(pos.x, pos.y, pos.z, 1.0, true);
+    }
+  }
+}
 
+function triggerPhilWalkBlood(): void {
+  let pos;
 
+  if (Char.IsDead($.phil_noarm) || Game.IsGerman() || Game.IsFrench()) {
+    return;
+  }
+  pos = $.phil_noarm.getOffsetInWorldCoords(-0.3, 0.3, 0.3);
+  $.player_x = pos.x;
+  $.player_y = pos.y;
+  $.player_z = pos.z;
+  spawnBloodBurst(pos.x, pos.y, pos.z, 0.1, false);
+}
+
+async function playPhil2Cutscene(): Promise<void> {
+  let lineIdx, line, burstIdx;
+
+  Streaming.LoadSpecialCharacter(1, 'CSplay');
+  Streaming.LoadSpecialCharacter(2, 'CSphil');
+  Streaming.LoadSpecialModel(CUTOBJ01, 'philbmb');
   Streaming.LoadScene(-1099.62, 327.21, 10.23);
-
-
   Streaming.LoadAllModelsNow();
 
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasModelLoaded(CUTOBJ01)
+  ) {
     await asyncWait(0);
   }
 
-
-  while (!(Streaming.HasModelLoaded(CUTOBJ01))) {
-    await asyncWait(0);
-  }
-
-
-  World.ClearArea(-1083.1, 321.1, 11.2, 300.0, true /* TRUE */);
-
-
-  Cutscene.Load("phil_2");
+  World.ClearArea(-1083.1, 321.1, 11.2, 300.0, true);
+  Cutscene.Load('phil_2');
   Cutscene.SetOffset(-1099.62, 327.21, 10.23);
   Camera.SetNearClip(0.1);
 
-
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
+  $.cs_player.setAnim('CSplay');
   $.cs_phil = CutsceneObject.Create(SPECIAL02);
-  $.cs_phil.setAnim("CSphil");
-
-
+  $.cs_phil.setAnim('CSphil');
   $.cs_philbmb = CutsceneObject.Create(CUTOBJ01);
-  $.cs_philbmb.setAnim("philbmb");
+  $.cs_philbmb.setAnim('philbmb');
 
-
-  World.ClearArea(-1105.0, 334.0, 10.8, 1.0, true /* TRUE */);
+  World.ClearArea(-1105.0, 334.0, 10.8, 1.0, true);
   $.player1.setCoordinates(-1105.0, 334.0, 10.8);
   $.player1.setHeading(265.8);
 
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
 
-  // Displays cutscene text
-
   $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 1073) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (lineIdx = 0; lineIdx < PHIL2_CUTSCENE_LINES.length; lineIdx++) {
+    line = PHIL2_CUTSCENE_LINES[lineIdx];
+    while ($.cs_time < line.time) {
+      await asyncWait(0);
+      $.cs_time = Cutscene.GetTime();
+    }
+    Text.PrintNow(line.key, 10000, TextStyle.Middle);
   }
-
-
-  Text.PrintNow("PHIL2_A", 10000, 1); // Hey Phil, how's it goin?
-
-
-  while ($.cs_time < 2713) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_B", 10000, 1); // Heeyyyy, Tommy. Howyadoin'? Ish been too long...
-
-
-  while ($.cs_time < 8842) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_C", 10000, 1); // I swear you should lay off that boom shine,
-
-
-  while ($.cs_time < 10547) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_D", 10000, 1); // man it smells like paint stripper. Making my eyes burn...
-
-
-  while ($.cs_time < 13397) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_E", 10000, 1); // Shshs shhh youshelf Tommy,
-
-
-  while ($.cs_time < 16619) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_F", 10000, 1); // and come over here because there's someshin' I wanna show you.. someshin.
-
-
-  while ($.cs_time < 20734) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_G", 10000, 1); // Should I be able to smell that from way over here? I'm feeling woozy.
-
-
-  while ($.cs_time < 24299) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_H", 10000, 1); // Don'tchaworry about the shmell Tommy, you jush wash thish.
-
-
-  while ($.cs_time < 32636) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_I", 10000, 1); // Shittycheapbatteriesh or shumin'. There'sh shum more on the bench.
-
-
-  while ($.cs_time < 44824) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_J", 10000, 1); // TA-DAAA!
-
 
   while ($.cs_time < 46000) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    Fx.AddExplosion(-1083.8, 352.7, 11.3, 2 /* EXPLOSION_ROCKET */);
-    Fx.AddExplosion(-1083.8, 352.7, 11.3, 11 /* EXPLOSION_HELI_BOMB */);
-    Fx.AddExplosion(-1083.8, 352.7, 11.3, 6 /* EXPLOSION_HELI */);
+  if (!Cutscene.WasSkipped()) {
+    Fx.AddExplosion(-1083.8, 352.7, 11.3, ExplosionType.Rocket);
+    Fx.AddExplosion(-1083.8, 352.7, 11.3, ExplosionType.HeliBomb);
+    Fx.AddExplosion(-1083.8, 352.7, 11.3, ExplosionType.Heli);
   }
 
-
-  while ($.cs_time < 48307) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PHIL2_K", 10000, 1); //Aww Damn!
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
+  for (burstIdx = 0; burstIdx < BLOOD_BURST_TIMES.length; burstIdx++) {
+    while ($.cs_time < BLOOD_BURST_TIMES[burstIdx]) {
+      await asyncWait(0);
+      $.cs_time = Cutscene.GetTime();
     }
-  }
-
-
-  while ($.cs_time < 48807) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
+    if (burstIdx === 0) {
+      Text.PrintNow('PHIL2_K', 10000, TextStyle.Middle);
+    } else if (burstIdx === 2) {
+      Text.ClearPrints();
     }
+    triggerCutsceneBloodVolley();
   }
-
-
-  while ($.cs_time < 49307) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
 
   Text.ClearPrints();
-
-
-  while ($.cs_time < 49907) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-    }
-  }
-
-
-  while ($.cs_time < 50007) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-    }
-  }
-
-
-  while ($.cs_time < 51007) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-    }
-  }
-
-
-  while ($.cs_time < 52207) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-      await bloody_nuts();  // SCM GOSUB bloody_nuts
-    }
-  }
-
-
-  Text.ClearPrints();
-
-
   while ($.cs_time < 53376) {
     await asyncWait(0);
     $.cs_time = Cutscene.GetTime();
   }
 
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1500, Fade.Out);
   Text.ClearPrints();
-
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
-
-
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
   World.SetCarDensityMultiplier(1.0);
   World.SetPedDensityMultiplier(1.0);
+}
 
-  // ******************************************END OF CUTSCENE********************************
+function drawActiveGoalSphere(): void {
+  if ($.phil2_goals === 0) {
+    Sphere.Draw(HOSPITAL_POS.x, HOSPITAL_POS.y, HOSPITAL_POS.z, 7.0);
+  } else {
+    Sphere.Draw(SURGEON_POS.x, SURGEON_POS.y, SURGEON_POS.z, 7.0);
+  }
+}
+
+async function playDrivingAudioLine(
+  slot: MissionAudioSlot,
+  audioKey: string | null,
+  textKey: string,
+  drawSphere: boolean
+): Promise<void> {
+  if (audioKey) {
+    Audio.LoadMissionAudio(slot, audioKey as any);
+    while (!Audio.HasMissionAudioLoaded(slot)) {
+      await asyncWait(0);
+      if (drawSphere) {
+        drawActiveGoalSphere();
+      }
+    }
+  }
+  Text.PrintNow(textKey, 5000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && !Char.IsDead($.phil_noarm)) {
+    await asyncWait(0);
+    if (drawSphere) {
+      drawActiveGoalSphere();
+    }
+  }
+  Audio.ClearMissionAudio(slot);
+  Text.ClearThisPrint(textKey);
+}
+
+async function runDrunkDriveLoop(): Promise<void> {
+  let speechLine, coords;
+
+  while (true) {
+    await asyncWait(0);
+
+    if (Car.IsDead($.phil2_car) || Char.IsDead($.phil_noarm)) {
+      Text.PrintNow('PHI2_03', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+
+    if ($.player1.isInCar($.phil2_car)) {
+      if ($.at_hospital === 0) {
+        if ($.phil_speech < PHIL_SPEECH_LINES.length) {
+          speechLine = PHIL_SPEECH_LINES[$.phil_speech];
+          if ($.phil2_total_car_health < speechLine.threshold) {
+            await playDrivingAudioLine(MissionAudioSlot.Slot1, speechLine.audioKey, speechLine.textKey, true);
+            $.phil_speech++;
+          }
+        }
+      } else {
+        Audio.ClearMissionAudio(MissionAudioSlot.Slot1);
+      }
+    }
+
+    if ($.phil2_car.isUpsidedown() && $.phil2_car.isStopped()) {
+      $.flag_phil2_car_upsidedown = 1;
+    }
+    if (!$.player1.isInCar($.phil2_car) && $.flag_player_not_in_phil2_car === 0 && $.flag_phil2_car_upsidedown === 0) {
+      Text.PrintNow('IN_VEH', 5000, TextStyle.Middle);
+      $.radar_blip_phil2_car = Blip.AddForCar($.phil2_car);
+      if ($.radar_blip_hospital1) $.radar_blip_hospital1.remove();
+      if ($.radar_blip_hospital2) $.radar_blip_hospital2.remove();
+      $.flag_player_not_in_phil2_car = 1;
+    }
+    if ($.player1.isInCar($.phil2_car) && $.flag_player_not_in_phil2_car === 1) {
+      $.radar_blip_phil2_car.remove();
+      if ($.radar_blip_hospital1) $.radar_blip_hospital1.remove();
+      if ($.radar_blip_hospital2) $.radar_blip_hospital2.remove();
+      if ($.phil2_goals === 0) {
+        $.radar_blip_hospital1 = Blip.AddForCoord(HOSPITAL_POS.x, HOSPITAL_POS.y, HOSPITAL_POS.z);
+      } else if ($.phil2_goals === 1) {
+        $.radar_blip_hospital2 = Blip.AddForCoord(SURGEON_POS.x, SURGEON_POS.y, SURGEON_POS.z);
+      }
+      Text.ClearPrints();
+      $.flag_player_not_in_phil2_car = 0;
+    }
+
+    $.phil2_car_health = $.phil2_car.getHealth() / 10;
+    if ($.phil2_car_health2 > $.phil2_car_health) {
+      $.phil2_car_health_diff = $.phil2_car_health2 - $.phil2_car_health;
+      $.phil2_total_car_health -= $.phil2_car_health_diff;
+    }
+    $.phil2_car_health2 = $.phil2_car_health;
+
+    if (TIMERA > 1000) {
+      $.phil2_total_car_health -= 1;
+      TIMERA = 0;
+    }
+    if ($.phil2_total_car_health < 1) {
+      if (!Char.IsDead($.phil_noarm)) {
+        $.phil_noarm.explodeHead();
+      }
+      Text.PrintNow('PHI2_03', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+
+    if (TIMERB > 20000) {
+      $.drunkeness -= 1;
+      $.motion_blur -= 30;
+      Pad.SetDrunkInputDelay(PadId.Pad1, $.drunkeness);
+      $.player1.setDrunkenness($.motion_blur);
+      TIMERB = 0;
+    }
+
+    $.phil_car_speed = $.phil2_car.getSpeed();
+    if ($.phil_car_speed > 5.0 && !$.player1.isWantedLevelGreater(0)) {
+      coords = $.player1.getCoordinates();
+      $.player_x = coords.x;
+      $.player_y = coords.y;
+      $.player_z = coords.z;
+      $.area_plyrx1 = coords.x + 10.0;
+      $.area_plyry1 = coords.y + 10.0;
+      $.area_plyrx2 = coords.x - 10.0;
+      $.area_plyry2 = coords.y - 10.0;
+      $.traffic_cops = World.GetRandomCopInArea(
+        $.area_plyrx1,
+        $.area_plyry1,
+        $.area_plyrx2,
+        $.area_plyry2,
+        true,
+        false,
+        false,
+        false,
+        false
+      );
+      if (+$.traffic_cops !== -1) {
+        $.player1.alterWantedLevel(1);
+        await playDrivingAudioLine(MissionAudioSlot.Slot1, 'PHIL211', 'PHI2_15', true);
+      }
+      $.traffic_cops.markAsNoLongerNeeded();
+    }
+
+    if (
+      $.phil2_goals === 0 &&
+      $.player1.isInCar($.phil2_car) &&
+      $.phil2_car.locateStopped3D(HOSPITAL_POS.x, HOSPITAL_POS.y, HOSPITAL_POS.z, 7.0, 7.0, 7.0, true)
+    ) {
+      $.radar_blip_hospital1.remove();
+      $.radar_blip_hospital2 = Blip.AddForCoord(SURGEON_POS.x, SURGEON_POS.y, SURGEON_POS.z);
+      $.at_hospital = 1;
+      await playDrivingAudioLine(MissionAudioSlot.Slot2, null, 'PHI2_05', false);
+      await playDrivingAudioLine(MissionAudioSlot.Slot2, 'PHIL2_2', 'PHI2_06', false);
+      await playDrivingAudioLine(MissionAudioSlot.Slot2, 'PHIL2_3', 'PHI2_07', false);
+      $.at_hospital = 0;
+      $.phil2_goals = 1;
+    }
+
+    if (
+      $.phil2_goals === 1 &&
+      $.player1.isInCar($.phil2_car) &&
+      $.phil2_car.locateStopped3D(SURGEON_POS.x, SURGEON_POS.y, SURGEON_POS.z, 7.0, 7.0, 7.0, true)
+    ) {
+      return;
+    }
+  }
+}
+
+async function waitForPhilWalkPhase(maxDurationMs: number): Promise<void> {
+  TIMERA = 0;
+  TIMERB = 0;
+  while (true) {
+    await asyncWait(0);
+    if (TIMERB > 500) {
+      triggerPhilWalkBlood();
+      TIMERB = 0;
+    }
+    if (
+      TIMERA > maxDurationMs ||
+      (!Char.IsDead($.phil_noarm) && $.phil_noarm.locateOnFoot2D(PHIL_WALK_TARGET.x, PHIL_WALK_TARGET.y, 3.0, 3.0, false))
+    ) {
+      return;
+    }
+  }
+}
+
+async function runSurgeonAndAssetCutscene(): Promise<void> {
+  let coords;
+
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  $.player1.setDrunkenness(0);
+
+  if (!Char.IsDead($.phil_noarm)) {
+    $.car_heading = $.phil2_car.getHeading();
+    $.phil2_car.setCoordinates(SURGEON_POS.x, SURGEON_POS.y, SURGEON_POS.z);
+    $.phil2_car.setHeading($.car_heading);
+    $.phil_noarm.setObjLeaveAnyCar();
+    $.phil_noarm.setAnimGroup(AnimGroup.OldWoman);
+  }
+
+  Camera.SetFixedPosition(-1178.1, -676.3, 15.5, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1183.7, -656.7, 11.1, SwitchType.JumpCut);
+  World.ClearAreaOfCars(-1190.0, -671.2, 17.5, -1174.0, -657.2, 3.5);
+
+  if (!Char.IsDead($.phil_noarm)) {
+    $.phil_noarm.setObjNoObj();
+    $.phil_noarm.setObjGotoCoordOnFoot(PHIL_WALK_TARGET.x, PHIL_WALK_TARGET.y);
+  }
+
+  TIMERA = 0;
+  TIMERB = 0;
+  while (TIMERA <= 2000) {
+    await asyncWait(0);
+    if (TIMERB > 500) {
+      triggerPhilWalkBlood();
+      TIMERB = 0;
+    }
+  }
+
+  await waitForPhilWalkPhase(3000);
+
+  if (!Char.IsDead($.phil_noarm)) {
+    $.phil_noarm.setObjNoObj();
+    $.phil_noarm.setCoordinates(-1191.7, -664.3, 10.5);
+    $.phil_noarm.setObjGotoCoordOnFoot(PHIL_WALK_TARGET.x, PHIL_WALK_TARGET.y);
+  }
+  Camera.SetFixedPosition(-1174.3, -664.2, 15.9, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1184.5, -664.1, 11.64, SwitchType.JumpCut);
+  await waitForPhilWalkPhase(3000);
+
+  Clock.SetTimeScale(1.0);
+  Camera.DoFade(500, Fade.Out);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  $.phil_noarm.delete();
+  $.phils_m60 = Pickup.Create(M60, PickupType.InShop, -1105.9, 335.3, 11.1);
+  $.phils_rocketla = Pickup.Create(rocketla, PickupType.InShop, -1105.9, 330.3, 11.1);
+  $.phils_flame = Pickup.Create(minigun, PickupType.InShop, -1105.9, 325.3, 11.1);
+  $.phils_bomb = Pickup.Create(bomb, PickupType.InShop, -1105.9, 320.3, 11.1);
+
+  Streaming.LoadScene(-1038.4, 309.7, 20.9);
+  Camera.SetFixedPosition(-1038.4, 309.7, 20.9, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1065.6, 322.1, 21.7, SwitchType.JumpCut);
+  Camera.DoFade(500, Fade.In);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  Audio.PlayMissionPassedTune(1);
+  Text.PrintBig('PHI_AS1', 5000, TextStyle.BlueMiddleSmaller);
+  await asyncWait(5000);
+
+  Streaming.LoadScene(-1093.2, 345.0, 14.3);
+  Camera.SetFixedPosition(-1093.2, 345.0, 14.3, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1110.1, 331.3, 11.0, SwitchType.JumpCut);
+  Text.PrintNow('PHI_AS2', 6000, TextStyle.Middle);
+  await asyncWait(6000);
+
+  Camera.DoFade(500, Fade.Out);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  coords = $.player1.getCoordinates();
+  $.player_x = coords.x;
+  $.player_y = coords.y;
+  $.player_z = coords.z;
+  Streaming.LoadScene(coords.x, coords.y, coords.z);
+  Camera.DoFade(500, Fade.In);
+  Camera.RestoreJumpcut();
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  $.player1.setDrunkenness($.motion_blur);
+
+  Text.ClearPrints();
+  if ($.phil_contact_blip) {
+    $.phil_contact_blip.remove();
+  }
+  $.phil_contact_blip = Blip.AddShortRangeSpriteForCoord($.philx, $.phily, $.philz, $.the_phil_blip);
+  $.flag_phil_mission2_passed = 1;
+}
+
+async function runPhil2Body(): Promise<void> {
+  Text.ClearThisPrint('M_FAIL');
+  initPhil2State();
+  await playPhil2Cutscene();
 
   Camera.SetFadingColor(0, 0, 0);
   await asyncWait(500);
   Camera.SetBehindPlayer();
-  //------------------REQUEST_MODELS ------------------------------
+  $.player1.setMood(PlayerMood.Calm, 60000);
 
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
-
-
-  Streaming.RequestModel(PATRIOT);
-
-
-  while (!(Streaming.HasModelLoaded(PATRIOT))) {
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'PHIL2_1' as any);
+  Streaming.LoadSpecialCharacter(1, 'IGPhil2');
+  await loadModels(PATRIOT);
+  while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2) || !Streaming.HasSpecialCharacterLoaded(1)) {
     await asyncWait(0);
   }
-
-
-  Audio.LoadMissionAudio(2, "PHIL2_1" as any);
-  while (!(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-  //cheating the compilier into thinking i have created something which i havent (so it can be used later)
-
-  if (ONMISSION == 0) {
-    $.radar_blip_hospital2 = Blip.AddForCoord(-1183.0, -664.2, 10.5);
-  }
-
-
-  Streaming.LoadSpecialCharacter(1, "IGPhil2");
-  while (!(Streaming.HasSpecialCharacterLoaded(1))) {
-    await asyncWait(0);
-  }
-
-  //creating car and phil
 
   $.phil2_car = Car.Create(PATRIOT, -1097.0, 334.0, 10.8);
   $.phil2_car.setHeading(269.2);
   $.player1.warpIntoCar($.phil2_car);
   Camera.SetBehindPlayer();
 
-
-  $.phil_noarm = Char.CreateAsPassenger($.phil2_car, 4 /* PEDTYPE_CIVMALE */, SPECIAL01, 0);
-  $.phil_noarm.setAsPlayerFriend($.player1, true /* TRUE */);
-  Pad.SetDrunkInputDelay(0 /* PAD1 */, $.drunkeness);
+  $.phil_noarm = Char.CreateAsPassenger($.phil2_car, PedType.CivMale, SPECIAL01, 0);
+  $.phil_noarm.setAsPlayerFriend($.player1, true);
+  Pad.SetDrunkInputDelay(PadId.Pad1, $.drunkeness);
   $.player1.setDrunkenness(255);
-  if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-    $.phil_noarm.setBleeding(true /* TRUE */);
+  if (!Game.IsGerman() && !Game.IsFrench()) {
+    $.phil_noarm.setBleeding(true);
   }
-  $.phil_noarm.setCantBeDraggedOut(true /* TRUE */);
-  $.phil_noarm.setStayInCarWhenJacked(true /* TRUE */);
-
+  $.phil_noarm.setCantBeDraggedOut(true);
+  $.phil_noarm.setStayInCarWhenJacked(true);
 
   Clock.SetTimeScale(0.99999999);
+  $.radar_blip_hospital1 = Blip.AddForCoord(HOSPITAL_POS.x, HOSPITAL_POS.y, HOSPITAL_POS.z);
+  Hud.DisplayCounterWithString($.$id.phil2_total_car_health, CounterDisplay.Bar, 'PHI2_04');
 
-
-  $.radar_blip_hospital1 = Blip.AddForCoord(-871.6, -469.5, 9.9);
-
-
-  Hud.DisplayCounterWithString($.$id.phil2_total_car_health, 1 /* COUNTER_DISPLAY_BAR */, "PHI2_04");
-
-
-  $.phil2_car_health2 = $.phil2_car.getHealth();
-  $.phil2_car_health2 /= 10;
-
-
+  $.phil2_car_health2 = $.phil2_car.getHealth() / 10;
   TIMERA = 0;
   TIMERB = 0;
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-  Text.PrintNow("PHI2_01", 5000, 1); //Quick, get Phil to the hospital.
-  return await drunken_loop();
+  Camera.DoFade(1500, Fade.In);
+  Text.PrintNow('PHI2_01', 5000, TextStyle.Middle);
+
+  await runDrunkDriveLoop();
+  await runSurgeonAndAssetCutscene();
 }
 
-
-
-async function drunken_loop() {
-  // SCM GOTO → drunken_loop lowered to endless loop
-  while (true) {
-    await asyncWait(0);
-
-
-    if (!(Car.IsDead($.phil2_car))) {
-      //phil speech
-
-      if ($.player1.isInCar($.phil2_car)) {
-        if ($.at_hospital == 0) {
-          if ($.phil_speech == 0) {
-            if ($.phil2_total_car_health < 85) {
-              Audio.LoadMissionAudio(1, "PHIL2_4" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_08", 5000, 1); //Watchout! Charlie in the tree line!
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_08");
-              $.phil_speech = 1;
-            }
-          }
-          if ($.phil_speech == 1) {
-            if ($.phil2_total_car_health < 75) {
-              Audio.LoadMissionAudio(1, "PHIL2_5" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_09", 5000, 1); //Is it me or are the roads made of jelly?
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_09");
-              $.phil_speech = 2;
-            }
-          }
-          if ($.phil_speech == 2) {
-            if ($.phil2_total_car_health < 65) {
-              Audio.LoadMissionAudio(1, "PHIL2_6" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_10", 5000, 1); //Broken Spoon to Mother Hen, you copy?
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_10");
-              $.phil_speech = 3;
-            }
-          }
-          if ($.phil_speech == 3) {
-            if ($.phil2_total_car_health < 55) {
-              Audio.LoadMissionAudio(1, "PHIL2_7" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_11", 5000, 1); //Spooney Wooney Woo Woo Woooo!
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_11");
-              $.phil_speech = 4;
-            }
-          }
-
-
-          if ($.phil_speech == 4) {
-            if ($.phil2_total_car_health < 45) {
-              Audio.LoadMissionAudio(1, "PHIL2_8" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_12", 5000, 1); //He's come for me boy!
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_12");
-              $.phil_speech = 5;
-            }
-          }
-          if ($.phil_speech == 5) {
-            if ($.phil2_total_car_health < 35) {
-              Audio.LoadMissionAudio(1, "PHIL2_9" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_13", 5000, 1); //Black feathered wings beating all around...
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_13");
-              $.phil_speech = 6;
-            }
-          }
-          if ($.phil_speech == 6) {
-            if ($.phil2_total_car_health < 25) {
-              Audio.LoadMissionAudio(1, "PHIL210" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Text.PrintNow("PHI2_14", 5000, 1); //It ... it's beautiful, man ... beautiful ... but so cold ...
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-                if ($.phil2_goals == 0) {
-                  Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-                }
-                else {
-                  Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-                }
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("PHI2_14");
-              $.phil_speech = 7;
-            }
-          }
-        }
-        else {
-          Audio.ClearMissionAudio(1);
-        }
-      }
-    }
-
-
-    if (!(Car.IsDead($.phil2_car))) {
-      //checking player1 is in car
-      if ($.phil2_car.isUpsidedown() && $.phil2_car.isStopped()) {
-        $.flag_phil2_car_upsidedown = 1;
-      }
-      if (!($.player1.isInCar($.phil2_car)) && $.flag_player_not_in_phil2_car == 0 && $.flag_phil2_car_upsidedown == 0) {
-        Text.PrintNow("IN_VEH", 5000, 1); //"Get back into the vehicle and get on with the mission!"
-        $.radar_blip_phil2_car = Blip.AddForCar($.phil2_car);
-        $.radar_blip_hospital1.remove();
-        $.radar_blip_hospital2.remove();
-        $.flag_player_not_in_phil2_car = 1;
-      }
-      if ($.player1.isInCar($.phil2_car) && $.flag_player_not_in_phil2_car == 1) {
-        $.radar_blip_phil2_car.remove();
-        $.radar_blip_hospital1.remove();
-        $.radar_blip_hospital2.remove();
-        if ($.phil2_goals == 0) {
-          $.radar_blip_hospital1 = Blip.AddForCoord(-871.6, -469.5, 9.9);
-        }
-        if ($.phil2_goals == 1) {
-          $.radar_blip_hospital2 = Blip.AddForCoord(-1183.0, -664.2, 10.5);
-        }
-        Text.ClearPrints();
-        $.flag_player_not_in_phil2_car = 0;
-      }
-
-      //reducing phils life-o-meter(TM) each time the car is hit
-
-      $.phil2_car_health = $.phil2_car.getHealth();
-      $.phil2_car_health /= 10;
-      if ($.phil2_car_health2 > $.phil2_car_health) {
-        $.phil2_car_health_diff = $.phil2_car_health2 - $.phil2_car_health;
-        $.phil2_total_car_health = $.phil2_total_car_health - $.phil2_car_health_diff;
-      }
-      $.phil2_car_health2 = $.phil2_car_health;
-
-      //reducing phils life-o-meter(TM) with every second that passes
-
-      if (TIMERA > 1000) {
-        $.phil2_total_car_health = $.phil2_total_car_health - 1;
-        TIMERA = 0;
-      }
-      if ($.phil2_total_car_health < 1) {
-        if (!(Char.IsDead($.phil_noarm))) {
-          $.phil_noarm.explodeHead();
-        }
-        Text.PrintNow("PHI2_03", 5000, 1); //Phil Cassidy is dead!!!  Now who's gonna supply arms in Liberty?
-        return FAIL("mission_failed");
-      }
-
-      //reducing drunkeness
-
-      if (TIMERB > 20000) {
-        $.drunkeness = $.drunkeness - 1;
-        $.motion_blur = $.motion_blur - 30;
-        Pad.SetDrunkInputDelay(0 /* PAD1 */, $.drunkeness);
-        $.player1.setDrunkenness($.motion_blur);
-        TIMERB = 0;
-      }
-
-
-      //cop level rises if player1 goes past a cop while drunk driving
-      $.phil_car_speed = $.phil2_car.getSpeed();
-      if ($.phil_car_speed > 5.0) {
-        if (!($.player1.isWantedLevelGreater(0))) {
-          const _res413 = $.player1.getCoordinates();
-$.player_x = _res413.x;
-$.player_y = _res413.y;
-$.player_z = _res413.z;
-          $.area_plyrx1 = $.player_x + 10.0;
-          $.area_plyry1 = $.player_y + 10.0;
-          $.area_plyrx2 = $.player_x - 10.0;
-          $.area_plyry2 = $.player_y - 10.0;
-          $.traffic_cops = World.GetRandomCopInArea($.area_plyrx1, $.area_plyry1, $.area_plyrx2, $.area_plyry2, true, false, false, false, false);
-          if (!(+$.traffic_cops == -1)) {
-            $.player1.alterWantedLevel(1);
-            Audio.LoadMissionAudio(1, "PHIL211" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-              if ($.phil2_goals == 0) {
-                Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-              }
-              else {
-                Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-              }
-            }
-            Text.PrintNow("PHI2_15", 5000, 1); //10-4 we've got a drunk driver.
-            Audio.PlayMissionAudio(1);
-            while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.phil_noarm))) {
-              await asyncWait(0);
-              if ($.phil2_goals == 0) {
-                Sphere.Draw(-871.6, -469.5, 9.9, 7.0);
-              }
-              else {
-                Sphere.Draw(-1183.0, -664.2, 10.5, 7.0);
-              }
-            }
-            Audio.ClearMissionAudio(1);
-            Text.ClearThisPrint("PHI2_15");
-          }
-          $.traffic_cops.markAsNoLongerNeeded();
-
-
-        }
-      }
-
-      //blood spurting out of window
-      /*
-      GENERATE_RANDOM_INT_IN_RANGE 0 11 rnd_timescale
-      IF rnd_timescale = 3
-      GET_OFFSET_FROM_CAR_IN_WORLD_COORDS phil2_car 2.0 0.0 0.0 player_x player_y player_z
-      GET_OFFSET_FROM_CAR_IN_WORLD_COORDS phil2_car 3.0 0.0 0.0 dildo_check1x dildo_check1y dildo_check1z
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      CREATE_SINGLE_PARTICLE PARTICLE_BLOOD_SMALL player_x player_y player_z dildo_check1x dildo_check1y dildo_check1z 0.0
-      ENDIF
-      */
-
-      //when player1 reaches hospital, phil tells him to go to a dodgy chop shop elsewhere
-
-      if ($.phil2_goals == 0) {
-        if (!(Car.IsDead($.phil2_car))) {
-          if ($.player1.isInCar($.phil2_car)) {
-            if ($.phil2_car.locateStopped3D(-871.6, -469.5, 9.9, 7.0, 7.0, 7.0, true /* TRUE */)) {
-              $.radar_blip_hospital1.remove();
-              $.radar_blip_hospital2 = Blip.AddForCoord(-1183.0, -664.2, 10.5);
-              $.at_hospital = 1;
-              Text.PrintNow("PHI2_05", 5000, 1); //Not the hospital, man! Too many cops and Viet Cong!
-              Audio.PlayMissionAudio(2);
-              while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-              }
-              Audio.ClearMissionAudio(2);
-              Text.ClearThisPrint("PHI2_05");
-
-
-              Audio.LoadMissionAudio(2, "PHIL2_2" as any);
-              while (!(Audio.HasMissionAudioLoaded(2))) {
-                await asyncWait(0);
-              }
-              Text.PrintNow("PHI2_06", 5000, 1); //There's an ex-army surgeon owes me a few favours and a lawnmower.
-              Audio.PlayMissionAudio(2);
-              while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-              }
-              Audio.ClearMissionAudio(2);
-              Text.ClearThisPrint("PHI2_06");
-
-
-              Audio.LoadMissionAudio(2, "PHIL2_3" as any);
-              while (!(Audio.HasMissionAudioLoaded(2))) {
-                await asyncWait(0);
-              }
-              Text.PrintNow("PHI2_07", 5000, 1); //He's got a place down Little Havana, ooo look, a giant fish.
-              Audio.PlayMissionAudio(2);
-              while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.phil_noarm))) {
-                await asyncWait(0);
-              }
-              Audio.ClearMissionAudio(2);
-              Text.ClearThisPrint("PHI2_07");
-              $.at_hospital = 0;
-              $.phil2_goals = 1;
-            }
-          }
-        }
-      }
-      if ($.phil2_goals == 1) {
-        if (!(Car.IsDead($.phil2_car))) {
-          if ($.player1.isInCar($.phil2_car)) {
-            if ($.phil2_car.locateStopped3D(-1183.0, -664.2, 10.5, 7.0, 7.0, 7.0, true /* TRUE */)) {
-              // ******************************************START OF PHIL GETTING OUT OF CAR CUTSCENE********************************
-              $.player1.setControl(false /* OFF */);
-              Hud.SwitchWidescreen(true /* ON */);
-              $.player1.setDrunkenness(0);
-              if (!(Char.IsDead($.phil_noarm))) {
-                $.car_heading = $.phil2_car.getHeading();
-                $.phil2_car.setCoordinates(-1183.0, -664.2, 10.5);
-                $.phil2_car.setHeading($.car_heading);
-                $.phil_noarm.setObjLeaveAnyCar();
-                $.phil_noarm.setAnimGroup(48 /* ANIM_OLD_WOMANPED */);
-              }
-              Camera.SetFixedPosition(-1178.1, -676.3, 15.5, 0.0, 0.0, 0.0);
-              Camera.PointAtPoint(-1183.7, -656.7, 11.1, 2 /* JUMP_CUT */);
-              World.ClearAreaOfCars(-1190.0, -671.2, 17.5, -1174.0, -657.2, 3.5);
-              if (!(Char.IsDead($.phil_noarm))) {
-                $.phil_noarm.setObjNoObj();
-                $.phil_noarm.setObjGotoCoordOnFoot(-1218.9, -665.1);
-              }
-              TIMERA = 0;
-              TIMERB = 0;
-              while (true) { // phil_out_car
-              await asyncWait(0);
-              if (TIMERB > 500) {
-                if (!(Char.IsDead($.phil_noarm))) {
-                  if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-                    await splurt();  // SCM GOSUB splurt
-                  }
-                }
-                TIMERB = 0;
-              }
-              if (TIMERA > 2000) {
-                TIMERA = 0;
-                TIMERB = 0;
-                // SCM GOTO → phil_run (not lowered; manual jump required)
-                break; // exit phil_out_car
-              }
-              // SCM GOTO → phil_out_car (not lowered; manual jump required)
-              } // end phil_out_car
-              while (true) { // phil_run
-              await asyncWait(0);
-              if (!(Char.IsDead($.phil_noarm))) {
-                if (TIMERB > 500) {
-                  if (!(Char.IsDead($.phil_noarm))) {
-                    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-                      await splurt();  // SCM GOSUB splurt
-                    }
-                  }
-                  TIMERB = 0;
-                }
-                if ($.phil_noarm.locateOnFoot2D(-1218.9, -665.1, 3.0, 3.0, false /* FALSE */) || TIMERA > 3000) {
-                  // SCM GOTO → phil_cut (not lowered; manual jump required)
-                  break; // phil_cut
-                }
-              }
-              // SCM GOTO → phil_run (not lowered; manual jump required)
-              } // end phil_run
-              // SCM label phil_cut
-              if (!(Char.IsDead($.phil_noarm))) {
-                $.phil_noarm.setObjNoObj();
-                $.phil_noarm.setCoordinates(-1191.7, -664.3, 10.5);
-                $.phil_noarm.setObjGotoCoordOnFoot(-1218.9, -665.1);
-              }
-              TIMERA = 0;
-              TIMERB = 0;
-              Camera.SetFixedPosition(-1174.3, -664.2, 15.9, 0.0, 0.0, 0.0);
-              Camera.PointAtPoint(-1184.5, -664.1, 11.64, 2 /* JUMP_CUT */);
-              while (true) { // phil_last_walk
-              await asyncWait(0);
-              if (!(Char.IsDead($.phil_noarm))) {
-                if (TIMERB > 500) {
-                  if (!(Char.IsDead($.phil_noarm))) {
-                    if (!(Game.IsGerman()) && !(Game.IsFrench())) {
-                      await splurt();  // SCM GOSUB splurt
-                    }
-                  }
-                  TIMERB = 0;
-                }
-                if ($.phil_noarm.locateOnFoot2D(-1218.9, -665.1, 3.0, 3.0, false /* FALSE */) || TIMERA > 3000) {
-                  // SCM GOTO → phil_finished (not lowered; manual jump required)
-                  break; // phil_finished
-                }
-              }
-              // SCM GOTO → phil_last_walk (not lowered; manual jump required)
-              } // end phil_last_walk
-              // SCM label phil_finished
-              Clock.SetTimeScale(1.0);
-              // ******************************************END OF PHIL GETTING OUT OF CAR CUTSCENE**********************************
-
-              // ******************************************START OF ASSET AQUIRED CUTSCENE********************************
-              Camera.DoFade(500, 0 /* FADE_OUT */);
-              while (Camera.GetFadingStatus()) {
-                await asyncWait(0);
-              }
-              $.phil_noarm.delete();
-              $.phils_m60 = Pickup.Create(M60, 1 /* PICKUP_IN_SHOP */, -1105.9, 335.3, 11.1);
-              $.phils_rocketla = Pickup.Create(rocketla, 1 /* PICKUP_IN_SHOP */, -1105.9, 330.3, 11.1);
-              $.phils_flame = Pickup.Create(minigun, 1 /* PICKUP_IN_SHOP */, -1105.9, 325.3, 11.1);
-              $.phils_bomb = Pickup.Create(bomb, 1 /* PICKUP_IN_SHOP */, -1105.9, 320.3, 11.1);
-              Streaming.LoadScene(-1038.4, 309.7, 20.9);
-              Camera.SetFixedPosition(-1038.4, 309.7, 20.9, 0.0, 0.0, 0.0);
-              Camera.PointAtPoint(-1065.6, 322.1, 21.7, 2 /* JUMP_CUT */);
-              Camera.DoFade(500, 1 /* FADE_IN */);
-              while (Camera.GetFadingStatus()) {
-                await asyncWait(0);
-              }
-              Audio.PlayMissionPassedTune(1);
-              Text.PrintBig("PHI_AS1", 5000, 6); //PHILS PLACE ASSET COMPLETED
-              await asyncWait(5000);
-              Streaming.LoadScene(-1093.2, 345.0, 14.3);
-              Camera.SetFixedPosition(-1093.2, 345.0, 14.3, 0.0, 0.0, 0.0);
-              Camera.PointAtPoint(-1110.1, 331.3, 11.0, 2 /* JUMP_CUT */);
-              Text.PrintNow("PHI_AS2", 6000, 1); //New Weapons available to purchase from Phils Place.
-              await asyncWait(6000);
-              Camera.DoFade(500, 0 /* FADE_OUT */);
-              while (Camera.GetFadingStatus()) {
-                await asyncWait(0);
-              }
-              const _res414 = $.player1.getCoordinates();
-$.player_x = _res414.x;
-$.player_y = _res414.y;
-$.player_z = _res414.z;
-              Streaming.LoadScene($.player_x, $.player_y, $.player_z);
-              Camera.DoFade(500, 1 /* FADE_IN */);
-              Camera.RestoreJumpcut();
-              $.player1.setControl(true /* ON */);
-              Hud.SwitchWidescreen(false /* OFF */);
-              $.player1.setDrunkenness($.motion_blur);
-              // ******************************************END OF ASSET AQUIRED CUTSCENE********************************
-              return await mission_passed_phil2();
-            }
-          }
-        }
-        else {
-          Text.PrintNow("PHI2_03", 5000, 1); //Phil Cassidy is dead!!!  Now who's gonna supply arms in Liberty?
-          return FAIL("mission_failed");
-        }
-      }
-    }
-    else {
-      Text.PrintNow("PHI2_03", 5000, 1); //Phil Cassidy is dead!!!  Now who's gonna supply arms in Liberty?
-      return FAIL("mission_failed");
-    }
-
-
-    if (Char.IsDead($.phil_noarm)) {
-      Text.PrintNow("PHI2_03", 5000, 1); //Phil Cassidy is dead!!!  Now who's gonna supply arms in Liberty?
-      return FAIL("mission_failed");
-    }
-
-
+function cleanupPhil2(): void {
+  $.player1.setControl(true);
+  releaseModels(PATRIOT);
+  if ($.traffic_cops && +$.traffic_cops !== -1) {
+    $.traffic_cops.markAsNoLongerNeeded();
   }
-}
-
-
-// Mission failed
-
-async function mission_failed_phil2() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
-
-
-
-
-// mission passed
-
-async function mission_passed_phil2() {
-
-
-  Text.ClearPrints();
-  Text.PrintWithNumberBig("M_PASS", 4000, 5000, 1); //"Mission Passed!"
-  $.player1.clearWantedLevel();
-  $.player1.addScore(4000);
-  Stat.PlayerMadeProgress(1);
-  Stat.RegisterMissionPassed("PHIL_2");
-  $.phil_contact_blip.remove();
-  $.phil_contact_blip = Blip.AddShortRangeSpriteForCoord($.philx, $.phily, $.philz, $.the_phil_blip);
-  $.flag_phil_mission2_passed = 1;
-}
-
-
-
-
-// mission cleanup
-
-async function mission_cleanup_phil2() {
-
-
-  ONMISSION = 0;
-  $.player1.setControl(true /* on */);
-  Streaming.MarkModelAsNoLongerNeeded(PATRIOT);
-  $.traffic_cops.markAsNoLongerNeeded();
   Camera.Shake(0);
-  $.phil_noarm.removeElegantly();
+  if ($.phil_noarm) {
+    $.phil_noarm.removeElegantly();
+  }
   Streaming.UnloadSpecialCharacter(1);
-  $.radar_blip_phil2_car.remove();
-  $.radar_blip_hospital1.remove();
-  $.radar_blip_hospital2.remove();
+  if ($.radar_blip_phil2_car) $.radar_blip_phil2_car.remove();
+  if ($.radar_blip_hospital1) $.radar_blip_hospital1.remove();
+  if ($.radar_blip_hospital2) $.radar_blip_hospital2.remove();
   Hud.ClearCounter($.$id.phil2_total_car_health);
   $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
-}
-
-
-
-
-
-
-///////////////////////////////////////////////////////////////////////////////////
-
-async function bloody_nuts() {
-  ///////////////////////////////////////////////////////////////////////////////////
-
-  if (!(Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */))) {
-    const _res415 = $.cs_phil.getOffsetInWorldCoords(0.3, 0.3, 0.3);
-$.player_x = _res415.x;
-$.player_y = _res415.y;
-$.player_z = _res415.z;
-    Fx.CreateSingleParticle(76 /* PARTICLE_TEST */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.0, 0.1);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 1.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(41 /* PARTICLE_BLOODDROP */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(41 /* PARTICLE_BLOODDROP */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(41 /* PARTICLE_BLOODDROP */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(41 /* PARTICLE_BLOODDROP */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-    Fx.CreateSingleParticle(41 /* PARTICLE_BLOODDROP */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  }
-  ///////////////////////////////////////////////////////////////////////////////////
-}
-
-///////////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////////
-
-async function splurt() {
-  ///////////////////////////////////////////////////////////////////////////////////
-
-  const _res416 = $.phil_noarm.getOffsetInWorldCoords(-0.3, 0.3, 0.3);
-$.player_x = _res416.x;
-$.player_y = _res416.y;
-$.player_z = _res416.z;
-  Fx.CreateSingleParticle(76 /* PARTICLE_TEST */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.0, 0.1);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-  Fx.CreateSingleParticle(7 /* PARTICLE_BLOOD_SMALL */, $.player_x, $.player_y, $.player_z, 0.0, 0.0, 0.03, 0.0);
-
-
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  Fx.CreateSingleParticle(8 /* PARTICLE_BLOOD_SPURT */, $.player_x, $.player_y, $.player_z, 0.0, 0.1, 0.03, 0.0);
-  ///////////////////////////////////////////////////////////////////////////////////
-
-  return;
-  ///////////////////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 export default async function () {
-  try {
-    await mission_start_phil2();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/phil2.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_failed_phil2();
-  } finally {
-    await mission_cleanup_phil2();
-  }
+  await runMission(
+    {
+      name: 'side/phil2.ts',
+      textTable: 'PHIL2',
+      passedKey: 'PHIL_2',
+      reward: 4000,
+      progress: 1,
+      dropoff: { x: -1004.5, y: 311.1, z: 9.9, heading: 155.7 },
+    },
+    runPhil2Body,
+    cleanupPhil2
+  );
 }

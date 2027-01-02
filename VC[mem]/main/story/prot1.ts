@@ -1,1012 +1,486 @@
-// Generated from main/prot1.sc
+import {
+  BlipDisplay,
+  Button,
+  Interior,
+  PadId,
+  PickupType,
+  PlayerMood,
+  RadarSprite,
+  ScriptSound,
+  SwitchType,
+  TextStyle,
+  TimerDirection,
+} from '../../../.config/vc.enums.mts';
+import {
+  type CutsceneLine,
+  type Vec3,
+  loadModels,
+  releaseModels,
+  runMission,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface GlassPaneSpec {
+  blipPos: Vec3;
+  shatterZ: number;
+}
 
-async function mission_start_protec1() {
-  Text.ClearThisPrint("M_FAIL");
-  ONMISSION = 1;
-  Stat.RegisterMissionGiven();
-  await asyncWait(0);
-  Text.LoadMissionText("PROT1");
-  Shortcut.SetDropoffPointForMission(-288.2, -487.5, 9.8, 275.0);
-  // *****************************************Set Flags/variables************************************
+interface ShopGroupSpec {
+  panes: GlassPaneSpec[];
+  cues: { slot: number; audio: string; key: string }[];
+}
 
+const BUD1_LINES: CutsceneLine[] = [
+  { time: 498, key: 'PRO1_A' },
+  { time: 3470, key: 'PRO1_B' },
+  { time: 7473, key: 'PRO1_C' },
+  { time: 11644, key: 'PRO1_D' },
+  { time: 12448, key: 'PRO1_E' },
+  { time: 16477, key: 'PRO1_F' },
+  { time: 18657, key: 'PRO1_G' },
+  { time: 21849, key: 'PRO1_I' },
+  { time: 26212, key: 'PRO1_J' },
+  { time: 30323, key: 'PRO1_K' },
+  { time: 34351, key: 'PRO1_L' },
+  { time: 36310, key: 'PRO1_M' },
+  { time: 40077, key: 'PRO1_N' },
+];
 
-  $.ram_raid_goals = 0;
-  $.ram_time = 301000;
-  $.all_shops_rammed = 0;
+const SHOP_GROUPS: ShopGroupSpec[] = [
+  {
+    panes: [
+      { blipPos: { x: 459.9, y: 1004.1, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 467.2, y: 1012.0, z: 18.1 }, shatterZ: 19.7 },
+    ],
+    cues: [
+      { slot: 1, audio: 'BUD1_1', key: 'PRO1_04' },
+      { slot: 2, audio: 'BUD1_9', key: 'PRO1_09' },
+    ],
+  },
+  {
+    panes: [
+      { blipPos: { x: 457.5, y: 1197.6, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 463.8, y: 1207.4, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 466.8, y: 1211.8, z: 18.1 }, shatterZ: 19.7 },
+    ],
+    cues: [{ slot: 1, audio: 'BUD1_2', key: 'PRO1_05' }],
+  },
+  {
+    panes: [
+      { blipPos: { x: 369.9, y: 1222.0, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 369.9, y: 1212.2, z: 18.1 }, shatterZ: 19.7 },
+    ],
+    cues: [
+      { slot: 1, audio: 'BUD1_3', key: 'PRO1_06' },
+      { slot: 2, audio: 'BUD1_10', key: 'PRO1_10' },
+    ],
+  },
+  {
+    panes: [
+      { blipPos: { x: 356.5, y: 1120.0, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 356.6, y: 1115.5, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 361.1, y: 1110.2, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 364.2, y: 1107.2, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 367.0, y: 1104.2, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 369.2, y: 1101.7, z: 24.5 }, shatterZ: 25.7 },
+    ],
+    cues: [{ slot: 1, audio: 'BUD1_4', key: 'PRO1_07' }],
+  },
+  {
+    panes: [
+      { blipPos: { x: 403.1, y: 1022.0, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 403.1, y: 1033.0, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 406.7, y: 1041.0, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 421.0, y: 1041.0, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 425.1, y: 1035.7, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 425.1, y: 1021.8, z: 24.5 }, shatterZ: 25.7 },
+      { blipPos: { x: 403.1, y: 1024.6, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 403.1, y: 1033.0, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 406.7, y: 1041.0, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 421.0, y: 1041.0, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 425.1, y: 1035.7, z: 18.1 }, shatterZ: 19.7 },
+      { blipPos: { x: 425.1, y: 1021.8, z: 18.1 }, shatterZ: 19.7 },
+    ],
+    cues: [{ slot: 1, audio: 'BUD1_5', key: 'PRO1_08' }],
+  },
+];
 
+async function playBud1Cutscene(): Promise<void> {
+  let csTime: number, lineIdx: number;
 
-  $.shop1_rammed = 0;
-  $.shop2_rammed = 0;
-  $.shop3_rammed = 0;
-  $.shop4_rammed = 0;
-  $.shop5_rammed = 0;
-
-
-  $.glass1_smashed = 0;
-  $.glass2_smashed = 0;
-  $.glass3_smashed = 0;
-  $.glass4_smashed = 0;
-  $.glass5_smashed = 0;
-  $.glass6_smashed = 0;
-  $.glass7_smashed = 0;
-  $.glass8_smashed = 0;
-  $.glass9_smashed = 0;
-  $.glass10_smashed = 0;
-  $.glass11_smashed = 0;
-  $.glass12_smashed = 0;
-  $.glass13_smashed = 0;
-  $.glass14_smashed = 0;
-  $.glass15_smashed = 0;
-  $.glass16_smashed = 0;
-  $.glass17_smashed = 0;
-  $.glass18_smashed = 0;
-  $.glass19_smashed = 0;
-  $.glass20_smashed = 0;
-  $.glass21_smashed = 0;
-  $.glass22_smashed = 0;
-  $.glass23_smashed = 0;
-  $.glass24_smashed = 0;
-  $.glass25_smashed = 0;
-  $.prot1_print_flag = 0;
-
-
-  $.star1 = 0;
-  $.star2 = 0;
-  $.star3 = 0;
-  $.star4 = 0;
-  $.star5 = 0;
-
-
-  // ****************************************START OF CUTSCENE********************************
-
-
-  Streaming.SetAreaVisible(2 /* VIS_MANSION */);
+  Streaming.SetAreaVisible(Interior.Mansion);
   $.flag_player_in_mansion = 1;
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSken");
-  Streaming.LoadSpecialCharacter(3, "CSbuddy");
-  Streaming.LoadSpecialCharacter(4, "CSavery");
-
-
+  Streaming.LoadSpecialCharacter(1, 'CSplay');
+  Streaming.LoadSpecialCharacter(2, 'CSken');
+  Streaming.LoadSpecialCharacter(3, 'CSbuddy');
+  Streaming.LoadSpecialCharacter(4, 'CSavery');
   Streaming.LoadScene(-378.62, -552.676, 18.534);
-
-
   Streaming.LoadAllModelsNow();
 
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasSpecialCharacterLoaded(3) ||
+    !Streaming.HasSpecialCharacterLoaded(4)
+  ) {
     await asyncWait(0);
-
-
   }
 
-
-  Cutscene.Load("bud_1");
-  World.ClearArea(-378.6, -552.6, 25.5, 15.0, true /* TRUE */);
-  World.ClearArea(-379.0, -564.6, 19.8, 15.0, true /* TRUE */);
+  Cutscene.Load('bud_1');
+  World.ClearArea(-378.6, -552.6, 25.5, 15.0, true);
+  World.ClearArea(-379.0, -564.6, 19.8, 15.0, true);
   World.SetPedDensityMultiplier(0.0);
   Cutscene.SetOffset(-378.62, -552.676, 18.534);
   Camera.SetNearClip(0.1);
 
-
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
+  $.cs_player.setAnim('CSplay');
   $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("CSken");
-
-
+  $.cs_ken.setAnim('CSken');
   $.cs_buddy = CutsceneObject.Create(SPECIAL03);
-  $.cs_buddy.setAnim("CSbuddy");
-
-
+  $.cs_buddy.setAnim('CSbuddy');
   $.cs_avery = CutsceneObject.Create(SPECIAL04);
-  $.cs_avery.setAnim("CSavery");
+  $.cs_avery.setAnim('CSavery');
 
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, 1);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
 
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 498) {
+  lineIdx = 0;
+  csTime = Cutscene.GetTime();
+  while (csTime < 42112) {
     await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+    csTime = Cutscene.GetTime();
+    while (lineIdx < BUD1_LINES.length && csTime >= BUD1_LINES[lineIdx].time) {
+      Text.PrintNow(BUD1_LINES[lineIdx].key, 10000, TextStyle.Middle);
+      lineIdx += 1;
+    }
+    if (csTime >= 41077) {
+      Text.ClearPrints();
+    }
   }
 
-
-  Text.PrintNow("PRO1_A", 10000, 1); // Oh, We gotta redecorate this place - make it look older.
-
-
-  while ($.cs_time < 3470) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_B", 10000, 1); // I can't stand this look. Tommy, whadaya say? Whadaya say we put a bar in...
-
-
-  while ($.cs_time < 7473) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_C", 10000, 1); // I think I'm gonna keep you as my Lawyer, not my interior decorator. Got it?
-
-
-  while ($.cs_time < 11644) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_D", 10000, 1); // Listen to me,
-
-
-  while ($.cs_time < 12448) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_E", 10000, 1); // The time to take over in this town is now. It’s all out there waiting for us.
-
-
-  while ($.cs_time < 16477) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_F", 10000, 1); // We need to start seizing territory,
-
-
-  while ($.cs_time < 18657) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_G", 10000, 1); // let Vice City know we're the new players in town, know what I’m saying?
-
-
-  while ($.cs_time < 21849) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_I", 10000, 1); // What you need is a legitimate front -real estate Tommy, real estate. Never done me any harm.
-
-
-  while ($.cs_time < 26212) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_J", 10000, 1); // We need to start using some muscle or we can kiss all that hard work goodbye.
-
-
-  while ($.cs_time < 30323) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_K", 10000, 1); // Local businesses know Diaz is dead, and they're refusing to pay protection!
-
-
-  while ($.cs_time < 34351) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_L", 10000, 1); // Oh. We could try bribery...
-
-
-  while ($.cs_time < 36310) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_M", 10000, 1); // Bribery? Screw bribery! I'll show you how to make 'em scared.
-
-
-  while ($.cs_time < 40077) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("PRO1_N", 10000, 1); // I'll be back in five minutes...
-
-
-  while ($.cs_time < 41077) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
+  Camera.DoFade(1500, 0);
   Text.ClearPrints();
-
-
-  while ($.cs_time < 42112) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
-
-
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
   Streaming.UnloadSpecialCharacter(3);
   Streaming.UnloadSpecialCharacter(4);
   World.SetPedDensityMultiplier(1.0);
   World.SetCarDensityMultiplier(1.0);
-
-
   $.flag_player_in_mansion = 0;
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
+  Streaming.SetAreaVisible(Interior.MainMap);
+}
 
-  // ******************************************END OF CUTSCENE********************************
+async function playShopCue(slot: number, audio: string, key: string): Promise<void> {
+  Audio.LoadMissionAudio(slot, audio as any);
+  while (!Audio.HasMissionAudioLoaded(slot)) {
+    await asyncWait(0);
+  }
+  Text.PrintNow(key, 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot)) {
+    await asyncWait(0);
+  }
+  Audio.ClearMissionAudio(slot);
+  Text.ClearThisPrint(key);
+}
 
-  Camera.SetFadingColor(0, 0, 0);
-  await asyncWait(500);
-  Streaming.LoadScene(-375.9, -510.6, 16.2);
-  $.player1.setCoordinates(-375.9, -544.6, 16.2);
-  $.player1.setHeading(360.0);
+function createPropertyBlipAndPickup(x: number, y: number, z: number, price: number, key: string): { blip: Blip; pickup: Pickup } {
+  let blip: Blip;
+  let pickup: Pickup;
+
+  blip = Blip.AddShortRangeSpriteForContactPoint(x, y, z, RadarSprite.Property);
+  blip.changeDisplay(BlipDisplay.BlipOnly);
+  pickup = Pickup.CreateForSaleProperty(x, y, z, price, key);
+  return { blip, pickup };
+}
+
+function unlockAllAssetProperties(): void {
+  let res: { blip: Blip; pickup: Pickup };
+
+  $.print_works_pickup.remove();
+  res = createPropertyBlipAndPickup($.printbuyx, $.printbuyy, $.printbuyz, $.printworks_price, 'PRNT_L');
+  $.print_works_blip = res.blip;
+  $.print_works_pickup = res.pickup;
+
+  $.carbuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.carbuyx, $.carbuyy, $.carbuyz, $.carbuy_price, 'CAR_L');
+  $.carbuy_blip = res.blip;
+  $.carbuy_pickup = res.pickup;
+
+  $.pornbuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.pornbuyx, $.pornbuyy, $.pornbuyz, $.pornbuy_price, 'PORN_L');
+  $.pornbuy_blip = res.blip;
+  $.pornbuy_pickup = res.pickup;
+
+  $.icebuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.icebuyx, $.icebuyy, $.icebuyz, $.icebuy_price, 'ICE_L');
+  $.icebuy_blip = res.blip;
+  $.icebuy_pickup = res.pickup;
+
+  $.taxibuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.taxibuyx, $.taxibuyy, $.taxibuyz, $.taxibuy_price, 'TAXI_L');
+  $.taxibuy_blip = res.blip;
+  $.taxibuy_pickup = res.pickup;
+
+  $.bankbuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.bankbuyx, $.bankbuyy, $.bankbuyz, $.bankbuy_price, 'BANK_L');
+  $.bankbuy_blip = res.blip;
+  $.bankbuy_pickup = res.pickup;
+
+  $.boatbuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.boatbuyx, $.boatbuyy, $.boatbuyz, $.boatbuy_price, 'BOAT_L');
+  $.boatbuy_blip = res.blip;
+  $.boatbuy_pickup = res.pickup;
+
+  $.strpbuy_pickup.remove();
+  res = createPropertyBlipAndPickup($.strpbuyx, $.strpbuyy, $.strpbuyz, $.strpbuy_price, 'STRP_L');
+  $.strpbuy_blip = res.blip;
+  $.strpbuy_pickup = res.pickup;
+}
+
+async function playPropertyTutorialCutscene(): Promise<void> {
+  let playerPos: Vec3;
+
+  $.player1.setControl(false);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Camera.DoFade(1500, 0);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+
+  Hud.SwitchWidescreen(true);
+  Clock.SetTimeOfDay(22, 0);
+  if ($.flag_player_in_mall === 1) {
+    Streaming.SetAreaVisible(Interior.MainMap);
+  }
+  World.SetCarDensityMultiplier(0.0);
+  World.SetPedDensityMultiplier(0.0);
+  Streaming.LoadScene(475.4, -67.8, 19.6);
+  Camera.DoFade(1500, 1);
+  Camera.SetFixedPosition(524.9, -88.8, 15.6, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(498.2, -74.0, 13.6, SwitchType.JumpCut);
+
+  skipPropCut: {
+    TIMERB = 0;
+    Text.PrintNow('BUYP1', 8000, TextStyle.Middle);
+    while (TIMERB <= 8000) {
+      await asyncWait(0);
+      if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        break skipPropCut;
+      }
+    }
+    TIMERB = 0;
+    Camera.SetFixedPosition(495.7, -79.5, 12.6, 0.0, 0.0, 0.0);
+    Camera.PointAtPoint(488.6, -79.7, 12.3, SwitchType.JumpCut);
+    Text.PrintNow('BUYP2', 8000, TextStyle.Middle);
+    while (TIMERB <= 8000) {
+      await asyncWait(0);
+      if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        break skipPropCut;
+      }
+    }
+    TIMERB = 0;
+    Text.PrintNow('BUYP3', 8000, TextStyle.Middle);
+    while (TIMERB <= 8000) {
+      await asyncWait(0);
+      if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        break skipPropCut;
+      }
+    }
+  }
+
+  Camera.DoFade(1000, 0);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+  if ($.flag_player_in_mall === 1) {
+    Streaming.SetAreaVisible(Interior.Mall);
+  }
+  World.SetCarDensityMultiplier(1.0);
+  World.SetPedDensityMultiplier(1.0);
+  playerPos = $.player1.getCoordinates();
+  Streaming.LoadScene(playerPos.x, playerPos.y, playerPos.z);
   Camera.SetBehindPlayer();
-  //------------------REQUEST_MODELS ------------------------------
-
-  $.player1.setMood(3 /* PLAYER_MOOD_WISECRACKING */, 60000);
-  $.weapon_shop2_blip.remove();
-  $.hardware_shop2.remove();
-
-
-  Streaming.RequestModel(stinger);
-
-
-  while (!(Streaming.HasModelLoaded(stinger))) {
-    await asyncWait(0);
-  }
-
-
-  $.free_stinger = Car.Create(stinger, -345.3, -524.6, 11.5);
-  $.ram_raid_gun = Pickup.CreateWithAmmo(uzi, 3 /* PICKUP_ONCE */, 250, -347.8, -527.2, 12.7);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  Text.PrintNow("PRO1_11", 5000, 1); //Get to The North Point Mall in Vice Point.
-  Text.Print("PRO1_01", 5000, 1); //Do a hit and run on the shop fronts and the owners will be begging for protection.
-
-
-  Text.Print("PRO1_13", 5000, 1); //You have five minutes to smash them all.
-
-
-  $.player1.setAutoAim(false /* FALSE */);
-
-  //coffee shop
-
-  $.glass1_blip = Blip.AddForCoord(459.9, 1004.1, 18.1);
-  $.glass2_blip = Blip.AddForCoord(467.2, 1012.0, 18.1);
-  //pearl necklace
-
-  $.glass3_blip = Blip.AddForCoord(457.5, 1197.6, 18.1);
-  $.glass4_blip = Blip.AddForCoord(463.8, 1207.4, 18.1);
-  $.glass5_blip = Blip.AddForCoord(466.8, 1211.8, 18.1);
-  //book shop
-
-  $.glass6_blip = Blip.AddForCoord(369.9, 1222.0, 18.1);
-  $.glass7_blip = Blip.AddForCoord(369.9, 1212.2, 18.1);
-  //tower records
-
-  $.glass8_blip = Blip.AddForCoord(356.5, 1120.0, 24.5);
-  $.glass9_blip = Blip.AddForCoord(356.6, 1115.5, 24.5);
-  $.glass10_blip = Blip.AddForCoord(361.1, 1110.2, 24.5);
-  $.glass11_blip = Blip.AddForCoord(364.2, 1107.2, 24.5);
-  $.glass12_blip = Blip.AddForCoord(367.0, 1104.2, 24.5);
-  $.glass13_blip = Blip.AddForCoord(369.2, 1101.7, 24.5);
-  //gash upstairs
-
-  $.glass14_blip = Blip.AddForCoord(403.1, 1022.0, 24.5);
-  $.glass15_blip = Blip.AddForCoord(403.1, 1033.0, 24.5);
-  $.glass16_blip = Blip.AddForCoord(406.7, 1041.0, 24.5);
-  $.glass17_blip = Blip.AddForCoord(421.0, 1041.0, 24.5);
-  $.glass18_blip = Blip.AddForCoord(425.1, 1035.7, 24.5);
-  $.glass19_blip = Blip.AddForCoord(425.1, 1021.8, 24.5);
-  //gash downstairs
-
-  $.glass20_blip = Blip.AddForCoord(403.1, 1024.6, 18.1);
-  $.glass21_blip = Blip.AddForCoord(403.1, 1033.0, 18.1);
-  $.glass22_blip = Blip.AddForCoord(406.7, 1041.0, 18.1);
-  $.glass23_blip = Blip.AddForCoord(421.0, 1041.0, 18.1);
-  $.glass24_blip = Blip.AddForCoord(425.1, 1035.7, 18.1);
-  $.glass25_blip = Blip.AddForCoord(425.1, 1021.8, 18.1);
-
-
-  Hud.DisplayTimer($.$id.ram_time, 1 /* TIMER_DOWN */);
-  return await ram_raid_loop();
+  Camera.RestoreJumpcut();
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Camera.DoFade(1000, 1);
+  $.player1.clearWantedLevel();
 }
 
+export default async function (): Promise<void> {
+  let i: number, j: number, wantedTier: number;
+  let glassBlips: Blip[][];
+  let glassSmashed: boolean[][];
+  let shopCounts: number[];
+  let shopCuesPlayed: boolean[];
+  let group: ShopGroupSpec;
+  let pane: GlassPaneSpec;
 
+  glassBlips = [];
+  glassSmashed = [];
+  shopCounts = [0, 0, 0, 0, 0];
+  shopCuesPlayed = [false, false, false, false, false];
 
-async function ram_raid_loop() {
-  // SCM GOTO → ram_raid_loop lowered to endless loop
-  while (true) {
+  await runMission(
+    {
+      name: 'story/prot1.ts',
+      textTable: 'PROT1',
+      passedKey: 'BUD_1',
+      reward: 2000,
+      progress: 1,
+      dropoff: { x: -288.2, y: -487.5, z: 9.8, heading: 275.0 },
+    },
+    async () => {
+      Text.ClearThisPrint('M_FAIL');
+      $.ram_raid_goals = 0;
+      $.ram_time = 301000;
+      $.all_shops_rammed = 0;
+      $.prot1_print_flag = 0;
+      wantedTier = 0;
 
+      await playBud1Cutscene();
 
-    await asyncWait(0);
-
-
-    if ($.flag_player_in_mall == 1) {
-      if ($.prot1_print_flag == 0) {
-        Text.PrintNow("PRO1_12", 5000, 1); //Smash the panes of glass in each shop front and the owners will be begging for new protection.
-        $.prot1_print_flag = 1;
-      }
-      if ($.all_shops_rammed == 25) {
-        $.ram_raid_goals = 1;
-      }
-      else {
-        //coffee shop
-        if ($.shop1_rammed < 2) {
-          if ($.glass1_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(459.9, 1004.1, 19.7)) {
-              $.shop1_rammed++;
-              $.glass1_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass1_blip.remove();
-            }
-          }
-          if ($.glass2_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(467.2, 1012.0, 19.7)) {
-              $.shop1_rammed++;
-              $.glass2_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass2_blip.remove();
-            }
-          }
-        }
-        if ($.shop1_rammed == 2) {
-          Audio.LoadMissionAudio(1, "BUD1_1" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_04", 4000, 1); //My livelihood, destroyed!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("PRO1_04");
-          $.shop1_rammed = 3;
-        }
-        if ($.shop1_rammed == 3) {
-          Audio.LoadMissionAudio(2, "BUD1_9" as any);
-          while (!(Audio.HasMissionAudioLoaded(2))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_09", 4000, 1); //My livelihood, destroyed!
-          Audio.PlayMissionAudio(2);
-          while (!(Audio.HasMissionAudioFinished(2))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(2);
-          Text.ClearThisPrint("PRO1_09");
-          $.shop1_rammed = 4;
-        }
-
-        //Pearl Necklace
-        if ($.shop2_rammed < 3) {
-          if ($.glass3_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(457.5, 1197.6, 19.7)) {
-              $.shop2_rammed++;
-              $.glass3_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass3_blip.remove();
-            }
-          }
-          if ($.glass4_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(463.8, 1207.4, 19.7)) {
-              $.shop2_rammed++;
-              $.glass4_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass4_blip.remove();
-            }
-          }
-          if ($.glass5_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(466.8, 1211.8, 19.7)) {
-              $.shop2_rammed++;
-              $.glass5_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass5_blip.remove();
-            }
-          }
-        }
-        if ($.shop2_rammed == 3) {
-          Audio.LoadMissionAudio(1, "BUD1_2" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_05", 4000, 1); //Ruined...RUINED!!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("PRO1_05");
-          $.shop2_rammed = 4;
-        }
-
-        //Book shop
-        if ($.shop3_rammed < 2) {
-          if ($.glass6_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(369.9, 1222.0, 19.7)) {
-              $.shop3_rammed++;
-              $.glass6_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass6_blip.remove();
-            }
-          }
-          if ($.glass7_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(369.9, 1212.2, 19.7)) {
-              $.shop3_rammed++;
-              $.glass7_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass7_blip.remove();
-            }
-          }
-        }
-        if ($.shop3_rammed == 2) {
-          Audio.LoadMissionAudio(1, "BUD1_3" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_06", 4000, 1); //I pay through the ass for protection!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("PRO1_06");
-          $.shop3_rammed = 3;
-        }
-        if ($.shop3_rammed == 3) {
-          Audio.LoadMissionAudio(2, "BUD1_10" as any);
-          while (!(Audio.HasMissionAudioLoaded(2))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_10", 4000, 1); //I run this town now. ME!
-          Audio.PlayMissionAudio(2);
-          while (!(Audio.HasMissionAudioFinished(2))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(2);
-          Text.ClearThisPrint("PRO1_10");
-          $.shop3_rammed = 4;
-        }
-
-        //Record Shop
-        if ($.shop4_rammed < 6) {
-          if ($.glass8_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(356.5, 1120.0, 25.7)) {
-              $.shop4_rammed++;
-              $.glass8_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass8_blip.remove();
-            }
-          }
-          if ($.glass9_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(356.6, 1115.5, 25.7)) {
-              $.shop4_rammed++;
-              $.glass9_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass9_blip.remove();
-            }
-          }
-          if ($.glass10_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(361.1, 1110.2, 25.7)) {
-              $.shop4_rammed++;
-              $.glass10_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass10_blip.remove();
-            }
-          }
-
-
-          if ($.glass11_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(364.2, 1107.2, 25.7)) {
-              $.shop4_rammed++;
-              $.glass11_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass11_blip.remove();
-            }
-          }
-          if ($.glass12_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(367.0, 1104.2, 25.7)) {
-              $.shop4_rammed++;
-              $.glass12_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass12_blip.remove();
-            }
-          }
-          if ($.glass13_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(369.2, 1101.7, 25.7)) {
-              $.shop4_rammed++;
-              $.glass13_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass13_blip.remove();
-            }
-          }
-        }
-        if ($.shop4_rammed == 6) {
-          Audio.LoadMissionAudio(1, "BUD1_4" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_07", 4000, 1); //My beautiful window display!
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("PRO1_07");
-          $.shop4_rammed = 7;
-        }
-
-        //GASH Top half
-        if ($.shop5_rammed < 12) {
-          if ($.glass14_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(403.1, 1022.0, 25.7)) {
-              $.shop5_rammed++;
-              $.glass14_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass14_blip.remove();
-            }
-          }
-          if ($.glass15_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(403.1, 1033.0, 25.7)) {
-              $.shop5_rammed++;
-              $.glass15_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass15_blip.remove();
-            }
-          }
-          if ($.glass16_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(406.7, 1041.0, 25.7)) {
-              $.shop5_rammed++;
-              $.glass16_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass16_blip.remove();
-            }
-          }
-
-
-          if ($.glass17_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(421.0, 1041.0, 25.7)) {
-              $.shop5_rammed++;
-              $.glass17_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass17_blip.remove();
-            }
-          }
-          if ($.glass18_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(425.1, 1035.7, 25.7)) {
-              $.shop5_rammed++;
-              $.glass18_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass18_blip.remove();
-            }
-          }
-          if ($.glass19_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(425.1, 1021.8, 25.7)) {
-              $.shop5_rammed++;
-              $.glass19_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass19_blip.remove();
-            }
-          }
-
-
-          //GASH Bottom half
-
-          if ($.glass20_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(403.1, 1024.6, 19.7)) {
-              $.shop5_rammed++;
-              $.glass20_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass20_blip.remove();
-            }
-          }
-          if ($.glass21_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(403.1, 1033.0, 19.7)) {
-              $.shop5_rammed++;
-              $.glass21_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass21_blip.remove();
-            }
-          }
-          if ($.glass22_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(406.7, 1041.0, 19.7)) {
-              $.shop5_rammed++;
-              $.glass22_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass22_blip.remove();
-            }
-          }
-
-
-          if ($.glass23_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(421.0, 1041.0, 19.7)) {
-              $.shop5_rammed++;
-              $.glass23_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass23_blip.remove();
-            }
-          }
-          if ($.glass24_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(425.1, 1035.7, 19.7)) {
-              $.shop5_rammed++;
-              $.glass24_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass24_blip.remove();
-            }
-          }
-          if ($.glass25_smashed == 0) {
-            if (World.HasGlassBeenShatteredNearby(425.1, 1021.8, 19.7)) {
-              $.shop5_rammed++;
-              $.glass25_smashed = 1;
-              $.all_shops_rammed++;
-              Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-              $.glass25_blip.remove();
-            }
-          }
-        }
-        if ($.shop5_rammed == 12) {
-          Audio.LoadMissionAudio(1, "BUD1_5" as any);
-          while (!(Audio.HasMissionAudioLoaded(1))) {
-            await asyncWait(0);
-          }
-          Text.PrintNow("PRO1_08", 4000, 1); //My store. My wonderful store.
-          Audio.PlayMissionAudio(1);
-          while (!(Audio.HasMissionAudioFinished(1))) {
-            await asyncWait(0);
-          }
-          Audio.ClearMissionAudio(1);
-          Text.ClearThisPrint("PRO1_08");
-          $.shop5_rammed = 13;
-        }
-        if ($.all_shops_rammed > 4) {
-          if ($.star1 == 0) {
-            $.player1.alterWantedLevelNoDrop(1);
-            $.star1 = 1;
-          }
-        }
-        if ($.all_shops_rammed > 9) {
-          if ($.star2 == 0) {
-            $.player1.alterWantedLevelNoDrop(2);
-            $.star2 = 1;
-          }
-        }
-        if ($.all_shops_rammed > 14) {
-          if ($.star3 == 0) {
-            $.player1.alterWantedLevelNoDrop(3);
-            $.star3 = 1;
-          }
-        }
-        if ($.all_shops_rammed > 19) {
-          if ($.star4 == 0) {
-            $.player1.alterWantedLevelNoDrop(4);
-            $.star4 = 1;
-          }
-        }
-        if ($.all_shops_rammed > 24) {
-          if ($.star5 == 0) {
-            $.player1.alterWantedLevelNoDrop(5);
-            $.star5 = 1;
-          }
-        }
-      }
-    }
-
-
-    //player1 fails if timer runs out
-
-
-    if ($.ram_time == 0) {
-      Text.PrintNow("PRO1_03", 5000, 1); //This was suppose to be a hit and run, not a hit and have a coffee.
-      // SCM GOTO → mission_failed_protec1 (not lowered; manual jump required)
-      throw FAIL;
-    }
-
-
-    //player1 must get out of mall
-
-
-    if ($.ram_raid_goals == 1) {
-      // ******************************************END OF CUTSCENE********************************
-      //PRINTWORKS PURCHASING PICKUP
-      //REMOVE_BLIP print_works_blip
-      $.print_works_pickup.remove();
-      $.print_works_blip = Blip.AddShortRangeSpriteForContactPoint($.printbuyx, $.printbuyy, $.printbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.print_works_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.print_works_pickup = Pickup.CreateForSaleProperty($.printbuyx, $.printbuyy, $.printbuyz, $.printworks_price, "PRNT_L"); //Press R3 to purchase the Print Works for $~1~
-      // START_NEW_SCRIPT print_buy_loop 
-      //CAR SHOWROOM PURCHASING PICKUP
-      //REMOVE_BLIP carbuy_blip
-      $.carbuy_pickup.remove();
-      $.carbuy_blip = Blip.AddShortRangeSpriteForContactPoint($.carbuyx, $.carbuyy, $.carbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.carbuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.carbuy_pickup = Pickup.CreateForSaleProperty($.carbuyx, $.carbuyy, $.carbuyz, $.carbuy_price, "CAR_L"); //Press R3 to purchase the Car Showroom for $~1~
-      // START_NEW_SCRIPT property_car_loop 
-      //FILM STUDIO PURCHASING PICKUP
-      //REMOVE_BLIP pornbuy_blip
-      $.pornbuy_pickup.remove();
-      $.pornbuy_blip = Blip.AddShortRangeSpriteForContactPoint($.pornbuyx, $.pornbuyy, $.pornbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.pornbuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.pornbuy_pickup = Pickup.CreateForSaleProperty($.pornbuyx, $.pornbuyy, $.pornbuyz, $.pornbuy_price, "PORN_L"); //Press R3 to purchase the Film Studios for $~1~
-      // START_NEW_SCRIPT pornbuy_loop 
-      //ICECREAM FACTORY PURCHASING PICKUP
-      //REMOVE_BLIP icebuy_blip
-      $.icebuy_pickup.remove();
-      $.icebuy_blip = Blip.AddShortRangeSpriteForContactPoint($.icebuyx, $.icebuyy, $.icebuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.icebuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.icebuy_pickup = Pickup.CreateForSaleProperty($.icebuyx, $.icebuyy, $.icebuyz, $.icebuy_price, "ICE_L"); //Press R3 to purchase the Icecream Factory for $~1~
-      // START_NEW_SCRIPT icebuy_loop 
-      //TAXI FIRM PURCHASING PICKUP
-      //REMOVE_BLIP taxibuy_blip
-      $.taxibuy_pickup.remove();
-      $.taxibuy_blip = Blip.AddShortRangeSpriteForContactPoint($.taxibuyx, $.taxibuyy, $.taxibuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.taxibuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.taxibuy_pickup = Pickup.CreateForSaleProperty($.taxibuyx, $.taxibuyy, $.taxibuyz, $.taxibuy_price, "TAXI_L"); //Press R3 to purchase the Taxi Company for $~1~
-      // START_NEW_SCRIPT taxibuy_loop 
-      //THE MALIBU PURCHASING PICKUP
-      //REMOVE_BLIP bankbuy_blip
-      $.bankbuy_pickup.remove();
-      $.bankbuy_blip = Blip.AddShortRangeSpriteForContactPoint($.bankbuyx, $.bankbuyy, $.bankbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.bankbuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.bankbuy_pickup = Pickup.CreateForSaleProperty($.bankbuyx, $.bankbuyy, $.bankbuyz, $.bankbuy_price, "BANK_L"); //Press R3 to purchase The Malibu for $~1~
-      // START_NEW_SCRIPT bankbuy_loop 
-      //BOAT YARD PURCHASING PICKUP
-      //REMOVE_BLIP boatbuy_blip
-      $.boatbuy_pickup.remove();
-      $.boatbuy_blip = Blip.AddShortRangeSpriteForContactPoint($.boatbuyx, $.boatbuyy, $.boatbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.boatbuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      $.boatbuy_pickup = Pickup.CreateForSaleProperty($.boatbuyx, $.boatbuyy, $.boatbuyz, $.boatbuy_price, "BOAT_L"); //Press R3 to purchase the Boat Yard for $~1~
-      // START_NEW_SCRIPT boatbuy_loop 
-      //STRIP CLUB PURCHASING PICKUP
-      $.strpbuy_pickup.remove();
-      $.strpbuy_pickup = Pickup.CreateForSaleProperty($.strpbuyx, $.strpbuyy, $.strpbuyz, $.strpbuy_price, "STRP_L"); //Press R3 to purchase the Car Showroom for $~1~
-      $.strpbuy_blip = Blip.AddShortRangeSpriteForContactPoint($.strpbuyx, $.strpbuyy, $.strpbuyz, 25 /* RADAR_SPRITE_PROPERTY */);
-      $.strpbuy_blip.changeDisplay(2 /* BLIP_ONLY */);
-      // START_NEW_SCRIPT strpbuy_loop 
-      $.player1.setControl(false /* OFF */);
-      Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-      Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-      Camera.DoFade(1500, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      Hud.SwitchWidescreen(true /* ON */);
-      Clock.SetTimeOfDay(22, 0);
-      if ($.flag_player_in_mall == 1) {
-        Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-      }
-      World.SetCarDensityMultiplier(0.0);
-      World.SetPedDensityMultiplier(0.0);
-      Streaming.LoadScene(475.4, -67.8, 19.6);
-      Camera.DoFade(1500, 1 /* FADE_IN */);
-      Camera.SetFixedPosition(524.9, -88.8, 15.6, 0.0, 0.0, 0.0);
-      Camera.PointAtPoint(498.2, -74.0, 13.6, 2 /* JUMP_CUT */);
-      TIMERB = 0;
-      skip_prop_cut: {
-      Text.PrintNow("BUYP1", 8000, 1); //You can now buy property in certain areas of the map
-      while (!(TIMERB > 8000)) {
-        await asyncWait(0);
-        if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-          // SCM GOTO → skip_prop_cut (not lowered; manual jump required)
-          break skip_prop_cut;
-        }
-      }
-      TIMERB = 0;
-      Camera.SetFixedPosition(495.7, -79.5, 12.6, 0.0, 0.0, 0.0);
-      Camera.PointAtPoint(488.6, -79.7, 12.3, 2 /* JUMP_CUT */);
-      Text.PrintNow("BUYP2", 8000, 1); //If you see a green house pickup, you can buy the property.
-      while (!(TIMERB > 8000)) {
-        await asyncWait(0);
-        if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-          // SCM GOTO → skip_prop_cut (not lowered; manual jump required)
-          break skip_prop_cut;
-        }
-      }
-      TIMERB = 0;
-      Text.PrintNow("BUYP3", 8000, 1); //Stand inside the pickup then press L1 to purchase that property.
-      while (!(TIMERB > 8000)) {
-        await asyncWait(0);
-        if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-          // SCM GOTO → skip_prop_cut (not lowered; manual jump required)
-          break skip_prop_cut;
-        }
-      }
-      } // skip_prop_cut
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-      }
-      if ($.flag_player_in_mall == 1) {
-        Streaming.SetAreaVisible(4 /* VIS_MALL */);
-      }
-      World.SetCarDensityMultiplier(1.0);
-      World.SetPedDensityMultiplier(1.0);
-      const _res432 = $.player1.getCoordinates();
-$.player_x = _res432.x;
-$.player_y = _res432.y;
-$.player_z = _res432.z;
-      Streaming.LoadScene($.player_x, $.player_y, $.player_z);
+      Camera.SetFadingColor(0, 0, 0);
+      await asyncWait(500);
+      Streaming.LoadScene(-375.9, -510.6, 16.2);
+      $.player1.setCoordinates(-375.9, -544.6, 16.2);
+      $.player1.setHeading(360.0);
       Camera.SetBehindPlayer();
-      Camera.RestoreJumpcut();
-      $.player1.setControl(true /* ON */);
-      Hud.SwitchWidescreen(false /* OFF */);
-      Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-      Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-      Camera.DoFade(1000, 1 /* FADE_IN */);
-      $.player1.clearWantedLevel();
-      // ******************************************END OF CUTSCENE********************************
-      // SCM GOTO → mission_passed_protec1 (not lowered; manual jump required)
-      return await mission_passed_protec1();
+      $.player1.setMood(PlayerMood.Wisecracking, 60000);
+      $.weapon_shop2_blip.remove();
+      $.hardware_shop2.remove();
+
+      await loadModels(stinger);
+      $.free_stinger = Car.Create(stinger, -345.3, -524.6, 11.5);
+      $.ram_raid_gun = Pickup.CreateWithAmmo(uzi, PickupType.Once, 250, -347.8, -527.2, 12.7);
+      Camera.DoFade(1500, 1);
+
+      Text.PrintNow('PRO1_11', 5000, TextStyle.Middle);
+      Text.Print('PRO1_01', 5000, TextStyle.Middle);
+      Text.Print('PRO1_13', 5000, TextStyle.Middle);
+      $.player1.setAutoAim(false);
+
+      for (i = 0; i < SHOP_GROUPS.length; i++) {
+        group = SHOP_GROUPS[i];
+        glassBlips[i] = [];
+        glassSmashed[i] = [];
+        for (j = 0; j < group.panes.length; j++) {
+          pane = group.panes[j];
+          glassBlips[i][j] = Blip.AddForCoord(pane.blipPos.x, pane.blipPos.y, pane.blipPos.z);
+          glassSmashed[i][j] = false;
+        }
+      }
+
+      Hud.DisplayTimer($.$id.ram_time, TimerDirection.Down);
+
+      while (true) {
+        await asyncWait(0);
+
+        if ($.flag_player_in_mall === 1) {
+          if ($.prot1_print_flag === 0) {
+            Text.PrintNow('PRO1_12', 5000, TextStyle.Middle);
+            $.prot1_print_flag = 1;
+          }
+
+          if ($.all_shops_rammed === 25) {
+            $.ram_raid_goals = 1;
+          } else {
+            for (i = 0; i < SHOP_GROUPS.length; i++) {
+              group = SHOP_GROUPS[i];
+              if (shopCounts[i] < group.panes.length) {
+                for (j = 0; j < group.panes.length; j++) {
+                  if (!glassSmashed[i][j]) {
+                    pane = group.panes[j];
+                    if (World.HasGlassBeenShatteredNearby(pane.blipPos.x, pane.blipPos.y, pane.shatterZ)) {
+                      glassSmashed[i][j] = true;
+                      shopCounts[i] += 1;
+                      $.all_shops_rammed += 1;
+                      Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+                      glassBlips[i][j].remove();
+                    }
+                  }
+                }
+              }
+              if (shopCounts[i] === group.panes.length && !shopCuesPlayed[i]) {
+                shopCuesPlayed[i] = true;
+                for (j = 0; j < group.cues.length; j++) {
+                  await playShopCue(group.cues[j].slot, group.cues[j].audio, group.cues[j].key);
+                }
+              }
+            }
+
+            if ($.all_shops_rammed > 4 && wantedTier < 1) {
+              $.player1.alterWantedLevelNoDrop(1);
+              wantedTier = 1;
+            }
+            if ($.all_shops_rammed > 9 && wantedTier < 2) {
+              $.player1.alterWantedLevelNoDrop(2);
+              wantedTier = 2;
+            }
+            if ($.all_shops_rammed > 14 && wantedTier < 3) {
+              $.player1.alterWantedLevelNoDrop(3);
+              wantedTier = 3;
+            }
+            if ($.all_shops_rammed > 19 && wantedTier < 4) {
+              $.player1.alterWantedLevelNoDrop(4);
+              wantedTier = 4;
+            }
+            if ($.all_shops_rammed > 24 && wantedTier < 5) {
+              $.player1.alterWantedLevelNoDrop(5);
+              wantedTier = 5;
+            }
+          }
+        }
+
+        if ($.ram_time === 0) {
+          Text.PrintNow('PRO1_03', 5000, TextStyle.Middle);
+          FAIL('mission_failed');
+        }
+
+        if ($.ram_raid_goals === 1) {
+          unlockAllAssetProperties();
+          await playPropertyTutorialCutscene();
+          break;
+        }
+      }
+
+      Text.ClearPrints();
+      $.protect_contact_blip.remove();
+      $.protect_contact_blip = Blip.AddSpriteForContactPoint(-397.4, -561.3, 18.7, RadarSprite.Tommy);
+      $.laser_in_stock = 1;
+      $.flag_protect_mission1_passed = 1;
+    },
+    () => {
+      $.player1.setAutoAim(true);
+      $.weapon_shop2_blip.remove();
+      $.hardware_shop2.remove();
+      $.weapon_shop2_blip = Blip.AddShortRangeSpriteForCoord(364.8, 1051.5, 21.0, RadarSprite.Gun);
+      $.hardware_shop2 = Blip.AddShortRangeSpriteForCoord(364.8, 1086.5, 21.0, RadarSprite.Hardware);
+      for (i = 0; i < glassBlips.length; i++) {
+        for (j = 0; j < glassBlips[i].length; j++) {
+          glassBlips[i][j].remove();
+        }
+      }
+      if (!$.ram_raid_gun.hasBeenCollected()) {
+        $.ram_raid_gun.remove();
+      }
+      releaseModels(stinger);
+      $.player1.setControl(true);
+      Hud.ClearTimer($.$id.ram_time);
+      $.timer_mobile_start = Clock.GetGameTimer();
     }
-
-
-  }
-}
-
-
-// Mission failed
-
-async function mission_failed_protec1() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
-
-
-
-
-// mission passed
-
-async function mission_passed_protec1() {
-
-
-  Text.ClearPrints();
-  Text.PrintWithNumberBig("M_PASS", 2000, 5000, 1); //"Mission Passed!"
-  //START_NEW_SCRIPT cloth7
-
-  Audio.PlayMissionPassedTune(1);
-  $.player1.addScore(2000);
-  Stat.PlayerMadeProgress(1);
-  Stat.RegisterMissionPassed("BUD_1");
-  $.protect_contact_blip.remove();
-  $.protect_contact_blip = Blip.AddSpriteForContactPoint(-397.4, -561.3, 18.7, 29 /* RADAR_SPRITE_TOMMY */);
-  // START_NEW_SCRIPT protect_mission2_loop 
-  $.laser_in_stock = 1;
-  $.flag_protect_mission1_passed = 1;
-}
-
-
-
-
-// mission cleanup
-
-async function mission_cleanup_protec1() {
-  ONMISSION = 0;
-  $.player1.setAutoAim(true /* TRUE */);
-  $.weapon_shop2_blip.remove();
-  $.hardware_shop2.remove();
-  $.weapon_shop2_blip = Blip.AddShortRangeSpriteForCoord(364.8, 1051.5, 21.0, 16 /* RADAR_SPRITE_GUN */);
-  $.hardware_shop2 = Blip.AddShortRangeSpriteForCoord(364.8, 1086.5, 21.0, 18 /* RADAR_SPRITE_HARDWARE */);
-  $.glass1_blip.remove();
-  $.glass2_blip.remove();
-  $.glass3_blip.remove();
-  $.glass4_blip.remove();
-  $.glass5_blip.remove();
-  $.glass6_blip.remove();
-  $.glass7_blip.remove();
-  $.glass8_blip.remove();
-  $.glass9_blip.remove();
-  $.glass10_blip.remove();
-  $.glass11_blip.remove();
-  $.glass12_blip.remove();
-  $.glass13_blip.remove();
-  $.glass14_blip.remove();
-  $.glass15_blip.remove();
-  $.glass16_blip.remove();
-  $.glass17_blip.remove();
-  $.glass18_blip.remove();
-  $.glass19_blip.remove();
-  $.glass20_blip.remove();
-  $.glass21_blip.remove();
-  $.glass22_blip.remove();
-  $.glass23_blip.remove();
-  $.glass24_blip.remove();
-  $.glass25_blip.remove();
-
-
-
-  if (!($.ram_raid_gun.hasBeenCollected())) {
-    $.ram_raid_gun.remove();
-  }
-  Streaming.MarkModelAsNoLongerNeeded(stinger);
-  $.player1.setControl(true /* on */);
-  Hud.ClearTimer($.$id.ram_time);
-  $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
-}
-
-export default async function () {
-  try {
-    await mission_start_protec1();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/prot1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_failed_protec1();
-  } finally {
-    await mission_cleanup_protec1();
-  }
+  );
 }

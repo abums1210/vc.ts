@@ -1,3831 +1,1712 @@
-// Generated from main/finale.sc
-
-import { $, FAIL } from "../../utils";
-
-let mafia_1_stuck_x = 0, mafia_1_stuck_y = 0, mafia_1_stuck_z = 0, mafia_2_stuck_x = 0, mafia_2_stuck_y = 0, mafia_2_stuck_z = 0, mafia_3_stuck_x = 0, mafia_3_stuck_y = 0, mafia_3_stuck_z = 0, mafia_4_stuck_x = 0, mafia_4_stuck_y = 0, mafia_4_stuck_z = 0, mafia_5_stuck_x = 0, mafia_5_stuck_y = 0, mafia_5_stuck_z = 0;
-
-// *****************************************************************************************
-// ********************************* Finale mission 2  *************************************
-// ************************************ Mob Attack *****************************************
-// *****************************************************************************************
-// *** The Mob decide to pay the player1 a personal visit.  The player1 has had enough of***
-// *** the Mob's bullshit so decides to insult them by paying them off with the first 	 ***
-// *** test run of the obviously counterfeit money.  This affront triggers the final 	 ***
-// *** showdown! Before the player manages to kill the Mob at the meeting they call in   ***
-// *** the backup.  The player1 will have to survive and suppress the Mob's attack, to 	 ***
-// *** become the unchallenged ruler of the Miami crime scene.                           ***
-// *****************************************************************************************
-
-async function body() {
-
-
-  ONMISSION = 1;
-
-
-  Stat.RegisterMissionGiven();
-  // SCRIPT_NAME FIN_1
-
-
-  await asyncWait(0);
-
-
-  // LVAR_FLOAT mafia_1_stuck_x mafia_1_stuck_y mafia_1_stuck_z
-  // LVAR_FLOAT mafia_2_stuck_x mafia_2_stuck_y mafia_2_stuck_z
-  // LVAR_FLOAT mafia_3_stuck_x mafia_3_stuck_y mafia_3_stuck_z
-  // LVAR_FLOAT mafia_4_stuck_x mafia_4_stuck_y mafia_4_stuck_z
-  // LVAR_FLOAT mafia_5_stuck_x mafia_5_stuck_y mafia_5_stuck_z
-
-
-  $.mansion_closed.delete(); //DEBUG!!!!!!!!!!
-
-
-  Text.LoadMissionText("FINALE");
-  Shortcut.SetDropoffPointForMission(-288.2, -487.5, 9.8, 275.0);
-
-
-  $.the_safe_x = -373.2288;
-  $.the_safe_y = -597.0028;
-  $.the_safe_z = 24.7818;
-
-
-  $.vance_timer = 0;
-  $.vance_flag = -1;
-  $.sonni_timer = 0;
-  $.sonni_flag = 0;
-
-
-  $.random_mafia = -1 as any;
-  $.random_mafia_flag = 0;
-  $.random_mafia_timer = 0;
-  $.random_mafia_cash = 0;
-  $.random_mafia_counter = 0;
-
-
-  $.random_mafia_x = 0.0;
-  $.random_mafia_y = 0.0;
-  $.random_mafia_z = 0.0;
-
-
-  $.mafia_1 = -1 as any;
-  $.mafia_1_timer = 0;
-  $.mafia_1_cash = 0;
-  $.mafia_1_flag = 0;
-
-
-  $.mafia_2 = -1 as any;
-  $.mafia_2_timer = 0;
-  $.mafia_2_cash = 0;
-  $.mafia_2_flag = 0;
-
-
-  $.mafia_3 = -1 as any;
-  $.mafia_3_timer = 0;
-  $.mafia_3_cash = 0;
-  $.mafia_3_flag = 0;
-
-
-  $.mafia_4 = -1 as any;
-  $.mafia_4_timer = 0;
-  $.mafia_4_cash = 0;
-  $.mafia_4_flag = 0;
-
-
-  $.mafia_5 = -1 as any;
-  $.mafia_5_timer = 0;
-  $.mafia_5_cash = 0;
-  $.mafia_5_flag = 0;
-
-
-  $.mafia_6 = -1 as any;
-  $.mafia_6_timer = 0;
-  $.mafia_6_cash = 0;
-  $.mafia_6_flag = 0;
-
-
-  $.mafia_7 = -1 as any;
-  $.mafia_7_timer = 0;
-  $.mafia_7_cash = 0;
-  $.mafia_7_flag = 0;
-
-
-  $.mafia_8 = -1 as any;
-  $.mafia_8_timer = 0;
-  $.mafia_8_cash = 0;
-  $.mafia_8_flag = 0;
-
-
-  $.mafia_9 = -1 as any;
-  $.mafia_9_timer = 0;
-  $.mafia_9_cash = 0;
-  $.mafia_9_flag = 0;
-
-
-  $.player_score = 0;
-  $.health_message = 0;
-  $.at_safe_message = 0;
-  $.health_blip_added = 0;
-  $.failed_finale_flag = 0;
-
-
-  $.stealing_from_safe_a = 0;
-  $.stealing_from_safe_b = 0;
-
-
-  $.audio_bit_flag = 0;
-  $.player_at_mansion = 0;
-
-
-  $.boss_guard1_flag = 0;
-  $.boss_guard2_flag = 0;
-  $.boss_guard3_flag = 0;
-  $.boss_guard4_flag = 0;
-  $.boss_guard5_flag = 0;
-  $.boss_guard6_flag = 0;
-  $.boss_guard7_flag = 0;
-  $.boss_guard8_flag = 0;
-  $.boss_guard9_flag = 0;
-  $.boss_guard10_flag = 0;
-  $.boss_guard11_flag = 0;
-
-
-  $.mafia_1_stuck_timer = 0;
-  $.mafia_2_stuck_timer = 0;
-  $.mafia_3_stuck_timer = 0;
-  $.mafia_4_stuck_timer = 0;
-  $.mafia_5_stuck_timer = 0;
-  $.mafia_6_stuck_timer = 0;
-  $.mafia_7_stuck_timer = 0;
-  $.mafia_8_stuck_timer = 0;
-  $.mafia_9_stuck_timer = 0;
-
-
-  mafia_1_stuck_x = 0.0;
-  mafia_1_stuck_y = 0.0;
-  mafia_1_stuck_z = 0.0;
-
-
-  mafia_2_stuck_x = 0.0;
-  mafia_2_stuck_y = 0.0;
-  mafia_2_stuck_z = 0.0;
-
-
-  mafia_3_stuck_x = 0.0;
-  mafia_3_stuck_y = 0.0;
-  mafia_3_stuck_z = 0.0;
-
-
-  mafia_4_stuck_x = 0.0;
-  mafia_4_stuck_y = 0.0;
-  mafia_4_stuck_z = 0.0;
-
-
-  mafia_5_stuck_x = 0.0;
-  mafia_5_stuck_y = 0.0;
-  mafia_5_stuck_z = 0.0;
-
-
-  $.mafia_6_stuck_x = 0.0;
-  $.mafia_6_stuck_y = 0.0;
-  $.mafia_6_stuck_z = 0.0;
-
-
-  $.mafia_7_stuck_x = 0.0;
-  $.mafia_7_stuck_y = 0.0;
-  $.mafia_7_stuck_z = 0.0;
-
-
-  $.mafia_8_stuck_x = 0.0;
-  $.mafia_8_stuck_y = 0.0;
-  $.mafia_8_stuck_z = 0.0;
-
-
-  $.mafia_9_stuck_x = 0.0;
-  $.mafia_9_stuck_y = 0.0;
-  $.mafia_9_stuck_z = 0.0;
-
-
-  $.avoid_a_nasty_crash_flag = 0;
-
-
-  $.player_in_scripted_cutscene = 0;
-  $.credits_shot_counter = 0;
-  $.credits_shot_timer = 0;
-  $.hold_off_shooting_timer = 0;
-  $.someone_taxing_safe = 0;
-  $.crouch_timer = 0;
-  //flag_faded_out = 0
-
-
-  $.stored_player_score = $.player1.storeScore();
-
-
-  Streaming.SetAreaVisible(2 /* VIS_MANSION */);
-  $.flag_player_in_mansion = 1;
-  Path.SwitchPedRoadsOff(-522.414, -662.451, -9.357, -222.414, -502.451, 90.643); // ENTIRE MANSION AREA
-  World.SwitchRubbish(false /* OFF */);
-  World.SetExtraColors(7, false /* FALSE */);
-  World.SetPedDensityMultiplier(0.0);
-  World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
-
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////
-
-
-  Streaming.LoadSpecialCharacter(1, "csplay");
-  Streaming.LoadSpecialCharacter(2, "csken");
-  Streaming.LoadSpecialCharacter(3, "csbuddy");
-
-
-  Streaming.LoadScene(-378.4660, -596.1799, 24.7818);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
-    await asyncWait(0);
+import {
+  BlipColor,
+  Button,
+  Fade,
+  GangType,
+  Interior,
+  MissionAudioSlot,
+  PadId,
+  PedStat,
+  PedType,
+  PickupType,
+  PlayerMood,
+  RadarSprite,
+  SwitchType,
+  TextStyle,
+  WaitState,
+  WeaponType,
+  WeatherType,
+} from '../../../.config/vc.enums.mts';
+import {
+  type CutsceneLine,
+  type Vec3,
+  loadModels,
+  releaseModels,
+  runMission,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
+
+interface SafeRaider {
+  ped: Char;
+  post: Vec3;
+  timer: number;
+  cash: number;
+  flag: number;
+  stuckTimer: number;
+  stuckPos: Vec3;
+}
+
+interface RoofGuardSpec {
+  pos: Vec3;
+  model: number;
+  stayInPlace: boolean;
+  crouch: boolean;
+}
+
+interface RoofBarrelSpec {
+  model: number;
+  pos: Vec3;
+  targetable?: boolean;
+}
+
+interface BossGuardSpec {
+  spawnPos: Vec3;
+  model: number;
+  prereqIdx: number;
+  prereqMinFlag: number;
+  checkObscured: boolean;
+  waypoints: readonly [number, number][];
+  crouchAfterStop: boolean;
+  initialDelay: number;
+}
+
+interface BossGuardState {
+  ped: Char;
+  flag: number;
+  timer: number;
+}
+
+interface CreditsShot {
+  camPos: Vec3;
+  lookAt: Vec3;
+  hour: number;
+  min: number;
+  pedPos: Vec3;
+}
+
+interface FinaleState {
+  raiders: SafeRaider[];
+  bossGuards: BossGuardState[];
+  limos: Car[];
+  crouchTimer: number;
+  inScriptedCutscene: number;
+  holdOffShootingTimer: number;
+  storedScore: number;
+  vanceFlag: number;
+  vanceTimer: number;
+  sonniFlag: number;
+  sonniTimer: number;
+  audioBitFlag: number;
+  avoidCrashCount: number;
+  playerHeading: number;
+  healthMsg: number;
+  atSafeMsg: number;
+  healthBlipAdded: number;
+  playerAtMansion: number;
+}
+
+const SAFE_POS: Vec3 = { x: -373.2288, y: -597.0028, z: 24.7818 };
+const MANSION_OFFSET: Vec3 = { x: -378.62, y: -552.676, z: 18.534 };
+const MISSION_MODELS: readonly number[] = [STRETCH, RUGER, TEC9, COLT45];
+
+const FIN1_LINES: readonly CutsceneLine[] = [
+  { time: 1085, key: 'FIN1_01' },
+  { time: 1924, key: 'FIN1_02' },
+  { time: 5027, key: 'FIN1_03' },
+  { time: 7525, key: 'FIN1_04' },
+  { time: 10739, key: 'FIN1_05' },
+  { time: 13469, key: 'FIN1_06' },
+  { time: 19005, key: 'FIN1_07' },
+  { time: 24137, key: 'FIN1_08' },
+  { time: 26080, key: 'FIN1_09' },
+  { time: 30104, key: 'FIN1_10' },
+  { time: 32108, key: 'FIN1_11' },
+  { time: 34187, key: 'FIN1_12' },
+  { time: 39927, key: 'FIN1_13' },
+  { time: 45104, key: 'FIN1_14' },
+];
+
+const FIN2_LINES: readonly CutsceneLine[] = [
+  { time: 3853, key: 'FIN2_01' },
+  { time: 6297, key: 'FIN2_02' },
+  { time: 8417, key: 'FIN2_03' },
+  { time: 10472, key: 'FIN2_04' },
+  { time: 12387, key: 'FIN2_05' },
+  { time: 13627, key: 'FIN2_06' },
+  { time: 16943, key: 'FIN2_07' },
+  { time: 18730, key: 'FIN2_08' },
+  { time: 22330, key: 'FIN2_09' },
+  { time: 25267, key: 'FIN2_10' },
+  { time: 30987, key: 'FIN2_11' },
+  { time: 32780, key: 'FIN2_12' },
+  { time: 36617, key: 'FIN2_13' },
+  { time: 37728, key: 'FIN2_14' },
+  { time: 40994, key: 'FIN2_15' },
+  { time: 45718, key: 'FIN2_16' },
+  { time: 49615, key: 'FIN2_17' },
+  { time: 53574, key: 'FIN2_18' },
+  { time: 58188, key: 'FIN2_19' },
+  { time: 60272, key: 'FIN2_20' },
+  { time: 66249, key: 'FIN2_21' },
+  { time: 68133, key: 'FIN2_22' },
+  { time: 73431, key: 'FIN2_23' },
+  { time: 76741, key: 'FIN2_24' },
+  { time: 78116, key: 'FIN2_25' },
+  { time: 80094, key: 'FIN2_26' },
+  { time: 83916, key: 'FIN2_27' },
+  { time: 84910, key: 'FIN2_28' },
+];
+
+const FIN3_LINES: readonly CutsceneLine[] = [
+  { time: 12797, key: 'FIN3_01' },
+  { time: 14715, key: 'FIN3_02' },
+  { time: 17875, key: 'FIN3_03' },
+  { time: 19401, key: 'FIN3_04' },
+  { time: 21176, key: 'FIN3_05' },
+  { time: 26212, key: 'FIN3_06' },
+  { time: 29463, key: 'FIN3_07' },
+  { time: 32477, key: 'FIN3_08' },
+  { time: 36719, key: 'FIN3_09' },
+  { time: 39025, key: 'FIN3_10' },
+  { time: 41031, key: 'FIN3_11' },
+  { time: 43337, key: 'FIN3_12' },
+  { time: 47738, key: 'FIN3_13' },
+  { time: 49016, key: 'FIN3_14' },
+  { time: 54048, key: 'FIN3_15' },
+  { time: 57610, key: 'FIN3_16' },
+  { time: 59960, key: 'FIN3_17' },
+  { time: 62722, key: 'FIN3_18' },
+  { time: 64406, key: 'FIN3_19' },
+  { time: 69535, key: 'FIN3_20' },
+  { time: 74550, key: 'FIN3_21' },
+  { time: 77761, key: 'FIN3_22' },
+  { time: 81486, key: 'FIN3_23' },
+];
+
+const RAIDER_POSTS: readonly Vec3[] = [
+  { x: -373.7542, y: -590.6248, z: 24.2896 },
+  { x: -381.0802, y: -595.4677, z: 24.7818 },
+  { x: -378.687, y: -597.9142, z: 24.7818 },
+  { x: -382.3163, y: -589.9626, z: 24.2934 },
+  { x: -379.9821, y: -591.7104, z: 24.5318 },
+  { x: -380.1006, y: -586.4345, z: 24.2804 },
+  { x: -374.6616, y: -586.1156, z: 24.2952 },
+  { x: -376.7446, y: -586.6362, z: 24.2921 },
+  { x: -378.8374, y: -591.7079, z: 24.5318 },
+];
+
+const RAIDER_FOOT_SPAWNS: readonly { pos: Vec3; model: number }[] = [
+  { pos: { x: -354.0382, y: -527.9669, z: 11.7155 }, model: SPECIAL04 },
+  { pos: { x: -390.1438, y: -541.0243, z: 16.2431 }, model: SPECIAL03 },
+  { pos: { x: -458.3071, y: -606.5378, z: 11.7988 }, model: SPECIAL04 },
+  { pos: { x: -455.4113, y: -561.619, z: 11.762 }, model: SPECIAL03 },
+  { pos: { x: -412.1893, y: -605.7213, z: 16.2433 }, model: SPECIAL04 },
+  { pos: { x: -370.0882, y: -615.1937, z: 9.3386 }, model: SPECIAL03 },
+  { pos: { x: -335.9248, y: -579.002, z: 18.5231 }, model: SPECIAL03 },
+  { pos: { x: -329.9831, y: -582.3398, z: 34.5103 }, model: SPECIAL04 },
+];
+
+const ROOF_GUARD_SPECS: readonly RoofGuardSpec[] = [
+  { pos: { x: -358.986, y: -573.551, z: 35.9023 }, model: SPECIAL03, stayInPlace: false, crouch: false },
+  { pos: { x: -360.4153, y: -581.7871, z: 35.9036 }, model: SPECIAL04, stayInPlace: true, crouch: false },
+  { pos: { x: -358.8662, y: -572.5509, z: 35.9024 }, model: SPECIAL04, stayInPlace: true, crouch: true },
+  { pos: { x: -360.1348, y: -576.5894, z: 35.9036 }, model: SPECIAL03, stayInPlace: true, crouch: false },
+  { pos: { x: -359.1239, y: -578.4683, z: 35.9022 }, model: SPECIAL04, stayInPlace: false, crouch: false },
+  { pos: { x: -357.0746, y: -575.2473, z: 35.9037 }, model: SPECIAL03, stayInPlace: true, crouch: false },
+];
+
+const ROOF_BARRELS: readonly RoofBarrelSpec[] = [
+  { model: barrel2, pos: { x: -359.73, y: -580.773, z: 36.291 } },
+  { model: barrel2, pos: { x: -358.514, y: -581.288, z: 36.291 } },
+  { model: barrel2, pos: { x: -358.991, y: -582.344, z: 36.291 } },
+  { model: barrel2, pos: { x: -360.921, y: -573.17, z: 37.412 } },
+  { model: barrel2, pos: { x: -361.612, y: -573.052, z: 36.291 } },
+  { model: barrel2, pos: { x: -360.718, y: -573.451, z: 36.291 } },
+  { model: barrel2, pos: { x: -361.612, y: -573.947, z: 36.291 } },
+  { model: barrel2, pos: { x: -360.917, y: -572.457, z: 36.291 } },
+  { model: barrel2, pos: { x: -360.024, y: -571.964, z: 36.291 } },
+  { model: barrel2, pos: { x: -360.917, y: -571.564, z: 36.291 } },
+  { model: barrel4, pos: { x: -365.268, y: -581.761, z: 36.281 }, targetable: true },
+  { model: barrel2, pos: { x: -344.03, y: -574.41, z: 36.291 } },
+  { model: barrel2, pos: { x: -344.646, y: -575.077, z: 36.291 } },
+  { model: barrel2, pos: { x: -344.081, y: -575.753, z: 36.291 } },
+  { model: barrel2, pos: { x: -343.878, y: -576.62, z: 36.291 } },
+  { model: barrel2, pos: { x: -344.491, y: -577.278, z: 36.291 } },
+  { model: barrel2, pos: { x: -344.317, y: -576.168, z: 37.412 } },
+  { model: barrel2, pos: { x: -344.691, y: -576.371, z: 36.291 } },
+];
+
+const BOSS_GUARD_SPECS: readonly BossGuardSpec[] = [
+  {
+    spawnPos: { x: -377.4021, y: -556.0059, z: 18.6338 },
+    model: SPECIAL03,
+    prereqIdx: -1,
+    prereqMinFlag: 0,
+    checkObscured: false,
+    waypoints: [[-376.9825, -559.1848]],
+    crouchAfterStop: true,
+    initialDelay: 1500,
+  },
+  {
+    spawnPos: { x: -379.5223, y: -556.0323, z: 18.6338 },
+    model: SPECIAL04,
+    prereqIdx: -1,
+    prereqMinFlag: 0,
+    checkObscured: false,
+    waypoints: [[-382.3959, -563.701]],
+    crouchAfterStop: false,
+    initialDelay: 2000,
+  },
+  {
+    spawnPos: { x: -384.182, y: -553.5216, z: 18.5431 },
+    model: SPECIAL04,
+    prereqIdx: 1,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [
+      [-379.5186, -553.2346],
+      [-379.5223, -556.0323],
+      [-383.4772, -558.1151],
+    ],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -373.98, y: -553.4843, z: 18.5448 },
+    model: SPECIAL03,
+    prereqIdx: 0,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [
+      [-377.2835, -553.6105],
+      [-377.4021, -556.0059],
+      [-373.7734, -558.1152],
+    ],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -373.98, y: -553.4843, z: 18.5448 },
+    model: SPECIAL04,
+    prereqIdx: 3,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [
+      [-377.2835, -553.6105],
+      [-377.4021, -556.0059],
+    ],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -384.182, y: -553.5216, z: 18.5431 },
+    model: SPECIAL04,
+    prereqIdx: 2,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [
+      [-379.5186, -553.2346],
+      [-379.5223, -556.0323],
+    ],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -357.9117, y: -560.4049, z: 18.5529 },
+    model: SPECIAL03,
+    prereqIdx: 3,
+    prereqMinFlag: 3,
+    checkObscured: false,
+    waypoints: [[-370.8983, -561.2952]],
+    crouchAfterStop: true,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -357.9117, y: -560.4049, z: 18.5529 },
+    model: SPECIAL03,
+    prereqIdx: 6,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [[-365.2909, -557.8369]],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -358.561, y: -560.1335, z: 26.5396 },
+    model: SPECIAL04,
+    prereqIdx: 6,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [[-380.1727, -560.6678]],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -358.561, y: -560.1335, z: 26.5396 },
+    model: SPECIAL03,
+    prereqIdx: 8,
+    prereqMinFlag: 1,
+    checkObscured: true,
+    waypoints: [[-375.5527, -560.7495]],
+    crouchAfterStop: false,
+    initialDelay: 0,
+  },
+  {
+    spawnPos: { x: -358.561, y: -560.1335, z: 26.5396 },
+    model: SPECIAL04,
+    prereqIdx: 9,
+    prereqMinFlag: 2,
+    checkObscured: false,
+    waypoints: [[-365.4941, -560.3325]],
+    crouchAfterStop: true,
+    initialDelay: 0,
+  },
+];
+
+const CREDITS_SHOTS: readonly CreditsShot[] = [
+  { camPos: { x: 315.4413, y: -606.3295, z: 10.9994 }, lookAt: { x: 315.8044, y: -605.4032, z: 11.1004 }, hour: 18, min: 0, pedPos: { x: 315.4413, y: -606.3295, z: 10.9994 } },
+  { camPos: { x: -57.009, y: -1579.4728, z: 11.6604 }, lookAt: { x: -57.1214, y: -1578.4846, z: 11.765 }, hour: 14, min: 0, pedPos: { x: -57.009, y: -1579.4728, z: 11.6604 } },
+  { camPos: { x: -31.4477, y: -942.5128, z: 11.2897 }, lookAt: { x: -30.4814, y: -942.2845, z: 11.4088 }, hour: 15, min: 0, pedPos: { x: -31.4477, y: -942.5128, z: 11.2897 } },
+  { camPos: { x: 527.1948, y: -1101.6581, z: 12.3979 }, lookAt: { x: 526.1959, y: -1101.6124, z: 12.4088 }, hour: 12, min: 0, pedPos: { x: 527.1948, y: -1101.6581, z: 12.3979 } },
+  { camPos: { x: 329.8244, y: -1123.4187, z: 29.418 }, lookAt: { x: 329.5483, y: -1122.4576, z: 29.4027 }, hour: 2, min: 0, pedPos: { x: 329.8244, y: -1123.4187, z: 29.418 } },
+  { camPos: { x: 420.3749, y: -179.7319, z: 12.2077 }, lookAt: { x: 420.3214, y: -178.7335, z: 12.193 }, hour: 11, min: 0, pedPos: { x: 420.3749, y: -179.7319, z: 12.2077 } },
+  { camPos: { x: -397.3825, y: 22.9746, z: 47.9553 }, lookAt: { x: -396.5451, y: 23.4814, z: 47.7505 }, hour: 5, min: 45, pedPos: { x: -391.2471, y: 26.5135, z: 25.2721 } },
+];
+
+async function runTimedCutsceneLines(lines: readonly CutsceneLine[], fadeOutAt: number): Promise<void> {
+  let i: number;
+  let csTime: number;
+
+  csTime = Cutscene.GetTime();
+  for (i = 0; i < lines.length; i++) {
+    while (csTime < lines[i].time) {
+      await asyncWait(0);
+      csTime = Cutscene.GetTime();
+    }
+    Text.PrintNow(lines[i].key, 10000, TextStyle.Middle);
   }
-
-
-  Cutscene.LoadUncompressedAnim("csplay");
-  Cutscene.LoadUncompressedAnim("csken");
-  Cutscene.LoadUncompressedAnim("csbuddy");
-  Cutscene.Load("FIN");
-
-
-  Camera.SetNearClip(0.1);
-  Cutscene.SetOffset(-378.62, -552.676, 18.534);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("csplay");
-
-
-  $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("csken");
-
-
-  $.cs_buddy = CutsceneObject.Create(SPECIAL03);
-  $.cs_buddy.setAnim("csbuddy");
-
-
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 1085) {
+  while (csTime < fadeOutAt) {
     await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_01", 10000, 1); //What's going on?
-
-
-  while ($.cs_time < 1924) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_02", 10000, 1); //Tommy! Oh  Good, listen. Uh, listen,
-
-
-  while ($.cs_time < 5027) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_03", 10000, 1); //I like fish. I love fish.
-
-
-  while ($.cs_time < 7525) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_04", 10000, 1); //I love them as a pet in the bowls, or as food on the plate,
-
-
-  while ($.cs_time < 10739) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_05", 10000, 1); //but as much as I love em, I don't want to sleep with them.
-
-
-  while ($.cs_time < 13469) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_06", 10000, 1); //Okay, but right now your Italian brothers are coming from up there to fit me with these cement shoes, and I...
-
-
-  while ($.cs_time < 19005) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_07", 10000, 1); //Shut up Ken. Sit down.
-
-
-  while ($.cs_time < 24137) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_08", 10000, 1); //Lance, what the hell's going on?
-
-
-  while ($.cs_time < 26080) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_09", 10000, 1); //It's your friends up north Tommy. They ain't too happy you capped their man.
-
-
-  while ($.cs_time < 30104) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_10", 10000, 1); //They're coming down to see the business today.
-
-
-  while ($.cs_time < 32108) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_11", 10000, 1); //They took longer than I thought...
-
-
-  while ($.cs_time < 34187) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_12", 10000, 1); //Guys, we gotta make this final, we gotta leave no doubt that this is my operation.
-
-
-  while ($.cs_time < 39927) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_13", 10000, 1); //Ken, get the first run of counterfeit cash and put about 3 mil in brief cases.
-
-
-  while ($.cs_time < 45104) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN1_14", 10000, 1); //Lance, you get the guys together...
-
-
-  while ($.cs_time < 52998) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+    csTime = Cutscene.GetTime();
   }
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1500, Fade.Out);
   Text.ClearPrints();
-
-
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
-
-  while (!(Cutscene.HasFinished())) {
+  while (!Cutscene.HasFinished()) {
     await asyncWait(0);
   }
-
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
+}
 
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////
+async function playOpeningCutscenes(): Promise<void> {
+  let i: number;
 
-
-  Streaming.LoadSpecialCharacter(1, "csplay");
-  Streaming.LoadSpecialCharacter(2, "csken");
-  Streaming.LoadSpecialCharacter(3, "csbuddy");
-  Streaming.LoadSpecialCharacter(4, "cssonny");
-  Streaming.LoadSpecialCharacter(5, "sfrenda");
-  Streaming.LoadSpecialCharacter(6, "sgoona");
-  Streaming.LoadSpecialCharacter(7, "sgoonb");
-  Streaming.LoadSpecialModel(CUTOBJ01, "delcase");
-
-
-  Streaming.LoadScene(-378.4660, -596.1799, 24.7818);
-
-
+  Streaming.LoadSpecialCharacter(1, 'csplay');
+  Streaming.LoadSpecialCharacter(2, 'csken');
+  Streaming.LoadSpecialCharacter(3, 'csbuddy');
+  Streaming.LoadScene(-378.466, -596.1799, 24.7818);
   Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5)) || !(Streaming.HasSpecialCharacterLoaded(6))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasSpecialCharacterLoaded(3)
+  ) {
     await asyncWait(0);
   }
 
-
-  while (!(Streaming.HasSpecialCharacterLoaded(7)) || !(Streaming.HasModelLoaded(CUTOBJ01))) {
-    await asyncWait(0);
-  }
-
-
-  Cutscene.Load("FIN_2");
-
-
+  Cutscene.LoadUncompressedAnim('csplay');
+  Cutscene.LoadUncompressedAnim('csken');
+  Cutscene.LoadUncompressedAnim('csbuddy');
+  Cutscene.Load('FIN');
   Camera.SetNearClip(0.1);
-  Cutscene.SetOffset(-378.62, -552.676, 18.534);
-
+  Cutscene.SetOffset(MANSION_OFFSET.x, MANSION_OFFSET.y, MANSION_OFFSET.z);
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("csplay");
-
-
+  $.cs_player.setAnim('csplay');
   $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("csken");
-
-
+  $.cs_ken.setAnim('csken');
   $.cs_buddy = CutsceneObject.Create(SPECIAL03);
-  $.cs_buddy.setAnim("csbuddy");
+  $.cs_buddy.setAnim('csbuddy');
 
+  Camera.SetFadingColor(0, 0, 1);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
+  Cutscene.Start();
+  await runTimedCutsceneLines(FIN1_LINES, 52998);
 
+  Streaming.LoadSpecialCharacter(1, 'csplay');
+  Streaming.LoadSpecialCharacter(2, 'csken');
+  Streaming.LoadSpecialCharacter(3, 'csbuddy');
+  Streaming.LoadSpecialCharacter(4, 'cssonny');
+  Streaming.LoadSpecialCharacter(5, 'sfrenda');
+  Streaming.LoadSpecialCharacter(6, 'sgoona');
+  Streaming.LoadSpecialCharacter(7, 'sgoonb');
+  Streaming.LoadSpecialModel(CUTOBJ01, 'delcase');
+  Streaming.LoadScene(-378.466, -596.1799, 24.7818);
+  Streaming.LoadAllModelsNow();
+
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasSpecialCharacterLoaded(3) ||
+    !Streaming.HasSpecialCharacterLoaded(4) ||
+    !Streaming.HasSpecialCharacterLoaded(5) ||
+    !Streaming.HasSpecialCharacterLoaded(6) ||
+    !Streaming.HasSpecialCharacterLoaded(7) ||
+    !Streaming.HasModelLoaded(CUTOBJ01)
+  ) {
+    await asyncWait(0);
+  }
+
+  Cutscene.Load('FIN_2');
+  Camera.SetNearClip(0.1);
+  Cutscene.SetOffset(MANSION_OFFSET.x, MANSION_OFFSET.y, MANSION_OFFSET.z);
+
+  $.cs_player = CutsceneObject.Create(SPECIAL01);
+  $.cs_player.setAnim('csplay');
+  $.cs_ken = CutsceneObject.Create(SPECIAL02);
+  $.cs_ken.setAnim('csken');
+  $.cs_buddy = CutsceneObject.Create(SPECIAL03);
+  $.cs_buddy.setAnim('csbuddy');
   $.cs_sonny = CutsceneObject.Create(SPECIAL04);
-  $.cs_sonny.setAnim("cssonny");
-
-
+  $.cs_sonny.setAnim('cssonny');
   $.cs_sfrenda = CutsceneObject.Create(SPECIAL05);
-  $.cs_sfrenda.setAnim("sfrenda");
-
-
+  $.cs_sfrenda.setAnim('sfrenda');
   $.cs_sgoona = CutsceneObject.Create(SPECIAL06);
-  $.cs_sgoona.setAnim("sgoona");
-
-
+  $.cs_sgoona.setAnim('sgoona');
   $.cs_sgoonb = CutsceneObject.Create(SPECIAL07);
-  $.cs_sgoonb.setAnim("sgoonb");
-
-
+  $.cs_sgoonb.setAnim('sgoonb');
   $.cs_lwchara = CutsceneObject.Create(CUTOBJ01);
-  $.cs_lwchara.setAnim("delcase");
-
+  $.cs_lwchara.setAnim('delcase');
 
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
+  await runTimedCutsceneLines(FIN2_LINES, 86980);
 
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 3853) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (i = 1; i <= 7; i++) {
+    Streaming.UnloadSpecialCharacter(i);
   }
-  Text.PrintNow("FIN2_01", 10000, 1); //Tommy!
-
-
-  while ($.cs_time < 6297) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_02", 10000, 1); //What? No big hugs for your old buddy?
-
-
-  while ($.cs_time < 8417) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_03", 10000, 1); //I've had fifteen years out of the loop;
-
-
-  while ($.cs_time < 10472) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_04", 10000, 1); //I'm a bit rusty on family etiquette.
-
-
-  while ($.cs_time < 12387) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_05", 10000, 1); //Always angry, eh Tommy.
-
-
-  while ($.cs_time < 13627) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_06", 10000, 1); //Didn't I say your temper would get you into trouble, huh?
-
-
-  while ($.cs_time < 16943) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_07", 10000, 1); //There's twenty mil in the cases.......
-
-
-  while ($.cs_time < 18730) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_08", 10000, 1); //How many was it? Ten? No, eleven men.
-
-
-  while ($.cs_time < 22330) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_09", 10000, 1); //That's how you get to be called the Harwood Butcher! Heh-heh-heh!
-
-
-  while ($.cs_time < 25267) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_10", 10000, 1); //You sent me to kill one man, ONE MAN. They knew I was coming Sonny....
-
-
-  while ($.cs_time < 30987) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_11", 10000, 1); //Watch your tone.
-
-
-  while ($.cs_time < 32780) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_12", 10000, 1); //Anyone would think you blame me for that unfortunate set of circumstances.
-
-
-  while ($.cs_time < 36617) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_13", 10000, 1); //just take the money....
-
-
-  while ($.cs_time < 37728) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_14", 10000, 1); //Get the damn cash?
-
-
-  while ($.cs_time < 40994) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_15", 10000, 1); //You know, Tommy? I did what I could for you, I pulled strings, called in favors.
-
-
-  while ($.cs_time < 45718) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_16", 10000, 1); //I was your friend, Tommy. I hoped you'd see sense, see what's good for business.
-
-
-  while ($.cs_time < 49615) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_17", 10000, 1); //I trusted you, Tommy, and you disappointed me.
-
-
-  while ($.cs_time < 53574) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_18", 10000, 1); //But at least someone in your chicken shit organization knows how to do business,
-
-
-  while ($.cs_time < 58188) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_19", 10000, 1); //Isn't that right, Lance?
-
-
-  while ($.cs_time < 60272) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_20", 10000, 1); //I'm sorry Tommy. This is Vice City. This is business.
-
-
-  while ($.cs_time < 66249) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_21", 10000, 1); //You sold us out...
-
-
-  while ($.cs_time < 68133) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_22", 10000, 1); //No. I sold YOU out, Tommy, I sold YOU out.
-
-
-  while ($.cs_time < 73431) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_23", 10000, 1); //The real cash is upstairs in the safe.
-
-
-  while ($.cs_time < 76741) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_24", 10000, 1); //So Tommy, what was the big plan?
-
-
-  while ($.cs_time < 78116) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_25", 10000, 1); //Did you think I'd just take the fake cash?
-
-
-  while ($.cs_time < 80094) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_26", 10000, 1); //Save face and run away with my little tail between my legs?!
-
-
-  while ($.cs_time < 83916) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_27", 10000, 1); //No.
-
-
-  while ($.cs_time < 84910) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN2_28", 10000, 1); //I just wanted to piss you off before I kill you.
-
-
-  while ($.cs_time < 86980) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  while (!(Cutscene.HasFinished())) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.UnloadSpecialCharacter(5);
-  Streaming.UnloadSpecialCharacter(6);
-  Streaming.UnloadSpecialCharacter(7);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-
-
   World.SetPedDensityMultiplier(1.0);
   World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
-
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////
-
-  //IF IS_BUTTON_PRESSED PAD2 DPADUP//DEBUG!!!!!!!!!!
-  //	GOTO final_cutscene			//DEBUG!!!!!!!!!!
-  //ENDIF							//DEBUG!!!!!!!!!!
-
-
-  Streaming.RequestModel(STRETCH);
-  Streaming.RequestModel(RUGER);
-  //REQUEST_MODEL KNIFECUR
-
-  Streaming.RequestModel(TEC9);
-  Streaming.RequestModel(COLT45);
-  Streaming.LoadSpecialCharacter(1, "IGBUDDY");
-  Streaming.LoadSpecialCharacter(2, "IGSONNY");
-  Streaming.LoadSpecialCharacter(3, "MBA");
-  Streaming.LoadSpecialCharacter(4, "MBB");
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasModelLoaded(STRETCH)) || !(Streaming.HasModelLoaded(TEC9)) || !(Streaming.HasModelLoaded(RUGER)) || !(Streaming.HasModelLoaded(COLT45))) {
-    //OR NOT HAS_MODEL_LOADED KNIFECUR
-    await asyncWait(0);
-  }
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4))) {
-    await asyncWait(0);
-  }
-
-  //dirty commands
-
-  Zone.SetPedInfo("GANG1", 1 /* DAY */, 14, 0, 0, 300, 0, 0, 0, 700, 0, 0, 0); // Mansion
-  Zone.SetPedInfo("GANG1", 0 /* NIGHT */, 14, 0, 0, 300, 0, 0, 0, 700, 0, 0, 0);
-  Game.SetThreatForPedType(13 /* PEDTYPE_GANG_PLAYER */, 512 /* THREAT_GANG_STREET */);
-  Game.SetThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 8192 /* THREAT_GANG_PLAYER */);
-  Game.SetThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 1 /* THREAT_PLAYER1 */);
-  Gang.SetWeapons(6 /* GANG_PLAYER */, 17 /* WEAPONTYPE_PISTOL */, 17 /* WEAPONTYPE_PISTOL */);
-  Gang.SetWeapons(2 /* GANG_STREET */, 17 /* WEAPONTYPE_PISTOL */, 17 /* WEAPONTYPE_PISTOL */);
-  Gang.SetPedModels(2 /* GANG_STREET */, SPECIAL03, SPECIAL04);
-  $.scplayer.setCanBeDamagedByMembersOfGang(6 /* GANG_PLAYER */, false /* FALSE */);
-  //dirty commands
-
-
-  Streaming.SetAreaVisible(2 /* VIS_MANSION */);
-  $.flag_player_in_mansion = 1;
-  World.SwitchRubbish(false /* OFF */);
-  World.SetExtraColors(7, false /* FALSE */);
-  Streaming.LoadScene(-378.4660, -596.1799, 24.7818);
-
-
-  Char.SetThreatReactionRangeMultiplier(2.0);
-
-
-  World.ClearArea(-378.4660, -596.1799, 24.7818, 1.0, true /* TRUE */);
-  $.player1.setCoordinates(-378.4660, -596.1799, 24.7818);
-  $.player1.setHeading(0.0);
-  Camera.SetBehindPlayer();
-  $.temp_int = $.player1.getHealth();
-  if (!($.temp_int > 100)) {
-    $.player1.setHealth(100);
-  }
-  $.player1.addArmour(200);
-
-
-  $.mafia_limo_1 = Car.Create(STRETCH, -386.1734, -515.6445, 11.7682); //west limo (1st)
-  $.mafia_limo_1.setHeading(123.5502);
-  $.mafia_limo_1.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.mafia_limo_2 = Car.Create(STRETCH, -375.7929, -514.4023, 11.7776); //centre limo (2nd)
-  $.mafia_limo_2.setHeading(75.6302);
-  $.mafia_limo_2.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.mafia_limo_3 = Car.Create(STRETCH, -366.1754, -517.2399, 11.7561); //east limo	(3rd)
-  $.mafia_limo_3.setHeading(60.5286);
-  $.mafia_limo_3.setOnlyDamagedByPlayer(true /* TRUE */);
-
-
-  $.mafia_limo_1.setIdle();
-  $.mafia_limo_2.setIdle();
-  $.mafia_limo_3.setIdle();
-  $.mafia_limo_1.setMission(11 /* MISSION_STOP_FOREVER */);
-  $.mafia_limo_2.setMission(11 /* MISSION_STOP_FOREVER */);
-  $.mafia_limo_3.setMission(11 /* MISSION_STOP_FOREVER */);
-
-
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  if (ONMISSION == 0) {
-    $.random_mafia = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_1 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_2 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_3 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_4 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_5 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_6 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_7 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_8 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.mafia_9 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard1 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard2 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard3 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard4 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard5 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard6 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard7 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard8 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard9 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard10 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.boss_guard11 = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-    $.health_pickup = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -336.6208, -568.9940, 11.6022);
-    $.armour_pickup = Pickup.Create(BODYARMOUR, 2 /* PICKUP_ON_STREET */, -336.6208, -570.9940, 11.6022);
-    $.python_pickup = Pickup.CreateWithAmmo(TEC9, 2 /* PICKUP_ON_STREET */, 120, -336.6208, -572.9940, 11.6022);
-    $.python_pickup2 = Pickup.CreateWithAmmo(TEC9, 2 /* PICKUP_ON_STREET */, 120, -336.6208, -572.9940, 11.6022);
-    $.health_pickup2 = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -336.6208, -568.9940, 11.6022);
-    $.health_pickup_on_roof = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -336.6208, -568.9940, 11.6022);
-  }
-
-
-  $.health_pickup.remove();
-  $.armour_pickup.remove();
-  $.python_pickup.remove();
-  $.python_pickup2.remove();
-  $.health_pickup = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -406.2503, -566.4947, 19.5804);
-  $.armour_pickup = Pickup.Create(BODYARMOUR, 2 /* PICKUP_ON_STREET */, -406.2992, -564.5820, 19.5804);
-  $.python_pickup = Pickup.CreateWithAmmo(PYTHON, 2 /* PICKUP_ON_STREET */, 120, -401.7512, -566.0168, 19.5804);
-  $.python_pickup2 = Pickup.CreateWithAmmo(PYTHON, 3 /* PICKUP_ONCE */, 120, -374.4366, -587.5957, 25.3355);
-
-
-  $.game_timer = Clock.GetGameTimer();
-  $.vance_timer = $.game_timer + 60000;
-  $.sonni_timer = $.game_timer + 120000;
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("FIN_B3", 5000, 1); //~g~The Mafia are trying to steal your money. Defend the safe.
-
-
-  $.stored_player_score = $.player1.storeScore();
-
-
-  $.player1.setMood(2 /* PLAYER_MOOD_ANGRY */, 60000);
-  return await mission_finale2_loop();
 }
 
+function configureVance(ped: Char): void {
+  ped.shutUp(true);
+  ped.clearThreatSearch();
+  ped.setPersonality(PedStat.ToughGuy);
+  ped.setThreatSearch(1);
+  ped.giveWeapon(WeaponType.Ruger, 9999);
+  ped.setHealth(1000);
+  ped.setAccuracy(85);
+  ped.setStayInSamePlace(true);
+  ped.setOnlyDamagedByPlayer(true);
+  ped.setCanBeDamagedByMembersOfGang(GangType.Player, false);
+  ped.setCanBeDamagedByMembersOfGang(GangType.Street, false);
+  ped.setSuffersCriticalHits(false);
+  ped.setCanBeShotInVehicle(false);
+}
 
-//SCARFACE ROOM AREA
-//-386.507 -600.089 24.286 -370.542 -583.413 31.667
-//-378.671 -591.947 28.17 8.5 8.5 4.0
-//LOCATE TO CREATE BUDDY & SONNI
-//IF LOCATE_PLAYER_ANY_MEANS_3D player1 -378.671 -588.595 28.17 8.5 13.0 4.0 0
+function configureRoofGoon(ped: Char): void {
+  ped.setStayInSamePlace(true);
+  ped.giveWeapon(WeaponType.Pistol, 9999);
+  ped.clearThreatSearch();
+  ped.setThreatSearch(1);
+  ped.setHeedThreats(true);
+  ped.setPersonality(PedStat.ToughGuy);
+  ped.turnToFaceChar($.scplayer);
+}
 
+function createBossGuardPed(model: number, pos: Vec3): Char {
+  let ped: Char;
 
+  ped = Char.Create(PedType.Gang3, model, pos.x, pos.y, pos.z);
+  ped.setStayInSamePlace(true);
+  ped.giveWeapon(WeaponType.Tec9, 9999);
+  ped.setAccuracy(75);
+  ped.clearThreatSearch();
+  ped.setThreatSearch(1);
+  ped.setHeedThreats(true);
+  ped.setPersonality(PedStat.ToughGuy);
+  return ped;
+}
 
-//SECURITY CAMERA COORDINATES
-//-361.3727 -582.8584 32.6401 -361.9797 -582.1804 32.2257
-//-382.2143 -554.8763 22.9362 -381.9367 -554.0642 22.4229
-//-371.1070 -598.7102 31.8273 -371.7275 -598.1949 31.2361
-//-398.9712 -567.0131 21.9549 -399.7347 -566.4696 21.6064
-//-315.8591 -583.2792 22.6796 -316.4446 -582.8118 22.0173
+function deleteAllCombatants(state: FinaleState): void {
+  let i: number;
 
+  for (i = 0; i < state.raiders.length; i++) {
+    state.raiders[i].ped.delete();
+  }
+  for (i = 0; i < state.bossGuards.length; i++) {
+    state.bossGuards[i].ped.delete();
+  }
+}
 
-//////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////
+function markRoofGuardsNoLongerNeeded(state: FinaleState): void {
+  let i: number;
 
-async function mission_finale2_loop() {
-  // SCM GOTO → mission_finale2_loop lowered to endless loop
-  while (true) {
-    //////////////////////////////////////////////////////////////////////////////////////////
-    //////////////////////////////////////////////////////////////////////////////////////////
+  for (i = 0; i < 7; i++) {
+    state.bossGuards[i].ped.markAsNoLongerNeeded();
+  }
+}
 
+function spawnRandomRaider(limos: Car[]): Char {
+  let idx: number;
+  let coords: Vec3;
+  let limoIdx: number;
+  let limoModel: number;
+  let footSpec: { pos: Vec3; model: number };
+  let ped: Char;
 
-    await asyncWait(0);
+  idx = Math.RandomIntInRange(0, 11);
+  ped = -1 as unknown as Char;
 
-
-    $.game_timer = Clock.GetGameTimer();
-    //SET_PLAYER_HEALTH player1 100
-
-
-    if ($.player1.locateAnyMeans3D(-354.419, -569.529, 30.0, 200.0, 120.0, 30.0, false)) {
-      $.player1.alterWantedLevel(0);
-      if ($.player_at_mansion == 0) {
-        $.player_at_mansion = 1;
+  if (idx <= 2) {
+    limoIdx = idx;
+    limoModel = idx === 1 ? SPECIAL04 : SPECIAL03;
+    if (!Car.IsDead(limos[limoIdx]) && limos[limoIdx].isPassengerSeatFree(1)) {
+      coords = limos[limoIdx].getCoordinates();
+      if (!Camera.IsPointOnScreen(coords.x, coords.y, coords.z, 4.0)) {
+        ped = Char.CreateAsPassenger(limos[limoIdx], PedType.Gang3, limoModel, 1);
       }
     }
-    else {
-      if ($.player_at_mansion == 1) {
-        $.player_at_mansion = 0;
+  } else {
+    footSpec = RAIDER_FOOT_SPAWNS[idx - 3];
+    if (!World.IsPointObscuredByAMissionEntity(footSpec.pos.x, footSpec.pos.y, footSpec.pos.z, 1.0, 1.0, 2.0)) {
+      if (!Camera.IsPointOnScreen(footSpec.pos.x, footSpec.pos.y, footSpec.pos.z, 2.0)) {
+        ped = Char.Create(PedType.Gang3, footSpec.model, footSpec.pos.x, footSpec.pos.y, footSpec.pos.z);
       }
     }
+  }
 
+  if (+ped !== -1) {
+    ped.setStayInSamePlace(true);
+    ped.giveWeapon(WeaponType.Tec9, 9999);
+    ped.clearThreatSearch();
+    ped.setThreatSearch(1);
+    ped.setCeaseAttackTimer(1500);
+    ped.setHeedThreats(true);
+    ped.setPersonality(PedStat.ToughGuy);
+    ped.setAccuracy(75);
+  }
+  return ped;
+}
 
-    if (!($.player1.isHealthGreater(70))) {
-      if ($.health_message == 1) {
-        Text.PrintNow("FIN_B4", 6000, 1); //"~g~You are close to death, get some ~w~health~g~ from downstairs."
-        if ($.health_blip_added == 0) {
-          $.health_blip = Blip.AddForCoord(-406.2503, -566.4947, 19.5804);
-          $.health_blip.changeColor(3 /* WHITE */);
-          $.health_blip2 = Blip.AddForCoord(-335.6250, -571.7700, 11.0);
-          $.health_blip2.changeColor(3 /* WHITE */);
-          $.health_blip_added = 1;
-        }
-        $.health_message = 0;
-      }
+function updateSafeRaider(raider: SafeRaider, state: FinaleState, gameTimer: number): void {
+  let i: number;
+  let someoneTaxing: boolean;
+  let score: number;
+  let coords: Vec3;
+
+  if (raider.flag === 0 && raider.ped.locateOnFoot3D(SAFE_POS.x, SAFE_POS.y, SAFE_POS.z, 1.0, 1.0, 2.0, false)) {
+    if (raider.ped.isObjNoObj()) {
+      raider.ped.setHeading(226.1973);
+      raider.ped.setMoney(raider.cash);
+      raider.ped.clearFollowPath();
+      raider.ped.setIdle();
+      raider.ped.setObjNoObj();
+      raider.ped.setCrouch(true, 999999999);
+      state.crouchTimer = gameTimer + 1000;
+      raider.flag = 2;
     }
-    else {
-      if ($.health_message == 0) {
-        $.health_message = 1;
-      }
-    }
+  }
 
-
-    if ($.mafia_1_flag == 2 || $.mafia_2_flag == 2 || $.mafia_3_flag == 2 || $.mafia_4_flag == 2 || $.mafia_5_flag == 2) {
-      $.stealing_from_safe_a = 1;
-    }
-    else {
-      $.stealing_from_safe_a = 0;
-    }
-
-
-    if ($.mafia_6_flag == 2 || $.mafia_7_flag == 2 || $.mafia_8_flag == 2 || $.mafia_9_flag == 2) {
-      $.stealing_from_safe_b = 1;
-    }
-    else {
-      $.stealing_from_safe_b = 0;
-    }
-
-
-    if ($.stealing_from_safe_a == 1 || $.stealing_from_safe_b == 1) {
-      if ($.at_safe_message == 1) {
-        Text.PrintNow("FIN_B5", 5000, 1); //~g~Someone is taxing your money, protect the ~c~safe
-        $.safe_blip = Blip.AddForCoord($.the_safe_x, $.the_safe_y, $.the_safe_z);
-        $.safe_blip.changeColor(6 /* CYAN */);
-        $.at_safe_message = 0;
-      }
-    }
-    else {
-      if ($.at_safe_message == 0) {
-        $.safe_blip.remove();
-        $.at_safe_message = 1;
-      }
-    }
-
-
-    if ($.vance_flag == -1) {
-      if ($.game_timer > $.vance_timer) {
-        if ($.player1.locateAnyMeans3D(-378.523, -579.67, 27.284, 6.0, 4.0, 3.0, false)) {
-          $.vance_flag = 0;
-        }
-        else {
-          if ($.player1.locateAnyMeans3D(-378.551, -591.784, 28.232, 8.114, 8.0, 3.44, false)) {
-            Text.PrintNow("FIN_B1", 200, 1); //Kill the backstabber ~y~Lance Vance~g~.
+  if (raider.flag === 0) {
+    if (gameTimer > raider.timer) {
+      if (!raider.ped.isInAnyCar()) {
+        someoneTaxing = false;
+        for (i = 0; i < state.raiders.length; i++) {
+          if (state.raiders[i].flag === 2) {
+            someoneTaxing = true;
+            break;
           }
-          else {
-            Text.PrintNow("DEFSAFE", 200, 1); //Get back to the safe and defend it.
+        }
+        if (!someoneTaxing) {
+          raider.ped.followPath(SAFE_POS.x, SAFE_POS.y, SAFE_POS.z, 4.0, 1);
+        } else {
+          raider.ped.followPath(raider.post.x, raider.post.y, raider.post.z, 3.0, 1);
+        }
+        raider.timer = gameTimer + 1000;
+      } else {
+        raider.ped.setObjLeaveAnyCar();
+      }
+    }
+    if (raider.ped.locateOnFoot3D(raider.post.x, raider.post.y, raider.post.z, 1.0, 1.0, 2.0, false)) {
+      raider.ped.setObjNoObj();
+      raider.ped.clearFollowPath();
+      raider.ped.setIdle();
+      if (!$.player1.isInArea3D(-386.123, -599.355, 24.786, -370.926, -584.437, 31.667, false)) {
+        raider.ped.turnToFaceCoord(-378.4397, -582.1611, 24.2722);
+      } else {
+        raider.ped.setObjKillPlayerOnFoot($.player1);
+      }
+      raider.timer = gameTimer + 3000;
+      raider.flag = 3;
+    }
+  }
+
+  if (raider.flag === 2) {
+    if (raider.ped.locateOnFoot3D(SAFE_POS.x, SAFE_POS.y, SAFE_POS.z, 1.0, 1.0, 2.0, false) && raider.ped.isObjNoObj()) {
+      if (state.crouchTimer < gameTimer) {
+        raider.ped.setCrouch(true, 999999999);
+      }
+      score = $.player1.storeScore();
+      if (score < 1) {
+        Text.PrintNow('FIN_B7', 5000, TextStyle.Middle);
+        FAIL('mission_failed');
+      }
+      $.player1.addScore(-1);
+      raider.cash += 1;
+      raider.ped.setMoney(raider.cash);
+    }
+  } else if (!raider.ped.isInArea3D(-386.507, -600.089, 24.286, -370.542, -583.413, 31.667, false)) {
+    if (raider.ped.locateOnFoot3D(raider.stuckPos.x, raider.stuckPos.y, raider.stuckPos.z, 2.0, 2.0, 2.0, false)) {
+      if (raider.stuckTimer > gameTimer) {
+        raider.ped.markAsNoLongerNeeded();
+      }
+    } else {
+      raider.stuckTimer = gameTimer + 5000;
+      coords = raider.ped.getCoordinates();
+      raider.stuckPos.x = coords.x;
+      raider.stuckPos.y = coords.y;
+      raider.stuckPos.z = coords.z;
+    }
+  }
+}
+
+function updateLancePhase(state: FinaleState, gameTimer: number): void {
+  let i: number;
+  let spec: RoofGuardSpec;
+  let barrel: ScriptObject;
+  let coords: Vec3;
+  let onStairsOrLower: boolean;
+
+  if (state.vanceFlag === -1) {
+    if (gameTimer > state.vanceTimer) {
+      if ($.player1.locateAnyMeans3D(-378.523, -579.67, 27.284, 6.0, 4.0, 3.0, false)) {
+        state.vanceFlag = 0;
+      } else if ($.player1.locateAnyMeans3D(-378.551, -591.784, 28.232, 8.114, 8.0, 3.44, false)) {
+        Text.PrintNow('FIN_B1', 200, TextStyle.Middle);
+      } else {
+        Text.PrintNow('DEFSAFE', 200, TextStyle.Middle);
+      }
+    }
+    return;
+  }
+
+  if (state.vanceFlag === 0) {
+    deleteAllCombatants(state);
+    $.vance = Char.Create(PedType.Special, SPECIAL01, -357.6711, -559.5632, 26.5411);
+    configureVance($.vance);
+    Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_3' as unknown as number);
+    Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_1b' as unknown as number);
+    $.vance.setObjRunToCoord(-362.1062, -559.4869);
+    $.vance.setUsePednodeSeek(false);
+    $.player1.setControl(false);
+    Game.SetEveryoneIgnorePlayer($.player1, true);
+    Hud.SwitchWidescreen(true);
+    Game.SetAllCarsCanBeDamaged(false);
+    state.inScriptedCutscene = 1;
+    World.ClearArea(-378.0434, -579.1422, 18.5385, 2.0, true);
+    $.player1.setCoordinates(-378.0434, -579.1422, 18.5385);
+    $.dummy_player = Char.Create(PedType.CivMale, 0, -378.4288, -582.1033, 24.2735);
+    $.dummy_player.giveWeapon(WeaponType.Python, 9);
+    $.dummy_player.turnToFaceChar($.vance);
+    $.dummy_player.clearThreatSearch();
+    $.dummy_player.shutUp(true);
+    Camera.SetFixedPosition(-379.238, -583.7946, 26.1261, 0.0, 0.0, 0.0);
+    Camera.PointAtPoint(-378.7026, -582.9524, 26.0619, SwitchType.JumpCut);
+    state.vanceFlag = 1;
+    return;
+  }
+
+  if (Char.IsDead($.vance)) {
+    if (state.vanceFlag !== -11) {
+      if (state.audioBitFlag === 6 && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+        Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+        Text.PrintNow('FIN_5', 5000, TextStyle.Middle);
+        state.audioBitFlag = 7;
+      }
+      $.vance.markAsNoLongerNeeded();
+      markRoofGuardsNoLongerNeeded(state);
+      state.vanceTimer = gameTimer + 3000;
+      state.vanceFlag = -11;
+    }
+    return;
+  }
+
+  if (state.vanceFlag > 4 && state.vanceFlag < 12 && state.vanceTimer < gameTimer) {
+    Text.PrintNow('FIN_B1', 5000, TextStyle.Middle);
+    state.vanceTimer = gameTimer + 10000;
+  }
+
+  onStairsOrLower =
+    $.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) ||
+    $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false);
+
+  if (state.vanceFlag === 1) {
+    if ($.vance.locateStoppedOnFoot2D(-362.1062, -559.4869, 1.0, 1.0, false) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+      if (!Char.IsDead($.dummy_player)) {
+        $.vance.setObjAimGunAtChar($.dummy_player);
+      }
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+      Text.PrintNow('FIN_3', 5000, TextStyle.Middle);
+      state.vanceTimer = gameTimer + 500;
+      state.vanceFlag = 2;
+    }
+  } else if (state.vanceFlag === 2) {
+    if (state.vanceTimer < gameTimer) {
+      if (!Char.IsDead($.dummy_player)) {
+        state.playerHeading = $.dummy_player.getHeading();
+      }
+      state.playerHeading += 12.0;
+      if (state.playerHeading > 325.2151) {
+        state.playerHeading = 325.2151;
+        if (Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+          Text.PrintNow('FIN_1B', 5000, TextStyle.Middle);
+          if (!Char.IsDead($.dummy_player)) {
+            $.dummy_player.setObjAimGunAtChar($.vance);
           }
+          Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_2b' as unknown as number);
+          state.vanceFlag = 3;
+        }
+      }
+      if (!Char.IsDead($.dummy_player)) {
+        $.dummy_player.setHeading(state.playerHeading);
+        $.dummy_player.stopLooking();
+        $.dummy_player.lookAtCharAlways($.vance);
+      }
+    }
+  } else if (state.vanceFlag === 3) {
+    if (Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+      Camera.SetFixedPosition(-362.8571, -557.6577, 28.198, 0.0, 0.0, 0.0);
+      Camera.PointAtPoint(-362.9028, -558.6328, 27.9812, SwitchType.JumpCut);
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+      Text.PrintNow('FIN_2B', 5000, TextStyle.Middle);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_1a' as unknown as number);
+      if (!Char.IsDead($.dummy_player)) {
+        $.dummy_player.stopLooking();
+      }
+      state.vanceTimer = gameTimer + 1100;
+      state.vanceFlag = 4;
+    }
+  } else if (state.vanceFlag === 4) {
+    if (Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1) && state.vanceTimer < gameTimer) {
+      $.scplayer.setObjNoObj();
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_4' as unknown as number);
+      state.vanceFlag = 5;
+    }
+  } else if (state.vanceFlag === 5) {
+    if (state.avoidCrashCount === 2) {
+      $.dummy_player.delete();
+      World.ClearArea(-378.4288, -582.1033, 24.2735, 2.0, true);
+      $.player1.setCoordinates(-378.4288, -582.1033, 24.2735);
+      $.player1.setHeading(state.playerHeading);
+      $.player1.setControl(true);
+      $.player1.setHealth(200);
+      $.player1.addArmour(200);
+      Game.SetEveryoneIgnorePlayer($.player1, false);
+      Hud.SwitchWidescreen(false);
+      Game.SetAllCarsCanBeDamaged(true);
+      Camera.SetBehindPlayer();
+      Camera.RestoreJumpcut();
+      state.holdOffShootingTimer = gameTimer + 400;
+      state.inScriptedCutscene = 0;
+      Text.PrintNow('FIN_B1', 10000, TextStyle.Middle);
+    }
+    state.avoidCrashCount += 1;
+    if (state.avoidCrashCount > 2) {
+      if ($.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon) || $.player1.locateAnyMeans3D(-378.523, -561.41, 29.034, 18.0, 6.0, 2.5, false)) {
+        $.vance.setObjSprintToCoord(-335.4508, -560.4796);
+        $.vance.setUsePednodeSeek(false);
+        state.vanceFlag = 6;
+      } else if (state.holdOffShootingTimer < gameTimer) {
+        $.vance.setObjKillPlayerOnFoot($.player1);
+      }
+    }
+  } else if (state.vanceFlag === 6) {
+    if ($.vance.locateOnFoot2D(-347.6153, -559.3744, 2.0, 2.0, false)) {
+      $.vance.delete();
+      $.vance = Char.Create(PedType.Special, SPECIAL01, -335.4508, -560.4796, 26.538);
+      configureVance($.vance);
+      $.vance.setObjKillPlayerOnFoot($.player1);
+      state.vanceFlag = 7;
+    }
+  } else if (state.vanceFlag === 7) {
+    if ($.vance.isShooting() || $.player1.locateAnyMeans3D(-347.4754, -559.3594, 27.5816, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      state.vanceFlag = 8;
+    }
+    if (onStairsOrLower) {
+      state.vanceTimer = -9999;
+      state.vanceFlag = 12;
+    }
+  } else if (state.vanceFlag === 8) {
+    if ($.player1.locateAnyMeans3D(-347.4754, -559.3594, 27.5816, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      $.vance.setObjSprintToCoord(-334.3681, -579.2608);
+      $.vance.setUsePednodeSeek(false);
+      state.vanceFlag = 9;
+    }
+    if (onStairsOrLower) {
+      state.vanceTimer = -9999;
+      state.vanceFlag = 12;
+    }
+  } else if (state.vanceFlag === 9) {
+    if ($.vance.locateOnFoot2D(-336.135, -567.6742, 2.0, 2.0, false)) {
+      $.vance.delete();
+      $.vance = Char.Create(PedType.Special, SPECIAL01, -334.3681, -579.2608, 26.5109);
+      configureVance($.vance);
+      $.vance.setObjKillPlayerOnFoot($.player1);
+      state.vanceFlag = 10;
+    }
+  } else if (state.vanceFlag === 10) {
+    if ($.vance.isShooting() || $.player1.locateAnyMeans3D(-336.1548, -565.9336, 27.5698, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      state.vanceFlag = 11;
+    }
+    if (onStairsOrLower) {
+      state.vanceTimer = -9999;
+      state.vanceFlag = 12;
+    }
+  } else if (state.vanceFlag === 11) {
+    if ($.player1.locateAnyMeans3D(-336.1548, -565.9336, 27.5698, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      $.vance.setObjSprintToCoord(-325.5564, -578.9694);
+      $.vance.setUsePednodeSeek(false);
+      state.vanceFlag = 12;
+    }
+    if (onStairsOrLower) {
+      state.vanceTimer = -9999;
+      state.vanceFlag = 12;
+    }
+  } else if (state.vanceFlag === 12) {
+    if ($.vance.locateOnFoot2D(-330.0031, -578.982, 2.0, 2.0, false) || state.vanceTimer === -9999) {
+      $.vance.delete();
+      $.vance = Char.Create(PedType.Special, SPECIAL01, -317.6072, -580.8336, 32.5255);
+      $.vance.setHeading(80.6458);
+      $.vance.setCrouch(true, 999999);
+      configureVance($.vance);
+      $.vance.setObjKillPlayerOnFoot($.player1);
+      state.vanceFlag = 13;
+    }
+  } else if (state.vanceFlag === 13) {
+    if ($.player1.locateAnyMeans3D(-323.0355, -573.3547, 28.5367, 2.0, 2.0, 2.0, false) || onStairsOrLower || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      $.vance.setCrouch(false, 200);
+      state.vanceTimer = gameTimer - 1000;
+      state.vanceFlag = 14;
+      if (state.audioBitFlag === 0) {
+        state.audioBitFlag = 1;
+      }
+    }
+  } else if (state.vanceFlag === 14) {
+    if ($.player1.locateAnyMeans3D(-323.0355, -573.3547, 28.5367, 2.0, 2.0, 2.0, false) || onStairsOrLower || $.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon)) {
+      $.vance.setCrouch(false, 200);
+      $.vance.setObjSprintToCoord(-318.4535, -583.2459);
+      $.vance.setUsePednodeSeek(false);
+      if (state.audioBitFlag === 0) {
+        state.audioBitFlag = 1;
+      }
+      state.vanceFlag = 15;
+    }
+  } else if (state.vanceFlag === 15) {
+    if ($.vance.locateOnFoot2D(-318.4535, -583.2459, 1.0, 1.0, false)) {
+      $.vance.setObjSprintToCoord(-330.377, -582.4593);
+      $.vance.setUsePednodeSeek(false);
+      state.vanceFlag = 16;
+    }
+  } else if (state.vanceFlag === 16) {
+    if ($.vance.locateOnFoot2D(-330.377, -582.4593, 1.0, 1.0, false)) {
+      $.vance.setObjSprintToCoord(-330.2176, -576.3726);
+      $.vance.setUsePednodeSeek(false);
+      state.vanceFlag = 17;
+    }
+  }
+
+  if (state.vanceFlag > 4 && state.vanceFlag < 18) {
+    coords = $.player1.getCoordinates();
+    if (coords.z > 35.9013) {
+      state.vanceTimer = -9999;
+      state.vanceFlag = 17;
+    }
+  }
+
+  if (state.vanceFlag === 17) {
+    if ($.vance.locateOnFoot2D(-330.2176, -576.3726, 2.0, 2.0, false) || state.vanceTimer === -9999) {
+      for (i = 0; i < state.bossGuards.length; i++) {
+        state.bossGuards[i].ped.delete();
+      }
+      $.vance.delete();
+      $.vance = Char.Create(PedType.Special, SPECIAL01, -361.9369, -571.6255, 35.9036);
+      configureVance($.vance);
+      $.vance.setHealth(500);
+      $.vance.setObjKillPlayerOnFoot($.player1);
+
+      for (i = 0; i < ROOF_GUARD_SPECS.length; i++) {
+        spec = ROOF_GUARD_SPECS[i];
+        state.bossGuards[i].ped = Char.Create(PedType.Gang3, spec.model, spec.pos.x, spec.pos.y, spec.pos.z);
+        configureRoofGoon(state.bossGuards[i].ped);
+        if (!spec.stayInPlace) {
+          state.bossGuards[i].ped.setStayInSamePlace(false);
+        }
+        if (spec.crouch) {
+          state.bossGuards[i].ped.setCrouch(true, 99999999);
+        }
+        state.bossGuards[i].ped.setObjKillPlayerOnFoot($.player1);
+      }
+
+      for (i = 0; i < ROOF_BARRELS.length; i++) {
+        barrel = ScriptObject.CreateNoOffset(ROOF_BARRELS[i].model, ROOF_BARRELS[i].pos.x, ROOF_BARRELS[i].pos.y, ROOF_BARRELS[i].pos.z);
+        barrel.setDynamic(false);
+        if (ROOF_BARRELS[i].targetable) {
+          barrel.makeTargetable();
+        }
+      }
+
+      $.health_pickup_on_roof.remove();
+      $.health_pickup_on_roof = Pickup.Create(HEALTH, PickupType.OnStreet, -408.2314, -586.6186, 38.5);
+      state.vanceFlag = 18;
+    }
+  } else if (state.vanceFlag === 18) {
+    if ($.vance.hasBeenDamagedByWeapon(WeaponType.AnyWeapon) && state.audioBitFlag === 3) {
+      state.audioBitFlag = 4;
+    }
+  }
+
+  if (state.vanceFlag > 17) {
+    for (i = 0; i < 7; i++) {
+      if (Char.IsDead(state.bossGuards[i].ped)) {
+        state.bossGuards[i].ped.markAsNoLongerNeeded();
+      }
+    }
+  }
+
+  if (state.audioBitFlag === 1 && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+    Text.PrintNow('FIN_1A', 5000, TextStyle.Middle);
+    state.audioBitFlag = 2;
+  } else if (state.audioBitFlag === 2 && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+    Text.PrintNow('FIN_4', 5000, TextStyle.Middle);
+    Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_1c' as unknown as number);
+    state.audioBitFlag = 3;
+  } else if (state.audioBitFlag === 4 && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+    Text.PrintNow('FIN_1C', 5000, TextStyle.Middle);
+    Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_2c' as unknown as number);
+    state.audioBitFlag = 5;
+  } else if (state.audioBitFlag === 5 && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2) && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+    Text.PrintNow('FIN_2C', 5000, TextStyle.Middle);
+    Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_5' as unknown as number);
+    state.audioBitFlag = 6;
+  }
+
+  $.vance.clearLastWeaponDamage();
+}
+
+function updateBossGuards(state: FinaleState, gameTimer: number): void {
+  let i: number;
+  let spec: BossGuardSpec;
+  let guard: BossGuardState;
+  let prereqFlag: number;
+  let wpCount: number;
+  let lastWp: readonly [number, number];
+
+  for (i = 0; i < BOSS_GUARD_SPECS.length; i++) {
+    spec = BOSS_GUARD_SPECS[i];
+    guard = state.bossGuards[i];
+
+    if (spec.prereqIdx >= 0 && guard.flag === 0) {
+      prereqFlag = state.bossGuards[spec.prereqIdx].flag;
+      if (prereqFlag >= spec.prereqMinFlag || prereqFlag === -1) {
+        if (!spec.checkObscured || !World.IsPointObscuredByAMissionEntity(spec.spawnPos.x, spec.spawnPos.y, spec.spawnPos.z, 1.0, 1.0, 2.0)) {
+          guard.ped = createBossGuardPed(spec.model, spec.spawnPos);
+          guard.ped.setObjRunToCoord(spec.waypoints[0][0], spec.waypoints[0][1]);
+          guard.ped.setUsePednodeSeek(false);
+          guard.flag = 1;
         }
       }
     }
 
+    if (guard.flag <= 0) {
+      continue;
+    }
 
-    if ($.vance_flag == 0) {
-      //IF NOT IS_POINT_OBSCURED_BY_A_MISSION_ENTITY -357.6711 -559.5632 26.5411 1.0 1.0 2.0
-      //OR NOT IS_POINT_ON_SCREEN -357.6711 -559.5632 26.5411 3.0
-      $.mafia_1.delete();
-      $.mafia_2.delete();
-      $.mafia_3.delete();
-      $.mafia_4.delete();
-      $.mafia_5.delete();
-      $.mafia_6.delete();
-      $.mafia_7.delete();
-      $.mafia_8.delete();
-      $.mafia_9.delete();
-      $.boss_guard1.delete();
-      $.boss_guard2.delete();
-      $.boss_guard3.delete();
-      $.boss_guard4.delete();
-      $.boss_guard5.delete();
-      $.boss_guard6.delete();
-      $.boss_guard7.delete();
-      $.boss_guard8.delete();
-      $.boss_guard9.delete();
-      $.boss_guard10.delete();
-      $.boss_guard11.delete();
-      $.vance = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL01, -357.6711, -559.5632, 26.5411);
-      await set_up_vance_shite();  // SCM GOSUB set_up_vance_shite
-      //ADD_BLIP_FOR_CHAR vance vance_blip
-      //CHANGE_BLIP_COLOUR vance_blip YELLOW
-      Audio.LoadMissionAudio(1, "FIN_3" as any); //Lance:  No one to cover your ass now, eh Tommy?
-      Audio.LoadMissionAudio(2, "FIN_1b" as any); //Player: Youre going down, you back stabbing prick!
-      $.vance.setObjRunToCoord(-362.1062, -559.4869);
-      $.vance.setUsePednodeSeek(false /* FALSE */);
-      $.player1.setControl(false /* OFF */);
-      Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-      Hud.SwitchWidescreen(true /* ON */);
-      Game.SetAllCarsCanBeDamaged(false /* FALSE */);
-      $.player_in_scripted_cutscene = 1;
+    if (Char.IsDead(guard.ped)) {
+      guard.ped.markAsNoLongerNeeded();
+      guard.flag = -1;
+      continue;
+    }
+
+    if (guard.flag === 10) {
+      guard.ped.setObjKillPlayerOnFoot($.player1);
+      continue;
+    }
+
+    wpCount = spec.waypoints.length;
+    if (i < 2) {
+      if (guard.flag === 1 && guard.timer < gameTimer) {
+        guard.ped.setObjRunToCoord(spec.waypoints[0][0], spec.waypoints[0][1]);
+        guard.ped.setUsePednodeSeek(false);
+        guard.flag = 2;
+      } else if (guard.flag === 2 && guard.ped.locateStoppedOnFoot2D(spec.waypoints[0][0], spec.waypoints[0][1], 1.0, 1.0, false)) {
+        if (spec.crouchAfterStop) {
+          guard.ped.setCrouch(true, 15000);
+          guard.timer = gameTimer + 800;
+          guard.flag = 3;
+        } else {
+          if (!Char.IsDead($.dummy_player)) {
+            guard.ped.setObjAimGunAtChar($.dummy_player);
+          }
+          guard.flag = 3;
+        }
+      } else if (guard.flag === 3 && spec.crouchAfterStop && guard.timer < gameTimer) {
+        if (!Char.IsDead($.dummy_player)) {
+          guard.ped.setObjAimGunAtChar($.dummy_player);
+        }
+        guard.flag = 4;
+      }
+    } else {
+      if (guard.flag >= 1 && guard.flag < wpCount) {
+        if (guard.ped.locateOnFoot2D(spec.waypoints[guard.flag - 1][0], spec.waypoints[guard.flag - 1][1], 1.0, 1.0, false)) {
+          guard.ped.setObjRunToCoord(spec.waypoints[guard.flag][0], spec.waypoints[guard.flag][1]);
+          guard.ped.setUsePednodeSeek(false);
+          guard.flag += 1;
+        }
+      } else if (guard.flag === wpCount) {
+        lastWp = spec.waypoints[wpCount - 1];
+        if (guard.ped.locateStoppedOnFoot2D(lastWp[0], lastWp[1], 1.0, 1.0, false)) {
+          if (spec.crouchAfterStop) {
+            guard.ped.setCrouch(true, 15000);
+            guard.timer = gameTimer + 800;
+            guard.flag = wpCount + 1;
+          } else {
+            if (!Char.IsDead($.dummy_player)) {
+              guard.ped.setObjAimGunAtChar($.dummy_player);
+            }
+            guard.flag = wpCount + 1;
+          }
+        }
+      } else if (guard.flag === wpCount + 1 && spec.crouchAfterStop && guard.timer < gameTimer) {
+        if (!Char.IsDead($.dummy_player)) {
+          guard.ped.setObjAimGunAtChar($.dummy_player);
+        }
+        guard.flag = wpCount + 2;
+      }
+    }
+  }
+}
+
+function updateSonniPhase(state: FinaleState, gameTimer: number): void {
+  let i: number;
+
+  if (state.sonniFlag === 0 && state.vanceFlag === -11) {
+    if (gameTimer > state.sonniTimer && $.player1.locateAnyMeans3D(-378.671, -588.595, 28.17, 8.5, 13.0, 4.0, false)) {
+      deleteAllCombatants(state);
+      state.inScriptedCutscene = 1;
+      $.sonni = Char.Create(PedType.Special, SPECIAL02, -378.4445, -556.8553, 18.5385);
+      $.sonni.setHeading(180.0);
+      $.sonni.clearThreatSearch();
+      $.sonni.setPersonality(PedStat.ToughGuy);
+      $.sonni.giveWeapon(WeaponType.Ruger, 9999);
+      $.sonni.setStayInSamePlace(true);
+      $.sonni.setHealth(1000);
+      $.sonni.setAccuracy(100);
+      $.sonni.setOnlyDamagedByPlayer(true);
+      $.sonni.setHeedThreats(true);
+      $.sonni.setAsPlayerFriend($.player1, true);
+      $.sonni.setSuffersCriticalHits(false);
+      $.sonni.setCanBeShotInVehicle(false);
+      $.sonni.setCanBeDamagedByMembersOfGang(GangType.Player, false);
+      $.sonni.setCanBeDamagedByMembersOfGang(GangType.Street, false);
+
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_11a' as unknown as number);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_11b' as unknown as number);
+      $.player1.setControl(false);
+      Game.SetEveryoneIgnorePlayer($.player1, true);
+      Hud.SwitchWidescreen(true);
+      Game.SetAllCarsCanBeDamaged(false);
+      World.SetPedDensityMultiplier(0.0);
+      World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
       World.ClearArea(-378.0434, -579.1422, 18.5385, 2.0, true);
       $.player1.setCoordinates(-378.0434, -579.1422, 18.5385);
-      $.dummy_player = Char.Create(4 /* PEDTYPE_CIVMALE */, 0, -378.4288, -582.1033, 24.2735);
-      $.dummy_player.giveWeapon(18 /* WEAPONTYPE_PYTHON */, 9);
-      //		SET_CHAR_HEADING dummy_player 168.0084
-      $.dummy_player.turnToFaceChar($.vance);
+
+      $.dummy_player = Char.Create(PedType.CivMale, 0, -378.7225, -581.9664, 24.2737);
+      $.dummy_player.giveWeapon(WeaponType.Python, 9);
       $.dummy_player.clearThreatSearch();
-      $.dummy_player.shutUp(true /* TRUE */);
-      Camera.SetFixedPosition(-379.2380, -583.7946, 26.1261, 0.0, 0.0, 0.0); //FROM SCARFACE ROOM AT PLAYER & BUDDY
-      Camera.PointAtPoint(-378.7026, -582.9524, 26.0619, 2 /* JUMP_CUT */);
-      $.vance_flag = 1;
-      //ENDIF
+      $.dummy_player.setObjGotoCoordOnFoot(-378.7615, -578.0532);
+      $.dummy_player.setUsePednodeSeek(false);
+      $.dummy_player.shutUp(true);
 
+      for (i = 0; i < state.bossGuards.length; i++) {
+        state.bossGuards[i].flag = 0;
+        state.bossGuards[i].timer = 0;
+      }
+
+      state.bossGuards[0].ped = createBossGuardPed(BOSS_GUARD_SPECS[0].model, BOSS_GUARD_SPECS[0].spawnPos);
+      state.bossGuards[0].ped.setObjAimGunAtChar($.dummy_player);
+      state.bossGuards[0].flag = 1;
+      state.bossGuards[0].timer = gameTimer + BOSS_GUARD_SPECS[0].initialDelay;
+
+      state.bossGuards[1].ped = createBossGuardPed(BOSS_GUARD_SPECS[1].model, BOSS_GUARD_SPECS[1].spawnPos);
+      state.bossGuards[1].ped.setObjAimGunAtChar($.dummy_player);
+      state.bossGuards[1].flag = 1;
+      state.bossGuards[1].timer = gameTimer + BOSS_GUARD_SPECS[1].initialDelay;
+
+      Camera.SetFixedPosition(-380.8234, -580.5767, 26.8352, 0.0, 0.0, 0.0);
+      Camera.PointAtPoint(-380.5664, -579.6381, 26.6052, SwitchType.JumpCut);
+      $.sonni.setObjKillPlayerOnFoot($.player1);
+      state.sonniFlag = 1;
     }
+    return;
+  }
 
+  if (state.sonniFlag <= 0) {
+    return;
+  }
 
-    if ($.vance_flag > 0) {
-      if (!(Char.IsDead($.vance))) {
-        if ($.vance_flag < 12 && $.vance_flag > 4) {
-          if ($.vance_timer < $.game_timer) {
-            Text.PrintNow("FIN_B1", 5000, 1); //Kill the backstabber ~y~Lance Vance~g~.
-            $.vance_timer = $.game_timer + 10000;
-          }
-        }
-        if ($.vance_flag == 1) {
-          if ($.vance.locateStoppedOnFoot2D(-362.1062, -559.4869, 1.0, 1.0, false)) {
-            if (Audio.HasMissionAudioLoaded(1)) {
-              if (!(Char.IsDead($.dummy_player))) {
-                $.vance.setObjAimGunAtChar($.dummy_player);
-              }
-              Audio.PlayMissionAudio(1);
-              Text.PrintNow("FIN_3", 5000, 1); //Lance:  No one to cover your ass now, eh Tommy?
-              //SET_CHAR_WAIT_STATE scplayer WAITSTATE_CROSS_ROAD_LOOK 900
-              $.vance_timer = $.game_timer + 500;
-              $.vance_flag = 2;
-            }
-          }
-        }
-        if ($.vance_flag == 2) {
-          if ($.vance_timer < $.game_timer) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.player_heading = $.dummy_player.getHeading();
-            }
-            $.player_heading += 12.0;
-            if ($.player_heading > 325.2151) {
-              $.player_heading = 325.2151;
-              if (Audio.HasMissionAudioFinished(1) && Audio.HasMissionAudioLoaded(2)) {
-                Audio.PlayMissionAudio(2);
-                Text.PrintNow("FIN_1B", 5000, 1); //Player: Youre going down, you back stabbing prick!
-                if (!(Char.IsDead($.dummy_player))) {
-                  $.dummy_player.setObjAimGunAtChar($.vance);
-                }
-                Audio.LoadMissionAudio(1, "FIN_2b" as any); //Lance:  Oh you think so!
-                $.vance_flag = 3;
-              }
-            }
-            if (!(Char.IsDead($.dummy_player))) {
-              $.dummy_player.setHeading($.player_heading);
-              $.dummy_player.stopLooking();
-              $.dummy_player.lookAtCharAlways($.vance);
-            }
-          }
-        }
-        if ($.vance_flag == 3) {
-          if (Audio.HasMissionAudioFinished(2) && Audio.HasMissionAudioLoaded(1)) {
-            //SET_FIXED_CAMERA_POSITION -363.5046 -557.9782 27.5867 0.0 0.0 0.0
-            //POINT_CAMERA_AT_POINT -363.4895 -558.9763 27.6460 JUMP_CUT
-            Camera.SetFixedPosition(-362.8571, -557.6577, 28.1980, 0.0, 0.0, 0.0);
-            Camera.PointAtPoint(-362.9028, -558.6328, 27.9812, 2 /* JUMP_CUT */);
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("FIN_2B", 5000, 1); //Lance:  Oh you think so!
-            Audio.LoadMissionAudio(2, "FIN_1a" as any); //Player: Come here you double-crossing piece of shit!
-            if (!(Char.IsDead($.dummy_player))) {
-              $.dummy_player.stopLooking();
-            }
-            $.vance_timer = $.game_timer + 1100;
-            $.vance_flag = 4;
-          }
-        }
-        if ($.vance_flag == 4) {
-          if (Audio.HasMissionAudioFinished(1)) {
-            if ($.vance_timer < $.game_timer) {
-              $.scplayer.setObjNoObj();
-              Audio.LoadMissionAudio(1, "FIN_4" as any); //Lance:  Youre history, Tommy, history
-              $.vance_flag = 5;
-            }
-          }
-        }
-        if ($.vance_flag == 5) {
-          if ($.avoid_a_nasty_crash_flag == 2) {
-            $.dummy_player.delete();
-            World.ClearArea(-378.4288, -582.1033, 24.2735, 2.0, true);
-            $.player1.setCoordinates(-378.4288, -582.1033, 24.2735); //TOP OF STAIRS
-            $.player1.setHeading($.player_heading);
-            $.player1.setControl(true /* ON */);
-            $.player1.setHealth(200);
-            $.player1.addArmour(200);
-            Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-            Hud.SwitchWidescreen(false /* OFF */);
-            Game.SetAllCarsCanBeDamaged(true /* TRUE */);
-            Camera.SetBehindPlayer();
-            Camera.RestoreJumpcut();
-            $.hold_off_shooting_timer = $.game_timer + 400;
-            $.player_in_scripted_cutscene = 0;
-            Text.PrintNow("FIN_B1", 10000, 1); //Kill the backstabber ~y~Lance Vance~g~.
-          }
-          $.avoid_a_nasty_crash_flag++;
-          if ($.avoid_a_nasty_crash_flag > 2) {
-            if ($.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */) || $.player1.locateAnyMeans3D(-378.523, -561.41, 29.034, 18.0, 6.0, 2.5, false)) {
-              $.vance.setObjSprintToCoord(-335.4508, -560.4796);
-              $.vance.setUsePednodeSeek(false /* FALSE */);
-              $.vance_flag = 6;
-            }
-            else {
-              if ($.hold_off_shooting_timer < $.game_timer) {
-                $.vance.setObjKillPlayerOnFoot($.player1);
-              }
-            }
-          }
-        }
-        if ($.vance_flag == 6) {
-          if ($.vance.locateOnFoot2D(-347.6153, -559.3744, 2.0, 2.0, false)) {
-            $.vance.delete();
-            $.vance = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL01, -335.4508, -560.4796, 26.5380);
-            await set_up_vance_shite();  // SCM GOSUB set_up_vance_shite
-            $.vance.setObjKillPlayerOnFoot($.player1);
-            $.vance_flag = 7;
-          }
-        }
-        if ($.vance_flag == 7) {
-          if ($.vance.isShooting()) {
-            //vance_timer	= game_timer + 1000
-            $.vance_flag = 8;
-          }
-          if ($.player1.locateAnyMeans3D(-347.4754, -559.3594, 27.5816, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-            //vance_timer	= game_timer - 1000
-            $.vance_flag = 8;
-          }
-          if ($.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance_timer = -9999;
-            $.vance_flag = 12;
-          }
-        }
-        if ($.vance_flag == 8) {
-          //IF vance_timer < game_timer
-          if ($.player1.locateAnyMeans3D(-347.4754, -559.3594, 27.5816, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-            $.vance.setObjSprintToCoord(-334.3681, -579.2608);
-            $.vance.setUsePednodeSeek(false /* FALSE */);
-            $.vance_flag = 9;
-          }
-          if ($.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance_timer = -9999;
-            $.vance_flag = 12;
-          }
-        }
-        if ($.vance_flag == 9) {
-          if ($.vance.locateOnFoot2D(-336.1350, -567.6742, 2.0, 2.0, false)) {
-            $.vance.delete();
-            $.vance = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL01, -334.3681, -579.2608, 26.5109);
-            await set_up_vance_shite();  // SCM GOSUB set_up_vance_shite
-            $.vance.setObjKillPlayerOnFoot($.player1);
-            $.vance_flag = 10;
-          }
-        }
-        if ($.vance_flag == 10) {
-          if ($.vance.isShooting()) {
-            //vance_timer	= game_timer + 1000
-            $.vance_flag = 11;
-          }
-          if ($.player1.locateAnyMeans3D(-336.1548, -565.9336, 27.5698, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-            //vance_timer	= game_timer - 1000
-            $.vance_flag = 11;
-          }
-          if ($.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance_timer = -9999;
-            $.vance_flag = 12;
-          }
-        }
-        if ($.vance_flag == 11) {
-          //IF vance_timer < game_timer
-          if ($.player1.locateAnyMeans3D(-336.1548, -565.9336, 27.5698, 2.0, 2.0, 2.0, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-            $.vance.setObjSprintToCoord(-325.5564, -578.9694);
-            $.vance.setUsePednodeSeek(false /* FALSE */);
-            $.vance_flag = 12;
-          }
-          if ($.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance_timer = -9999;
-            $.vance_flag = 12;
-          }
-        }
-        if ($.vance_flag == 12) {
-          if ($.vance.locateOnFoot2D(-330.0031, -578.9820, 2.0, 2.0, false) || $.vance_timer == -9999) {
-            $.vance.delete();
-            $.vance = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL01, -317.6072, -580.8336, 32.5255);
-            $.vance.setHeading(80.6458);
-            $.vance.setCrouch(true /* TRUE */, 999999);
-            await set_up_vance_shite();  // SCM GOSUB set_up_vance_shite
-            $.vance.setObjKillPlayerOnFoot($.player1);
-            $.vance_flag = 13;
-          }
-        }
-        if ($.vance_flag == 13) {
-          //			IF IS_CHAR_SHOOTING	vance
-          //				vance_timer	= game_timer + 1000
-          //				vance_flag = 14
-          //				SET_CHAR_CROUCH	vance FALSE 200
-          //				IF audio_bit_flag = 0
-          //					audio_bit_flag = 1
-          //				ENDIF
-          //			ENDIF
-          if ($.player1.locateAnyMeans3D(-323.0355, -573.3547, 28.5367, 2.0, 2.0, 2.0, false) || $.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance.setCrouch(false /* FALSE */, 200);
-            $.vance_timer = $.game_timer - 1000;
-            $.vance_flag = 14;
-            if ($.audio_bit_flag == 0) {
-              $.audio_bit_flag = 1;
-            }
-          }
-        }
-        if ($.vance_flag == 14) {
-          //IF vance_timer < game_timer
-          if ($.player1.locateAnyMeans3D(-323.0355, -573.3547, 28.5367, 2.0, 2.0, 2.0, false) || $.player1.locateAnyMeans3D(-330.993, -578.541, 20.332, 3.134, 1.732, 1.81, false) || $.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */) || $.player1.locateAnyMeans3D(-330.8983, -578.8625, 11.6069, 2.0, 2.0, 2.0, false)) {
-            $.vance.setCrouch(false /* FALSE */, 200);
-            $.vance.setObjSprintToCoord(-318.4535, -583.2459); //BACK OF STAIRS
-            $.vance.setUsePednodeSeek(false /* FALSE */);
-            if ($.audio_bit_flag == 0) {
-              $.audio_bit_flag = 1;
-            }
-            $.vance_flag = 15;
-          }
-        }
-        if ($.vance_flag == 15) {
-          if ($.vance.locateOnFoot2D(-318.4535, -583.2459, 1.0, 1.0, false)) {
-            $.vance.setObjSprintToCoord(-330.3770, -582.4593); //TOP OF STAIRS ON CORNER
-            $.vance.setUsePednodeSeek(false /* FALSE */);
-            $.vance_flag = 16;
-          }
-        }
-        if ($.vance_flag == 16) {
-          if ($.vance.locateOnFoot2D(-330.3770, -582.4593, 1.0, 1.0, false)) {
-            $.vance.setObjSprintToCoord(-330.2176, -576.3726); //END OF CORRIDOR LEADING TO ROOF
-            $.vance.setUsePednodeSeek(false /* FALSE */);
-            $.vance_flag = 17;
-          }
-        }
-        if ($.vance_flag > 4 && $.vance_flag < 18) {
-          const _res179 = $.player1.getCoordinates();
-$.player_x = _res179.x;
-$.player_y = _res179.y;
-$.player_z = _res179.z;
-          if ($.player_z > 35.9013) {
-            $.vance_timer = -9999;
-            $.vance_flag = 17;
-          }
-        }
-        if ($.vance_flag == 17) {
-          if ($.vance.locateOnFoot2D(-330.2176, -576.3726, 2.0, 2.0, false) || $.vance_timer == -9999) {
-            $.boss_guard1.delete();
-            $.boss_guard2.delete();
-            $.boss_guard3.delete();
-            $.boss_guard4.delete();
-            $.boss_guard5.delete();
-            $.boss_guard6.delete();
-            $.boss_guard7.delete();
-            $.boss_guard8.delete();
-            $.boss_guard9.delete();
-            $.boss_guard10.delete();
-            $.boss_guard11.delete();
-            $.vance.delete();
-            $.vance = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL01, -361.9369, -571.6255, 35.9036);
-            await set_up_vance_shite();  // SCM GOSUB set_up_vance_shite
-            $.vance.setHealth(500);
-            $.vance.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard1 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -358.9860, -573.5510, 35.9023); //kill player
-            $.random_mafia = $.boss_guard1;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard1.setStayInSamePlace(false /* FALSE */);
-            $.boss_guard1.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard2 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -360.4153, -581.7871, 35.9036); //crouching
-            $.random_mafia = $.boss_guard2;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard2.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard4 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -358.8662, -572.5509, 35.9024); //crouch
-            $.random_mafia = $.boss_guard4;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard4.setCrouch(true /* TRUE */, 99999999);
-            $.boss_guard4.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard5 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -360.1348, -576.5894, 35.9036); //kill player
-            $.random_mafia = $.boss_guard5;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard5.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard6 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -359.1239, -578.4683, 35.9022); //kill player
-            $.random_mafia = $.boss_guard6;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard6.setStayInSamePlace(false /* FALSE */);
-            $.boss_guard6.setObjKillPlayerOnFoot($.player1);
-            $.boss_guard7 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -357.0746, -575.2473, 35.9037); //kill player
-            $.random_mafia = $.boss_guard7;
-            await setup_goon_shite();  // SCM GOSUB setup_goon_shite
-            $.boss_guard7.setObjKillPlayerOnFoot($.player1);
-            $.barrel01 = ScriptObject.CreateNoOffset(barrel2, -359.73, -580.773, 36.291);
-            $.barrel01.setDynamic(false /* FALSE */);
-            $.barrel02 = ScriptObject.CreateNoOffset(barrel2, -358.514, -581.288, 36.291);
-            $.barrel02.setDynamic(false /* FALSE */);
-            $.barrel03 = ScriptObject.CreateNoOffset(barrel2, -358.991, -582.344, 36.291);
-            $.barrel03.setDynamic(false /* FALSE */);
-            $.barrel04 = ScriptObject.CreateNoOffset(barrel2, -360.921, -573.17, 37.412);
-            $.barrel04.setDynamic(false /* FALSE */);
-            $.barrel05 = ScriptObject.CreateNoOffset(barrel2, -361.612, -573.052, 36.291);
-            $.barrel05.setDynamic(false /* FALSE */);
-            $.barrel06 = ScriptObject.CreateNoOffset(barrel2, -360.718, -573.451, 36.291);
-            $.barrel06.setDynamic(false /* FALSE */);
-            $.barrel07 = ScriptObject.CreateNoOffset(barrel2, -361.612, -573.947, 36.291);
-            $.barrel07.setDynamic(false /* FALSE */);
-            $.barrel08 = ScriptObject.CreateNoOffset(barrel2, -360.917, -572.457, 36.291);
-            $.barrel08.setDynamic(false /* FALSE */);
-            $.barrel09 = ScriptObject.CreateNoOffset(barrel2, -360.024, -571.964, 36.291);
-            $.barrel09.setDynamic(false /* FALSE */);
-            $.barrel10 = ScriptObject.CreateNoOffset(barrel2, -360.917, -571.564, 36.291);
-            $.barrel10.setDynamic(false /* FALSE */);
-            $.barrel11 = ScriptObject.CreateNoOffset(barrel4, -365.268, -581.761, 36.281);
-            $.barrel11.setDynamic(false /* FALSE */);
-            $.barrel11.makeTargetable();
-
-            //CREATE_OBJECT_NO_OFFSET barrel4 -360.862 -558.764 36.291 barrel11
-            //SET_OBJECT_DYNAMIC barrel11 FALSE
-            //CREATE_OBJECT_NO_OFFSET barrel2 -360.798 -557.664 36.291 barrel12
-            //SET_OBJECT_DYNAMIC barrel12 FALSE
-            //CREATE_OBJECT_NO_OFFSET barrel2 -359.451 -558.796 36.291 barrel13
-            //SET_OBJECT_DYNAMIC barrel13 FALSE
-
-            $.barrel14 = ScriptObject.CreateNoOffset(barrel2, -344.03, -574.41, 36.291);
-            $.barrel14.setDynamic(false /* FALSE */);
-            $.barrel15 = ScriptObject.CreateNoOffset(barrel2, -344.646, -575.077, 36.291);
-            $.barrel15.setDynamic(false /* FALSE */);
-            $.barrel16 = ScriptObject.CreateNoOffset(barrel2, -344.081, -575.753, 36.291);
-            $.barrel16.setDynamic(false /* FALSE */);
-            $.barrel17 = ScriptObject.CreateNoOffset(barrel2, -343.878, -576.62, 36.291);
-            $.barrel17.setDynamic(false /* FALSE */);
-            $.barrel18 = ScriptObject.CreateNoOffset(barrel2, -344.491, -577.278, 36.291);
-            $.barrel18.setDynamic(false /* FALSE */);
-            $.barrel19 = ScriptObject.CreateNoOffset(barrel2, -344.317, -576.168, 37.412);
-            $.barrel19.setDynamic(false /* FALSE */);
-            $.barrel20 = ScriptObject.CreateNoOffset(barrel2, -344.691, -576.371, 36.291);
-            $.barrel20.setDynamic(false /* FALSE */);
-            $.health_pickup_on_roof.remove();
-            $.health_pickup_on_roof = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -408.2314, -586.6186, 38.5);
-            $.vance_flag = 18;
-          }
-        }
-        if ($.vance_flag == 18) {
-          if ($.vance.hasBeenDamagedByWeapon(47 /* WEAPONTYPE_ANYWEAPON */)) {
-            if ($.audio_bit_flag == 3) {
-              $.audio_bit_flag = 4;
-            }
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard1)) {
-            $.boss_guard1.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard2)) {
-            $.boss_guard2.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard3)) {
-            $.boss_guard3.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard4)) {
-            $.boss_guard4.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard5)) {
-            $.boss_guard5.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard6)) {
-            $.boss_guard6.markAsNoLongerNeeded();
-          }
-        }
-        if ($.vance_flag > 17) {
-          if (Char.IsDead($.boss_guard7)) {
-            $.boss_guard7.markAsNoLongerNeeded();
-          }
-        }
-        if ($.audio_bit_flag == 1) {
-          if (Audio.HasMissionAudioLoaded(2)) {
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("FIN_1A", 5000, 1); //Player: Come here you double-crossing piece of shit!
-            $.audio_bit_flag = 2;
-          }
-        }
-        if ($.audio_bit_flag == 2) {
-          if (Audio.HasMissionAudioFinished(2) && Audio.HasMissionAudioLoaded(1)) {
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("FIN_4", 5000, 1); //Lance:  Youre history, Tommy, history
-            Audio.LoadMissionAudio(2, "FIN_1c" as any); //Player: This is the last dance for lance vance!
-            $.audio_bit_flag = 3;
-          }
-        }
-        if ($.audio_bit_flag == 4) {
-          if (Audio.HasMissionAudioFinished(1) && Audio.HasMissionAudioLoaded(2)) {
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("FIN_1C", 5000, 1); //Player: This is the last dance for lance vance!
-            Audio.LoadMissionAudio(1, "FIN_2c" as any); //Lance:  I said I had enough of that at school!
-            $.audio_bit_flag = 5;
-          }
-        }
-        if ($.audio_bit_flag == 5) {
-          if (Audio.HasMissionAudioFinished(2) && Audio.HasMissionAudioLoaded(1)) {
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("FIN_2C", 5000, 1); //Lance:  I said I had enough of that at school!
-            Audio.LoadMissionAudio(2, "FIN_5" as any); //You picked the wrong side, Lance...
-            $.audio_bit_flag = 6;
-          }
-        }
-        $.vance.clearLastWeaponDamage();
+  if (Char.IsDead($.sonni)) {
+    if (state.sonniFlag !== -11) {
+      $.sonni.markAsNoLongerNeeded();
+      for (i = 0; i < state.bossGuards.length; i++) {
+        state.bossGuards[i].ped.markAsNoLongerNeeded();
       }
-      else {
-        if (!($.vance_flag == -11)) {
-          //REMOVE_BLIP vance_blip
-          if ($.audio_bit_flag == 6) {
-            if (Audio.HasMissionAudioLoaded(2)) {
-              Audio.PlayMissionAudio(2);
-              Text.PrintNow("FIN_5", 5000, 1); //You picked the wrong side, Lance...
-              $.audio_bit_flag = 7;
-            }
-          }
-          $.vance.markAsNoLongerNeeded();
-          $.boss_guard1.markAsNoLongerNeeded();
-          $.boss_guard2.markAsNoLongerNeeded();
-          $.boss_guard3.markAsNoLongerNeeded();
-          $.boss_guard4.markAsNoLongerNeeded();
-          $.boss_guard5.markAsNoLongerNeeded();
-          $.boss_guard6.markAsNoLongerNeeded();
-          $.boss_guard7.markAsNoLongerNeeded();
-          $.vance_timer = $.game_timer + 3000;
-          $.vance_flag = -11;
-        }
-      }
+      state.sonniTimer = gameTimer + 3000;
+      state.sonniFlag = -11;
     }
+    return;
+  }
 
-
-    //IN TIME ORDER
-    //LANCE FIGHT
-    //player coordinates: -378.4288 -582.1033 24.2735 168.0084
-    //first shot: -379.2380 -583.7946 26.1261 -378.7026 -582.9524 26.0619
-    //FIN_3		//Lance:  No one to cover your ass now, eh Tommy?
-    //FIN_1b	//Player: Youre going down, you back stabbing prick!
-    //-360.5664 -558.0118 28.8631 -361.1595 -558.7521 28.5465
-    //ALTERNATE1: -363.5046 -557.9782 27.5867 -363.4895 -558.9763 27.6460
-    //FIN_2b	//Lance:  Oh you think so!
-
-    //FIN_1a	//Player: Come here you double-crossing piece of shit!
-    //FIN_4		//Lance:  Youre history, Tommy, history
-
-    //FIN_1c	//Player: This is the last dance for lance vance!
-    //FIN_2c	//Lance:  I said I had enough of that at school!
-
-    //FIN_5		//Player: You picked the wrong side, Lance... (When Lance is killed)
-
-    //IF vance_flag = 1
-    //	IF NOT IS_CHAR_DEAD	vance
-    //		IF game_timer > vance_timer
-    //			GET_PLAYER_COORDINATES player1 player_x player_y player_z
-    //			CHAR_FOLLOW_PATH vance player_x player_y player_z 3.0 0
-    //			vance_timer = game_timer + 500
-    //		ENDIF
-    //	ELSE
-    //		MARK_CHA
-    //		REMOVE_BLIP	vance_blip
-    //		vance_timer = game_timer + 3000
-    //		vance_flag = -11
-    //	ENDIF
-    //ENDIF
-
-
-
-
-
-
-    if ($.boss_guard7_flag > 1 || $.boss_guard7_flag == -1) {
-      if ($.boss_guard8_flag == 0) {
-        $.boss_guard8 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -357.9117, -560.4049, 18.5529); //GOONS BOTTOM CORRIDOR
-        $.boss_guard8.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard8.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard8.setAccuracy(75);
-        $.boss_guard8.clearThreatSearch();
-        $.boss_guard8.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard8.setHeedThreats(true /* TRUE */);
-        $.boss_guard8.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard8.setObjRunToCoord(-365.2909, -557.8369); //BEHIND FAR RIGHT PILLAR
-        $.boss_guard8.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard8_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard8))) {
-        if ($.boss_guard8_flag == 1) {
-          if ($.boss_guard8.locateStoppedOnFoot2D(-365.2909, -557.8369, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard8.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard8_flag = 2;
-          }
-        }
-        if ($.boss_guard8_flag == 10) {
-          $.boss_guard8.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard8.markAsNoLongerNeeded();
-        $.boss_guard8_flag = -1;
-      }
+  if (state.sonniFlag === 1) {
+    if (!Char.IsDead($.dummy_player) && $.dummy_player.locateOnFoot2D(-378.7615, -578.0532, 1.0, 1.0, false)) {
+      state.sonniFlag = 2;
     }
-
-
-    if ($.boss_guard7_flag > 1 || $.boss_guard7_flag == -1) {
-      if ($.boss_guard9_flag == 0) {
-        $.boss_guard9 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -358.5610, -560.1335, 26.5396); //GOONS UPPER CORRIDOR
-        $.boss_guard9.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard9.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard9.setAccuracy(75);
-        $.boss_guard9.clearThreatSearch();
-        $.boss_guard9.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard9.setHeedThreats(true /* TRUE */);
-        $.boss_guard9.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard9.setObjRunToCoord(-380.1727, -560.6678); //FURTHEST FROM CORRIDOR
-        $.boss_guard9.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard9_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard9))) {
-        if ($.boss_guard9_flag == 1) {
-          if ($.boss_guard9.locateStoppedOnFoot2D(-380.1727, -560.6678, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard9.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard9_flag = 2;
-          }
-        }
-        if ($.boss_guard9_flag == 10) {
-          $.boss_guard9.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard9.markAsNoLongerNeeded();
-        $.boss_guard9_flag = -1;
-      }
+  } else if (state.sonniFlag === 2) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+      Text.PrintNow('FIN_11A', 5000, TextStyle.Middle);
+      state.sonniFlag = 3;
     }
-
-
-    if ($.boss_guard9_flag > 0 || $.boss_guard9_flag == -1) {
-      if ($.boss_guard10_flag == 0) {
-        if (!(World.IsPointObscuredByAMissionEntity(-358.5610, -560.1335, 26.5396, 1.0, 1.0, 2.0))) {
-          $.boss_guard10 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -358.5610, -560.1335, 26.5396); //GOONS UPPER CORRIDOR
-          $.boss_guard10.setStayInSamePlace(true /* TRUE */);
-          $.boss_guard10.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-          $.boss_guard10.setAccuracy(75);
-          $.boss_guard10.clearThreatSearch();
-          $.boss_guard10.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.boss_guard10.setHeedThreats(true /* TRUE */);
-          $.boss_guard10.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          $.boss_guard10.setObjRunToCoord(-375.5527, -560.7495); //MEDIUM FROM CORRIDOR
-          $.boss_guard10.setUsePednodeSeek(false /* FALSE */);
-          $.boss_guard10_flag = 1;
-        }
+  } else if (state.sonniFlag === 3) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2) && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+      Text.PrintNow('FIN_11B', 5000, TextStyle.Middle);
+      if (!Char.IsDead($.dummy_player)) {
+        $.dummy_player.setObjAimGunAtChar($.sonni);
       }
-      if ($.boss_guard10_flag > 0) {
-        if (!(Char.IsDead($.boss_guard10))) {
-          if ($.boss_guard10_flag == 1) {
-            if ($.boss_guard10.locateStoppedOnFoot2D(-375.5527, -560.7495, 1.0, 1.0, false)) {
-              if (!(Char.IsDead($.dummy_player))) {
-                $.boss_guard10.setObjAimGunAtChar($.dummy_player);
-              }
-              $.boss_guard10_flag = 2;
-            }
-          }
-          if ($.boss_guard10_flag == 10) {
-            $.boss_guard10.setObjKillPlayerOnFoot($.player1);
-          }
-        }
-        else {
-          $.boss_guard10.markAsNoLongerNeeded();
-          $.boss_guard10_flag = -1;
-        }
-      }
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_12a' as unknown as number);
+      state.sonniFlag = 4;
     }
-
-
-    if ($.boss_guard10_flag > 1 || $.boss_guard10_flag == -1) {
-      if ($.boss_guard11_flag == 0) {
-        $.boss_guard11 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -358.5610, -560.1335, 26.5396); //GOONS UPPER CORRIDOR
-        $.boss_guard11.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard11.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard11.setAccuracy(75);
-        $.boss_guard11.clearThreatSearch();
-        $.boss_guard11.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard11.setHeedThreats(true /* TRUE */);
-        $.boss_guard11.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard11.setObjRunToCoord(-365.4941, -560.3325); //CLOSEST TO CORRIDOR CROUCHED
-        $.boss_guard11.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard11_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard11))) {
-        if ($.boss_guard11_flag == 1) {
-          if ($.boss_guard11.locateStoppedOnFoot2D(-365.4941, -560.3325, 1.0, 1.0, false)) {
-            $.boss_guard11.setCrouch(true /* TRUE */, 15000);
-            $.boss_guard11_timer = $.game_timer + 800;
-            $.boss_guard11_flag = 2;
-          }
-        }
-        if ($.boss_guard11_flag == 2) {
-          if ($.boss_guard11_timer < $.game_timer) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard11.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard11_flag = 3;
-          }
-        }
-        if ($.boss_guard11_flag == 10) {
-          $.boss_guard11.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard11.markAsNoLongerNeeded();
-        $.boss_guard11_flag = -1;
-      }
+  } else if (state.sonniFlag === 4) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2)) {
+      Camera.SetFixedPosition(-382.2642, -559.3823, 20.6255, 0.0, 0.0, 0.0);
+      Camera.PointAtPoint(-381.31, -559.3243, 20.3318, SwitchType.JumpCut);
+      $.sonni.setObjGotoCoordOnFoot(-378.5504, -558.9965);
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+      Text.PrintNow('FIN_12A', 5000, TextStyle.Middle);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_12b' as unknown as number);
+      state.sonniFlag = 5;
     }
-
-
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-    //-378.4445 -556.8553 18.5385 182.3547 //SONNI
-    //-378.4255 -558.4648 //GOTO FOR EFFECT
-
-    if ($.sonni_flag == 0 && $.vance_flag == -11) {
-      if ($.game_timer > $.sonni_timer) {
-        if ($.player1.locateAnyMeans3D(-378.671, -588.595, 28.17, 8.5, 13.0, 4.0, false)) {
-
-          //SHUT_CHAR_UP scplayer TRUE
-
-          $.mafia_1.delete();
-          $.mafia_2.delete();
-          $.mafia_3.delete();
-          $.mafia_4.delete();
-          $.mafia_5.delete();
-          $.mafia_6.delete();
-          $.mafia_7.delete();
-          $.mafia_8.delete();
-          $.mafia_9.delete();
-          $.boss_guard1.delete();
-          $.boss_guard2.delete();
-          $.boss_guard3.delete();
-          $.boss_guard4.delete();
-          $.boss_guard5.delete();
-          $.boss_guard6.delete();
-          $.boss_guard7.delete();
-          $.boss_guard8.delete();
-          $.boss_guard9.delete();
-          $.boss_guard10.delete();
-          $.boss_guard11.delete();
-          $.player_in_scripted_cutscene = 1;
-          $.sonni = Char.Create(21 /* PEDTYPE_SPECIAL */, SPECIAL02, -378.4445, -556.8553, 18.5385);
-          $.sonni.setHeading(180.0);
-          $.sonni.clearThreatSearch();
-          $.sonni.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          //SET_CHAR_THREAT_SEARCH sonni THREAT_PLAYER1
-          //SET_CHAR_THREAT_SEARCH sonni THREAT_GANG_PLAYER
-          $.sonni.giveWeapon(27 /* WEAPONTYPE_RUGER */, 9999);
-          $.sonni.setStayInSamePlace(true /* TRUE */);
-          $.sonni.setHealth(1000);
-          $.sonni.setAccuracy(100);
-          $.sonni.setOnlyDamagedByPlayer(true /* TRUE */);
-          $.sonni.setHeedThreats(true /* TRUE */);
-          $.sonni.setAsPlayerFriend($.player1, true /* TRUE */);
-          $.sonni.setSuffersCriticalHits(false /* FALSE */);
-          $.sonni.setCanBeShotInVehicle(false /* FALSE */);
-          $.sonni.setCanBeDamagedByMembersOfGang(6 /* GANG_PLAYER */, false /* FALSE */);
-          $.sonni.setCanBeDamagedByMembersOfGang(2 /* GANG_STREET */, false /* FALSE */);
-          Audio.LoadMissionAudio(1, "FIN_11a" as any); //Player: You took fifteen years from me Sonny...
-          Audio.LoadMissionAudio(2, "FIN_11b" as any); //Player: And now Im gonna make you pay!
-          $.player1.setControl(false /* OFF */);
-          Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-          Hud.SwitchWidescreen(true /* ON */);
-          Game.SetAllCarsCanBeDamaged(false /* FALSE */);
-          World.SetPedDensityMultiplier(0.0);
-          World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
-          World.ClearArea(-378.0434, -579.1422, 18.5385, 2.0, true);
-          $.player1.setCoordinates(-378.0434, -579.1422, 18.5385);
-          $.dummy_player = Char.Create(4 /* PEDTYPE_CIVMALE */, 0, -378.7225, -581.9664, 24.2737);
-          $.dummy_player.giveWeapon(18 /* WEAPONTYPE_PYTHON */, 9);
-          $.dummy_player.clearThreatSearch();
-          $.dummy_player.setObjGotoCoordOnFoot(-378.7615, -578.0532);
-          $.dummy_player.setUsePednodeSeek(false /* FALSE */);
-          $.dummy_player.shutUp(true /* TRUE */);
-          $.boss_guard1 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -377.4021, -556.0059, 18.6338); //RHS DOORWAY GOTO 2
-          $.boss_guard1.setStayInSamePlace(true /* TRUE */);
-          $.boss_guard1.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-          $.boss_guard1.setAccuracy(75);
-          $.boss_guard1.clearThreatSearch();
-          $.boss_guard1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.boss_guard1.setHeedThreats(true /* TRUE */);
-          $.boss_guard1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          $.boss_guard1.setObjAimGunAtChar($.dummy_player);
-
-
-          $.boss_guard2 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -379.5223, -556.0323, 18.6338); //LHS DOORWAY GOTO 2
-          $.boss_guard2.setStayInSamePlace(true /* TRUE */);
-          $.boss_guard2.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-          $.boss_guard2.setAccuracy(75);
-          $.boss_guard2.clearThreatSearch();
-          $.boss_guard2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.boss_guard2.setHeedThreats(true /* TRUE */);
-          $.boss_guard2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-          Audio.LoadMissionAudio(1, "FIN_11a" as any); //Player: You took fifteen years from me Sonny...
-          Audio.LoadMissionAudio(2, "FIN_11b" as any); //Player: And now Im gonna make you pay!
-          $.boss_guard2.setObjAimGunAtChar($.dummy_player);
-          Camera.SetFixedPosition(-380.8234, -580.5767, 26.8352, 0.0, 0.0, 0.0); //FROM SCARFACE ROOM BEHIND PLAYER
-          Camera.PointAtPoint(-380.5664, -579.6381, 26.6052, 2 /* JUMP_CUT */);
-          $.boss_guard1_flag = 1;
-          $.boss_guard1_timer = $.game_timer + 1500;
-          $.boss_guard2_flag = 1;
-          $.boss_guard2_timer = $.game_timer + 2000;
-          $.boss_guard3_flag = 0;
-          $.boss_guard4_flag = 0;
-          $.boss_guard5_flag = 0;
-          $.boss_guard6_flag = 0;
-          $.boss_guard7_flag = 0;
-          $.boss_guard8_flag = 0;
-          $.boss_guard9_flag = 0;
-          $.boss_guard10_flag = 0;
-          $.boss_guard11_flag = 0;
-          $.sonni.setObjKillPlayerOnFoot($.player1);
-          $.sonni_flag = 1;
-        }
-      }
+  } else if (state.sonniFlag === 5) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2) && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+      Text.PrintNow('FIN_12B', 5000, TextStyle.Middle);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FIN_12c' as unknown as number);
+      state.sonniFlag = 6;
     }
-    if ($.sonni_flag > 0) {
-      if (!(Char.IsDead($.sonni))) {
-        if ($.sonni_flag == 1) {
-          if (!(Char.IsDead($.dummy_player))) {
-            if ($.dummy_player.locateOnFoot2D(-378.7615, -578.0532, 1.0, 1.0, false)) {
-              $.sonni_flag = 2;
-            }
-          }
-        }
-        if ($.sonni_flag == 2) {
-          if (Audio.HasMissionAudioLoaded(1)) {
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("FIN_11A", 5000, 1); //Player: You took fifteen years from me Sonny...
-            $.sonni_flag = 3;
-          }
-        }
-        if ($.sonni_flag == 3) {
-          if (Audio.HasMissionAudioLoaded(2) && Audio.HasMissionAudioFinished(1)) {
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("FIN_11B", 5000, 1); //Player: And now Im gonna make you pay!
-            if (!(Char.IsDead($.dummy_player))) {
-              $.dummy_player.setObjAimGunAtChar($.sonni);
-            }
-            Audio.LoadMissionAudio(1, "FIN_12a" as any); //Sonny:  You still dont get it do you!
-            $.sonni_flag = 4;
-          }
-        }
-        if ($.sonni_flag == 4) {
-          if (Audio.HasMissionAudioLoaded(1) && Audio.HasMissionAudioFinished(2)) {
-            Camera.SetFixedPosition(-382.2642, -559.3823, 20.6255, 0.0, 0.0, 0.0);
-            Camera.PointAtPoint(-381.3100, -559.3243, 20.3318, 2 /* JUMP_CUT */);
-            $.sonni.setObjGotoCoordOnFoot(-378.5504, -558.9965);
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("FIN_12A", 5000, 1); //Sonny:  You still dont get it do you!
-            Audio.LoadMissionAudio(2, "FIN_12b" as any); //Sonny:  I OWN you, Tommy.
-            $.sonni_flag = 5;
-          }
-        }
-        if ($.sonni_flag == 5) {
-          if (Audio.HasMissionAudioLoaded(2) && Audio.HasMissionAudioFinished(1)) {
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("FIN_12B", 5000, 1); //Sonny:  I OWN you, Tommy.
-            Audio.LoadMissionAudio(1, "FIN_12c" as any); //Sonny:  Those fifteen years were mine to spend!
-            $.sonni_flag = 6;
-          }
-        }
-        if ($.sonni_flag == 6) {
-          if (Audio.HasMissionAudioLoaded(1) && Audio.HasMissionAudioFinished(2)) {
-            $.sonni.setObjGotoCoordOnFoot(-378.5504, -558.9965);
-            Audio.PlayMissionAudio(1);
-            Camera.SetFixedPosition(-381.7876, -555.2700, 20.6022, 0.0, 0.0, 0.0);
-            Camera.PointAtPoint(-381.1512, -556.0339, 20.4956, 2 /* JUMP_CUT */);
-            Text.PrintNow("FIN_12C", 5000, 1); //Sonny:  Those fifteen years were mine to spend!
-            Audio.LoadMissionAudio(2, "FIN_13" as any); //Sonny:  Get him boys, he never understood a thing.
-            $.sonni_flag = 7;
-          }
-        }
-        if ($.sonni_flag == 7) {
-          if (Audio.HasMissionAudioLoaded(2) && Audio.HasMissionAudioFinished(1)) {
-            $.sonni_timer = $.game_timer + 2000;
-            $.sonni.setWaitState(3 /* WAITSTATE_CROSS_ROAD_LOOK */, 2000);
-            $.sonni_flag = 8;
-          }
-        }
-        if ($.sonni_flag == 8) {
-          if ($.sonni_timer < $.game_timer) {
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("FIN_13", 5000, 1); //Sonny:  Get him boys, he never understood a thing.
-            Audio.LoadMissionAudio(1, "FINKILL" as any); //Sonny:  Ok boys, kill him!
-            $.hold_off_shooting_timer = $.game_timer + 500;
-            $.dummy_player.delete();
-            World.ClearArea(-378.7374, -578.8705, 24.2774, 2.0, true);
-            $.player1.setCoordinates(-378.7374, -578.8705, 24.2774); //TOP OF STAIRS
-            $.player1.setHeading(0.0);
-            $.player1.setHealth(200);
-            $.player1.addArmour(200);
-            Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-            $.player1.setControl(true /* ON */);
-            Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-            Hud.SwitchWidescreen(false /* OFF */);
-            Game.SetAllCarsCanBeDamaged(true /* TRUE */);
-            Camera.SetBehindPlayer();
-            Camera.RestoreJumpcut();
-            if (!(Char.IsDead($.boss_guard1))) {
-              $.boss_guard1.setObjNoObj();
-              //boss_guard1_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard2))) {
-              $.boss_guard2.setObjNoObj();
-              //boss_guard2_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard3))) {
-              $.boss_guard3.setObjNoObj();
-              //boss_guard3_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard4))) {
-              $.boss_guard4.setObjNoObj();
-              //boss_guard4_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard5))) {
-              $.boss_guard5.setObjNoObj();
-              //boss_guard5_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard6))) {
-              $.boss_guard6.setObjNoObj();
-              //boss_guard6_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard7))) {
-              $.boss_guard7.setObjNoObj();
-              //boss_guard7_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard8))) {
-              $.boss_guard8.setObjNoObj();
-              //boss_guard8_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard9))) {
-              $.boss_guard9.setObjNoObj();
-              //boss_guard9_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard10))) {
-              $.boss_guard10.setObjNoObj();
-              //boss_guard10_flag = 10
-
-            }
-            if (!(Char.IsDead($.boss_guard11))) {
-              $.boss_guard11.setObjNoObj();
-              //boss_guard11_flag = 10
-
-            }
-
-            //SHUT_CHAR_UP scplayer FALSE
-
-            $.player_in_scripted_cutscene = 0;
-            $.health_pickup2.remove();
-            $.health_pickup2 = Pickup.Create(HEALTH, 2 /* PICKUP_ON_STREET */, -378.5680, -598.7501, 25.4); //SCARFACE ROOM
-            $.python_pickup2.remove();
-            $.python_pickup2 = Pickup.CreateWithAmmo(SHOTGSPA, 3 /* PICKUP_ONCE */, 400, -374.4366, -587.5957, 25.3355);
-            Text.Print("FIN_B2", 5000, 1); //~p~Sonni~g~ is coming to kill you.
-            $.sonni_flag = 9;
-          }
-        }
-        if ($.sonni_flag == 9) {
-          if ($.hold_off_shooting_timer < $.game_timer) {
-            $.boss_guard1_flag = 10;
-            $.boss_guard2_flag = 10;
-            $.boss_guard3_flag = 10;
-            $.boss_guard4_flag = 10;
-            $.boss_guard5_flag = 10;
-            $.boss_guard6_flag = 10;
-            $.boss_guard7_flag = 10;
-            $.boss_guard8_flag = 10;
-            $.boss_guard9_flag = 10;
-            $.boss_guard10_flag = 10;
-            $.boss_guard11_flag = 10;
-            $.sonni.setObjKillPlayerOnFoot($.player1);
-            $.sonni_flag = 10;
-          }
-        }
-      }
-      else {
-        if (!($.sonni_flag == -11)) {
-          $.sonni.markAsNoLongerNeeded();
-          $.boss_guard1.markAsNoLongerNeeded();
-          $.boss_guard2.markAsNoLongerNeeded();
-          $.boss_guard3.markAsNoLongerNeeded();
-          $.boss_guard4.markAsNoLongerNeeded();
-          $.boss_guard5.markAsNoLongerNeeded();
-          $.boss_guard6.markAsNoLongerNeeded();
-          $.boss_guard7.markAsNoLongerNeeded();
-          $.boss_guard8.markAsNoLongerNeeded();
-          $.boss_guard9.markAsNoLongerNeeded();
-          $.boss_guard10.markAsNoLongerNeeded();
-          $.boss_guard11.markAsNoLongerNeeded();
-          $.sonni_timer = $.game_timer + 3000;
-          $.sonni_flag = -11;
-        }
-      }
+  } else if (state.sonniFlag === 6) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2)) {
+      $.sonni.setObjGotoCoordOnFoot(-378.5504, -558.9965);
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+      Camera.SetFixedPosition(-381.7876, -555.27, 20.6022, 0.0, 0.0, 0.0);
+      Camera.PointAtPoint(-381.1512, -556.0339, 20.4956, SwitchType.JumpCut);
+      Text.PrintNow('FIN_12C', 5000, TextStyle.Middle);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'FIN_13' as unknown as number);
+      state.sonniFlag = 7;
     }
-
-    //SONNI FIGHT
-    //FIN_11a   //Player: You took fifteen years from me Sonny...
-    //FIN_11b	//Player: And now Im gonna make you pay!
-    //FIN_12a	//Sonny:  You still dont get it do you!
-    //FIN_12b	//Sonny:  I OWN you, Tommy.
-    //FIN_12c	//Sonny:  Those fifteen years were mine to spend!
-    //FIN_13	//Sonny:  Get him boys, he never understood a thing.
-
-    //FINKILL	//Sonny:  Ok boys, kill him!
-    //FIN_10	//Player: Sonny? SONNY! Im coming for ya! (When player gets close to Sonni)
-
-
-    if (!(Char.IsDead($.boss_guard1))) {
-      if ($.boss_guard1_flag == 1) {
-        if ($.boss_guard1_timer < $.game_timer) {
-          $.boss_guard1.setObjRunToCoord(-376.9825, -559.1848); //CROUCH BY SONNI
-          $.boss_guard1.setUsePednodeSeek(false /* FALSE */);
-          $.boss_guard1_flag = 2;
-        }
-      }
-      if ($.boss_guard1_flag == 2) {
-        if ($.boss_guard1.locateStoppedOnFoot2D(-376.9825, -559.1848, 1.0, 1.0, false)) {
-          $.boss_guard1.setCrouch(true /* TRUE */, 15000);
-          $.boss_guard1_timer = $.game_timer + 800;
-          $.boss_guard1_flag = 3;
-        }
-      }
-      if ($.boss_guard1_flag == 3) {
-        if ($.boss_guard1_timer < $.game_timer) {
-          if (!(Char.IsDead($.dummy_player))) {
-            $.boss_guard1.setObjAimGunAtChar($.dummy_player);
-          }
-          $.boss_guard1_flag = 4;
-        }
-      }
-      if ($.boss_guard1_flag == 10) {
-        $.boss_guard1.setObjKillPlayerOnFoot($.player1);
-      }
+  } else if (state.sonniFlag === 7) {
+    if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2) && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+      state.sonniTimer = gameTimer + 2000;
+      $.sonni.setWaitState(WaitState.CrossRoadLook, 2000);
+      state.sonniFlag = 8;
     }
-    else {
-      $.boss_guard1.markAsNoLongerNeeded();
-      $.boss_guard1_flag = -1;
+  } else if (state.sonniFlag === 8) {
+    if (state.sonniTimer < gameTimer) {
+      Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+      Text.PrintNow('FIN_13', 5000, TextStyle.Middle);
+      Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'FINKILL' as unknown as number);
+      state.holdOffShootingTimer = gameTimer + 500;
+      $.dummy_player.delete();
+      World.ClearArea(-378.7374, -578.8705, 24.2774, 2.0, true);
+      $.player1.setCoordinates(-378.7374, -578.8705, 24.2774);
+      $.player1.setHeading(0.0);
+      $.player1.setHealth(200);
+      $.player1.addArmour(200);
+      $.player1.setControl(true);
+      Game.SetEveryoneIgnorePlayer($.player1, false);
+      Hud.SwitchWidescreen(false);
+      Game.SetAllCarsCanBeDamaged(true);
+      Camera.SetBehindPlayer();
+      Camera.RestoreJumpcut();
+      for (i = 0; i < state.bossGuards.length; i++) {
+        if (!Char.IsDead(state.bossGuards[i].ped)) {
+          state.bossGuards[i].ped.setObjNoObj();
+        }
+      }
+      state.inScriptedCutscene = 0;
+      $.health_pickup2.remove();
+      $.health_pickup2 = Pickup.Create(HEALTH, PickupType.OnStreet, -378.568, -598.7501, 25.4);
+      $.python_pickup2.remove();
+      $.python_pickup2 = Pickup.CreateWithAmmo(SHOTGSPA, PickupType.Once, 400, -374.4366, -587.5957, 25.3355);
+      Text.Print('FIN_B2', 5000, TextStyle.Middle);
+      state.sonniFlag = 9;
     }
-
-
-    if (!(Char.IsDead($.boss_guard2))) {
-      if ($.boss_guard2_flag == 1) {
-        if ($.boss_guard2_timer < $.game_timer) {
-          $.boss_guard2.setObjRunToCoord(-382.3959, -563.7010); //AT BOTTOM OF STEPS
-          $.boss_guard2.setUsePednodeSeek(false /* FALSE */);
-          $.boss_guard2_flag = 2;
-        }
-      }
-      if ($.boss_guard2_flag == 2) {
-        if ($.boss_guard2.locateStoppedOnFoot2D(-382.3959, -563.7010, 1.0, 1.0, false)) {
-          if (!(Char.IsDead($.dummy_player))) {
-            $.boss_guard2.setObjAimGunAtChar($.dummy_player);
-          }
-          $.boss_guard2_flag = 3;
-        }
-      }
-      if ($.boss_guard2_flag == 10) {
-        $.boss_guard2.setObjKillPlayerOnFoot($.player1);
-      }
+  } else if (state.sonniFlag === 9 && state.holdOffShootingTimer < gameTimer) {
+    for (i = 0; i < state.bossGuards.length; i++) {
+      state.bossGuards[i].flag = 10;
     }
-    else {
-      $.boss_guard2.markAsNoLongerNeeded();
-      $.boss_guard2_flag = -1;
-    }
-
-
-    if ($.boss_guard2_flag > 1 || $.boss_guard2_flag == -1) {
-      if ($.boss_guard3_flag == 0) {
-        $.boss_guard3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -384.1820, -553.5216, 18.5431); //LHS DOORWAY GOON
-        $.boss_guard3.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard3.setAccuracy(75);
-        $.boss_guard3.clearThreatSearch();
-        $.boss_guard3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard3.setHeedThreats(true /* TRUE */);
-        $.boss_guard3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard3.setObjRunToCoord(-379.5186, -553.2346); //LHS DOORWAY GOTO 1
-        $.boss_guard3.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard3_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard3))) {
-        if ($.boss_guard3_flag == 1) {
-          if ($.boss_guard3.locateOnFoot2D(-379.5186, -553.2346, 1.0, 1.0, false)) {
-            $.boss_guard3.setObjRunToCoord(-379.5223, -556.0323); //LHS DOORWAY GOTO 2
-            $.boss_guard3.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard3_flag = 2;
-          }
-        }
-        if ($.boss_guard3_flag == 2) {
-          if ($.boss_guard3.locateOnFoot2D(-379.5223, -556.0323, 1.0, 1.0, false)) {
-            $.boss_guard3.setObjRunToCoord(-383.4772, -558.1151); //BEHIND LEFT PILLAR
-            $.boss_guard3.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard3_flag = 3;
-          }
-        }
-        if ($.boss_guard3_flag == 3) {
-          if ($.boss_guard3.locateStoppedOnFoot2D(-383.4772, -558.1151, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard3.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard3_flag = 4;
-          }
-        }
-        if ($.boss_guard3_flag == 10) {
-          $.boss_guard3.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard3.markAsNoLongerNeeded();
-        $.boss_guard3_flag = -1;
-      }
-    }
-
-
-    if ($.boss_guard1_flag > 1 || $.boss_guard1_flag == -1) {
-      if ($.boss_guard4_flag == 0) {
-        $.boss_guard4 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -373.9800, -553.4843, 18.5448); //RHS DOORWAY GOON
-        $.boss_guard4.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard4.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard4.setAccuracy(75);
-        $.boss_guard4.clearThreatSearch();
-        $.boss_guard4.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard4.setHeedThreats(true /* TRUE */);
-        $.boss_guard4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard4.setObjRunToCoord(-377.2835, -553.6105); //RHS DOORWAY GOTO 1
-        $.boss_guard4.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard4_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard4))) {
-        if ($.boss_guard4_flag == 1) {
-          if ($.boss_guard4.locateOnFoot2D(-377.2835, -553.6105, 1.0, 1.0, false)) {
-            $.boss_guard4.setObjRunToCoord(-377.4021, -556.0059); //RHS DOORWAY GOTO 2
-            $.boss_guard4.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard4_flag = 2;
-          }
-        }
-        if ($.boss_guard4_flag == 2) {
-          if ($.boss_guard4.locateOnFoot2D(-377.4021, -556.0059, 1.0, 1.0, false)) {
-            $.boss_guard4.setObjRunToCoord(-373.7734, -558.1152); //BEHIND RIGHT PILLAR
-            $.boss_guard4.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard4_flag = 3;
-          }
-        }
-        if ($.boss_guard4_flag == 3) {
-          if ($.boss_guard4.locateStoppedOnFoot2D(-373.7734, -558.1152, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard4.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard4_flag = 4;
-          }
-        }
-        if ($.boss_guard4_flag == 10) {
-          $.boss_guard4.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard4.markAsNoLongerNeeded();
-        $.boss_guard4_flag = -1;
-      }
-    }
-
-
-    if ($.boss_guard4_flag > 1 || $.boss_guard4_flag == -1) {
-      if ($.boss_guard5_flag == 0) {
-        $.boss_guard5 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -373.9800, -553.4843, 18.5448); //RHS DOORWAY GOON
-        $.boss_guard5.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard5.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard5.setAccuracy(75);
-        $.boss_guard5.clearThreatSearch();
-        $.boss_guard5.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard5.setHeedThreats(true /* TRUE */);
-        $.boss_guard5.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard5.setObjRunToCoord(-377.2835, -553.6105); //RHS DOORWAY GOTO 1
-        $.boss_guard5.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard5_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard5))) {
-        if ($.boss_guard5_flag == 1) {
-          if ($.boss_guard5.locateOnFoot2D(-377.2835, -553.6105, 1.0, 1.0, false)) {
-            $.boss_guard5.setObjRunToCoord(-377.4021, -556.0059); //RHS DOORWAY GOTO 2
-            $.boss_guard5.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard5_flag = 2;
-          }
-        }
-        if ($.boss_guard5_flag == 2) {
-          if ($.boss_guard5.locateStoppedOnFoot2D(-377.4021, -556.0059, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard5.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard5_flag = 3;
-          }
-        }
-        if ($.boss_guard5_flag == 10) {
-          $.boss_guard5.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard5.markAsNoLongerNeeded();
-        $.boss_guard5_flag = -1;
-      }
-    }
-
-
-    if ($.boss_guard3_flag > 1 || $.boss_guard3_flag == -1) {
-      if ($.boss_guard6_flag == 0) {
-        $.boss_guard6 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -384.1820, -553.5216, 18.5431); //LHS DOORWAY GOON
-        $.boss_guard6.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard6.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard6.setAccuracy(75);
-        $.boss_guard6.clearThreatSearch();
-        $.boss_guard6.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard6.setHeedThreats(true /* TRUE */);
-        $.boss_guard6.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard6.setObjRunToCoord(-379.5186, -553.2346); //LHS DOORWAY GOTO 1
-        $.boss_guard6.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard6_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard6))) {
-        if ($.boss_guard6_flag == 1) {
-          if ($.boss_guard6.locateOnFoot2D(-379.5186, -553.2346, 1.0, 1.0, false)) {
-            $.boss_guard6.setObjRunToCoord(-379.5223, -556.0323); //LHS DOORWAY GOTO 2
-            $.boss_guard6.setUsePednodeSeek(false /* FALSE */);
-            $.boss_guard6_flag = 2;
-          }
-        }
-        if ($.boss_guard6_flag == 2) {
-          if ($.boss_guard6.locateStoppedOnFoot2D(-379.5223, -556.0323, 1.0, 1.0, false)) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard6.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard6_flag = 3;
-          }
-        }
-        if ($.boss_guard6_flag == 10) {
-          $.boss_guard6.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard6.markAsNoLongerNeeded();
-        $.boss_guard6_flag = -1;
-      }
-    }
-
-
-    if ($.boss_guard4_flag > 2 || $.boss_guard4_flag == -1) {
-      if ($.boss_guard7_flag == 0) {
-        $.boss_guard7 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -357.9117, -560.4049, 18.5529); //GOONS BOTTOM CORRIDOR
-        $.boss_guard7.setStayInSamePlace(true /* TRUE */);
-        $.boss_guard7.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-        $.boss_guard7.setAccuracy(75);
-        $.boss_guard7.clearThreatSearch();
-        $.boss_guard7.setThreatSearch(1 /* THREAT_PLAYER1 */);
-        $.boss_guard7.setHeedThreats(true /* TRUE */);
-        $.boss_guard7.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.boss_guard7.setObjRunToCoord(-370.8983, -561.2952); //MIDDLE OF RHS FLOOR AREA CROUCHED
-        $.boss_guard7.setUsePednodeSeek(false /* FALSE */);
-        $.boss_guard7_flag = 1;
-      }
-      if (!(Char.IsDead($.boss_guard7))) {
-        if ($.boss_guard7_flag == 1) {
-          if ($.boss_guard7.locateStoppedOnFoot2D(-370.8983, -561.2952, 1.0, 1.0, false)) {
-            $.boss_guard7.setCrouch(true /* TRUE */, 15000);
-            $.boss_guard7_timer = $.game_timer + 800;
-            $.boss_guard7_flag = 2;
-          }
-        }
-        if ($.boss_guard7_flag == 2) {
-          if ($.boss_guard7_timer < $.game_timer) {
-            if (!(Char.IsDead($.dummy_player))) {
-              $.boss_guard7.setObjAimGunAtChar($.dummy_player);
-            }
-            $.boss_guard7_flag = 3;
-          }
-        }
-        if ($.boss_guard7_flag == 10) {
-          $.boss_guard7.setObjKillPlayerOnFoot($.player1);
-        }
-      }
-      else {
-        $.boss_guard7.markAsNoLongerNeeded();
-        $.boss_guard7_flag = -1;
-      }
-    }
-
-
-
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-    //-384.1820 -553.5216 18.5431 //LHS DOORWAY GOON		 //
-    //-379.5186 -553.2346 //LHS DOORWAY GOTO 1				 //
-    //-379.5223 -556.0323 //LHS DOORWAY GOTO 2 //18.6338	 //
-    ///////////////////////////////////////////////////////////
-    //-373.9800 -553.4843 18.5448 //RHS DOORWAY GOON		 //
-    //-377.2835 -553.6105 //RHS DOORWAY GOTO 1				 //
-    //-377.4021 -556.0059 //RHS DOORWAY GOTO 2 //18.6338	 //
-    ///////////////////////////////////////////////////////////
-    //-384.4772 -558.1151 //BEHIND LEFT PILLAR				 //
-    //-372.7734 -558.1152 //BEHIND RIGHT PILLAR				 //
-    //-376.9825 -559.1848 //CROUCH BY SONNI	boss_guard1		 //
-    //-382.3959 -563.7010 //AT BOTTOM OF STEPS boss_guard2	 //
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-    //-357.9117 -560.4049 18.5529 //GOONS BOTTOM CORRIDOR	 //
-    //-365.2909 -557.8369 //BEHIND FAR RIGHT PILLAR			 //
-    //-370.8983 -561.2952 //MIDDLE OF RHS FLOOR AREA CROUCHED//
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-    //-358.5610 -560.1335 26.5396 //GOONS UPPER CORRIDOR	 //
-    //-380.1727 -560.6678//FURTHEST FROM CORRIDOR			 //
-    //-375.5527 -560.7495//MEDIUM FROM CORRIDOR				 //
-    //-365.4941 -560.3325//CLOSEST TO CORRIDOR CROUCHED		 //
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-    //-378.5680 -598.7501 25.4//HEALTH PICKUP SCARFACE ROOM	 //
-    ///////////////////////////////////////////////////////////
-    ///////////////////////////////////////////////////////////
-
-    //IF sonni_flag = 1
-    //	IF NOT IS_CHAR_DEAD	sonni
-    //		IF game_timer > sonni_timer
-    //			GET_PLAYER_COORDINATES player1 player_x player_y player_z
-    //			//CHAR_FOLLOW_PATH sonni player_x player_y player_z 3.0 0
-    //			sonni_timer = game_timer + 500
-    //		ENDIF
-    //	ELSE
-    ////		REMOVE_BLIP	sonni_blip
-    //		sonni_timer = game_timer + 3000
-    //		sonni_flag = -11
-    //	ENDIF
-    //ENDIF
-
-
-    if ($.sonni_flag == -11 && $.vance_flag == -11) {
-      if ($.game_timer > $.sonni_timer && $.game_timer > $.vance_timer) {
-        // SCM GOTO → final_cutscene (not lowered; manual jump required)
-        return await final_cutscene();
-      }
-    }
-
-
-    if ($.player_in_scripted_cutscene == 0) {
-      if (!(Char.IsDead($.mafia_1))) {
-        $.random_mafia = $.mafia_1;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_1.markAsNoLongerNeeded();
-        $.mafia_1 = -1 as any;
-        $.mafia_1_timer = 0;
-        $.mafia_1_cash = 0;
-        $.mafia_1_flag = 0;
-        $.random_mafia = $.mafia_1;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_1 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_2))) {
-        $.random_mafia = $.mafia_2;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_2.markAsNoLongerNeeded();
-        $.mafia_2 = -1 as any;
-        $.mafia_2_timer = 0;
-        $.mafia_2_cash = 0;
-        $.mafia_2_flag = 0;
-        $.random_mafia = $.mafia_2;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_2 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_3))) {
-        $.random_mafia = $.mafia_3;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_3.markAsNoLongerNeeded();
-        $.mafia_3 = -1 as any;
-        $.mafia_3_timer = 0;
-        $.mafia_3_cash = 0;
-        $.mafia_3_flag = 0;
-        $.random_mafia = $.mafia_3;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_3 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_4))) {
-        $.random_mafia = $.mafia_4;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_4.markAsNoLongerNeeded();
-        $.mafia_4 = -1 as any;
-        $.mafia_4_timer = 0;
-        $.mafia_4_cash = 0;
-        $.mafia_4_flag = 0;
-        $.random_mafia = $.mafia_4;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_4 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_5))) {
-        $.random_mafia = $.mafia_5;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_5.markAsNoLongerNeeded();
-        $.mafia_5 = -1 as any;
-        $.mafia_5_timer = 0;
-        $.mafia_5_cash = 0;
-        $.mafia_5_flag = 0;
-        $.random_mafia = $.mafia_5;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_5 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_6))) {
-        $.random_mafia = $.mafia_6;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_6.markAsNoLongerNeeded();
-        $.mafia_6 = -1 as any;
-        $.mafia_6_timer = 0;
-        $.mafia_6_cash = 0;
-        $.mafia_6_flag = 0;
-        $.random_mafia = $.mafia_6;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_6 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_7))) {
-        $.random_mafia = $.mafia_7;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_7.markAsNoLongerNeeded();
-        $.mafia_7 = -1 as any;
-        $.mafia_7_timer = 0;
-        $.mafia_7_cash = 0;
-        $.mafia_7_flag = 0;
-        $.random_mafia = $.mafia_7;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_7 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_8))) {
-        $.random_mafia = $.mafia_8;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_8.markAsNoLongerNeeded();
-        $.mafia_8 = -1 as any;
-        $.mafia_8_timer = 0;
-        $.mafia_8_cash = 0;
-        $.mafia_8_flag = 0;
-        $.random_mafia = $.mafia_8;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_8 = $.random_mafia;
-      }
-      if (!(Char.IsDead($.mafia_9))) {
-        $.random_mafia = $.mafia_9;
-        await run_to_the_safe();  // SCM GOSUB run_to_the_safe
-        if ($.failed_finale_flag == 1) {
-          return FAIL('mission_failed');
-        }
-      }
-      else {
-        $.mafia_9.markAsNoLongerNeeded();
-        $.mafia_9 = -1 as any;
-        $.mafia_9_timer = 0;
-        $.mafia_9_cash = 0;
-        $.mafia_9_flag = 0;
-        $.random_mafia = $.mafia_9;
-        await generate_new_ped();  // SCM GOSUB generate_new_ped
-        $.mafia_9 = $.random_mafia;
-      }
-    }
-
-
+    $.sonni.setObjKillPlayerOnFoot($.player1);
+    state.sonniFlag = 10;
   }
 }
 
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function set_up_vance_shite() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-  $.vance.shutUp(true /* TRUE */);
-  $.vance.clearThreatSearch();
-  $.vance.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.vance.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.vance.giveWeapon(27 /* WEAPONTYPE_RUGER */, 9999);
-  $.vance.setHealth(1000);
-  $.vance.setAccuracy(85);
-  $.vance.setStayInSamePlace(true /* TRUE */);
-  $.vance.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.vance.setCanBeDamagedByMembersOfGang(6 /* GANG_PLAYER */, false /* FALSE */);
-  $.vance.setCanBeDamagedByMembersOfGang(2 /* GANG_STREET */, false /* FALSE */);
-  $.vance.setSuffersCriticalHits(false /* FALSE */);
-  $.vance.setCanBeShotInVehicle(false /* FALSE */);
-}
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function setup_goon_shite() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-  $.random_mafia.setStayInSamePlace(true /* TRUE */);
-  $.random_mafia.giveWeapon(17 /* WEAPONTYPE_PISTOL */, 9999);
-  $.random_mafia.clearThreatSearch();
-  $.random_mafia.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.random_mafia.setHeedThreats(true /* TRUE */);
-  $.random_mafia.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.random_mafia.turnToFaceChar($.scplayer);
-}
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function generate_new_ped() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-  $.random_mafia_counter = Math.RandomIntInRange(0, 11);
-  if ($.random_mafia_counter == 0) {
-    if (!(Car.IsDead($.mafia_limo_1))) {
-      if ($.mafia_limo_1.isPassengerSeatFree(1)) {
-        const _res180 = $.mafia_limo_1.getCoordinates();
-$.x = _res180.x;
-$.y = _res180.y;
-$.z = _res180.z;
-        if (!(Camera.IsPointOnScreen($.x, $.y, $.z, 4.0))) {
-          $.random_mafia = Char.CreateAsPassenger($.mafia_limo_1, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-          $.random_mafia_counter = -1;
-        }
-        else {
-          return;
-        }
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 1) {
-    if (!(Car.IsDead($.mafia_limo_2))) {
-      if ($.mafia_limo_2.isPassengerSeatFree(1)) {
-        const _res181 = $.mafia_limo_2.getCoordinates();
-$.x = _res181.x;
-$.y = _res181.y;
-$.z = _res181.z;
-        if (!(Camera.IsPointOnScreen($.x, $.y, $.z, 4.0))) {
-          $.random_mafia = Char.CreateAsPassenger($.mafia_limo_2, 9 /* PEDTYPE_GANG_STREET */, SPECIAL04, 1);
-          $.random_mafia_counter = -1;
-        }
-        else {
-          return;
-        }
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 2) {
-    if (!(Car.IsDead($.mafia_limo_3))) {
-      if ($.mafia_limo_3.isPassengerSeatFree(1)) {
-        const _res182 = $.mafia_limo_3.getCoordinates();
-$.x = _res182.x;
-$.y = _res182.y;
-$.z = _res182.z;
-        if (!(Camera.IsPointOnScreen($.x, $.y, $.z, 4.0))) {
-          $.random_mafia = Char.CreateAsPassenger($.mafia_limo_3, 9 /* PEDTYPE_GANG_STREET */, SPECIAL03, 1);
-          $.random_mafia_counter = -1;
-        }
-        else {
-          return;
-        }
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 3) {
-    if (!(World.IsPointObscuredByAMissionEntity(-354.0382, -527.9669, 11.7155, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-354.0382, -527.9669, 11.7155, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -354.0382, -527.9669, 11.7155);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 4) {
-    if (!(World.IsPointObscuredByAMissionEntity(-390.1438, -541.0243, 16.2431, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-390.1438, -541.0243, 16.2431, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -390.1438, -541.0243, 16.2431);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 5) {
-    if (!(World.IsPointObscuredByAMissionEntity(-458.3071, -606.5378, 11.7988, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-458.3071, -606.5378, 11.7988, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -458.3071, -606.5378, 11.7988);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 6) {
-    if (!(World.IsPointObscuredByAMissionEntity(-455.4113, -561.6190, 11.7620, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-455.4113, -561.6190, 11.7620, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -455.4113, -561.6190, 11.7620);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 7) {
-    if (!(World.IsPointObscuredByAMissionEntity(-412.1893, -605.7213, 16.2433, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-412.1893, -605.7213, 16.2433, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -412.1893, -605.7213, 16.2433);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 8) {
-    if (!(World.IsPointObscuredByAMissionEntity(-370.0882, -615.1937, 9.3386, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-370.0882, -615.1937, 9.3386, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -370.0882, -615.1937, 9.3386);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  //IF random_mafia_counter	= 9
-  //	IF NOT IS_POINT_OBSCURED_BY_A_MISSION_ENTITY -402.7597 -561.5503 17.9388 1.0 1.0 2.0
-  //		IF NOT IS_POINT_ON_SCREEN -402.7597 -561.5503 17.9388 2.0
-  //	    	CREATE_CHAR PEDTYPE_GANG_STREET SPECIAL04 -402.7597 -561.5503 17.9388 random_mafia
-  //			random_mafia_counter = -1
-  //		ELSE
-  //			RETURN		 -403.0056 -560.2985 17.9388
-  //		ENDIF
-  //	ELSE
-  //		RETURN
-  //	ENDIF
-  //ENDIF
-
-  if ($.random_mafia_counter == 9) {
-    if (!(World.IsPointObscuredByAMissionEntity(-335.9248, -579.0020, 18.5231, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-335.9248, -579.0020, 18.5231, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL03, -335.9248, -579.0020, 18.5231);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == 10) {
-    if (!(World.IsPointObscuredByAMissionEntity(-329.9831, -582.3398, 34.5103, 1.0, 1.0, 2.0))) {
-      if (!(Camera.IsPointOnScreen(-329.9831, -582.3398, 34.5103, 2.0))) {
-        $.random_mafia = Char.Create(9 /* PEDTYPE_GANG_STREET */, SPECIAL04, -329.9831, -582.3398, 34.5103);
-        $.random_mafia_counter = -1;
-      }
-      else {
-        return;
-      }
-    }
-    else {
-      return;
-    }
-  }
-  if ($.random_mafia_counter == -1) {
-    $.random_mafia.setStayInSamePlace(true /* TRUE */);
-    $.random_mafia.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 9999);
-    $.random_mafia.clearThreatSearch();
-    $.random_mafia.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.random_mafia.setCeaseAttackTimer(1500);
-    $.random_mafia.setHeedThreats(true /* TRUE */);
-    $.random_mafia.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-    $.random_mafia.setAccuracy(75);
-  }
-}
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function run_to_the_safe() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-  if ($.random_mafia == $.mafia_1) {
-    $.random_mafia_timer = $.mafia_1_timer;
-    $.random_mafia_cash = $.mafia_1_cash;
-    $.random_mafia_flag = $.mafia_1_flag;
-    $.random_mafia_x = -373.7542;
-    $.random_mafia_y = -590.6248;
-    $.random_mafia_z = 24.2896;
-    $.mafia_stuck_timer = $.mafia_1_stuck_timer;
-    $.mafia_stuck_x = mafia_1_stuck_x;
-    $.mafia_stuck_y = mafia_1_stuck_y;
-    $.mafia_stuck_z = mafia_1_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_2) {
-    $.random_mafia_timer = $.mafia_2_timer;
-    $.random_mafia_cash = $.mafia_2_cash;
-    $.random_mafia_flag = $.mafia_2_flag;
-    $.random_mafia_x = -381.0802;
-    $.random_mafia_y = -595.4677;
-    $.random_mafia_z = 24.7818;
-    $.mafia_stuck_timer = $.mafia_2_stuck_timer;
-    $.mafia_stuck_x = mafia_2_stuck_x;
-    $.mafia_stuck_y = mafia_2_stuck_y;
-    $.mafia_stuck_z = mafia_2_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_3) {
-    $.random_mafia_timer = $.mafia_3_timer;
-    $.random_mafia_cash = $.mafia_3_cash;
-    $.random_mafia_flag = $.mafia_3_flag;
-    $.random_mafia_x = -378.6870;
-    $.random_mafia_y = -597.9142;
-    $.random_mafia_z = 24.7818;
-    $.mafia_stuck_timer = $.mafia_3_stuck_timer;
-    $.mafia_stuck_x = mafia_3_stuck_x;
-    $.mafia_stuck_y = mafia_3_stuck_y;
-    $.mafia_stuck_z = mafia_3_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_4) {
-    $.random_mafia_timer = $.mafia_4_timer;
-    $.random_mafia_cash = $.mafia_4_cash;
-    $.random_mafia_flag = $.mafia_4_flag;
-    $.random_mafia_x = -382.3163;
-    $.random_mafia_y = -589.9626;
-    $.random_mafia_z = 24.2934;
-    $.mafia_stuck_timer = $.mafia_4_stuck_timer;
-    $.mafia_stuck_x = mafia_4_stuck_x;
-    $.mafia_stuck_y = mafia_4_stuck_y;
-    $.mafia_stuck_z = mafia_4_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_5) {
-    $.random_mafia_timer = $.mafia_5_timer;
-    $.random_mafia_cash = $.mafia_5_cash;
-    $.random_mafia_flag = $.mafia_5_flag;
-    $.random_mafia_x = -379.9821;
-    $.random_mafia_y = -591.7104;
-    $.random_mafia_z = 24.5318;
-    $.mafia_stuck_timer = $.mafia_5_stuck_timer;
-    $.mafia_stuck_x = mafia_5_stuck_x;
-    $.mafia_stuck_y = mafia_5_stuck_y;
-    $.mafia_stuck_z = mafia_5_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_6) {
-    $.random_mafia_timer = $.mafia_6_timer;
-    $.random_mafia_cash = $.mafia_6_cash;
-    $.random_mafia_flag = $.mafia_6_flag;
-    $.random_mafia_x = -380.1006;
-    $.random_mafia_y = -586.4345;
-    $.random_mafia_z = 24.2804;
-    $.mafia_stuck_timer = $.mafia_6_stuck_timer;
-    $.mafia_stuck_x = $.mafia_6_stuck_x;
-    $.mafia_stuck_y = $.mafia_6_stuck_y;
-    $.mafia_stuck_z = $.mafia_6_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_7) {
-    $.random_mafia_timer = $.mafia_7_timer;
-    $.random_mafia_cash = $.mafia_7_cash;
-    $.random_mafia_flag = $.mafia_7_flag;
-    $.random_mafia_x = -374.6616;
-    $.random_mafia_y = -586.1156;
-    $.random_mafia_z = 24.2952;
-    $.mafia_stuck_timer = $.mafia_7_stuck_timer;
-    $.mafia_stuck_x = $.mafia_7_stuck_x;
-    $.mafia_stuck_y = $.mafia_7_stuck_y;
-    $.mafia_stuck_z = $.mafia_7_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_8) {
-    $.random_mafia_timer = $.mafia_8_timer;
-    $.random_mafia_cash = $.mafia_8_cash;
-    $.random_mafia_flag = $.mafia_8_flag;
-    $.random_mafia_x = -376.7446;
-    $.random_mafia_y = -586.6362;
-    $.random_mafia_z = 24.2921;
-    $.mafia_stuck_timer = $.mafia_8_stuck_timer;
-    $.mafia_stuck_x = $.mafia_8_stuck_x;
-    $.mafia_stuck_y = $.mafia_8_stuck_y;
-    $.mafia_stuck_z = $.mafia_8_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_9) {
-    $.random_mafia_timer = $.mafia_9_timer;
-    $.random_mafia_cash = $.mafia_9_cash;
-    $.random_mafia_flag = $.mafia_9_flag;
-    $.random_mafia_x = -378.8374;
-    $.random_mafia_y = -591.7079;
-    $.random_mafia_z = 24.5318;
-    $.mafia_stuck_timer = $.mafia_9_stuck_timer;
-    $.mafia_stuck_x = $.mafia_9_stuck_x;
-    $.mafia_stuck_y = $.mafia_9_stuck_y;
-    $.mafia_stuck_z = $.mafia_9_stuck_z;
-  }
-
-
-  if ($.random_mafia_flag == 0) {
-    if ($.random_mafia.locateOnFoot3D($.the_safe_x, $.the_safe_y, $.the_safe_z, 1.0, 1.0, 2.0, false)) {
-      if ($.random_mafia.isObjNoObj()) {
-        //IF NOT IS_CHAR_SHOOTING	random_mafia
-        $.random_mafia.setHeading(226.1973);
-        $.random_mafia.setMoney($.random_mafia_cash);
-        $.random_mafia.clearFollowPath();
-        $.random_mafia.setIdle();
-        $.random_mafia.setObjNoObj();
-        $.random_mafia.setCrouch(true /* TRUE */, 999999999);
-        $.crouch_timer = $.game_timer + 1000;
-        $.random_mafia_flag = 2;
-        //ENDIF
-
-      }
-    }
-  }
-
-
-  if ($.random_mafia_flag == 0) {
-    if ($.game_timer > $.random_mafia_timer) {
-      if (!($.random_mafia.isInAnyCar())) {
-        $.someone_taxing_safe = 0;
-        if ($.mafia_1_flag == 2 || $.mafia_2_flag == 2 || $.mafia_3_flag == 2 || $.mafia_4_flag == 2 || $.mafia_5_flag == 2) {
-          $.someone_taxing_safe = 1;
-        }
-        if ($.mafia_6_flag == 2 || $.mafia_7_flag == 2 || $.mafia_8_flag == 2 || $.mafia_9_flag == 2) {
-          $.someone_taxing_safe = 1;
-        }
-        if ($.someone_taxing_safe == 0) {
-          $.random_mafia.followPath($.the_safe_x, $.the_safe_y, $.the_safe_z, 4.0, 1);
-        }
-        else {
-          $.random_mafia.followPath($.random_mafia_x, $.random_mafia_y, $.random_mafia_z, 3.0, 1);
-        }
-        //			IF NOT IS_POINT_OBSCURED_BY_A_MISSION_ENTITY the_safe_x the_safe_y the_safe_z 1.0 1.0 2.0
-        //				CHAR_FOLLOW_PATH random_mafia the_safe_x the_safe_y the_safe_z 4.0 1
-        //			ELSE
-        //				CHAR_FOLLOW_PATH random_mafia random_mafia_x random_mafia_y random_mafia_z 3.0 1
-        //			ENDIF
-        $.random_mafia_timer = $.game_timer + 1000;
-      }
-      else {
-        $.random_mafia.setObjLeaveAnyCar();
-      }
-    }
-    if (!($.random_mafia_x == 0.0)) {
-      if ($.random_mafia.locateOnFoot3D($.random_mafia_x, $.random_mafia_y, $.random_mafia_z, 1.0, 1.0, 2.0, false)) {
-        $.random_mafia.setObjNoObj();
-        $.random_mafia.clearFollowPath();
-        $.random_mafia.setIdle();
-        if (!($.player1.isInArea3D(-386.123, -599.355, 24.786, -370.926, -584.437, 31.667, false))) {
-          $.random_mafia.turnToFaceCoord(-378.4397, -582.1611, 24.2722);
-        }
-        else {
-          $.random_mafia.setObjKillPlayerOnFoot($.player1);
-        }
-        $.random_mafia_timer = $.game_timer + 3000;
-        $.random_mafia_flag = 3;
-      }
-    }
-  }
-
-
-  if ($.random_mafia_flag == 2) {
-    if ($.random_mafia.locateOnFoot3D($.the_safe_x, $.the_safe_y, $.the_safe_z, 1.0, 1.0, 2.0, false)) {
-      //	CLEAR_CHAR_FOLLOW_PATH random_mafia
-      if ($.random_mafia.isObjNoObj()) {
-        //		CHAR_SET_IDLE random_mafia
-        //		SET_CHAR_OBJ_NO_OBJ	random_mafia
-        //IF NOT IS_CHAR_SHOOTING	random_mafia
-        //GET_CHAR_HEADING random_mafia heading
-        //			SET_CHAR_HEED_THREATS random_mafia FALSE
-        //			CLEAR_CHAR_THREAT_SEARCH random_mafia
-        //IF NOT heading = 226.1973
-        //SET_CHAR_HEADING random_mafia 226.1973
-        //SET_CHAR_CROUCH	random_mafia TRUE 99999999
-        //ENDIF
-        if ($.crouch_timer < $.game_timer) {
-          $.random_mafia.setCrouch(true /* TRUE */, 999999999);
-        }
-        $.player_score = $.player1.storeScore();
-        if ($.player_score < 1) {
-          Text.PrintNow("FIN_B7", 5000, 1); //~r~The mafia has stolen all your money.
-          $.failed_finale_flag = 1;
-          return;
-        }
-        $.player1.addScore(-1);
-        ++$.random_mafia_cash;
-        $.random_mafia.setMoney($.random_mafia_cash);
-        //ENDIF
-
-      }
-      //ELSE
-      //SET_CHAR_OBJ_RUN_TO_COORD random_mafia the_safe_x the_safe_y
-      // 	SET_CHAR_USE_PEDNODE_SEEK random_mafia FALSE
-
-    }
-  }
-  else {
-    if (!($.random_mafia.isInArea3D(-386.507, -600.089, 24.286, -370.542, -583.413, 31.667, false))) {
-      if ($.random_mafia.locateOnFoot3D($.mafia_stuck_x, $.mafia_stuck_y, $.mafia_stuck_z, 2.0, 2.0, 2.0, false)) {
-        if ($.mafia_stuck_timer > $.game_timer) {
-          $.random_mafia.markAsNoLongerNeeded();
-        }
-      }
-      else {
-        $.mafia_stuck_timer = $.game_timer + 5000;
-        const _res183 = $.random_mafia.getCoordinates();
-$.mafia_stuck_x = _res183.x;
-$.mafia_stuck_y = _res183.y;
-$.mafia_stuck_z = _res183.z;
-      }
-    }
-  }
-
-  //IF random_mafia_flag = 3
-  //	IF game_timer > random_mafia_timer
-  //		IF IS_POINT_OBSCURED_BY_A_MISSION_ENTITY the_safe_x the_safe_y the_safe_z 1.0 1.0 2.0
-  //			MARK_CHAR_AS_NO_LONGER_NEEDED random_mafia
-  //		ENDIF
-  //		random_mafia_timer = 0
-  //		random_mafia_flag = 0
-  //	ENDIF
-  //ENDIF
-
-
-  if ($.random_mafia == $.mafia_1) {
-    $.mafia_1_timer = $.random_mafia_timer;
-    $.mafia_1_cash = $.random_mafia_cash;
-    $.mafia_1_flag = $.random_mafia_flag;
-    $.mafia_1_stuck_timer = $.mafia_stuck_timer;
-    mafia_1_stuck_x = $.mafia_stuck_x;
-    mafia_1_stuck_y = $.mafia_stuck_y;
-    mafia_1_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_2) {
-    $.mafia_2_timer = $.random_mafia_timer;
-    $.mafia_2_cash = $.random_mafia_cash;
-    $.mafia_2_flag = $.random_mafia_flag;
-    $.mafia_2_stuck_timer = $.mafia_stuck_timer;
-    mafia_2_stuck_x = $.mafia_stuck_x;
-    mafia_2_stuck_y = $.mafia_stuck_y;
-    mafia_2_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_3) {
-    $.mafia_3_timer = $.random_mafia_timer;
-    $.mafia_3_cash = $.random_mafia_cash;
-    $.mafia_3_flag = $.random_mafia_flag;
-    $.mafia_3_stuck_timer = $.mafia_stuck_timer;
-    mafia_3_stuck_x = $.mafia_stuck_x;
-    mafia_3_stuck_y = $.mafia_stuck_y;
-    mafia_3_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_4) {
-    $.mafia_4_timer = $.random_mafia_timer;
-    $.mafia_4_cash = $.random_mafia_cash;
-    $.mafia_4_flag = $.random_mafia_flag;
-    $.mafia_4_stuck_timer = $.mafia_stuck_timer;
-    mafia_4_stuck_x = $.mafia_stuck_x;
-    mafia_4_stuck_y = $.mafia_stuck_y;
-    mafia_4_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_5) {
-    $.mafia_5_timer = $.random_mafia_timer;
-    $.mafia_5_cash = $.random_mafia_cash;
-    $.mafia_5_flag = $.random_mafia_flag;
-    $.mafia_5_stuck_timer = $.mafia_stuck_timer;
-    mafia_5_stuck_x = $.mafia_stuck_x;
-    mafia_5_stuck_y = $.mafia_stuck_y;
-    mafia_5_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_6) {
-    $.mafia_6_timer = $.random_mafia_timer;
-    $.mafia_6_cash = $.random_mafia_cash;
-    $.mafia_6_flag = $.random_mafia_flag;
-    $.mafia_6_stuck_timer = $.mafia_stuck_timer;
-    $.mafia_6_stuck_x = $.mafia_stuck_x;
-    $.mafia_6_stuck_y = $.mafia_stuck_y;
-    $.mafia_6_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_7) {
-    $.mafia_7_timer = $.random_mafia_timer;
-    $.mafia_7_cash = $.random_mafia_cash;
-    $.mafia_7_flag = $.random_mafia_flag;
-    $.mafia_7_stuck_timer = $.mafia_stuck_timer;
-    $.mafia_7_stuck_x = $.mafia_stuck_x;
-    $.mafia_7_stuck_y = $.mafia_stuck_y;
-    $.mafia_7_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_8) {
-    $.mafia_8_timer = $.random_mafia_timer;
-    $.mafia_8_cash = $.random_mafia_cash;
-    $.mafia_8_flag = $.random_mafia_flag;
-    $.mafia_8_stuck_timer = $.mafia_stuck_timer;
-    $.mafia_8_stuck_x = $.mafia_stuck_x;
-    $.mafia_8_stuck_y = $.mafia_stuck_y;
-    $.mafia_8_stuck_z = $.mafia_stuck_z;
-  }
-
-
-  if ($.random_mafia == $.mafia_9) {
-    $.mafia_9_timer = $.random_mafia_timer;
-    $.mafia_9_cash = $.random_mafia_cash;
-    $.mafia_9_flag = $.random_mafia_flag;
-    $.mafia_9_stuck_timer = $.mafia_stuck_timer;
-    $.mafia_9_stuck_x = $.mafia_stuck_x;
-    $.mafia_9_stuck_y = $.mafia_stuck_y;
-    $.mafia_9_stuck_z = $.mafia_stuck_z;
-  }
-}
-
-
-
-
-async function final_cutscene() {
-
+async function playEndingCutsceneAndCredits(state: FinaleState): Promise<void> {
+  let i: number;
+  let gameTimer: number;
+  let shotIdx: number;
+  let shotPhase: number;
+  let shotTimer: number;
+  let buttonPressed: boolean;
+  let shot: CreditsShot;
+  let dummyPed: Char;
 
   $.player1.makeSafeForCutscene();
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(false /* OFF */);
-
-
+  Camera.DoFade(1500, Fade.Out);
+  World.SwitchRubbish(false);
+  Streaming.Switch(false);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
-
 
   World.SetPedDensityMultiplier(0.0);
   World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
 
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////
-
-
-  $.mafia_1.delete();
-  $.mafia_2.delete();
-  $.mafia_3.delete();
-  $.mafia_4.delete();
-  $.mafia_5.delete();
-  $.mafia_6.delete();
-  $.mafia_7.delete();
-  $.mafia_8.delete();
-  $.mafia_9.delete();
+  deleteAllCombatants(state);
   $.sonni.delete();
   $.vance.delete();
-  $.boss_guard1.delete();
-  $.boss_guard2.delete();
-  $.boss_guard3.delete();
-  $.boss_guard4.delete();
-  $.boss_guard5.delete();
-  $.boss_guard6.delete();
-  $.boss_guard7.delete();
-  $.boss_guard8.delete();
-  $.boss_guard9.delete();
-  $.boss_guard10.delete();
-  $.boss_guard11.delete();
 
+  for (i = 1; i <= 4; i++) {
+    Streaming.UnloadSpecialCharacter(i);
+  }
 
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-
-
-  Streaming.LoadSpecialCharacter(1, "csplay");
-  Streaming.LoadSpecialCharacter(2, "csken");
-
-
-  Streaming.LoadSpecialModel(CUTOBJ01, "mfour");
-
-
+  Streaming.LoadSpecialCharacter(1, 'csplay');
+  Streaming.LoadSpecialCharacter(2, 'csken');
+  Streaming.LoadSpecialModel(CUTOBJ01, 'mfour');
   Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasModelLoaded(CUTOBJ01))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasModelLoaded(CUTOBJ01)
+  ) {
     await asyncWait(0);
   }
 
-
-  Cutscene.Load("FINALE");
+  Cutscene.Load('FINALE');
   Audio.LoadEndOfGameTune();
-
-
   Camera.SetNearClip(0.1);
-  Cutscene.SetOffset(-378.62, -552.676, 18.534);
-
-
-  Streaming.SetAreaVisible(2 /* VIS_MANSION */);
+  Cutscene.SetOffset(MANSION_OFFSET.x, MANSION_OFFSET.y, MANSION_OFFSET.z);
+  Streaming.SetAreaVisible(Interior.Mansion);
   $.flag_player_in_mansion = 1;
-  World.SwitchRubbish(false /* OFF */);
-  World.SetExtraColors(7, false /* FALSE */);
-  Streaming.LoadScene(-378.4660, -596.1799, 24.7818);
-
+  World.SwitchRubbish(false);
+  World.SetExtraColors(7, false);
+  Streaming.LoadScene(-378.466, -596.1799, 24.7818);
 
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("csplay");
-
-
+  $.cs_player.setAnim('csplay');
   $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("csken");
-
-
+  $.cs_ken.setAnim('csken');
   $.cs_lwchara = CutsceneObject.Create(CUTOBJ01);
-  $.cs_lwchara.setAnim("mfour01");
-
-
+  $.cs_lwchara.setAnim('mfour01');
   $.player1.setHeading(270.0);
 
-
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
   Audio.PlayEndOfGameTune();
-  Audio.SetMusicDoesFade(false /* FALSE */);
+  Audio.SetMusicDoesFade(false);
 
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 12797) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_01", 10000, 1); //Tommy?
-
-
-  while ($.cs_time < 14715) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_02", 10000, 1); //Oh my god, Tommy! What happened?
-
-
-  while ($.cs_time < 17875) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_03", 10000, 1); //What does it look like?
-
-
-  while ($.cs_time < 19401) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_04", 10000, 1); //It looks like you ruined your suit!
-
-
-  while ($.cs_time < 21176) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_05", 10000, 1); //and Tommy, that was a beautiful suit! Tommy, what happened?
-
-
-  while ($.cs_time < 26212) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_06", 10000, 1); //I had a disagreement with a business associate, you know how it is.
-
-
-  while ($.cs_time < 29463) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_07", 10000, 1); //Tommy, I have a disagreement with a business associate, I send them an angry letter.
-
-
-  while ($.cs_time < 32477) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_08", 10000, 1); //Maybe I pee in their mailbox. I don't start world war three.
-
-
-  while ($.cs_time < 36719) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_09", 10000, 1); //You know, maybe you should speak to my shrink...
-
-
-  while ($.cs_time < 39025) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_10", 10000, 1); //That stupid prick, Lance...
-
-
-  while ($.cs_time < 41031) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_11", 10000, 1); //Tommy. I never liked that guy, okay?
-
-
-  while ($.cs_time < 43337) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_12", 10000, 1); //He's neurotic, he's insecure, he's self-centered- that guy's an asshole!
-
-
-  while ($.cs_time < 47738) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_13", 10000, 1); //I'm glad that you took him out!
-
-
-  while ($.cs_time < 49016) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_14", 10000, 1); //I don't think we're gonna be getting any more heat from up north either...
-
-
-  while ($.cs_time < 54048) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_15", 10000, 1); //...'cause there ain't no 'up north', anymore.
-
-
-  while ($.cs_time < 57610) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_16", 10000, 1); //It's all down south now.
-
-
-  while ($.cs_time < 59960) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_17", 10000, 1); //Wait, does that mean what I think it means, Tommy baby?
-
-
-  while ($.cs_time < 62722) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_18", 10000, 1); //What do you think it means?
-
-
-  while ($.cs_time < 64406) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_19", 10000, 1); //That we're in charge...  I mean, that you're in charge. Oh, Tommy...
-
-
-  while ($.cs_time < 69535) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_20", 10000, 1); //You know, Ken, this could be the beginning of a beautiful business relationship....
-
-
-  while ($.cs_time < 74550) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_21", 10000, 1); //After all, you're a conniving, backstabbing, two-bit thief
-
-
-  while ($.cs_time < 77761) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_22", 10000, 1); //and I'm a convicted psychotic killer and drug dealer.
-
-
-  while ($.cs_time < 81486) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Text.PrintNow("FIN3_23", 10000, 1); //I know. Ain't it beautiful?
-
-
-  while ($.cs_time < 86784) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-  Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  while (!(Cutscene.HasFinished())) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
+  await runTimedCutsceneLines(FIN3_LINES, 86784);
   Camera.SetBehindPlayer();
-
-
   Streaming.UnloadSpecialCharacter(1);
   Streaming.UnloadSpecialCharacter(2);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
 
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-  Game.SetAllCarsCanBeDamaged(false /* FALSE */);
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Game.SetAllCarsCanBeDamaged(false);
+  Streaming.SetAreaVisible(Interior.MainMap);
   $.flag_player_in_mansion = 0;
-  World.SwitchRubbish(true /* ON */);
-  World.ClearExtraColors(false /* FALSE */);
+  World.SwitchRubbish(true);
+  World.ClearExtraColors(false);
   $.player1.setCoordinates(198.4252, -434.6284, 9.5332);
 
-
   Credits.Start();
-  $.button_pressed = 0;
-
-
-  Camera.SetGenerateCarsAround(true /* TRUE */);
-  $.game_timer = Clock.GetGameTimer();
+  buttonPressed = false;
+  Camera.SetGenerateCarsAround(true);
   await asyncWait(0);
   await asyncWait(0);
-  Hud.SwitchWidescreen(true /* ON */);
-  $.game_timer = Clock.GetGameTimer();
-  $.credits_shot_timer = $.game_timer;
-  Weather.ForceNow(0 /* WEATHER_SUNNY */);
+  Hud.SwitchWidescreen(true);
+  shotIdx = 0;
+  shotPhase = 0;
+  shotTimer = Clock.GetGameTimer();
+  dummyPed = -1 as unknown as Char;
+  Weather.ForceNow(WeatherType.Sunny);
 
-
-  while (!(Credits.AreFinished())) {
+  while (!Credits.AreFinished()) {
     await asyncWait(0);
-    $.game_timer = Clock.GetGameTimer();
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */)) {
-      if ($.button_pressed == 1) {
+    gameTimer = Clock.GetGameTimer();
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      if (buttonPressed) {
         Credits.Stop();
       }
-    }
-    else {
-      $.button_pressed = 1;
-    }
-    if ($.credits_shot_counter == 0) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(315.4413, -606.3295, 10.9994, 0.0, 0.0, 0.0); //BASKETBALL COURTS
-        Camera.PointAtPoint(315.8044, -605.4032, 11.1004, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(18, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, 315.4413, -606.3295, 10.9994);
-        //			GET_GROUND_Z_FOR_3D_COORD 315.4413 -606.3295 10.9994 ground_z
-        //			SET_PLAYER_COORDINATES player1 315.4413 -606.3295 10.9994
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 1
-
-      }
-    }
-    if ($.credits_shot_counter == 1) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 0
-
-      }
-    }
-    if ($.credits_shot_counter == 2) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 3) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(-57.0090, -1579.4728, 11.6604, 0.0, 0.0, 0.0); //washington south daytime
-        Camera.PointAtPoint(-57.1214, -1578.4846, 11.7650, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(14, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, -57.0090, -1579.4728, 11.6604);
-        //			SET_PLAYER_COORDINATES player1 -57.0090 -1579.4728 11.6604
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 1
-
-      }
-    }
-    if ($.credits_shot_counter == 4) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 0
-
-      }
-    }
-    if ($.credits_shot_counter == 5) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 6) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(-31.4477, -942.5128, 11.2897, 0.0, 0.0, 0.0); //small mall
-        Camera.PointAtPoint(-30.4814, -942.2845, 11.4088, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(15, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, -31.4477, -942.5128, 11.2897);
-        //			SET_PLAYER_COORDINATES player1 -31.4477 -942.5128 11.2897
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 1
-
-      }
-    }
-    if ($.credits_shot_counter == 7) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-        //flag_faded_out = 0
-
-      }
-    }
-    if ($.credits_shot_counter == 8) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 9) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(527.1948, -1101.6581, 12.3979, 0.0, 0.0, 0.0); //BEACH DAYTIME
-        Camera.PointAtPoint(526.1959, -1101.6124, 12.4088, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(12, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, 527.1948, -1101.6581, 12.3979);
-        //			SET_PLAYER_COORDINATES player1 527.1948 -1101.6581 12.3979
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 10) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 11) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 12) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(329.8244, -1123.4187, 29.4180, 0.0, 0.0, 0.0); //ocean drive nighttime
-        Camera.PointAtPoint(329.5483, -1122.4576, 29.4027, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(2, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, 329.8244, -1123.4187, 29.4180);
-        //			SET_PLAYER_COORDINATES player1 329.8244 -1123.4187 29.4180
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 13) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 14) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 15) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(420.3749, -179.7319, 12.2077, 0.0, 0.0, 0.0); //RIVER MIDDAY
-        Camera.PointAtPoint(420.3214, -178.7335, 12.1930, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(11, 0);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, 420.3749, -179.7319, 12.2077);
-        //			SET_PLAYER_COORDINATES player1 420.3749 -179.7319 12.2077
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 16) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 17) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 18) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFixedPosition(-397.3825, 22.9746, 47.9553, 0.0, 0.0, 0.0); //RIVER MIDDAY
-        Camera.PointAtPoint(-396.5451, 23.4814, 47.7505, 2 /* JUMP_CUT */);
-        Clock.SetTimeOfDay(5, 45);
-        $.random_mafia.delete();
-        $.random_mafia = Char.Create(4 /* PEDTYPE_CIVMALE */, MALE01, -391.2471, 26.5135, 25.2721);
-        //			SET_PLAYER_COORDINATES player1 420.3749 -179.7319 12.2077
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 19) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 1 /* FADE_IN */);
-        $.credits_shot_timer = $.game_timer + 20000;
-        ++$.credits_shot_counter;
-      }
-    }
-    if ($.credits_shot_counter == 20) {
-      if ($.credits_shot_timer < $.game_timer) {
-        Camera.SetFadingColor(0, 0, 1);
-        Camera.DoFade(3000, 0 /* FADE_OUT */);
-        $.credits_shot_timer = $.game_timer + 3500;
-        $.credits_shot_counter = 21;
-      }
+    } else {
+      buttonPressed = true;
     }
 
-
-
+    if (shotIdx < CREDITS_SHOTS.length && shotTimer < gameTimer) {
+      shot = CREDITS_SHOTS[shotIdx];
+      if (shotPhase === 0) {
+        Camera.SetFixedPosition(shot.camPos.x, shot.camPos.y, shot.camPos.z, 0.0, 0.0, 0.0);
+        Camera.PointAtPoint(shot.lookAt.x, shot.lookAt.y, shot.lookAt.z, SwitchType.JumpCut);
+        Clock.SetTimeOfDay(shot.hour, shot.min);
+        dummyPed.delete();
+        dummyPed = Char.Create(PedType.CivMale, MALE01, shot.pedPos.x, shot.pedPos.y, shot.pedPos.z);
+        shotTimer = gameTimer + 20000;
+        shotPhase = 1;
+      } else if (shotPhase === 1) {
+        Camera.SetFadingColor(0, 0, 1);
+        Camera.DoFade(3000, Fade.In);
+        shotTimer = gameTimer + 20000;
+        shotPhase = 2;
+      } else {
+        Camera.SetFadingColor(0, 0, 1);
+        Camera.DoFade(3000, Fade.Out);
+        shotTimer = gameTimer + 3500;
+        shotPhase = 0;
+        shotIdx += 1;
+      }
+    }
   }
 
-
-  Audio.SetMusicDoesFade(true /* TRUE */);
-  //DO_FADE 1500 FADE_OUT
-  //WAIT 1500
-  //WHILE GET_FADING_STATUS
-  //	WAIT 0
-  //ENDWHILE
-
-
+  Audio.SetMusicDoesFade(true);
   Audio.StopEndOfGameTune();
-  $.random_mafia.delete();
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.SetGenerateCarsAround(false /* FALSE */);
+  dummyPed.delete();
+  Hud.SwitchWidescreen(false);
+  Camera.SetGenerateCarsAround(false);
   Weather.Release();
 
-
-  World.ClearArea(-379.2, -536.4, 16.2, 1.0, true /* TRUE */);
+  World.ClearArea(-379.2, -536.4, 16.2, 1.0, true);
   $.player1.setCoordinates(-379.2, -536.4, 16.2);
   $.player1.setHeading(0.0);
   Camera.SetBehindPlayer();
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
+  Streaming.SetAreaVisible(Interior.MainMap);
   $.flag_player_in_mansion = 0;
-  World.SwitchRubbish(true /* ON */);
-  World.ClearExtraColors(false /* FALSE */);
+  World.SwitchRubbish(true);
+  World.ClearExtraColors(false);
   Streaming.LoadScene(-379.2, -536.4, 16.2);
   Camera.SetFadingColor(0, 0, 1);
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-  Game.SetAllCarsCanBeDamaged(true /* TRUE */);
+  Camera.DoFade(1500, Fade.In);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Game.SetAllCarsCanBeDamaged(true);
   Camera.SetBehindPlayer();
   Camera.RestoreJumpcut();
   World.SetPedDensityMultiplier(1.0);
   World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
-
-
-  $.player1.setMood(0 /* PLAYER_MOOD_CALM */, 60000);
-
-
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////
-
-
-  return await mission_finale2_passed();
-}
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function onFailed() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-  Text.PrintBig("M_FAIL", 5000, 1);
-
-  // handle when the player dies and he has killed sonny
-
-  Game.ClearThreatForPedType(13 /* PEDTYPE_GANG_PLAYER */, 512 /* THREAT_GANG_STREET */);
-  Game.ClearThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 8192 /* THREAT_GANG_PLAYER */);
-  Game.ClearThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 1 /* THREAT_PLAYER1 */);
-  Gang.SetWeapons(6 /* GANG_PLAYER */, 22 /* WEAPONTYPE_TEC9 */, 0 /* WEAPONTYPE_UNARMED */);
-  Gang.SetWeapons(2 /* GANG_STREET */, 17 /* WEAPONTYPE_PISTOL */, 0 /* WEAPONTYPE_UNARMED */);
-  Gang.SetPedModels(2 /* GANG_STREET */, SGA, SGB);
-  $.scplayer.setCanBeDamagedByMembersOfGang(6 /* GANG_PLAYER */, true /* TRUE */);
-  $.player_score = $.player1.storeScore();
-  $.player_score *= -1;
-  $.player1.addScore($.player_score);
-  $.player1.addScore($.stored_player_score);
-}
-
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function mission_finale2_passed() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-
-
-  $.flag_finale_mission2_passed = 1;
-  Text.PrintWithNumberBig("M_PASS", 30000, 5000, 1);
-  $.player1.addScore(30000);
-  $.player1.clearWantedLevel();
-  Audio.PlayMissionPassedTune(1);
-  Stat.RegisterMissionPassed("FIN_1");
-  Stat.PlayerMadeProgress(1);
-  Game.ClearThreatForPedType(13 /* PEDTYPE_GANG_PLAYER */, 512 /* THREAT_GANG_STREET */);
-  Game.ClearThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 8192 /* THREAT_GANG_PLAYER */);
-  Game.ClearThreatForPedType(9 /* PEDTYPE_GANG_STREET */, 1 /* THREAT_PLAYER1 */);
-  Gang.SetWeapons(6 /* GANG_PLAYER */, 23 /* WEAPONTYPE_UZI */, 0 /* WEAPONTYPE_UNARMED */);
-  Gang.SetWeapons(2 /* GANG_STREET */, 17 /* WEAPONTYPE_PISTOL */, 0 /* WEAPONTYPE_UNARMED */);
-  Gang.SetPedModels(2 /* GANG_STREET */, SGA, SGB);
-  $.scplayer.setCanBeDamagedByMembersOfGang(6 /* GANG_PLAYER */, true /* TRUE */);
-  // START_NEW_SCRIPT gang_member_loop 
-  Weather.SetAllowHurricanes(true /* TRUE */);
-
-
-  $.baron_contact_blip.remove();
-  $.protect_contact_blip.remove();
-  $.protect_contact_blip = Blip.AddShortRangeSpriteForCoord(-378.3, -579.8, 24.5, 29 /* RADAR_SPRITE_TOMMY */);
-
-
-  World.SetPedDensityMultiplier(1.0);
-
-
-  if ($.hunter_created == 0) {
-    Text.PrintHelp("PICK10"); //Hunter now available from the Army Barracks!
-    //CREATE_CAR_GENERATOR -1681.2 -103.7 14.7 180.0 hunter -1 -1 0 0 0 0 10000 gen_car150 //at army barracks
-    $.gen_car150.switch(101);
-    $.hunter_created = 1;
-  }
-  else {
-    Text.PrintHelp("APACHE");
-    //CREATE_CAR_GENERATOR -72.4 -1607.9 12.7 0.0 hunter -1 -1 0 0 0 0 10000 south_beach_hunter //at army barracks
-    $.south_beach_hunter.switch(101);
-  }
-}
-
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-async function cleanup() {
-  //////////////////////////////////////////////////////////////////////////////////////////
-  // handle when the player dies and he has killed sonny
-
-  $.health_blip.remove();
-  $.safe_blip.remove();
-  $.health_blip2.remove();
-
-  //SET_ZONE_PED_INFO ZONE DAY RATIO 0 1 2 3 4 5 6    7 8 Police
-
-  Zone.SetPedInfo("GANG1", 1 /* DAY */, 12, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0); // Mansion
-  Zone.SetPedInfo("GANG1", 0 /* NIGHT */, 12, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
-
-
-  Path.SwitchPedRoadsOn(-522.414, -662.451, -9.357, -222.414, -502.451, 90.643); // ENTIRE MANSION AREA
-
-
-  Streaming.MarkModelAsNoLongerNeeded(STRETCH);
-  Streaming.MarkModelAsNoLongerNeeded(COLT45);
-  Streaming.MarkModelAsNoLongerNeeded(RUGER);
-  //MARK_MODEL_AS_NO_LONGER_NEEDED KNIFECUR
-
-  Streaming.MarkModelAsNoLongerNeeded(TEC9);
-
-
-  $.mafia_1.removeElegantly();
-  $.mafia_2.removeElegantly();
-  $.mafia_3.removeElegantly();
-  $.mafia_4.removeElegantly();
-  $.mafia_5.removeElegantly();
-  $.mafia_6.removeElegantly();
-  $.mafia_7.removeElegantly();
-  $.mafia_8.removeElegantly();
-  $.mafia_9.removeElegantly();
-  $.sonni.removeElegantly();
-  $.vance.removeElegantly();
-  $.boss_guard1.removeElegantly();
-  $.boss_guard2.removeElegantly();
-  $.boss_guard3.removeElegantly();
-  $.boss_guard4.removeElegantly();
-  $.boss_guard5.removeElegantly();
-  $.boss_guard6.removeElegantly();
-  $.boss_guard7.removeElegantly();
-  $.boss_guard8.removeElegantly();
-  $.boss_guard9.removeElegantly();
-  $.boss_guard10.removeElegantly();
-  $.boss_guard11.removeElegantly();
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-
-
-  $.health_pickup_on_roof.remove();
-  $.health_pickup2.remove();
-  $.python_pickup2.remove();
-
-
-  $.timer_mobile_start = Clock.GetGameTimer();
-
-
-  ONMISSION = 0;
-
-
-  Mission.Finish();
+  $.player1.setMood(PlayerMood.Calm, 60000);
 }
 
 export default async function () {
-  try {
-    await body();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/finale.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await onFailed();
-  } finally {
-    await cleanup();
-  }
+  let state: FinaleState;
+  let missionPassed: boolean;
+  let i: number;
+  let gameTimer: number;
+  let anyStealing: boolean;
+  let newPed: Char;
+  let score: number;
+
+  state = {
+    raiders: RAIDER_POSTS.map((post) => ({
+      ped: -1 as unknown as Char,
+      post,
+      timer: 0,
+      cash: 0,
+      flag: 0,
+      stuckTimer: 0,
+      stuckPos: { x: 0, y: 0, z: 0 },
+    })),
+    bossGuards: BOSS_GUARD_SPECS.map(() => ({
+      ped: -1 as unknown as Char,
+      flag: 0,
+      timer: 0,
+    })),
+    limos: [],
+    crouchTimer: 0,
+    inScriptedCutscene: 0,
+    holdOffShootingTimer: 0,
+    storedScore: 0,
+    vanceFlag: -1,
+    vanceTimer: 0,
+    sonniFlag: 0,
+    sonniTimer: 0,
+    audioBitFlag: 0,
+    avoidCrashCount: 0,
+    playerHeading: 0,
+    healthMsg: 0,
+    atSafeMsg: 0,
+    healthBlipAdded: 0,
+    playerAtMansion: 0,
+  };
+  missionPassed = false;
+
+  await runMission(
+    {
+      name: 'FIN_1',
+      textTable: 'FINALE',
+      reward: 30000,
+      dropoff: { x: -288.2, y: -487.5, z: 9.8, heading: 275.0 },
+    },
+    async () => {
+      $.mansion_closed.delete();
+      state.storedScore = $.player1.storeScore();
+
+      Streaming.SetAreaVisible(Interior.Mansion);
+      $.flag_player_in_mansion = 1;
+      Path.SwitchPedRoadsOff(-522.414, -662.451, -9.357, -222.414, -502.451, 90.643);
+      World.SwitchRubbish(false);
+      World.SetExtraColors(7, false);
+      World.SetPedDensityMultiplier(0.0);
+      World.ClearArea(-354.419, -569.529, 30.0, 200.0, false);
+
+      await playOpeningCutscenes();
+
+      await loadModels(...MISSION_MODELS);
+      Streaming.LoadSpecialCharacter(1, 'IGBUDDY');
+      Streaming.LoadSpecialCharacter(2, 'IGSONNY');
+      Streaming.LoadSpecialCharacter(3, 'MBA');
+      Streaming.LoadSpecialCharacter(4, 'MBB');
+      while (
+        !Streaming.HasSpecialCharacterLoaded(1) ||
+        !Streaming.HasSpecialCharacterLoaded(2) ||
+        !Streaming.HasSpecialCharacterLoaded(3) ||
+        !Streaming.HasSpecialCharacterLoaded(4)
+      ) {
+        await asyncWait(0);
+      }
+
+      Zone.SetPedInfo('GANG1', 1, 14, 0, 0, 300, 0, 0, 0, 700, 0, 0, 0);
+      Zone.SetPedInfo('GANG1', 0, 14, 0, 0, 300, 0, 0, 0, 700, 0, 0, 0);
+      Game.SetThreatForPedType(PedType.Gang7, 512);
+      Game.SetThreatForPedType(PedType.Gang3, 8192);
+      Game.SetThreatForPedType(PedType.Gang3, 1);
+      Gang.SetWeapons(GangType.Player, WeaponType.Pistol, WeaponType.Pistol);
+      Gang.SetWeapons(GangType.Street, WeaponType.Pistol, WeaponType.Pistol);
+      Gang.SetPedModels(GangType.Street, SPECIAL03, SPECIAL04);
+      $.scplayer.setCanBeDamagedByMembersOfGang(GangType.Player, false);
+
+      Streaming.SetAreaVisible(Interior.Mansion);
+      $.flag_player_in_mansion = 1;
+      World.SwitchRubbish(false);
+      World.SetExtraColors(7, false);
+      Streaming.LoadScene(-378.466, -596.1799, 24.7818);
+      Char.SetThreatReactionRangeMultiplier(2.0);
+      World.ClearArea(-378.466, -596.1799, 24.7818, 1.0, true);
+      $.player1.setCoordinates(-378.466, -596.1799, 24.7818);
+      $.player1.setHeading(0.0);
+      Camera.SetBehindPlayer();
+      if (!$.player1.isHealthGreater(100)) {
+        $.player1.setHealth(100);
+      }
+      $.player1.addArmour(200);
+
+      state.limos = [
+        Car.Create(STRETCH, -386.1734, -515.6445, 11.7682),
+        Car.Create(STRETCH, -375.7929, -514.4023, 11.7776),
+        Car.Create(STRETCH, -366.1754, -517.2399, 11.7561),
+      ];
+      state.limos[0].setHeading(123.5502);
+      state.limos[1].setHeading(75.6302);
+      state.limos[2].setHeading(60.5286);
+      for (i = 0; i < state.limos.length; i++) {
+        state.limos[i].setOnlyDamagedByPlayer(true);
+        state.limos[i].setIdle();
+        state.limos[i].setMission(11);
+      }
+
+      Camera.SetFadingColor(0, 0, 1);
+      Camera.DoFade(1500, Fade.In);
+
+      $.health_pickup.remove();
+      $.armour_pickup.remove();
+      $.python_pickup.remove();
+      $.python_pickup2.remove();
+      $.health_pickup = Pickup.Create(HEALTH, PickupType.OnStreet, -406.2503, -566.4947, 19.5804);
+      $.armour_pickup = Pickup.Create(BODYARMOUR, PickupType.OnStreet, -406.2992, -564.582, 19.5804);
+      $.python_pickup = Pickup.CreateWithAmmo(PYTHON, PickupType.OnStreet, 120, -401.7512, -566.0168, 19.5804);
+      $.python_pickup2 = Pickup.CreateWithAmmo(PYTHON, PickupType.Once, 120, -374.4366, -587.5957, 25.3355);
+
+      gameTimer = Clock.GetGameTimer();
+      state.vanceTimer = gameTimer + 60000;
+      state.sonniTimer = gameTimer + 120000;
+      while (Camera.GetFadingStatus()) {
+        await asyncWait(0);
+      }
+
+      Text.PrintNow('FIN_B3', 5000, TextStyle.Middle);
+      state.storedScore = $.player1.storeScore();
+      $.player1.setMood(PlayerMood.Angry, 60000);
+
+      while (true) {
+        await asyncWait(0);
+        gameTimer = Clock.GetGameTimer();
+        $.game_timer = gameTimer;
+
+        if ($.player1.locateAnyMeans3D(-354.419, -569.529, 30.0, 200.0, 120.0, 30.0, false)) {
+          $.player1.alterWantedLevel(0);
+          state.playerAtMansion = 1;
+        } else {
+          state.playerAtMansion = 0;
+        }
+
+        if (!$.player1.isHealthGreater(70)) {
+          if (state.healthMsg === 1) {
+            Text.PrintNow('FIN_B4', 6000, TextStyle.Middle);
+            if (state.healthBlipAdded === 0) {
+              $.health_blip = Blip.AddForCoord(-406.2503, -566.4947, 19.5804);
+              $.health_blip.changeColor(BlipColor.Gray);
+              $.health_blip2 = Blip.AddForCoord(-335.625, -571.77, 11.0);
+              $.health_blip2.changeColor(BlipColor.Gray);
+              state.healthBlipAdded = 1;
+            }
+            state.healthMsg = 0;
+          }
+        } else {
+          state.healthMsg = 1;
+        }
+
+        anyStealing = false;
+        for (i = 0; i < state.raiders.length; i++) {
+          if (state.raiders[i].flag === 2) {
+            anyStealing = true;
+            break;
+          }
+        }
+        if (anyStealing) {
+          if (state.atSafeMsg === 1) {
+            Text.PrintNow('FIN_B5', 5000, TextStyle.Middle);
+            $.safe_blip = Blip.AddForCoord(SAFE_POS.x, SAFE_POS.y, SAFE_POS.z);
+            $.safe_blip.changeColor(BlipColor.Cyan);
+            state.atSafeMsg = 0;
+          }
+        } else if (state.atSafeMsg === 0) {
+          $.safe_blip.remove();
+          state.atSafeMsg = 1;
+        }
+
+        updateLancePhase(state, gameTimer);
+        updateSonniPhase(state, gameTimer);
+        updateBossGuards(state, gameTimer);
+
+        if (state.sonniFlag === -11 && state.vanceFlag === -11) {
+          if (gameTimer > state.sonniTimer && gameTimer > state.vanceTimer) {
+            break;
+          }
+        }
+
+        if (state.inScriptedCutscene === 0) {
+          for (i = 0; i < state.raiders.length; i++) {
+            if (!Char.IsDead(state.raiders[i].ped)) {
+              updateSafeRaider(state.raiders[i], state, gameTimer);
+            } else {
+              state.raiders[i].ped.markAsNoLongerNeeded();
+              state.raiders[i].ped = -1 as unknown as Char;
+              state.raiders[i].timer = 0;
+              state.raiders[i].cash = 0;
+              state.raiders[i].flag = 0;
+              newPed = spawnRandomRaider(state.limos);
+              state.raiders[i].ped = newPed;
+            }
+          }
+        }
+      }
+
+      await playEndingCutsceneAndCredits(state);
+
+      missionPassed = true;
+      $.flag_finale_mission2_passed = 1;
+      Game.ClearThreatForPedType(PedType.Gang7, 512);
+      Game.ClearThreatForPedType(PedType.Gang3, 8192);
+      Game.ClearThreatForPedType(PedType.Gang3, 1);
+      Gang.SetWeapons(GangType.Player, WeaponType.Uzi, WeaponType.Unarmed);
+      Gang.SetWeapons(GangType.Street, WeaponType.Pistol, WeaponType.Unarmed);
+      Gang.SetPedModels(GangType.Street, SGA, SGB);
+      $.scplayer.setCanBeDamagedByMembersOfGang(GangType.Player, true);
+      Weather.SetAllowHurricanes(true);
+
+      $.baron_contact_blip.remove();
+      $.protect_contact_blip.remove();
+      $.protect_contact_blip = Blip.AddShortRangeSpriteForCoord(-378.3, -579.8, 24.5, RadarSprite.Tommy);
+      World.SetPedDensityMultiplier(1.0);
+
+      if ($.hunter_created === 0) {
+        Text.PrintHelp('PICK10');
+        $.gen_car150.switch(101);
+        $.hunter_created = 1;
+      } else {
+        Text.PrintHelp('APACHE');
+        $.south_beach_hunter.switch(101);
+      }
+    },
+    () => {
+      let idx: number;
+
+      if (!missionPassed) {
+        Game.ClearThreatForPedType(PedType.Gang7, 512);
+        Game.ClearThreatForPedType(PedType.Gang3, 8192);
+        Game.ClearThreatForPedType(PedType.Gang3, 1);
+        Gang.SetWeapons(GangType.Player, WeaponType.Tec9, WeaponType.Unarmed);
+        Gang.SetWeapons(GangType.Street, WeaponType.Pistol, WeaponType.Unarmed);
+        Gang.SetPedModels(GangType.Street, SGA, SGB);
+        $.scplayer.setCanBeDamagedByMembersOfGang(GangType.Player, true);
+        score = $.player1.storeScore();
+        $.player1.addScore(-score);
+        $.player1.addScore(state.storedScore);
+      }
+
+      $.health_blip.remove();
+      $.safe_blip.remove();
+      $.health_blip2.remove();
+      Zone.SetPedInfo('GANG1', 1, 12, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
+      Zone.SetPedInfo('GANG1', 0, 12, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0);
+      Path.SwitchPedRoadsOn(-522.414, -662.451, -9.357, -222.414, -502.451, 90.643);
+      releaseModels(...MISSION_MODELS);
+
+      for (idx = 0; idx < state.raiders.length; idx++) {
+        state.raiders[idx].ped.removeElegantly();
+      }
+      $.sonni.removeElegantly();
+      $.vance.removeElegantly();
+      for (idx = 0; idx < state.bossGuards.length; idx++) {
+        state.bossGuards[idx].ped.removeElegantly();
+      }
+      for (idx = 1; idx <= 4; idx++) {
+        Streaming.UnloadSpecialCharacter(idx);
+      }
+
+      $.health_pickup_on_roof.remove();
+      $.health_pickup2.remove();
+      $.python_pickup2.remove();
+      $.timer_mobile_start = Clock.GetGameTimer();
+    }
+  );
 }

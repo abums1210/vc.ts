@@ -150,7 +150,7 @@ export async function startHj(): Promise<void> {
 
       await asyncWait(0);
       if (Car.IsDead($.car_player_is_in_hj) || !$.player1.isPlaying() || !$.player1.isInAnyCar()) {
-        continue;
+        break;
       }
 
       if (!$.car_player_is_in_hj.isUpright() && $.flag_car_upsidedown_hj == 0) {
@@ -179,7 +179,7 @@ export async function startHj(): Promise<void> {
       }
     }
 
-    if ($.flag_takeoff_hj == 1) {
+    if ($.flag_takeoff_hj == 1 && !Car.IsDead($.car_player_is_in_hj) && $.player1.isPlaying()) {
       pos = $.car_player_is_in_hj.getCoordinates();
       dx = $.takeoff_x_float_hj - pos.x;
       dy = $.takeoff_y_float_hj - pos.y;
@@ -195,16 +195,16 @@ export async function startHj(): Promise<void> {
       $.height_decimals_int_hj = ($.height_float_hj - $.height_int_hj) * 100.0;
       Stat.RegisterJumpFlips($.counter_stunt_rolls_hj);
       Stat.RegisterJumpSpins($.total_rotation_int);
-    }
 
-    if ($.height_float_hj > 4.0) ++$.stunt_flags_hj;
-    if ($.jumpdistance_int_hj > 40) ++$.stunt_flags_hj;
-    if ($.counter_stunt_rolls_hj > 1) ++$.stunt_flags_hj;
-    if ($.total_rotation_int > 360) ++$.stunt_flags_hj;
-    if ($.counter_wheels_hj > 60) $.flag_wheels_hj = 1;
+      if ($.height_float_hj > 4.0) ++$.stunt_flags_hj;
+      if ($.jumpdistance_int_hj > 40) ++$.stunt_flags_hj;
+      if ($.counter_stunt_rolls_hj > 1) ++$.stunt_flags_hj;
+      if ($.total_rotation_int > 360) ++$.stunt_flags_hj;
+      if ($.counter_wheels_hj > 60) $.flag_wheels_hj = 1;
 
-    if ($.stunt_flags_hj > 0) {
-      printInsaneStunt();
+      if ($.stunt_flags_hj > 0) {
+        printInsaneStunt();
+      }
     }
   }
 }

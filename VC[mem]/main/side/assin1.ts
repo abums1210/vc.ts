@@ -1,420 +1,149 @@
-// Generated from main/assin1.sc
+import {
+  CounterDisplay,
+  DrivingMode,
+  MissionAudioSlot,
+  PedType,
+  PlayerMood,
+  TextStyle,
+} from '../../../.config/vc.enums.mts';
+import { type Transform, loadModels, releaseModels, runMission } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
+import { type PayphoneIntroConfig, playPayphoneIntro } from './assinCommon.mts';
 
-import { $, FAIL } from "../../utils";
+const MISSION_MODELS: readonly number[] = [PIZZABOY, HMYRI, pizzabox, cellphone];
+const DELVAN_SPAWN: Transform = { x: 121.0519, y: -1443.547, z: 9.845, heading: 150.0 };
 
-async function mission_start_assin1() {
+const INTRO_CONFIG: PayphoneIntroConfig = {
+  playerPos: { x: 36.8778, y: -1023.988, z: 9.4108, heading: -0.01 },
+  camPos: { x: 36.868168, y: -1027.186523, z: 10.417089 },
+  clearAreaPos: { x: 37.6088, y: -1023.9865, z: 9.4108 },
+  clearAreaRadius: 1.0,
+  extraClearPos: { x: 36.868168, y: -1027.186523, z: 10.417089 },
+  clearCharsBox: {
+    min: { x: 14.0, y: -1034.703, z: 5.02 },
+    max: { x: 69.44, y: -1008.6639, z: 14.0 },
+  },
+  fadeMs: 1500,
+  fadeInBeforeAudio: true,
+  lines: [
+    { slot: MissionAudioSlot.Slot1, audio: 'job1_1b', key: 'ASM1_D' },
+    { slot: MissionAudioSlot.Slot2, audio: 'job1_1c', key: 'ASM1_C' },
+    { slot: MissionAudioSlot.Slot1, audio: 'job1_1d', key: 'ASM1_B' },
+  ],
+};
 
-
-  Stat.RegisterMissionGiven();
-
-
-  ONMISSION = 1;
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("ASSIN1");
-
-
-  Streaming.RequestModel(PIZZABOY);
-  Streaming.RequestModel(HMYRI);
-  Streaming.RequestModel(pizzabox);
-  Streaming.RequestModel(cellphone);
-
-
-  while (!(Streaming.HasModelLoaded(PIZZABOY)) || !(Streaming.HasModelLoaded(HMYRI)) || !(Streaming.HasModelLoaded(pizzabox)) || !(Streaming.HasModelLoaded(cellphone))) {
-    await asyncWait(0);
-  }
-
-  ///////////////////////////////////////////////////////////////////////////////////////cutscene
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SetPedDensityMultiplier(0.0);
-  World.SetCarDensityMultiplier(0.0);
-
-
-  World.ClearArea(37.6088, -1023.9865, 9.4108, 1.0, false /* FALSE */);
-  World.ClearArea(36.868168, -1027.186523, 10.417089, 1.0, false /* FALSE */);
-
-
-  World.ClearAreaOfChars(14.0, -1034.703, 5.02, 69.44, -1008.6639, 14.0);
-
-
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  $.player1.setCoordinates(36.8778, -1023.9880, 9.4108);
-  $.player1.setHeading(-0.01);
-
-
-  Camera.SetFixedPosition(36.868168, -1027.186523, 10.417089, 0.0, 0.0, 0.0);
-  Camera.PointAtPlayer($.player1, 4 /* FOLLOWPED */, 2 /* JUMP_CUT */);
-  Camera.SetBehindPlayer();
-  $.scplayer.setAnsweringMobile(true /* TRUE */);
-
-
-  Audio.LoadMissionAudio(1, "job1_1b" as any);
-  Audio.LoadMissionAudio(2, "job1_1c" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-    await asyncWait(0);
-  }
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("ASM1_D", 10000, 1);
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.scplayer))) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      return await endasm1cs();
+function updateCarlVehicleState(gotOutFlag: number): number {
+  if (gotOutFlag < 2) {
+    if (Car.IsDead($.delvan) || $.player1.isInCar($.delvan) || $.delvan.isInWater()) {
+      gotOutFlag = 2;
     }
   }
-  Text.ClearThisPrint("ASM1_D");
-  Audio.ClearMissionAudio(1);
 
-
-
-  Text.PrintNow("ASM1_C", 10000, 1);
-  Audio.PlayMissionAudio(2);
-  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.scplayer))) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      return await endasm1cs();
+  if (gotOutFlag === 0) {
+    if (!$.carlpearson.isInAnyCar()) {
+      $.carlpearson.setObjEnterCarAsDriver($.delvan);
+      $.carlpearson.setRunning(true);
+      return 1;
     }
-  }
-  Text.ClearThisPrint("ASM1_C");
-  Audio.ClearMissionAudio(2);
-
-
-  Audio.LoadMissionAudio(1, "job1_1d" as any);
-
-
-  while (!(Audio.HasMissionAudioLoaded(1))) {
-    await asyncWait(0);
-  }
-
-
-  Text.PrintNow("ASM1_B", 10000, 1);
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.scplayer))) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      return await endasm1cs();
-    }
-  }
-  Text.ClearThisPrint("ASM1_B");
-  Audio.ClearMissionAudio(1);
-  return await endasm1cs();
-}
-
-
-
-
-async function endasm1cs() {
-
-
-  Audio.ClearMissionAudio(1);
-  Audio.ClearMissionAudio(2);
-  Text.ClearSmallPrints();
-
-
-  await asyncWait(500);
-
-
-  $.scplayer.setAnsweringMobile(false /* FALSE */);
-  Streaming.MarkModelAsNoLongerNeeded(cellphone);
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-
-  World.SetPedDensityMultiplier(1.0);
-  World.SetCarDensityMultiplier(1.0);
-
-
-  TIMERA = 0;
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  Hud.SwitchWidescreen(false /* OFF */);
-  Camera.RestoreJumpcut();
-  Camera.SetBehindPlayer();
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-
-  $.player1.setControl(true /* ON */);
-
-
-
-  //////////////////////////////////////////////////////////////////////////////////////
-
-
-  //Delivery vans starting point
-
-  $.delvanstartx = 121.0519;
-  $.delvanstarty = -1443.547;
-  $.delvanstartz = 9.845;
-  $.delvanheading = 150.0;
-
-  //flags
-
-  $.got_out_of_car_flag = 0;
-  $.mission_assin1_started = 0;
-  $.pizza_been_thrown = 0;
-  $.delivery_status = 50;
-
-
-  Char.SetEnterCarRangeMultiplier(3.0);
-  return await assin1_loop();
-}
-
-
-
-
-
-
-
-
-
-
-
-async function assin1_loop() {
-  // SCM GOTO → assin1_loop lowered to endless loop
-  while (true) {
-
-
-    await asyncWait(0);
-
-    //start the actual mission
-
-    if ($.mission_assin1_started == 0) {
-      Text.PrintNow("ASM1_7", 10000, 2);
-      $.mission_assin1_started = 2;
-      $.player1.setMood(2 /* PLAYER_MOOD_ANGRY */, 350000);
-
-      //bar
-      Hud.DisplayCounterWithString($.$id.delivery_status, 0 /* COUNTER_DISPLAY_NUMBER */, "ASM1_6");
-      World.ClearArea($.delvanstartx, $.delvanstarty, $.delvanstartz, 5.0, false /* FALSE */);
-      //Create Carl Pearsons delivery van
-      $.delvan = Car.Create(PIZZABOY, $.delvanstartx, $.delvanstarty, $.delvanstartz);
-      $.delvan.setHeading($.delvanheading);
-      //Put Carl inside this van
-      $.carlpearson = Char.CreateInsideCar($.delvan, 4 /* PEDTYPE_CIVMALE */, HMYRI);
-
-
-      $.carlpearson.setOnlyDamagedByPlayer(true /* TRUE */);
-      $.carlpearson.addArmor(50);
-      //Driving behaviour
-      $.delvan.wanderRandomly();
+  } else if (gotOutFlag === 1) {
+    if ($.carlpearson.isSittingInCar($.delvan)) {
       $.delvan.setCruiseSpeed(32.0);
-      $.delvan.setDrivingStyle(2 /* DRIVINGMODE_AVOIDCARS */);
-      $.delvan.setOnlyDamagedByPlayer(true /* TRUE */);
-
-      //Give his car a blip
-      $.carlblip = Blip.AddForChar($.carlpearson);
-      $.mission_assin1_started = 1;
+      $.delvan.setDrivingStyle(DrivingMode.AvoidCars);
+      $.delvan.wanderRandomly();
+      return 0;
     }
-
-
-
-
-
-    if ($.mission_assin1_started == 1) {
-
-      //mission passed
-      if (Char.IsDead($.carlpearson)) {
-        return await mission_assin1_passed();
-      }
-
-      //mission failed
-      if (!(Char.IsDead($.carlpearson))) {
-        if ($.delivery_status == 0) {
-          Hud.ClearCounter($.$id.delivery_status);
-          Text.PrintNow("ASM1_5", 5000, 1);
-          return FAIL("mission_failed");
-        }
-      }
-
-
-      if (!(Char.IsDead($.carlpearson))) {
-        if ($.got_out_of_car_flag < 2) {
-          if (!(Car.IsDead($.delvan))) {
-            if (!($.player1.isInCar($.delvan))) {
-              if ($.delvan.isInWater()) {
-                $.got_out_of_car_flag = 2;
-              }
-            }
-            else {
-              $.got_out_of_car_flag = 2;
-            }
-          }
-          else {
-            $.got_out_of_car_flag = 2;
-          }
-        }
-        if ($.got_out_of_car_flag == 0) {
-          if (!($.carlpearson.isInAnyCar())) {
-            $.carlpearson.setObjEnterCarAsDriver($.delvan);
-            $.carlpearson.setRunning(true /* TRUE */);
-            $.got_out_of_car_flag = 1;
-          }
-        }
-
-
-        if ($.got_out_of_car_flag == 1) {
-          if ($.carlpearson.isSittingInCar($.delvan)) {
-            $.delvan.setCruiseSpeed(32.0);
-            $.delvan.setDrivingStyle(2 /* DRIVINGMODE_AVOIDCARS */);
-            $.delvan.wanderRandomly();
-            $.got_out_of_car_flag = 0;
-          }
-        }
-
-
-        if ($.got_out_of_car_flag == 2) {
-          if ($.carlpearson.isOnFoot() || Car.IsDead($.delvan)) {
-            $.carlpearson.setObjNoObj();
-            $.carlpearson.setObjFleePlayerOnFootAlways($.player1);
-            $.got_out_of_car_flag = 3;
-          }
-          else {
-            if ($.carlpearson.isSittingInAnyCar()) {
-              $.carlpearson.setObjLeaveAnyCar();
-            }
-          }
-        }
-
-
-
-
-      }
-
-
-      if ($.pizza_been_thrown == 0) {
-        if (!(Car.IsDead($.delvan))) {
-          if (!(Char.IsDead($.carlpearson))) {
-            if ($.carlpearson.isSittingInCar($.delvan)) {
-              $.delvan_speed = $.delvan.getSpeed();
-              if ($.delvan_speed > 10.0) {
-                $.pizza_box_var_a1 = ScriptObject.CreateNoOffset(pizzabox, 0.0, 0.0, 100.0);
-                $.pizza_box_var_a1.placeRelativeToCar($.delvan, 0.5, 0.0, 0.7);
-                $.pizza_box_var_a1.setCollision(true /* TRUE */);
-                $.pizza_box_var_a1.setDynamic(true /* TRUE */);
-                $.carlpearson_facing_this_direction = $.carlpearson.getHeading();
-                $.pizza_lobx_a1 -= 90.0;
-                $.pizza_loby_a1 -= 90.0;
-                $.pizza_lobx_a1 = Math.cos($.carlpearson_facing_this_direction * Math.PI / 180);
-                $.pizza_loby_a1 = Math.sin($.carlpearson_facing_this_direction * Math.PI / 180);
-                $.pizza_lobx_a1 *= 11.0;
-                $.pizza_loby_a1 *= 11.0;
-                $.pizza_box_var_a1.addToVelocity($.pizza_lobx_a1, $.pizza_loby_a1, 6.0);
-                $.pizza_been_thrown = 1;
-                TIMERA = 0;
-              }
-            }
-          }
-        }
-      }
-
-
-      if ($.pizza_been_thrown == 1) {
-        if (TIMERA > 5000) {
-          $.pizza_box_var_a1.delete();
-          $.delivery_status = $.delivery_status - 1;
-          $.pizza_been_thrown = 0;
-        }
-      }
-
-
-
-
-
-
+  } else if (gotOutFlag === 2) {
+    if ($.carlpearson.isOnFoot() || Car.IsDead($.delvan)) {
+      $.carlpearson.setObjNoObj();
+      $.carlpearson.setObjFleePlayerOnFootAlways($.player1);
+      return 3;
     }
-
-
-
-
+    if ($.carlpearson.isSittingInAnyCar()) {
+      $.carlpearson.setObjLeaveAnyCar();
+    }
   }
-}
-
-
-
-// **************************************** Mission haitian3 failed ************************
-
-
-async function mission_assin1_failed() {
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
-}
-
-
-
-
-// **************************************** mission haitian3 passed ************************
-
-
-async function mission_assin1_passed() {
-
-
-  $.flag_assin_mission1_passed = 1;
-  Stat.RegisterMissionPassed("JOB_1");
-  Text.PrintWithNumberBig("M_PASS", 500, 5000, 1); //"Mission Passed!"
-  Audio.PlayMissionPassedTune(1);
-  $.player1.clearWantedLevel();
-  Stat.PlayerMadeProgress(1);
-  Stat.AddNumberOfAssassinations(1);
-  $.player1.addScore(500);
-  $.assasin_contact_blip.remove();
-}
-
-
-
-// ********************************** mission cleanup **************************************
-
-
-async function mission_cleanup_assin1() {
-
-
-  ONMISSION = 0;
-  Streaming.MarkModelAsNoLongerNeeded(pizzabox);
-  Streaming.MarkModelAsNoLongerNeeded(HMYRI);
-  Streaming.MarkModelAsNoLongerNeeded(PIZZABOY);
-  Streaming.MarkModelAsNoLongerNeeded(cellphone);
-  Hud.ClearCounter($.$id.delivery_status);
-  $.timer_mobile_start = Clock.GetGameTimer();
-  $.carlblip.remove();
-  Mission.Finish();
+  return gotOutFlag;
 }
 
 export default async function () {
-  try {
-    await mission_start_assin1();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/assin1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_assin1_failed();
-  } finally {
-    await mission_cleanup_assin1();
-  }
+  await runMission(
+    {
+      name: 'JOB_1',
+      textTable: 'ASSIN1',
+      passedKey: 'JOB_1',
+      reward: 500,
+    },
+    async () => {
+      let gotOutFlag: number, pizzaThrown: number;
+      let speed: number, facing: number, vx: number, vy: number;
+
+      await loadModels(...MISSION_MODELS);
+      await playPayphoneIntro(INTRO_CONFIG);
+
+      gotOutFlag = 0;
+      pizzaThrown = 0;
+      $.delivery_status = 50;
+      Char.SetEnterCarRangeMultiplier(3.0);
+
+      Text.PrintNow('ASM1_7', 10000, 2);
+      $.player1.setMood(PlayerMood.Angry, 350000);
+      Hud.DisplayCounterWithString($.$id.delivery_status, CounterDisplay.Number, 'ASM1_6');
+      World.ClearArea(DELVAN_SPAWN.x, DELVAN_SPAWN.y, DELVAN_SPAWN.z, 5.0, false);
+
+      $.delvan = Car.Create(PIZZABOY, DELVAN_SPAWN.x, DELVAN_SPAWN.y, DELVAN_SPAWN.z);
+      $.delvan.setHeading(DELVAN_SPAWN.heading);
+      $.carlpearson = Char.CreateInsideCar($.delvan, PedType.CivMale, HMYRI);
+      $.carlpearson.setOnlyDamagedByPlayer(true);
+      $.carlpearson.addArmor(50);
+      $.delvan.wanderRandomly();
+      $.delvan.setCruiseSpeed(32.0);
+      $.delvan.setDrivingStyle(DrivingMode.AvoidCars);
+      $.delvan.setOnlyDamagedByPlayer(true);
+      $.carlblip = Blip.AddForChar($.carlpearson);
+
+      while (true) {
+        await asyncWait(0);
+        if (Char.IsDead($.carlpearson)) {
+          break;
+        }
+        if ($.delivery_status === 0) {
+          Hud.ClearCounter($.$id.delivery_status);
+          Text.PrintNow('ASM1_5', 5000, TextStyle.Middle);
+          FAIL('mission_failed');
+        }
+
+        gotOutFlag = updateCarlVehicleState(gotOutFlag);
+
+        if (pizzaThrown === 0 && !Car.IsDead($.delvan) && $.carlpearson.isSittingInCar($.delvan)) {
+          speed = $.delvan.getSpeed();
+          if (speed > 10.0) {
+            $.pizza_box_var_a1 = ScriptObject.CreateNoOffset(pizzabox, 0.0, 0.0, 100.0);
+            $.pizza_box_var_a1.placeRelativeToCar($.delvan, 0.5, 0.0, 0.7);
+            $.pizza_box_var_a1.setCollision(true);
+            $.pizza_box_var_a1.setDynamic(true);
+            facing = $.carlpearson.getHeading();
+            vx = Math.cos((facing * Math.PI) / 180.0) * 11.0;
+            vy = Math.sin((facing * Math.PI) / 180.0) * 11.0;
+            $.pizza_box_var_a1.addToVelocity(vx, vy, 6.0);
+            pizzaThrown = 1;
+            TIMERA = 0;
+          }
+        } else if (pizzaThrown === 1 && TIMERA > 5000) {
+          $.pizza_box_var_a1.delete();
+          $.delivery_status -= 1;
+          pizzaThrown = 0;
+        }
+      }
+
+      $.flag_assin_mission1_passed = 1;
+      Stat.AddNumberOfAssassinations(1);
+      $.assasin_contact_blip.remove();
+    },
+    () => {
+      releaseModels(...MISSION_MODELS);
+      Hud.ClearCounter($.$id.delivery_status);
+      $.timer_mobile_start = Clock.GetGameTimer();
+      $.carlblip.remove();
+    }
+  );
 }

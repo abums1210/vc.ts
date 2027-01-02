@@ -1,783 +1,239 @@
-// Generated from main/rcheli1.sc
-
+import {
+  Button,
+  CameraMode,
+  CarLock,
+  CoronaType,
+  CounterDisplay,
+  Fade,
+  FlareType,
+  PadId,
+  ScriptSound,
+  SwitchType,
+  TimerDirection,
+} from "../../../.config/vc.enums.mts";
+import { Vec3, loadModels, releaseModels, waitForFade } from "../../core/index.mts";
 import { $, FAIL } from "../../utils";
 
-async function mission_start_rcbuggy1() {
+interface RcHeliState {
+  van: Car | null;
+  copter: Car | null;
+  blip: Blip | null;
+  previousWanted: number;
+  inTopfunVan: boolean;
+}
 
+const RC_HELI_CHECKPOINTS: Vec3[] = [
+  { x: -1290.792, y: -1253.498, z: 21.376 },
+  { x: -1369.82, y: -1256.41, z: 18.17883 },
+  { x: -1482.534, y: -1254.653, z: 14.86 },
+  { x: -1573.508, y: -1239.667, z: 21.762 },
+  { x: -1785.86, y: -1343.75, z: 15.97 },
+  { x: -1793.35, y: -1248.55, z: 22.08 },
+  { x: -1689.2056, y: -1103.073, z: 14.035994 },
+  { x: -1774.52295, y: -1060.862, z: 14.965479 },
+  { x: -1793.91, y: -908.69, z: 14.86 },
+  { x: -1788.038574, y: -884.222351, z: 42.331383 },
+  { x: -1646.72, y: -929.44, z: 13.94 },
+  { x: -1563.4743, y: -814.635498, z: 16.210712 },
+  { x: -1514.844, y: -951.425, z: 15.168 },
+  { x: -1488.259766, y: -892.678589, z: 26.174585 },
+  { x: -1355.305, y: -951.825, z: 15.168 },
+  { x: -1352.431396, y: -751.111023, z: 25.788078 },
+  { x: -1240.26, y: -841.24, z: 22.30 },
+  { x: -1253.92, y: -1056.68, z: 13.94 },
+  { x: -1270.146, y: -1151.49, z: 22.30 },
+  { x: -1270.4703, y: -1272.444, z: 14.866 },
+];
 
-  if ($.playerpassedrcheli == 0) {
+let rcHeliState: RcHeliState | null = null;
+
+function removeBlipSafe(blip: Blip | null): null {
+  if (blip) {
+    blip.remove();
+  }
+  return null;
+}
+
+function drawPreviewCoronas(): void {
+  let p1: Vec3 = RC_HELI_CHECKPOINTS[1];
+  let p7: Vec3 = RC_HELI_CHECKPOINTS[7];
+
+  Fx.DrawCorona(p1.x, p1.y, p1.z, 1.0, CoronaType.Hex, FlareType.None, 0, 100, 100);
+  Fx.DrawCorona(p7.x, p7.y, p7.z, 1.0, CoronaType.Hex, FlareType.None, 0, 100, 100);
+}
+
+async function waitIntroSegment(textKey: string, duration: number): Promise<boolean> {
+  TIMERA = 0;
+  while (TIMERA < 5000) {
+    await asyncWait(0);
+    Text.PrintNow(textKey, duration, 2);
+    drawPreviewCoronas();
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function playRcHeliIntro(): Promise<void> {
+  if (await waitIntroSegment("RCH1_6", 5000)) {
+    return;
+  }
+
+  Streaming.LoadScene(-1357.8689, -1258.004, 21.487);
+  Camera.SetFixedPosition(-1357.8689, -1258.004, 21.487, -0.948, 0.121, -0.2947);
+  Camera.PointAtPoint(-1358.82, -1257.88, 21.192, SwitchType.JumpCut);
+  if (await waitIntroSegment("RCH1_7", 5000)) {
+    return;
+  }
+
+  Streaming.LoadScene(-1786.243, -1073.31, 15.304);
+  Camera.PointAtPoint(-1785.705, -1072.465, 15.27, SwitchType.JumpCut);
+  Camera.SetFixedPosition(-1786.243, -1073.31, 15.304, 0.0, 0.0, 0.0);
+  await waitIntroSegment("RCH1_8", 500);
+}
+
+async function runRcHeliMission(): Promise<void> {
+  let state: RcHeliState = {
+    van: null,
+    copter: null,
+    blip: null,
+    previousWanted: 0,
+    inTopfunVan: false,
+  };
+  let cpIdx = 0, totalSecs = 0, mins = 0, secs = 0;
+  let cp: Vec3;
+
+  rcHeliState = state;
+  if ($.playerpassedrcheli === 0) {
     Stat.RegisterMissionGiven();
   }
 
-
   ONMISSION = 1;
   $.flag_player_on_rc_mission = 1;
-
-
-
   await asyncWait(0);
-
-
   Text.LoadMissionText("RCHELI1");
-
-
-
-  Streaming.RequestModel(rcraider);
-
-
-  while (!(Streaming.HasModelLoaded(rcraider))) {
-    await asyncWait(0);
-  }
-
-  //counters
+  await loadModels(rcraider);
 
   $.timer_for_rcraider_coronas = 0;
-  $.pack_counter = 20;
+  $.pack_counter = RC_HELI_CHECKPOINTS.length;
 
-  //set flags
-
-  $.player_in_topfun_van = 0;
-
-
-  $.pack1 = 0;
-  $.pack2 = 0;
-  $.pack3 = 0;
-  $.pack4 = 0;
-  $.pack5 = 0;
-  $.pack6 = 0;
-  $.pack7 = 0;
-  $.pack8 = 0;
-  $.pack9 = 0;
-  $.pack10 = 0;
-  $.pack11 = 0;
-  $.pack12 = 0;
-  $.pack13 = 0;
-  $.pack14 = 0;
-  $.pack15 = 0;
-  $.pack16 = 0;
-  $.pack17 = 0;
-  $.pack18 = 0;
-  $.pack19 = 0;
-  $.pack20 = 0;
-
-  //set coords
-
-  $.pack1x = -1290.792;
-  $.pack1y = -1253.498;
-  $.pack1z = 21.376;
-
-
-  $.pack2x = -1369.82;
-  $.pack2y = -1256.41;
-  $.pack2z = 18.17883;
-
-
-  $.pack3x = -1482.534;
-  $.pack3y = -1254.653;
-  $.pack3z = 14.86;
-
-
-  $.pack4x = -1573.508;
-  $.pack4y = -1239.667;
-  $.pack4z = 21.762;
-
-
-  $.pack5x = -1785.86;
-  $.pack5y = -1343.75;
-  $.pack5z = 15.97;
-
-
-  $.pack6x = -1793.35;
-  $.pack6y = -1248.55;
-  $.pack6z = 22.08;
-
-
-  $.pack7x = -1689.2056;
-  $.pack7y = -1103.073;
-  $.pack7z = 14.035994;
-
-
-  $.pack8x = -1774.52295;
-  $.pack8y = -1060.862;
-  $.pack8z = 14.965479;
-
-
-  $.pack9x = -1793.91;
-  $.pack9y = -908.69;
-  $.pack9z = 14.86;
-
-
-  $.pack10x = -1788.038574;
-  $.pack10y = -884.222351;
-  $.pack10z = 42.331383;
-
-
-  $.pack11x = -1646.72;
-  $.pack11y = -929.44;
-  $.pack11z = 13.94;
-
-
-  $.pack12x = -1563.4743;
-  $.pack12y = -814.635498;
-  $.pack12z = 16.210712;
-
-
-  $.pack13x = -1514.844;
-  $.pack13y = -951.425;
-  $.pack13z = 15.168;
-
-
-  $.pack14x = -1488.259766;
-  $.pack14y = -892.678589;
-  $.pack14z = 26.174585;
-
-
-  $.pack15x = -1355.305;
-  $.pack15y = -951.825;
-  $.pack15z = 15.168;
-
-
-  $.pack16x = -1352.431396;
-  $.pack16y = -751.111023;
-  $.pack16z = 25.788078;
-
-
-  $.pack17x = -1240.26;
-  $.pack17y = -841.24;
-  $.pack17z = 22.30;
-
-
-  $.pack18x = -1253.92;
-  $.pack18y = -1056.68;
-  $.pack18z = 13.94;
-
-
-  $.pack19x = -1270.146;
-  $.pack19y = -1151.49;
-  $.pack19z = 22.30;
-
-
-  $.pack20x = -1270.4703;
-  $.pack20y = -1272.444;
-  $.pack20z = 14.866;
-
-
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
+  Game.SetPoliceIgnorePlayer($.player1, true);
   $.player1.clearWantedLevel();
-  $.vanforrc = $.player1.storeCarIsIn();
-  World.ClearArea(-1237.285, -1232.1212, 14.77, 10.0, true /* TRUE */);
-  $.previous_wanted_level = $.player1.storeWantedLevel();
-
-
-
-
-
+  state.van = $.player1.storeCarIsIn();
+  World.ClearArea(-1237.285, -1232.1212, 14.77, 10.0, true);
+  state.previousWanted = $.player1.storeWantedLevel();
   await asyncWait(0);
 
-  //getting the player in the car
-
-  if (!(Car.IsDead($.vanforrc))) {
-    if ($.player1.isSittingInCar($.vanforrc)) {
-      $.vanforrc.lockDoors(2 /* CARLOCK_LOCKED */);
-      Hud.SwitchWidescreen(true /* ON */);
-      Rc.GiveModelToPlayer($.player1, -1237.285, -1232.1212, 14.77, 337.839, rcraider);
-      $.remote_copter = Rc.GetCar($.player1);
-      Camera.SetFixedPosition(-1237.809692, -1227.21, 19.330381, 0.0, 0.0, 0.0);
-      Camera.PointAtPoint(-1237.587158, -1227.993530, 18.749018, 2 /* JUMP_CUT */);
-
-
-    }
+  if (state.van && !Car.IsDead(state.van) && $.player1.isSittingInCar(state.van)) {
+    state.van.lockDoors(CarLock.Locked);
+    Hud.SwitchWidescreen(true);
+    Rc.GiveModelToPlayer($.player1, -1237.285, -1232.1212, 14.77, 337.839, rcraider);
+    state.copter = Rc.GetCar($.player1);
+    Camera.SetFixedPosition(-1237.809692, -1227.21, 19.330381, 0.0, 0.0, 0.0);
+    Camera.PointAtPoint(-1237.587158, -1227.993530, 18.749018, SwitchType.JumpCut);
   }
 
+  Camera.DoFade(1500, Fade.In);
+  await waitForFade();
 
-  Camera.DoFade(1500, 1 /* FADE_IN */);
+  await playRcHeliIntro();
 
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
+  if (state.copter && !Car.IsDead(state.copter)) {
+    Camera.PointAtCar(state.copter, CameraMode.CamOnAString, SwitchType.JumpCut);
   }
+  Text.ClearSmallPrints();
+  Hud.DisplayTimerWithString($.$id.timer_for_rcraider_coronas, TimerDirection.Up, "RCH1_5");
+  Hud.DisplayCounterWithString($.$id.pack_counter, CounterDisplay.Number, "RCH1_4");
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
+  state.inTopfunVan = true;
 
-
-
-  if ($.player_in_topfun_van == 0) {
-    endrchelilable: {
-    TIMERA = 0;
-    while (TIMERA < 5000) {
-      await asyncWait(0);
-        Text.PrintNow("RCH1_6", 5000, 2);
-      Fx.DrawCorona($.pack2x, $.pack2y, $.pack2z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-      Fx.DrawCorona($.pack8x, $.pack8y, $.pack8z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-        // SCM GOTO → endrchelilable (not lowered; manual jump required)
-        break endrchelilable;
-      }
-
-
-    }
-
-
-    Streaming.LoadScene(-1357.8689, -1258.004, 21.487);
-    Camera.SetFixedPosition(-1357.8689, -1258.004, 21.487, -0.948, 0.121, -0.2947);
-    Camera.PointAtPoint(-1358.82, -1257.88, 21.192, 2 /* JUMP_CUT */);
-    TIMERA = 0;
-    while (TIMERA < 5000) {
-      await asyncWait(0);
-      Text.PrintNow("RCH1_7", 5000, 2);
-      Fx.DrawCorona($.pack2x, $.pack2y, $.pack2z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-      Fx.DrawCorona($.pack8x, $.pack8y, $.pack8z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-        // SCM GOTO → endrchelilable (not lowered; manual jump required)
-        break endrchelilable;
-      }
-
-
-    }
-
-
-    Streaming.LoadScene(-1786.243, -1073.31, 15.304);
-    Camera.PointAtPoint(-1785.705, -1072.465, 15.27, 2 /* JUMP_CUT */);
-    Camera.SetFixedPosition(-1786.243, -1073.31, 15.304, 0.0, 0.0, 0.0);
-    TIMERA = 0;
-    while (TIMERA < 5000) {
-      await asyncWait(0);
-      Text.PrintNow("RCH1_8", 500, 2);
-      Fx.DrawCorona($.pack2x, $.pack2y, $.pack2z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-      Fx.DrawCorona($.pack8x, $.pack8y, $.pack8z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-
-
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-        // SCM GOTO → endrchelilable (not lowered; manual jump required)
-        break endrchelilable;
-      }
-
-
-    }
-
-
-    } // endrchelilable
-    // SCM label endrchelilable
-    if (!(Car.IsDead($.remote_copter))) {
-      Camera.PointAtCar($.remote_copter, 18 /* CAM_ON_A_STRING */, 2 /* JUMP_CUT */);
-    }
-    Text.ClearSmallPrints();
-    Hud.DisplayTimerWithString($.$id.timer_for_rcraider_coronas, 0 /* TIMER_UP */, "RCH1_5");
-    Hud.DisplayCounterWithString($.$id.pack_counter, 0 /* COUNTER_DISPLAY_NUMBER */, "RCH1_4");
-    $.player1.setControl(true /* ON */);
-    Hud.SwitchWidescreen(false /* OFF */);
-    $.player_in_topfun_van = 1;
-
-
-  }
-
-
-
-
-
+  cp = RC_HELI_CHECKPOINTS[0];
+  state.blip = Blip.AddForCoord(cp.x, cp.y, cp.z);
 
   while ($.pack_counter > 0) {
     await asyncWait(0);
 
-
-
-    if ($.pack1 < 2) {
-      if ($.pack1 == 0) {
-        $.pack1blip = Blip.AddForCoord($.pack1x, $.pack1y, $.pack1z);
-        $.pack1 = 1;
-      }
-      if (!(Car.IsDead($.remote_copter))) {
-        Fx.DrawCorona($.pack1x, $.pack1y, $.pack1z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-        if ($.remote_copter.locate3D($.pack1x, $.pack1y, $.pack1z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-          Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-          $.pack1blip.remove();
-          $.pack_counter--;
-          $.pack1 = 2;
-        }
-      }
-    }
-    if ($.pack1 == 2) {
-      if ($.pack2 < 2) {
-        if ($.pack2 == 0) {
-          $.pack2blip = Blip.AddForCoord($.pack2x, $.pack2y, $.pack2z);
-          $.pack2 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack2x, $.pack2y, $.pack2z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack2x, $.pack2y, $.pack2z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack2blip.remove();
-            $.pack_counter--;
-            $.pack2 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack2 == 2) {
-      if ($.pack3 < 2) {
-        if ($.pack3 == 0) {
-          $.pack3blip = Blip.AddForCoord($.pack3x, $.pack3y, $.pack3z);
-          $.pack3 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack3x, $.pack3y, $.pack3z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack3x, $.pack3y, $.pack3z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack3blip.remove();
-            $.pack_counter--;
-            $.pack3 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack3 == 2) {
-      if ($.pack4 < 2) {
-        if ($.pack4 == 0) {
-          $.pack4blip = Blip.AddForCoord($.pack4x, $.pack4y, $.pack4z);
-          $.pack4 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack4x, $.pack4y, $.pack4z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack4x, $.pack4y, $.pack4z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack4blip.remove();
-            $.pack_counter--;
-            $.pack4 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack4 == 2) {
-      if ($.pack5 < 2) {
-        if ($.pack5 == 0) {
-          $.pack5blip = Blip.AddForCoord($.pack5x, $.pack5y, $.pack5z);
-          $.pack5 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack5x, $.pack5y, $.pack5z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack5x, $.pack5y, $.pack5z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack5blip.remove();
-            $.pack_counter--;
-            $.pack5 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack5 == 2) {
-      if ($.pack6 < 2) {
-        if ($.pack6 == 0) {
-          $.pack6blip = Blip.AddForCoord($.pack6x, $.pack6y, $.pack6z);
-          $.pack6 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack6x, $.pack6y, $.pack6z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack6x, $.pack6y, $.pack6z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack6blip.remove();
-            $.pack_counter--;
-            $.pack6 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack6 == 2) {
-      if ($.pack7 < 2) {
-        if ($.pack7 == 0) {
-          $.pack7blip = Blip.AddForCoord($.pack7x, $.pack7y, $.pack7z);
-          $.pack7 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack7x, $.pack7y, $.pack7z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack7x, $.pack7y, $.pack7z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack7blip.remove();
-            $.pack_counter--;
-            $.pack7 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack7 == 2) {
-      if ($.pack8 < 2) {
-        if ($.pack8 == 0) {
-          $.pack8blip = Blip.AddForCoord($.pack8x, $.pack8y, $.pack8z);
-          $.pack8 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack8x, $.pack8y, $.pack8z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack8x, $.pack8y, $.pack8z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack8blip.remove();
-            $.pack_counter--;
-            $.pack8 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack8 == 2) {
-      if ($.pack9 < 2) {
-        if ($.pack9 == 0) {
-          $.pack9blip = Blip.AddForCoord($.pack9x, $.pack9y, $.pack9z);
-          $.pack9 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack9x, $.pack9y, $.pack9z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack9x, $.pack9y, $.pack9z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack9blip.remove();
-            $.pack_counter--;
-            $.pack9 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack9 == 2) {
-      if ($.pack10 < 2) {
-        if ($.pack10 == 0) {
-          $.pack10blip = Blip.AddForCoord($.pack10x, $.pack10y, $.pack10z);
-          $.pack10 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack10x, $.pack10y, $.pack10z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack10x, $.pack10y, $.pack10z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack10blip.remove();
-            $.pack_counter--;
-            $.pack10 = 2;
-          }
+    if (state.copter && !Car.IsDead(state.copter)) {
+      cp = RC_HELI_CHECKPOINTS[cpIdx];
+      Fx.DrawCorona(cp.x, cp.y, cp.z, 1.0, CoronaType.Hex, FlareType.None, 0, 100, 100);
+      if (state.copter.locate3D(cp.x, cp.y, cp.z, 2.0, 2.0, 2.0, false)) {
+        Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
+        state.blip = removeBlipSafe(state.blip);
+        $.pack_counter--;
+        cpIdx++;
+        if ($.pack_counter > 0 && cpIdx < RC_HELI_CHECKPOINTS.length) {
+          cp = RC_HELI_CHECKPOINTS[cpIdx];
+          state.blip = Blip.AddForCoord(cp.x, cp.y, cp.z);
         }
       }
     }
 
-
-    if ($.pack10 == 2) {
-      if ($.pack11 < 2) {
-        if ($.pack11 == 0) {
-          $.pack11blip = Blip.AddForCoord($.pack11x, $.pack11y, $.pack11z);
-          $.pack11 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack11x, $.pack11y, $.pack11z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack11x, $.pack11y, $.pack11z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack11blip.remove();
-            $.pack_counter--;
-            $.pack11 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack11 == 2) {
-      if ($.pack12 < 2) {
-        if ($.pack12 == 0) {
-          $.pack12blip = Blip.AddForCoord($.pack12x, $.pack12y, $.pack12z);
-          $.pack12 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack12x, $.pack12y, $.pack12z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack12x, $.pack12y, $.pack12z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack12blip.remove();
-            $.pack_counter--;
-            $.pack12 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack12 == 2) {
-      if ($.pack13 < 2) {
-        if ($.pack13 == 0) {
-          $.pack13blip = Blip.AddForCoord($.pack13x, $.pack13y, $.pack13z);
-          $.pack13 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack13x, $.pack13y, $.pack13z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack13x, $.pack13y, $.pack13z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack13blip.remove();
-            $.pack_counter--;
-            $.pack13 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack13 == 2) {
-      if ($.pack14 < 2) {
-        if ($.pack14 == 0) {
-          $.pack14blip = Blip.AddForCoord($.pack14x, $.pack14y, $.pack14z);
-          $.pack14 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack14x, $.pack14y, $.pack14z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack14x, $.pack14y, $.pack14z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack14blip.remove();
-            $.pack_counter--;
-            $.pack14 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack14 == 2) {
-      if ($.pack15 < 2) {
-        if ($.pack15 == 0) {
-          $.pack15blip = Blip.AddForCoord($.pack15x, $.pack15y, $.pack15z);
-          $.pack15 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack15x, $.pack15y, $.pack15z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack15x, $.pack15y, $.pack15z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack15blip.remove();
-            $.pack_counter--;
-            $.pack15 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack15 == 2) {
-      if ($.pack16 < 2) {
-        if ($.pack16 == 0) {
-          $.pack16blip = Blip.AddForCoord($.pack16x, $.pack16y, $.pack16z);
-          $.pack16 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack16x, $.pack16y, $.pack16z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack16x, $.pack16y, $.pack16z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack16blip.remove();
-            $.pack_counter--;
-            $.pack16 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack16 == 2) {
-      if ($.pack17 < 2) {
-        if ($.pack17 == 0) {
-          $.pack17blip = Blip.AddForCoord($.pack17x, $.pack17y, $.pack17z);
-          $.pack17 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack17x, $.pack17y, $.pack17z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack17x, $.pack17y, $.pack17z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack17blip.remove();
-            $.pack_counter--;
-            $.pack17 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack17 == 2) {
-      if ($.pack18 < 2) {
-        if ($.pack18 == 0) {
-          $.pack18blip = Blip.AddForCoord($.pack18x, $.pack18y, $.pack18z);
-          $.pack18 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack18x, $.pack18y, $.pack18z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack18x, $.pack18y, $.pack18z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack18blip.remove();
-            $.pack_counter--;
-            $.pack18 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack18 == 2) {
-      if ($.pack19 < 2) {
-        if ($.pack19 == 0) {
-          $.pack19blip = Blip.AddForCoord($.pack19x, $.pack19y, $.pack19z);
-          $.pack19 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack19x, $.pack19y, $.pack19z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack19x, $.pack19y, $.pack19z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack19blip.remove();
-            $.pack_counter--;
-            $.pack19 = 2;
-          }
-        }
-      }
-    }
-    if ($.pack19 == 2) {
-      if ($.pack20 < 2) {
-        if ($.pack20 == 0) {
-          $.pack20blip = Blip.AddForCoord($.pack20x, $.pack20y, $.pack20z);
-          $.pack20 = 1;
-        }
-        if (!(Car.IsDead($.remote_copter))) {
-          Fx.DrawCorona($.pack20x, $.pack20y, $.pack20z, 1.0, 5 /* CORONATYPE_HEX */, 0 /* FLARETYPE_NONE */, 0, 100, 100);
-          if ($.remote_copter.locate3D($.pack20x, $.pack20y, $.pack20z, 2.0, 2.0, 2.0, false /* FALSE */)) {
-            Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
-            $.pack20blip.remove();
-            $.pack_counter--;
-            $.pack20 = 2;
-          }
-        }
-      }
+    if ($.pack_counter === 0 && state.van && !Car.IsDead(state.van) && $.timer_for_rcraider_coronas > 0) {
+      state.van.lockDoors(CarLock.Unlocked);
+      break;
     }
 
-
-    //player passes if they collect coronas within time
-    if ($.pack_counter == 0) {
-      if (!(Car.IsDead($.vanforrc))) {
-        if ($.timer_for_rcraider_coronas > 0) {
-          $.vanforrc.lockDoors(1 /* CARLOCK_UNLOCKED */);
-          return await mission_rcbuggy1_passed();
-        }
-      }
-    }
-
-    //warning out of range
-    if (!(Car.IsDead($.remote_copter))) {
-      if (!($.remote_copter.isInArea2D(-1881.576, -1612.496, -979.9678, -582.2634, false /* FALSE */))) {
-        if ($.remote_copter.isInArea2D(-2104.88, -1655.804, -866.489, -430.5, false /* FALSE */)) {
-          Text.PrintNow("RCH1_12", 3000, 1);
-        }
-      }
-    }
-
-
-
-    //out of range
-    if (!(Car.IsDead($.remote_copter))) {
-      if (!($.remote_copter.isInArea2D(-2104.88, -1655.804, -866.489, -430.5, false /* FALSE */))) {
+    if (state.copter && !Car.IsDead(state.copter)) {
+      if (!state.copter.isInArea2D(-2104.88, -1655.804, -866.489, -430.5, false)) {
         Rc.BlowUpBuggy();
         Text.PrintNow("RCH1_13", 5000, 1);
-        return FAIL("mission_failed");
+        FAIL("mission_failed");
+      } else if (!state.copter.isInArea2D(-1881.576, -1612.496, -979.9678, -582.2634, false)) {
+        Text.PrintNow("RCH1_12", 3000, 1);
       }
     }
 
-    //player fails if van is blown up is damaged
-    if (Car.IsDead($.vanforrc)) {
-      Text.PrintNow("WRECKED", 3000, 1); //"The vehicle's wrecked!"
+    if (!state.van || Car.IsDead(state.van)) {
+      Text.PrintNow("WRECKED", 3000, 1);
       Rc.RemoveBuggy();
-      return FAIL("mission_failed");
+      FAIL("mission_failed");
     }
 
-    //or copter is dead
-    if ($.player_in_topfun_van == 1) {
-      if (Car.IsDead($.remote_copter)) {
-        if (!($.pack_counter == 0)) {
-          Text.PrintNow("WRECKED", 3000, 1); //"The vehicle's wrecked!"
-          return FAIL("mission_failed");
-        }
-      }
+    if (state.inTopfunVan && (!state.copter || Car.IsDead(state.copter)) && $.pack_counter !== 0) {
+      Text.PrintNow("WRECKED", 3000, 1);
+      FAIL("mission_failed");
     }
-
-
   }
-}
-
-
-
-
-// ****************************************START OF CUTSCENE********************************
-
-
-// **************************************** Mission haitian3 failed ************************
-
-
-async function mission_rcbuggy1_failed() {
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
-  $.player1.alterWantedLevel($.previous_wanted_level);
-}
-
-
-
-
-// **************************************** mission haitian3 passed ************************
-
-
-async function mission_rcbuggy1_passed() {
-
 
   $.flag_complete_rcheli_once = 1;
+  totalSecs = Math.floor($.timer_for_rcraider_coronas / 1000);
+  Stat.RegisterFastestTime(5, totalSecs);
+  mins = Math.floor(totalSecs / 60);
+  secs = totalSecs % 60;
 
+  Text.PrintWith2NumbersNow(secs >= 10 ? "RCH1_9" : "RCH1_10", mins, secs, 7000, 1);
 
-  /// Works out time in mins and seconds
-
-  $.race_timer_seconds_heli1 = $.timer_for_rcraider_coronas / 1000;
-
-
-  Stat.RegisterFastestTime(5, $.race_timer_seconds_heli1);
-
-
-  $.race_timer_mins_heli1 = $.race_timer_seconds_heli1 / 60;
-  $.race_timer_seconds2_heli1 = $.race_timer_mins_heli1 * 60;
-  $.race_timer_seconds_heli1 = $.race_timer_seconds_heli1 - $.race_timer_seconds2_heli1;
-
-
-  if ($.race_timer_seconds_heli1 >= 10) {
-    Text.PrintWith2NumbersNow("RCH1_9", $.race_timer_mins_heli1, $.race_timer_seconds_heli1, 7000, 1);
-  }
-  else {
-    Text.PrintWith2NumbersNow("RCH1_10", $.race_timer_mins_heli1, $.race_timer_seconds_heli1, 7000, 1);
-  }
-  if ($.playerpassedrcheli == 0) {
+  if ($.playerpassedrcheli === 0) {
     Stat.PlayerMadeProgress(1);
     Stat.RegisterOddjobMissionPassed();
     $.playerpassedrcheli = 1;
   }
 
-  //REGISTER_MISSION_PASSED ( )
-
-  Text.PrintWithNumberBig("M_PASS", 100, 5000, 1); //"Mission Passed!"
+  Text.PrintWithNumberBig("M_PASS", 100, 5000, 1);
   $.player1.clearWantedLevel();
   Audio.PlayMissionPassedTune(1);
   $.player1.addScore(100);
 }
 
-
-
-
-// ********************************** mission cleanup **************************************
-
-
-async function mission_cleanup_rcbuggy1() {
-
-
+async function cleanupRcHeli(): Promise<void> {
   ONMISSION = 0;
-  //MARK_MODEL_AS_NO_LONGER_NEEDED MALE01
-  //MARK_CAR_AS_NO_LONGER_NEEDED delvan
-  //MARK_CAR_AS_NO_LONGER_NEEDED newcar
-  //BLOW_UP_RC_BUGGY
-  //LOCK_CAR_DOORS vanforrc CARLOCK_UNLOCKED
-
   $.flag_player_on_rc_mission = 0;
   Hud.ClearTimer($.$id.timer_for_rcraider_coronas);
   Hud.ClearCounter($.$id.pack_counter);
   Rc.RemoveBuggy();
-  if (!(Car.IsDead($.vanforrc))) {
-    $.vanforrc.lockDoors(1 /* CARLOCK_UNLOCKED */);
+
+  if (rcHeliState) {
+    if (rcHeliState.van && !Car.IsDead(rcHeliState.van)) {
+      rcHeliState.van.lockDoors(CarLock.Unlocked);
+    }
+    rcHeliState.blip = removeBlipSafe(rcHeliState.blip);
+    rcHeliState = null;
   }
-  Streaming.MarkModelAsNoLongerNeeded(rcraider);
-  Streaming.MarkModelAsNoLongerNeeded(INFERNUS);
-  $.pack1blip.remove();
-  $.pack2blip.remove();
-  $.pack3blip.remove();
-  $.pack4blip.remove();
-  $.pack5blip.remove();
-  $.pack6blip.remove();
-  $.pack7blip.remove();
-  $.pack8blip.remove();
-  $.pack9blip.remove();
-  $.pack10blip.remove();
-  $.pack11blip.remove();
-  $.pack12blip.remove();
-  $.pack13blip.remove();
-  $.pack14blip.remove();
-  $.pack15blip.remove();
-  $.pack16blip.remove();
-  $.pack17blip.remove();
-  $.pack18blip.remove();
-  $.pack19blip.remove();
-  $.pack20blip.remove();
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
+
+  releaseModels(rcraider, INFERNUS);
+  Game.SetPoliceIgnorePlayer($.player1, false);
   $.has_player_just_done_rcheli_mission = 1;
   $.timer_mobile_start = Clock.GetGameTimer();
   Mission.Finish();
@@ -785,11 +241,16 @@ async function mission_cleanup_rcbuggy1() {
 
 export default async function () {
   try {
-    await mission_start_rcbuggy1();
+    await runRcHeliMission();
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/rcheli1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_rcbuggy1_failed();
+    if ((e as any)?.message !== "mission_failed") {
+      log("[!] Mission runtime error in side/rcheli1.ts: " + (e instanceof Error ? e.message + "\n" + (e.stack || "") : e));
+    }
+    Text.PrintBig("M_FAIL", 5000, 1);
+    if (rcHeliState) {
+      $.player1.alterWantedLevel(rcHeliState.previousWanted);
+    }
   } finally {
-    await mission_cleanup_rcbuggy1();
+    await cleanupRcHeli();
   }
 }

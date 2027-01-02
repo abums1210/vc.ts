@@ -1,2131 +1,986 @@
-// Generated from main/lawyer1.sc
+import {
+  AnimGroup,
+  Button,
+  DayOrNight,
+  DrivingMode,
+  Fade,
+  HudObject,
+  Interior,
+  MissionAudioSlot,
+  PadId,
+  PedStat,
+  PedType,
+  RadarSprite,
+  SwitchType,
+  TextStyle,
+  WaitState,
+  WeaponType,
+  WeatherType,
+} from '../../../.config/vc.enums.mts';
+import {
+  type CutsceneLine,
+  type CutscenePauseState,
+  type Transform,
+  type Vec3,
+  addCoordBlip,
+  clearArea,
+  createObjectAt,
+  fadeIn,
+  fadeOut,
+  loadModels,
+  loadSpecialChars,
+  locatePlayerAnyMeans,
+  locatePlayerOnFoot,
+  releaseModels,
+  resetCutscenePause,
+  runCutscene,
+  runMission,
+  setFixedCamera,
+  setMissionCheckpoint,
+  setPlayerTransform,
+  spawnPed,
+  spawnVehicle,
+  unloadSpecialChars,
+  vec3,
+  waitCutsceneFrame,
+} from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
+import { cloth1 } from '../ambient/pickups.ts';
 
-import { $, FAIL } from "../../utils";
-import { cloth1 } from "../ambient/pickups.ts";
+interface PartyCarSpec {
+  model: number;
+  pos: Transform;
+}
 
-let cs_jzgirla: CutsceneObject, cs_jzgirlb: CutsceneObject, cs_rich: CutsceneObject, cs_cgona: CutsceneObject, cs_cgonb: CutsceneObject, cs_cgonc: CutsceneObject, cs_alscb: CutsceneObject, cs_ervra: CutsceneObject;
-let player_nicking_bike: number = 0, Colour1_any: number = 0, Colour2_any: number = 0, merc_blip_active = 0;
-let merc_blip: Blip;
-let biker_bloke: Char;
-let bike1: Car;
+interface ZoneCarInfoSpec {
+  zone: string;
+  day: number;
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+  g: number;
+  h: number;
+  i: number;
+  j: number;
+  k: number;
+}
 
-// *******************************************************************************************
-// *******************************************************************************************
-// *************************************Lawyer mission 1**************************************
-// *************************************Colonel's Party***************************************
-// *************************************THE PARTY**********************************************
-// *******************************************************************************************
-// *******************************************************************************************
+const LAW1A_LINES: CutsceneLine[] = [
+  { time: 520, key: 'LAW1_A' },
+  { time: 2808, key: 'LAW1_B' },
+  { time: 8465, key: 'LAW1_C' },
+  { time: 12636, key: 'LAW1_D' },
+  { time: 18310, key: 'LAW1_E' },
+  { time: 23141, key: 'LAW1_F' },
+  { time: 29472, key: 'LAW1_G' },
+  { time: 34436, key: 'LAW1_H' },
+  { time: 38414, key: 'LAW1_I' },
+  { time: 43502, key: 'LAW1_J' },
+  { time: 45330, key: 'LAW1_K' },
+  { time: 48666, key: 'LAW1_L' },
+  { time: 52276, key: 'LAW1_M' },
+  { time: 54976, key: 'LAW1_N' },
+  { time: 57081, key: 'LAW1_O' },
+  { time: 60482, key: 'LAW1_P' },
+  { time: 63363, key: 'LAW1_Q' },
+  { time: 69392, key: 'LAW1_R' },
+  { time: 73341, key: 'LAW1_S' },
+  { time: 74197, key: 'LAW1_T' },
+  { time: 80061, key: 'LAW1_U' },
+];
 
-async function body() {
+const YACHT_PARTY_LINES: CutsceneLine[] = [
+  { time: 11329, key: 'LAWP_1' },
+  { time: 13188, key: 'LAWP_2' },
+  { time: 16708, key: 'LAWP_3' },
+  { time: 20045, key: 'LAWP_4' },
+  { time: 22161, key: 'LAWP_5' },
+  { time: 26685, key: 'LAWP_6' },
+  { time: 28985, key: 'LAWP_7' },
+  { time: 30685, key: 'LAWP_8' },
+  { time: 35229, key: 'LAWP_9' },
+  { time: 38229, key: 'LAWP_10' },
+  { time: 40853, key: 'LAWP_11' },
+  { time: 42509, key: 'LAWP_12' },
+  { time: 44583, key: 'LAWP_13' },
+  { time: 47037, key: 'LAWP_14' },
+  { time: 52149, key: 'LAWP_15' },
+  { time: 53893, key: 'LAWP_16' },
+  { time: 55613, key: 'LAWP_17' },
+  { time: 56697, key: 'LAWP_18' },
+  { time: 59025, key: 'LAWP_19' },
+  { time: 62885, key: 'LAWP_20' },
+  { time: 68309, key: 'LAWP_21' },
+  { time: 70783, key: 'LAWP_22' },
+  { time: 73163, key: 'LAWP_23' },
+  { time: 77173, key: 'LAWP_24' },
+  { time: 79309, key: 'LAWP_25' },
+  { time: 82073, key: 'LAWP_26' },
+  { time: 84485, key: 'LAWP_27' },
+  { time: 86381, key: 'LAWP_28' },
+  { time: 89181, key: 'LAWP_29' },
+  { time: 90941, key: 'LAWP_30' },
+  { time: 95519, key: 'LAWP_31' },
+  { time: 96827, key: 'LAWP_32' },
+  { time: 99557, key: 'LAWP_33' },
+  { time: 100981, key: 'LAWP_34' },
+  { time: 102213, key: 'LAWP_35' },
+  { time: 106309, key: 'LAWP_36' },
+  { time: 108929, key: 'LAWP_37' },
+  { time: 112581, key: 'LAWP_38' },
+  { time: 114053, key: 'LAWP_39' },
+  { time: 115737, key: 'LAWP_40' },
+  { time: 117845, key: 'LAWP_41' },
+  { time: 119447, key: 'LAWP_42' },
+  { time: 120817, key: 'LAWP_43' },
+  { time: 125301, key: 'LAWP_44' },
+  { time: 128354, key: 'LAWP_45' },
+  { time: 130562, key: 'LAWP_46' },
+  { time: 134137, key: 'LAWP_47' },
+  { time: 139457, key: 'LAWP_48' },
+  { time: 140909, key: 'LAWP_49' },
+  { time: 143688, key: 'LAWP_50' },
+  { time: 144983, key: 'LAWP_51' },
+  { time: 147884, key: 'LAWP_52' },
+  { time: 150069, key: 'LAWP_53' },
+  { time: 151669, key: 'LAWP_54' },
+];
 
+const PARTY_CARS: PartyCarSpec[] = [
+  { model: cheetah, pos: { x: -236.6, y: -1374.6, z: -100.0, heading: 280.3 } },
+  { model: infernus, pos: { x: -240.8, y: -1355.3, z: -100.0, heading: 99.8 } },
+  { model: stretch, pos: { x: -244.2, y: -1339.2, z: -100.0, heading: 103.8 } },
+  { model: banshee, pos: { x: -233.3, y: -1386.0, z: -100.0, heading: 96.8 } },
+];
 
-  Stat.RegisterMissionGiven();
-  ONMISSION = 1;
-  // SCRIPT_NAME LAWYER1
+const CARGO_SHIP_LODS: number[] = [
+  lodcargoshp03,
+  lodcargoshp04,
+  lodcargoshp05,
+  lodcargoshp24,
+  lodcargoshp25,
+  lodcargoshp28,
+  lodcargoshp32,
+  lodcargoshp35,
+  lodcargoshp41,
+  lodcargoshp47,
+  lodcargoshp50,
+  lodcargoshp51,
+  lodcargoshp64,
+  lodcargoshp70,
+  lodcargoshp71,
+  lodcargoshp72,
+  lodcargoshp73,
+  lodargohull2,
+];
 
+const YACHT_ACTOR_SPECS: [number, string, string][] = [
+  [1, 'csplay2', 'csplay'],
+  [2, 'csdiaz', 'CSdiaz'],
+  [3, 'csmerc2', 'csmerc'],
+  [4, 'cscandy', 'cscandy'],
+  [5, 'csgonz', 'csgonz'],
+  [6, 'csjezz', 'csjezz'],
+  [7, 'csbj', 'csbj'],
+  [8, 'cservra', 'cservra'],
+  [9, 'csrich', 'csrich'],
+  [10, 'csdirec', 'csdirec'],
+  [11, 'cgona', 'cgona'],
+  [12, 'dgoona', 'dgoona'],
+  [13, 'dgoonb', 'dgoonb'],
+  [14, 'csavery', 'csavery'],
+  [15, 'csdlove', 'csdlove'],
+  [16, 'cskent', 'cskent'],
+  [17, 'csalsb2', 'csalsb'],
+  [18, 'cscolo', 'cscolo'],
+];
 
-  await asyncWait(0);
+const ZONE_CAR_INFO: ZoneCarInfoSpec[] = [
+  { zone: 'OCEAND1', day: DayOrNight.Day, a: 200, b: 0, c: 200, d: 300, e: 0, f: 0, g: 100, h: 100, i: 100, j: 500, k: 500 },
+  { zone: 'OCEAND1', day: DayOrNight.Night, a: 200, b: 0, c: 250, d: 300, e: 0, f: 0, g: 100, h: 50, i: 100, j: 500, k: 500 },
+  { zone: 'OCEAND2', day: DayOrNight.Day, a: 200, b: 0, c: 200, d: 300, e: 0, f: 0, g: 100, h: 100, i: 100, j: 500, k: 500 },
+  { zone: 'OCEAND2', day: DayOrNight.Night, a: 200, b: 0, c: 250, d: 300, e: 0, f: 0, g: 100, h: 50, i: 100, j: 500, k: 500 },
+  { zone: 'BEACH1', day: DayOrNight.Day, a: 300, b: 0, c: 250, d: 250, e: 0, f: 0, g: 100, h: 100, i: 0, j: 500, k: 500 },
+  { zone: 'BEACH1', day: DayOrNight.Night, a: 300, b: 0, c: 250, d: 250, e: 0, f: 0, g: 100, h: 0, i: 100, j: 500, k: 500 },
+  { zone: 'BEACH2', day: DayOrNight.Day, a: 260, b: 0, c: 240, d: 250, e: 0, f: 0, g: 100, h: 50, i: 100, j: 500, k: 500 },
+  { zone: 'BEACH2', day: DayOrNight.Night, a: 200, b: 0, c: 300, d: 300, e: 0, f: 0, g: 100, h: 0, i: 100, j: 500, k: 500 },
+  { zone: 'STREET3', day: DayOrNight.Day, a: 300, b: 0, c: 350, d: 200, e: 0, f: 0, g: 100, h: 0, i: 50, j: 500, k: 500 },
+  { zone: 'STREET3', day: DayOrNight.Night, a: 250, b: 0, c: 300, d: 250, e: 0, f: 0, g: 150, h: 0, i: 50, j: 500, k: 500 },
+  { zone: 'CLUB2', day: DayOrNight.Day, a: 300, b: 0, c: 350, d: 200, e: 0, f: 0, g: 100, h: 0, i: 50, j: 500, k: 500 },
+  { zone: 'CLUB2', day: DayOrNight.Night, a: 250, b: 0, c: 300, d: 250, e: 0, f: 0, g: 150, h: 0, i: 50, j: 500, k: 500 },
+  { zone: 'SHOP2', day: DayOrNight.Day, a: 300, b: 0, c: 350, d: 200, e: 0, f: 0, g: 100, h: 0, i: 50, j: 500, k: 500 },
+  { zone: 'SHOP2', day: DayOrNight.Night, a: 250, b: 0, c: 300, d: 250, e: 0, f: 0, g: 100, h: 0, i: 100, j: 500, k: 500 },
+];
 
+function setCargoShipLodVisibility(visible: boolean): void {
+  let i: number;
 
-  Text.LoadMissionText("LAWYER1");
-  Shortcut.SetDropoffPointForMission(110.6, -824.2, 9.6, 327.9);
-
-
-  merc_blip_active = 0;
-  $.skip_timer1_acive = 0;
-  player_nicking_bike = 0;
-  $.party_cars_created = 0;
-  $.biker_out_of_bike = 0;
-  $.audio_is_loading = 0;
-  $.audio_has_loaded = 0;
-  $.first_two_samples = 0;
-  $.second_two_samples = 0;
-  $.third_two_samples = 0;
-  $.stored_any_vehicle = 0;
-
-
-  Text.ClearHelp();
-
-
-  if (!(Char.IsDead($.scplayer))) {
-    $.scplayer.undress("player");
-    Streaming.LoadAllModelsNow();
-    if (!(Char.IsDead($.scplayer))) {
-      $.scplayer.dress();
-    }
-
-
+  for (i = 0; i < CARGO_SHIP_LODS.length; i++) {
+    World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, CARGO_SHIP_LODS[i], visible);
   }
+}
 
+function spawnPartyCars(): void {
+  let i: number;
+  let car: Car;
 
-  Audio.LoadMissionAudio(1, "mono_1" as any);
+  for (i = 0; i < PARTY_CARS.length; i++) {
+    car = spawnVehicle(PARTY_CARS[i].model, PARTY_CARS[i].pos);
+    if (i === 0) $.party_car1 = car;
+    else if (i === 1) $.party_car2 = car;
+    else if (i === 2) $.party_car3 = car;
+    else $.party_car4 = car;
+  }
+}
 
-
-  Streaming.SetAreaVisible(6 /* VIS_LAWYERS */);
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSken");
-  Streaming.LoadSpecialModel(CUTOBJ01, "lwchara");
-  Streaming.LoadSpecialModel(CUTOBJ02, "lwcharb");
-  Streaming.LoadSpecialModel(CUTOBJ03, "lcfan");
-  Streaming.LoadSpecialModel(CUTOBJ04, "invite");
-  Streaming.LoadSpecialModel(CUTOBJ05, "lawdoor");
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02)) || !(Streaming.HasModelLoaded(CUTOBJ03))) {
+async function waitTimerOrCross(ms: number): Promise<boolean> {
+  TIMERB = 0;
+  while (TIMERB <= ms) {
     await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasModelLoaded(CUTOBJ04)) || !(Streaming.HasModelLoaded(CUTOBJ05))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Streaming.LoadScene(140.6, -1367.4, 13.1);
-
-
-  Cutscene.Load("law_1a");
-  Cutscene.SetOffset(141.441, -1366.722, 12.163);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_ken = CutsceneObject.Create(SPECIAL02);
-  $.cs_ken.setAnim("CSken");
-
-
-  $.cs_lwchara = CutsceneObject.Create(CUTOBJ01);
-  $.cs_lwchara.setAnim("lwchara");
-
-
-  $.cs_lwcharb = CutsceneObject.Create(CUTOBJ02);
-  $.cs_lwcharb.setAnim("lwcharb");
-
-
-  $.cs_lcfan = CutsceneObject.Create(CUTOBJ03);
-  Cutscene.SetAnimToLoop("lcfan");
-  $.cs_lcfan.setAnim("lcfan");
-
-
-  $.cs_invite = CutsceneObject.Create(CUTOBJ04);
-  $.cs_invite.setAnim("invite");
-
-
-  $.cs_lawdoor = CutsceneObject.Create(CUTOBJ05);
-  $.cs_lawdoor.setAnim("lawdoor");
-
-
-
-  World.ClearArea(119.0, -826.8, 9.8, 0.5, true /* TRUE */);
-  $.player1.setCoordinates(119.0, -826.8, 9.8);
-  $.player1.setHeading(60.0);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 520) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_A", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 2808) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_B", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 8465) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_C", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 12636) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_D", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 18310) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_E", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 23141) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_F", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 29472) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_G", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 34436) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_H", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 38414) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_I", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 43502) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_J", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 45330) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_K", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 48666) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_L", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 52276) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_M", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 54976) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_N", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 57081) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_O", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 60482) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_P", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 63363) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_Q", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 69392) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_R", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 73341) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_S", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 74197) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_T", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 80061) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAW1_U", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 82432) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 83692) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  await asyncWait(1000);
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (Audio.HasMissionAudioLoaded(1)) {
-      Audio.PlayMissionAudio(1);
-      while (!(Audio.HasMissionAudioFinished(1))) {
-        await asyncWait(0);
-      }
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      return true;
     }
   }
+  return false;
+}
 
+async function runClothesAndBikeScene(): Promise<{ bike: Car; biker: Char }> {
+  let bike: Car, biker: Char;
+  let skipped: boolean, needFadeSkip: boolean;
 
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
-  Camera.SetInFrontOfPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ03);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ04);
-  Streaming.MarkModelAsNoLongerNeeded(CUTOBJ05);
-
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-  Streaming.LoadScene(117.1, -825.6, 9.8);
-
-
-  Streaming.RequestModel(HMYST);
-  Streaming.RequestModel(cheetah);
-  Streaming.RequestModel(infernus);
-  Streaming.RequestModel(stretch);
-  Streaming.RequestModel(banshee);
-
-
-  await asyncWait(500);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-
-  while (!(Streaming.HasModelLoaded(HMYST)) || !(Streaming.HasModelLoaded(cheetah)) || !(Streaming.HasModelLoaded(infernus)) || !(Streaming.HasModelLoaded(stretch)) || !(Streaming.HasModelLoaded(banshee))) {
-    await asyncWait(0);
-
-
-  }
-
-  //SET_PLAYER_CONTROL player1 On
-
-  // START OF MISSION
-
-
-  Weather.Force(0 /* WEATHER_SUNNY */);
-
-
-  $.clothes_shopx = 95.4;
-  $.clothes_shopy = -1135.5;
-  $.clothes_shopz = 9.4;
-
-
-  $.partyx = -237.0;
-  $.partyy = -1360.1;
-  $.partyz = 7.07;
-
-
-  $.strip_clubx = 101.8;
-  $.strip_cluby = -1479.1;
-  $.strip_clubz = 10.4;
-
-
-  $.gen_car120.switch(0);
-
-
-  Text.PrintNow("LAW1_1", 10000, 1); //GET A CHANGE OF CLOTHES
-  $.colar_cuffs_blip = Blip.AddSpriteForCoord($.clothes_shopx, $.clothes_shopy, $.clothes_shopz, 28 /* RADAR_SPRITE_TSHIRT */);
-
-
-  await asyncWait(3500);
-
-
-  Text.PrintHelp("HELP20"); //Go to the T shirt blip
-  Hud.FlashObject(8 /* HUD_FLASH_RADAR */);
-
-
-  await asyncWait(2000);
-
-
-  Hud.FlashObject(-1);
-
-
-  while (!($.player1.locateOnFoot3D($.clothes_shopx, $.clothes_shopy, $.clothes_shopz, 1.5, 1.5, 3.0, true /* TRUE */))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  $.colar_cuffs_blip.remove();
-
-  // **************************************(START) CHANGE OF CLOTHES CUT SCENE*********************************************
-
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
   Streaming.RequestModel(freeway);
-
-
-  Camera.SetFixedPosition(91.813, -1131.116, 17.251, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(92.390, -1131.740, 16.724, 2 /* JUMP_CUT */);
-
-
+  setFixedCamera(vec3(91.813, -1131.116, 17.251), vec3(92.390, -1131.740, 16.724), SwitchType.JumpCut);
   $.scplayer.setObjGotoCoordOnFoot(96.4, -1136.7);
-
-
   await asyncWait(1300);
-
-
-  Camera.DoFade(1000, 0 /* FADE_OUT */);
-
-
-  while (Camera.GetFadingStatus()) {
+  await fadeOut(1000);
+  while (!Streaming.HasModelLoaded(freeway)) {
     await asyncWait(0);
   }
 
-
-  while (!(Streaming.HasModelLoaded(freeway))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  if (!($.player1.isWantedLevelGreater(2))) {
+  if (!$.player1.isWantedLevelGreater(2)) {
     $.player1.clearWantedLevel();
   }
-
-
-  if (!(Char.IsDead($.scplayer))) {
-    $.scplayer.undress("player2");
+  if (!Char.IsDead($.scplayer)) {
+    $.scplayer.undress('player2');
     Streaming.LoadAllModelsNow();
-    if (!(Char.IsDead($.scplayer))) {
+    if (!Char.IsDead($.scplayer)) {
       $.scplayer.dress();
     }
-
-
   }
 
-
-  Audio.LoadMissionAudio(1, "LAW1_7" as any);
-  Audio.LoadMissionAudio(2, "LAW1_8" as any);
-
-
-  World.ClearArea(94.9, -1135.0, 9.4, 1.0, false /* FALSE */);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'LAW1_7' as any);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'LAW1_8' as any);
+  World.ClearArea(94.9, -1135.0, 9.4, 1.0, false);
   $.scplayer.setObjNoObj();
-  $.player1.setCoordinates(94.9, -1135.0, 9.4);
-  $.player1.setHeading(57.9);
-  $.player1.setCurrentWeapon(0 /* WEAPONTYPE_UNARMED */);
+  setPlayerTransform($.player1, { x: 94.9, y: -1135.0, z: 9.4, heading: 57.9 });
+  $.player1.setCurrentWeapon(WeaponType.Unarmed);
 
+  World.ClearArea(78.3, -1130.1, 9.8, 8.0, false);
+  bike = spawnVehicle(freeway, { x: 78.3, y: -1130.1, z: -100.0, heading: 180.0 });
+  biker = Char.CreateInsideCar(bike, PedType.CivMale, HMYST);
+  biker.setPersonality(PedStat.ToughGuy);
+  biker.clearThreatSearch();
+  bike.setCruiseSpeed(0.0);
 
-  World.ClearArea(78.3, -1130.1, 9.8, 8.0, false /* FALSE */);
-  bike1 = Car.Create(freeway, 78.3, -1130.1, -100.0);
-  bike1.setHeading(180.0);
-  biker_bloke = Char.CreateInsideCar(bike1, 4 /* PEDTYPE_CIVMALE */, HMYST);
-  biker_bloke.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  biker_bloke.clearThreatSearch();
-  bike1.setCruiseSpeed(0.0);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  Camera.SetFixedPosition(94.027, -1134.133, 10.002, 0.0, 0.0, 0.0); //ROTATE UP
-  Camera.PointAtPoint(94.724, -1134.820, 9.797, 2 /* JUMP_CUT */);
-
-
+  Camera.DoFade(1500, Fade.In);
+  setFixedCamera(vec3(94.027, -1134.133, 10.002), vec3(94.724, -1134.820, 9.797), SwitchType.JumpCut);
   await asyncWait(1000);
-
-
   Camera.SetInterpolationParameters(5.0, 3000);
-  Camera.SetFixedPosition(94.027, -1134.133, 10.002, 0.0, 0.0, 0.0); //ROTATE UP
-  Camera.PointAtPoint(94.656, -1134.754, 10.469, 1 /* INTERPOLATION */);
+  setFixedCamera(vec3(94.027, -1134.133, 10.002), vec3(94.656, -1134.754, 10.469), SwitchType.Interpolation);
 
+  await waitTimerOrCross(5000);
 
+  if (!Car.IsDead(bike)) {
+    World.ClearArea(78.3, -1130.1, 9.8, 8.0, false);
+    bike.gotoCoordinates(78.0, -1141.3, 9.8);
+    bike.setCruiseSpeed(6.0);
+    bike.setDrivingStyle(DrivingMode.PloughThrough);
+  }
+  if (!Char.IsDead(biker)) {
+    $.player1.lookAtCharAlways(biker);
+  }
 
-  TIMERB = 0;
+  World.ClearArea(78.3, -1130.1, 9.8, 10.0, false);
+  World.ClearArea(78.0, -1143.3, 9.8, 10.0, false);
+  setFixedCamera(vec3(76.009, -1140.519, 9.861), vec3(76.830, -1139.953, 9.938), SwitchType.JumpCut);
+  await asyncWait(500);
 
+  if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+    Text.PrintNow('LAW1_12', 1200, 1);
+  }
 
-  while (!(TIMERB > 5000)) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      return await skip_to_fade_previous();
+  needFadeSkip = false;
+  skipped = await waitTimerOrCross(3500);
+  if (skipped) {
+    needFadeSkip = true;
+  } else {
+    if (!Char.IsDead(biker) && !Car.IsDead(bike) && biker.isInCar(bike)) {
+      biker.setObjLeaveCar(bike);
     }
-
-
-  }
-  return await skip_to_fade_previous();
-}
-
-
-
-async function skip_to_fade_previous() {
-
-
-  if (!(Car.IsDead(bike1))) {
-    World.ClearArea(78.3, -1130.1, 9.8, 8.0, false /* FALSE */);
-    bike1.gotoCoordinates(78.0, -1141.3, 9.8);
-    bike1.setCruiseSpeed(6.0);
-    bike1.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
+    needFadeSkip = await waitTimerOrCross(1000);
   }
 
-
-  if (!(Char.IsDead(biker_bloke))) {
-    $.player1.lookAtCharAlways(biker_bloke);
-  }
-
-
-  World.ClearArea(78.3, -1130.1, 9.8, 10.0, false /* FALSE */);
-  World.ClearArea(78.0, -1143.3, 9.8, 10.0, false /* FALSE */);
-  Camera.SetFixedPosition(76.009, -1140.519, 9.861, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(76.830, -1139.953, 9.938, 2 /* JUMP_CUT */);
-
-
-
-  TIMERB = 0;
-
-
-  while (!(TIMERB > 500)) {
-    await asyncWait(0);
-
-
-  }
-
-
-  if (Audio.HasMissionAudioLoaded(1)) {
-    Audio.PlayMissionAudio(1);
-    Text.PrintNow("LAW1_12", 1200, 1); //mmmmm...nice bike
-  }
-
-
-  TIMERB = 0;
-
-
-  while (!(TIMERB > 3500)) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      $.skip_timer1_acive = 1;
-      return await skip_to_fade();
+  if (needFadeSkip) {
+    await fadeOut(1000);
+    if (!Char.IsDead(biker) && !Car.IsDead(bike) && biker.isInCar(bike)) {
+      biker.warpFromCarToCoord(77.1, -1140.6, 9.4);
+      World.ClearArea(77.1, -1140.6, 9.4, 1.0, false);
+      bike.setCoordinates(78.0, -1138.6, -100.0);
+      bike.setHeading(180.0);
     }
-
-
+    Camera.DoFade(1000, Fade.In);
   }
-
-
-  if (!(Char.IsDead(biker_bloke))) {
-    if (!(Car.IsDead(bike1))) {
-      if (biker_bloke.isInCar(bike1)) {
-        biker_bloke.setObjLeaveCar(bike1);
-        //CHAR_WANDER_DIR biker_bloke 351
-
-      }
-    }
-  }
-
-
-  TIMERB = 0;
-
-
-  while (!(TIMERB > 1000)) {
-    await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      $.skip_timer1_acive = 1;
-      return await skip_to_fade();
-    }
-
-
-  }
-  return await skip_to_fade();
-}
-
-
-
-
-async function skip_to_fade() {
-
-
-  if ($.skip_timer1_acive == 1) {
-    Camera.DoFade(1000, 0 /* FADE_OUT */);
-    await asyncWait(1000);
-    if (!(Char.IsDead(biker_bloke))) {
-      if (!(Car.IsDead(bike1))) {
-        if (biker_bloke.isInCar(bike1)) {
-          biker_bloke.warpFromCarToCoord(77.1, -1140.6, 9.4);
-          World.ClearArea(77.1, -1140.6, 9.4, 1.0, false /* FALSE */);
-          bike1.setCoordinates(78.0, -1138.6, -100.0);
-          bike1.setHeading(180.0);
-        }
-      }
-    }
-    Camera.DoFade(1000, 1 /* FADE_IN */);
-
-
-  }
-
-
 
   $.player1.stopLooking();
   Camera.SetInFrontOfPlayer();
   Camera.RestoreJumpcut();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
   $.scplayer.setObjNoObj();
-
-
-  if (!(Car.IsDead(bike1))) {
-    bike1?.markAsNoLongerNeeded();
-    Streaming.MarkModelAsNoLongerNeeded(freeway);
+  if (!Car.IsDead(bike)) {
+    bike.markAsNoLongerNeeded();
+    releaseModels(freeway);
   }
-
-  // **************************************(END) CHANGE OF CLOTHES CUT SCENE*********************************************
-
-
-  //WAIT 1500
-
-
-  Text.PrintNow("LAW1_2", 10000, 1); //GET TO THE BOAT
-
-
-  $.lawyer_blip1 = Blip.AddForCoord($.partyx, $.partyy, $.partyz);
-
-
-  while (!($.player1.locateStoppedInCar3D($.partyx, $.partyy, $.partyz, 4.0, 4.0, 4.0, true /* TRUE */)) && !($.player1.locateOnFoot3D($.partyx, $.partyy, $.partyz, 4.0, 4.0, 4.0, false /* FALSE */))) {
-    await asyncWait(0);
-    if ($.biker_out_of_bike == 0 && !(Char.IsDead(biker_bloke))) {
-      if (!(Car.IsDead(bike1))) {
-        if (!(biker_bloke.isInCar(bike1))) {
-          //CHAR_WANDER_DIR biker_bloke 3
-          biker_bloke.setObjGotoCoordOnFoot(74.9, -1177.6);
-          $.biker_out_of_bike = 1;
-        }
-      }
-    }
-    if (player_nicking_bike == 0) {
-      if (!(Char.IsDead(biker_bloke)) && !(Car.IsDead(bike1))) {
-        if ($.player1.locateAnyMeansChar3D(biker_bloke, 20.0, 20.0, 10.0, false /* FALSE */)) {
-          if ($.player1.isInCar(bike1)) {
-            biker_bloke.setRunning(true /* TRUE */);
-            biker_bloke.setThreatSearch(1 /* THREAT_PLAYER1 */);
-            player_nicking_bike = 1;
-            if (Audio.HasMissionAudioLoaded(2)) {
-              Audio.PlayMissionAudio(2);
-              Text.PrintNow("LAW1_13", 1000, 1); //NO! My bike
-              TIMERB = 0;
-              TIMERA = 0;
-            }
-          }
-        }
-      }
-    }
-    else {
-      if (!(Char.IsDead(biker_bloke)) && !(Car.IsDead(bike1))) {
-        if (!(biker_bloke.isInCar(bike1))) {
-          if (biker_bloke.isHealthGreater(99)) {
-            if (!(TIMERA > 3000)) {
-              biker_bloke.setWaitState(16 /* WAITSTATE_PLAYANIM_TAXI */, 1000);
-              biker_bloke.turnToFacePlayer($.player1);
-            }
-            else {
-              biker_bloke.setObjEnterCarAsDriver(bike1);
-            }
-          }
-          else {
-            if (TIMERB > 2000) {
-              biker_bloke.setObjEnterCarAsDriver(bike1);
-            }
-          }
-        }
-        else {
-          bike1.setCruiseSpeed(15.0);
-          //CAR_WANDER_RANDOMLY bike1
-          bike1.gotoCoordinates(505.9, 61.0, 11.0);
-          bike1.setDrivingStyle(2 /* DRIVINGMODE_AVOIDCARS */);
-        }
-      }
-    }
-    if ($.party_cars_created == 0 && $.player1.locateAnyMeans3D($.partyx, $.partyy, $.partyz, 80.0, 150.0, 40.0, false /* FALSE */)) {
-      $.party_car1 = Car.Create(cheetah, -236.6, -1374.6, -100.0);
-      $.party_car1.setHeading(280.3);
-      $.party_car2 = Car.Create(infernus, -240.8, -1355.3, -100.0);
-      $.party_car2.setHeading(99.8);
-      $.party_car3 = Car.Create(stretch, -244.2, -1339.2, -100.0);
-      $.party_car3.setHeading(103.8);
-      $.party_car4 = Car.Create(banshee, -233.3, -1386.0, -100.0);
-      $.party_car4.setHeading(96.8);
-      $.party_cars_created = 1;
-    }
-
-
-  }
-
-
-  $.lawyer_blip1.remove();
-  return await party_cut();
+  return { bike, biker };
 }
 
+function dressPlayerOutfit(outfit: string): void {
+  if (!Char.IsDead($.scplayer)) {
+    $.scplayer.undress(outfit);
+    Streaming.LoadAllModelsNow();
+    if (!Char.IsDead($.scplayer)) {
+      $.scplayer.dress();
+    }
+  }
+}
 
-// **************************************(START) PARTY ON THE BOAT CUT SCENE *********************************************
+function warpPlayerOnFoot(pos: Transform): void {
+  if ($.player1.isInAnyCar()) {
+    $.player1.warpFromCarToCoord(pos.x, pos.y, pos.z);
+  } else {
+    $.player1.setCoordinates(pos.x, pos.y, pos.z);
+  }
+  $.player1.setHeading(pos.heading);
+}
 
+async function runYachtPartyCutscene(biker: Char | null): Promise<{ savedCarModel: number; savedPos: Transform; color1: number; color2: number }> {
+  let i: number, savedCarModel: number, color1: number, color2: number, lineIdx: number;
+  let savedPos: Transform, yachtPos: Vec3;
+  let carCoords: Vec3;
+  let pauseState: CutscenePauseState;
 
-async function party_cut() {
-
-
-  $.player1.setControl(false /* OFF */);
-
-
-  Hud.SwitchWidescreen(true /* ON */);
-
-  //LOAD_SCENE -237.9 -1362.0 10.0
-
-  //SET_FIXED_CAMERA_POSITION -365.161 -1286.620 10.594 0.0 0.0 0.0
-  //POINT_CAMERA_AT_POINT -365.608 -1287.514 10.557 JUMP_CUT //View of boat
-
-
-  Camera.SetFixedPosition(-229.438, -1364.204, 12.607, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-230.424, -1364.068, 12.511, 2 /* JUMP_CUT */); //View of boat
-
-
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  setFixedCamera(vec3(-229.438, -1364.204, 12.607), vec3(-230.424, -1364.068, 12.511), SwitchType.JumpCut);
   await asyncWait(1000);
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.PrintBig("LAW_1", 20000, 2); //"Lawyer mission 1"
-
-
+  Camera.DoFade(1500, Fade.Out);
+  Text.PrintBig('LAW_1', 20000, TextStyle.BottomRight);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp03, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp04, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp05, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp24, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp25, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp28, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp32, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp35, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp41, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp47, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp50, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp51, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp64, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp70, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp71, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp72, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp73, false /* FALSE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodargohull2, false /* FALSE */);
-
-
-  //IF IS_CAR_DEAD bike1
+  setCargoShipLodVisibility(false);
+  savedCarModel = 0;
+  color1 = 0;
+  color2 = 0;
+  savedPos = { x: 0, y: 0, z: 0, heading: 0 };
 
   if ($.player1.isInAnyCar()) {
     $.any_vehicle = $.player1.storeCarIsIn();
-    const _res316 = $.any_vehicle.getCoordinates();
-$.any_carx = _res316.x;
-$.any_cary = _res316.y;
-$.any_carz = _res316.z;
-    $.any_heading = $.any_vehicle.getHeading();
-    ({ color1: Colour1_any, color2: Colour2_any } = $.any_vehicle.getColors());
-    $.any_vehicle_model = $.any_vehicle.getModel();
-    if ($.player1.isInCar($.any_vehicle)) {
-      $.player1.warpFromCarToCoord(-246.5, -1360.5, 7.1);
-      $.any_vehicle.delete();
-      $.stored_any_vehicle = 1;
-    }
-  }
-  else {
+    carCoords = $.any_vehicle.getCoordinates();
+    savedPos = { x: carCoords.x, y: carCoords.y, z: carCoords.z, heading: $.any_vehicle.getHeading() };
+    ({ color1, color2 } = $.any_vehicle.getColors());
+    savedCarModel = $.any_vehicle.getModel();
+    $.player1.warpFromCarToCoord(-246.5, -1360.5, 7.1);
+    $.any_vehicle.delete();
+    $.stored_any_vehicle = 1;
+  } else {
     $.player1.setCoordinates(-246.5, -1360.5, 7.1);
   }
-
 
   $.party_car1.delete();
   $.party_car2.delete();
   $.party_car3.delete();
   $.party_car4.delete();
-
-
-  if (!(Char.IsDead(biker_bloke))) {
-    biker_bloke?.markAsNoLongerNeeded();
+  if (biker && !Char.IsDead(biker)) {
+    biker.markAsNoLongerNeeded();
   }
-  Streaming.MarkModelAsNoLongerNeeded(freeway);
-  Streaming.MarkModelAsNoLongerNeeded(HMYST);
-  Streaming.MarkModelAsNoLongerNeeded(cheetah);
-  Streaming.MarkModelAsNoLongerNeeded(infernus);
-  Streaming.MarkModelAsNoLongerNeeded(stretch);
-  Streaming.MarkModelAsNoLongerNeeded(banshee);
-
-
+  releaseModels(freeway, HMYST, cheetah, infernus, stretch, banshee);
 
   $.breakout_timer_start = Clock.GetGameTimer();
-  $.breakout_diff = 0;
-
-
-  while (!($.player1.canStartMission()) && $.breakout_diff < 5000) {
+  while (!$.player1.canStartMission() && Clock.GetGameTimer() - $.breakout_timer_start < 5000) {
     await asyncWait(0);
-    $.breakout_timer = Clock.GetGameTimer();
-    $.breakout_diff = $.breakout_timer - $.breakout_timer_start;
   }
-
-
   $.player1.makeSafeForCutscene();
 
-  //SET_CHAR_OBJ_NO_OBJ scplayer
-
-
-  World.SwitchRubbish(false /* OFF */);
-  World.SwitchProcessing(false /* OFF */);
-  Streaming.Switch(false /* OFF */);
+  World.SwitchRubbish(false);
+  World.SwitchProcessing(false);
+  Streaming.Switch(false);
   Cutscene.DisableShadows();
   World.RemoveEverythingForHugeCutscene();
 
-
-  Streaming.LoadSpecialCharacter(1, "csplay2");
-  Streaming.LoadSpecialCharacter(2, "csdiaz");
-  Streaming.LoadSpecialCharacter(3, "csmerc2");
-  Streaming.LoadSpecialCharacter(4, "cscandy");
-  Streaming.LoadSpecialCharacter(5, "csgonz");
-  Streaming.LoadSpecialCharacter(6, "csjezz");
-  Streaming.LoadSpecialCharacter(7, "csbj");
-  Streaming.LoadSpecialCharacter(8, "cservra");
-  Streaming.LoadSpecialCharacter(9, "csrich");
-  Streaming.LoadSpecialCharacter(10, "csdirec");
-  Streaming.LoadSpecialCharacter(11, "cgona");
-  Streaming.LoadSpecialCharacter(12, "dgoona");
-  Streaming.LoadSpecialCharacter(13, "dgoonb");
-  Streaming.LoadSpecialCharacter(14, "csavery");
-  Streaming.LoadSpecialCharacter(15, "csdlove");
-  Streaming.LoadSpecialCharacter(16, "cskent");
-  Streaming.LoadSpecialCharacter(17, "csalsb2"); //csalscb
-  Streaming.LoadSpecialCharacter(18, "cscolo");
-
-
+  for (i = 0; i < YACHT_ACTOR_SPECS.length; i++) {
+    Streaming.LoadSpecialCharacter(YACHT_ACTOR_SPECS[i][0], YACHT_ACTOR_SPECS[i][1]);
+  }
   Streaming.RequestModel(WFYG1);
   Streaming.RequestModel(WFYG2);
   Streaming.RequestModel(yt_main_body);
   Streaming.RequestModel(yt_main_body2);
   Streaming.RequestModel(big_poly_tings_b);
-
-  //LOAD_SCENE 1218.4 -314.5 28.9
-
-
   Streaming.LoadAllModelsNow();
 
+  await loadSpecialChars(YACHT_ACTOR_SPECS.map((s) => [s[0], s[1]]));
+  await loadModels(WFYG1, WFYG2, yt_main_body, yt_main_body2, big_poly_tings_b);
 
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5)) || !(Streaming.HasSpecialCharacterLoaded(6))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(7)) || !(Streaming.HasSpecialCharacterLoaded(8)) || !(Streaming.HasSpecialCharacterLoaded(9)) || !(Streaming.HasSpecialCharacterLoaded(10)) || !(Streaming.HasSpecialCharacterLoaded(12))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(13)) || !(Streaming.HasSpecialCharacterLoaded(14)) || !(Streaming.HasSpecialCharacterLoaded(15)) || !(Streaming.HasSpecialCharacterLoaded(16)) || !(Streaming.HasSpecialCharacterLoaded(17)) || !(Streaming.HasSpecialCharacterLoaded(18))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasModelLoaded(WFYG1)) || !(Streaming.HasModelLoaded(WFYG2)) || !(Streaming.HasModelLoaded(yt_main_body)) || !(Streaming.HasModelLoaded(yt_main_body2)) || !(Streaming.HasModelLoaded(big_poly_tings_b))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Cutscene.Load("law_1b");
-  //SET_CUTSCENE_OFFSET -332.5 -1343.1 14.3
-
-
-  const _res317 = $.the_yacht.getCoordinates();
-$.the_yacht_x = _res317.x;
-$.the_yacht_y = _res317.y;
-$.the_yacht_z = _res317.z;
-  $.the_yacht_x = $.the_yacht_x + 0.003;
-  $.the_yacht_y = $.the_yacht_y - 1.381;
-  $.the_yacht_z = $.the_yacht_z + 3.149;
-  Cutscene.SetOffset($.the_yacht_x, $.the_yacht_y, $.the_yacht_z);
+  Cutscene.Load('law_1b');
+  yachtPos = $.the_yacht.getCoordinates();
+  Cutscene.SetOffset(yachtPos.x + 0.003, yachtPos.y - 1.381, yachtPos.z + 3.149);
   Camera.SetNearClip(0.1);
 
+  for (i = 0; i < YACHT_ACTOR_SPECS.length; i++) {
+    CutsceneObject.Create(SPECIAL01 + i).setAnim(YACHT_ACTOR_SPECS[i][2]);
+  }
+  CutsceneObject.Create(WFYG1).setAnim('WFYG1');
+  CutsceneObject.Create(WFYG2).setAnim('WFYG2');
+  $.boat_scene = createObjectAt(big_poly_tings_b, yachtPos);
 
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("csplay");
-
-
-  $.cs_diaz = CutsceneObject.Create(SPECIAL02);
-  $.cs_diaz.setAnim("CSdiaz");
-
-
-  $.cs_merc = CutsceneObject.Create(SPECIAL03);
-  $.cs_merc.setAnim("csmerc");
-
-
-  $.cs_candy = CutsceneObject.Create(SPECIAL04);
-  $.cs_candy.setAnim("cscandy");
-
-
-  $.cs_gonz = CutsceneObject.Create(SPECIAL05);
-  $.cs_gonz.setAnim("csgonz");
-
-
-  $.cs_jezz = CutsceneObject.Create(SPECIAL06);
-  $.cs_jezz.setAnim("csjezz");
-
-
-  $.cs_bj = CutsceneObject.Create(SPECIAL07);
-  $.cs_bj.setAnim("csbj");
-
-
-  cs_ervra = CutsceneObject.Create(SPECIAL08);
-  cs_ervra.setAnim("cservra");
-
-
-  cs_rich = CutsceneObject.Create(SPECIAL09);
-  cs_rich.setAnim("csrich");
-
-
-  $.cs_direc = CutsceneObject.Create(SPECIAL10);
-  $.cs_direc.setAnim("csdirec");
-
-
-  cs_cgona = CutsceneObject.Create(SPECIAL11);
-  cs_cgona.setAnim("cgona");
-
-
-  cs_cgonb = CutsceneObject.Create(SPECIAL12);
-  cs_cgonb.setAnim("dgoona");
-
-
-  cs_cgonc = CutsceneObject.Create(SPECIAL13);
-  cs_cgonc.setAnim("dgoonb");
-
-
-  $.cs_avery = CutsceneObject.Create(SPECIAL14);
-  $.cs_avery.setAnim("csavery");
-
-
-  $.cs_dlove = CutsceneObject.Create(SPECIAL15);
-  $.cs_dlove.setAnim("csdlove");
-
-
-  $.cs_kent = CutsceneObject.Create(SPECIAL16);
-  $.cs_kent.setAnim("cskent");
-
-
-  cs_alscb = CutsceneObject.Create(SPECIAL17);
-  cs_alscb.setAnim("csalsb");
-
-
-  $.cs_colonel = CutsceneObject.Create(SPECIAL18);
-  $.cs_colonel.setAnim("cscolo");
-
-
-  cs_jzgirla = CutsceneObject.Create(WFYG1);
-  cs_jzgirla.setAnim("WFYG1");
-
-
-  cs_jzgirlb = CutsceneObject.Create(WFYG2);
-  cs_jzgirlb.setAnim("WFYG2");
-
-
-  const _res318 = $.the_yacht.getCoordinates();
-$.the_yacht_x = _res318.x;
-$.the_yacht_y = _res318.y;
-$.the_yacht_z = _res318.z;
-  $.boat_scene = ScriptObject.CreateNoOffset(big_poly_tings_b, $.the_yacht_x, $.the_yacht_y, $.the_yacht_z);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  //SWITCH_STREAMING ON
-
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
   Cutscene.Start();
 
-  // Displays cutscene text
-
-
+  lineIdx = 0;
+  pauseState = { wasPDown: false };
   $.cs_time = Cutscene.GetTime();
   Text.ClearPrints();
-
-
-  while ($.cs_time < 11329) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_1", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 13188) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_2", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 16708) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_3", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 20045) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_4", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 22161) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_5", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 26685) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_6", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 28985) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_7", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 30685) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_8", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 35229) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_9", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 38229) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_10", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 40853) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_11", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 42509) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_12", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 44583) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_13", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 47037) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_14", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 52149) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_15", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 53893) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_16", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 55613) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_17", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 56697) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_18", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 59025) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_19", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 62885) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_20", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 68309) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_21", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 70783) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_22", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 73163) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_23", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 77173) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_24", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 79309) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_25", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 82073) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_26", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 84485) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_27", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 86381) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_28", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 89181) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_29", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 90941) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_30", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 95519) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_31", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 96827) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_32", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 99557) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_33", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 100981) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_34", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 102213) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_35", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 106309) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_36", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 108929) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_37", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 112581) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_38", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 114053) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_39", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 115737) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_40", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 117845) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_41", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 119447) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_42", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 120817) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_43", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 125301) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_44", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 128354) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_45", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 130562) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_46", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 134137) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_47", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 139457) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_48", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 140909) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_49", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 143688) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_50", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 144983) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_51", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 147884) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_52", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 150069) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_53", 10000, 1); // Mission brief
-
-
-  while ($.cs_time < 151669) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("LAWP_54", 10000, 1); // Mission brief
-
-
   while ($.cs_time < 152669) {
-    await asyncWait(0);
+    while (lineIdx < YACHT_PARTY_LINES.length && $.cs_time >= YACHT_PARTY_LINES[lineIdx].time) {
+      Text.PrintNow(YACHT_PARTY_LINES[lineIdx].key, 10000, 1);
+      lineIdx++;
+    }
+    await waitCutsceneFrame(pauseState);
     $.cs_time = Cutscene.GetTime();
   }
 
+  resetCutscenePause();
 
   Text.ClearPrints();
-
-
-  Text.PrintBig("BEACH1", 3000, 2); //"Ocean Drive"
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
+  Text.PrintBig('BEACH1', 3000, TextStyle.BottomRight);
+  await fadeOut(1500);
   Text.ClearPrints();
 
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
-  //SET_CAMERA_IN_FRONT_OF_PLAYER
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.UnloadSpecialCharacter(5);
-  Streaming.UnloadSpecialCharacter(6);
-  Streaming.UnloadSpecialCharacter(7);
-  Streaming.UnloadSpecialCharacter(8);
-  Streaming.UnloadSpecialCharacter(9);
-  Streaming.UnloadSpecialCharacter(10);
-  Streaming.UnloadSpecialCharacter(11);
-  Streaming.UnloadSpecialCharacter(12);
-  Streaming.UnloadSpecialCharacter(13);
-  Streaming.UnloadSpecialCharacter(14);
-  Streaming.UnloadSpecialCharacter(15);
-  Streaming.UnloadSpecialCharacter(16);
-  Streaming.UnloadSpecialCharacter(17);
-  Streaming.UnloadSpecialCharacter(18);
-  Streaming.MarkModelAsNoLongerNeeded(WFYG1);
-  Streaming.MarkModelAsNoLongerNeeded(WFYG2);
-  Streaming.MarkModelAsNoLongerNeeded(yt_main_body);
-  Streaming.MarkModelAsNoLongerNeeded(yt_main_body2);
+  for (i = 1; i <= 18; i++) {
+    Streaming.UnloadSpecialCharacter(i);
+  }
   $.boat_scene.delete();
-  Streaming.MarkModelAsNoLongerNeeded(big_poly_tings_b);
+  releaseModels(WFYG1, WFYG2, yt_main_body, yt_main_body2, big_poly_tings_b);
+  setCargoShipLodVisibility(true);
 
+  return { savedCarModel, savedPos, color1, color2 };
+}
 
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp03, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp04, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp05, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp24, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp25, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp28, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp32, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp35, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp41, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp47, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp50, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp51, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp64, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp70, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp71, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp72, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodcargoshp73, true /* TRUE */);
-  World.SetVisibilityOfClosestObjectOfType(-647.0, -1323.0, 19.9, 100.0, lodargohull2, true /* TRUE */);
+async function escortMercedesToClub(saved: { savedCarModel: number; savedPos: Transform; color1: number; color2: number }): Promise<void> {
+  let mercBlipActive: boolean;
+  let mercBlip: Blip;
+  let dialogueStage: number, audioLoading: boolean;
 
-  // **************************************(END) PARTY ON THE BOAT CUT SCENE*********************************************
-
-
-
-  Streaming.LoadSpecialCharacter(3, "igmerc2");
-  Audio.LoadMissionAudio(1, "LAW1_1" as any);
-  Audio.LoadMissionAudio(2, "LAW1_2" as any);
-  Streaming.RequestModel(freeway);
-  Streaming.RequestModel(cheetah);
-  Streaming.RequestModel(infernus);
-  Streaming.RequestModel(stretch);
-  Streaming.RequestModel(banshee);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'LAW1_1' as any);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'LAW1_2' as any);
+  await loadSpecialChars([[3, 'igmerc2']]);
   Streaming.RequestCollision(-246.5, -1360.5);
+  await loadModels(freeway, cheetah, infernus, stretch, banshee);
+  Streaming.Switch(true);
+  World.SwitchProcessing(true);
 
+  clearArea(vec3(-246.5, -1360.5, 7.1), 1.0, true);
+  clearArea(vec3(-249.1, -1362.1, 7.1), 1.0, true);
+  clearArea(vec3(-236.6, -1374.6, 7.1), 1.0, true);
+  clearArea(vec3(-240.8, -1355.3, 7.1), 1.0, true);
+  clearArea(vec3(-244.2, -1339.2, 7.1), 1.0, true);
+  clearArea(vec3(-233.3, -1386.0, 7.1), 1.0, true);
 
-  Streaming.LoadAllModelsNow();
-
-
-  Streaming.Switch(true /* ON */);
-  World.SwitchProcessing(true /* ON */);
-
-
-
-  while (!(Streaming.HasModelLoaded(freeway)) || !(Streaming.HasModelLoaded(cheetah)) || !(Streaming.HasModelLoaded(infernus)) || !(Streaming.HasModelLoaded(stretch)) || !(Streaming.HasModelLoaded(banshee)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
-    await asyncWait(0);
-
-
+  spawnPartyCars();
+  if ($.stored_any_vehicle === 1) {
+    await loadModels(saved.savedCarModel);
+    $.any_vehicle = spawnVehicle(saved.savedCarModel, saved.savedPos);
+    $.any_vehicle.changeColor(saved.color1, saved.color2);
   }
-
-
-  World.ClearArea(-246.5, -1360.5, 7.1, 1.0, true /* TRUE */);
-  World.ClearArea(-249.1, -1362.1, 7.1, 1.0, true /* TRUE */);
-  World.ClearArea(-236.6, -1374.6, 7.1, 1.0, true /* TRUE */);
-  World.ClearArea(-240.8, -1355.3, 7.1, 1.0, true /* TRUE */);
-  World.ClearArea(-244.2, -1339.2, 7.1, 1.0, true /* TRUE */);
-  World.ClearArea(-233.3, -1386.0, 7.1, 1.0, true /* TRUE */);
-
-
-  $.party_car1 = Car.Create(cheetah, -236.6, -1374.6, -100.0);
-  $.party_car1.setHeading(280.3);
-
-
-  $.party_car2 = Car.Create(infernus, -240.8, -1355.3, -100.0);
-  $.party_car2.setHeading(99.8);
-
-
-  $.party_car3 = Car.Create(stretch, -244.2, -1339.2, -100.0);
-  $.party_car3.setHeading(103.8);
-
-
-  $.party_car4 = Car.Create(banshee, -233.3, -1386.0, -100.0);
-  $.party_car4.setHeading(96.8);
-
-
-  if ($.stored_any_vehicle == 1) {
-    Streaming.RequestModel($.any_vehicle_model);
-    Streaming.LoadAllModelsNow();
-    $.any_vehicle = Car.Create($.any_vehicle_model, $.any_carx, $.any_cary, $.any_carz);
-    $.any_vehicle.setHeading($.any_heading);
-    $.any_vehicle.changeColor(Colour1_any, Colour2_any);
-  }
-
 
   Streaming.LoadScene(-245.8, -1360.7, 7.1);
+  warpPlayerOnFoot({ x: -245.8, y: -1360.7, z: 7.1, heading: 276.0 });
 
-
-  $.player1.setCoordinates(-245.8, -1360.7, 7.1);
-  $.player1.setHeading(276.0);
-
-
-  $.cols_daughter = Char.Create(5 /* PEDTYPE_CIVFEMALE */, SPECIAL03, -244.5, -1362.1, 7.1);
-  $.cols_daughter.setCantBeDraggedOut(true /* TRUE */);
-  $.cols_daughter.setStayInCarWhenJacked(true /* TRUE */);
-  merc_blip = Blip.AddForChar($.cols_daughter);
-  merc_blip?.remove();
-  $.cols_daughter.setHeading(276.0);
-  $.cols_daughter.setAnimGroup(46 /* ANIM_SEXY_WOMANPED */);
-  $.cols_daughter.setRunning(true /* TRUE */);
-
-
+  $.cols_daughter = spawnPed(PedType.CivFemale, SPECIAL03, { x: -244.5, y: -1362.1, z: 7.1, heading: 276.0 });
+  $.cols_daughter.setCantBeDraggedOut(true);
+  $.cols_daughter.setStayInCarWhenJacked(true);
+  $.cols_daughter.setAnimGroup(AnimGroup.SexyWoman);
+  $.cols_daughter.setRunning(true);
   $.cols_daughter.followPlayer($.player1);
-
 
   Camera.RestoreJumpcut();
   Camera.SetBehindPlayer();
-  $.player1.setControl(true /* ON */);
-  Hud.SwitchWidescreen(false /* OFF */);
-
-
+  $.player1.setControl(true);
+  Hud.SwitchWidescreen(false);
   await asyncWait(500);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
+  Camera.DoFade(1500, Fade.In);
 
   if (Char.IsDead($.cols_daughter)) {
-    Text.PrintNow("LAW1_4", 5000, 1); //YOU KILLED HER!
-    return FAIL('mission_lawyer1_failed');
+    Text.PrintNow('LAW1_4', 5000, 1);
+    FAIL('mission_failed');
   }
 
-
-  Text.PrintNow("LAW1_3", 5000, 1); //GO TO THE STRIP CLUB
-
-
-  $.lawyer_blip1 = Blip.AddForCoord($.strip_clubx, $.strip_cluby, $.strip_clubz);
-
-
-  TIMERB = 0;
-
+  Text.PrintNow('LAW1_3', 5000, 1);
+  $.lawyer_blip1 = addCoordBlip(vec3(101.8, -1479.1, 10.4));
 
   $.party_car1.markAsNoLongerNeeded();
   $.party_car2.markAsNoLongerNeeded();
   $.party_car3.markAsNoLongerNeeded();
   $.party_car4.markAsNoLongerNeeded();
-  Streaming.MarkModelAsNoLongerNeeded(cheetah);
-  Streaming.MarkModelAsNoLongerNeeded(infernus);
-  Streaming.MarkModelAsNoLongerNeeded(stretch);
-  Streaming.MarkModelAsNoLongerNeeded(banshee);
-  if ($.stored_any_vehicle == 1) {
-    Streaming.MarkModelAsNoLongerNeeded($.any_vehicle_model);
+  releaseModels(cheetah, infernus, stretch, banshee);
+  if ($.stored_any_vehicle === 1) {
+    releaseModels(saved.savedCarModel);
   }
 
+  mercBlipActive = false;
+  mercBlip = Blip.AddForChar($.cols_daughter);
+  mercBlip.remove();
+  dialogueStage = 0;
+  audioLoading = false;
+  TIMERB = 0;
 
-  while (!($.cols_daughter.locateAnyMeans3D($.strip_clubx, $.strip_cluby, $.strip_clubz, 2.5, 2.5, 3.0, true /* TRUE */)) || !($.player1.locateStoppedAnyMeans3D($.strip_clubx, $.strip_cluby, $.strip_clubz, 2.5, 2.5, 3.0, true /* TRUE */))) {
+  while (
+    !$.cols_daughter.locateAnyMeans3D(101.8, -1479.1, 10.4, 2.5, 2.5, 3.0, true) ||
+    !$.player1.locateStoppedAnyMeans3D(101.8, -1479.1, 10.4, 2.5, 2.5, 3.0, true)
+  ) {
     await asyncWait(0);
     if (Char.IsDead($.cols_daughter)) {
-      Text.PrintNow("LAW1_4", 5000, 1); //YOU KILLED HER!
-      return FAIL('mission_lawyer1_failed');
-    }
-    if (!(Char.IsDead($.cols_daughter))) {
-      if (!($.player1.locateAnyMeansChar3D($.cols_daughter, 30.0, 30.0, 10.0, false /* FALSE */))) {
-        if (merc_blip_active == 0) {
-          merc_blip?.remove();
-          merc_blip = Blip.AddForChar($.cols_daughter);
-          merc_blip_active = 1;
-        }
-      }
-      else {
-        if (merc_blip_active == 1) {
-          if (!($.cols_daughter.isInPlayersGroup($.player1))) {
-            $.cols_daughter.leaveGroup();
-            $.cols_daughter.followPlayer($.player1);
-            merc_blip?.remove();
-            merc_blip_active = 0;
-          }
-        }
-      }
-      if ($.cols_daughter.isInAnyCar()) {
-        if ($.first_two_samples == 0) {
-          if (Audio.HasMissionAudioLoaded(1)) {
-            Audio.PlayMissionAudio(1);
-            Text.PrintNow("LAW1_5", 5000, 1);
-          }
-          if (Audio.HasMissionAudioFinished(1)) {
-            await asyncWait(500);
-            Audio.PlayMissionAudio(2);
-            Text.PrintNow("LAW1_6", 5000, 1);
-            $.first_two_samples = 1;
-            TIMERB = 0;
-          }
-
-
-        }
-        if (!(Char.IsDead($.cols_daughter))) {
-          if (!($.cols_daughter.isOnAnyBike())) {
-            if ($.second_two_samples == 0 && $.first_two_samples == 1 && TIMERB > 500) {
-              if ($.audio_is_loading == 0) {
-                Audio.LoadMissionAudio(1, "LAW1_3" as any);
-                Audio.LoadMissionAudio(2, "LAW1_2" as any);
-                $.audio_is_loading = 1;
-              }
-              else {
-                if (Audio.HasMissionAudioLoaded(1) && Audio.HasMissionAudioLoaded(2)) {
-                  $.audio_has_loaded = 1;
-                }
-              }
-              if ($.audio_has_loaded == 1) {
-                Audio.PlayMissionAudio(1);
-                Text.PrintNow("LAW1_7", 5000, 1);
-                if (Audio.HasMissionAudioFinished(1)) {
-                  await asyncWait(1000);
-                  Audio.PlayMissionAudio(2);
-                  Text.PrintNow("LAW1_8", 5000, 1);
-                  $.audio_is_loading = 0;
-                  $.audio_has_loaded = 0;
-                  $.second_two_samples = 1;
-                  TIMERB = 0;
-                  //SET_RADIO_CHANNEL 1 0
-
-                }
-              }
-            }
-          }
-        }
-        if (!(Char.IsDead($.cols_daughter))) {
-          if ($.third_two_samples == 0 && $.first_two_samples == 1 && TIMERB > 1000) {
-            if ($.audio_is_loading == 0) {
-              Audio.LoadMissionAudio(1, "LAW1_4" as any);
-              $.audio_is_loading = 1;
-            }
-            else {
-              if (Audio.HasMissionAudioLoaded(1)) {
-                $.audio_has_loaded = 1;
-              }
-            }
-            if ($.audio_has_loaded == 1) {
-              if (Audio.HasMissionAudioFinished(2)) {
-                await asyncWait(500);
-                Audio.PlayMissionAudio(1);
-                Text.PrintNow("LAW1_9", 5000, 1);
-                $.audio_is_loading = 0;
-                $.audio_has_loaded = 0;
-                $.third_two_samples = 1;
-                TIMERB = 0;
-                //SET_RADIO_CHANNEL 1 0
-
-              }
-            }
-          }
-        }
-
-
-      }
-
-
-
-    }
-    if (Char.IsDead($.cols_daughter)) {
-      Text.PrintNow("LAW1_4", 5000, 1); //YOU KILLED HER!
-      return FAIL('mission_lawyer1_failed');
+      Text.PrintNow('LAW1_4', 5000, 1);
+      FAIL('mission_failed');
     }
 
+    if (!$.player1.locateAnyMeansChar3D($.cols_daughter, 30.0, 30.0, 10.0, false)) {
+      if (!mercBlipActive) {
+        mercBlip = Blip.AddForChar($.cols_daughter);
+        mercBlipActive = true;
+      }
+    } else if (mercBlipActive) {
+      if (!$.cols_daughter.isInPlayersGroup($.player1)) {
+        $.cols_daughter.leaveGroup();
+        $.cols_daughter.followPlayer($.player1);
+        mercBlip.remove();
+        mercBlipActive = false;
+      }
+    }
 
+    if ($.cols_daughter.isInAnyCar()) {
+      if (dialogueStage === 0) {
+        if (
+          Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) &&
+          Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)
+        ) {
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+          Text.PrintNow('LAW1_5', 5000, 1);
+          await asyncWait(0);
+          while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+            await asyncWait(0);
+            if (Char.IsDead($.cols_daughter)) {
+              Text.PrintNow('LAW1_4', 5000, 1);
+              FAIL('mission_failed');
+            }
+          }
+          await asyncWait(500);
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+          Text.PrintNow('LAW1_6', 5000, 1);
+          await asyncWait(0);
+          while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2)) {
+            await asyncWait(0);
+            if (Char.IsDead($.cols_daughter)) {
+              Text.PrintNow('LAW1_4', 5000, 1);
+              FAIL('mission_failed');
+            }
+          }
+          dialogueStage = 1;
+          TIMERB = 0;
+        }
+      } else if (dialogueStage === 1 && TIMERB > 500) {
+        if ($.cols_daughter.isOnAnyBike()) {
+          dialogueStage = 2;
+          TIMERB = 0;
+        } else if (!audioLoading) {
+          Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'LAW1_3' as any);
+          Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'LAW1_2' as any);
+          audioLoading = true;
+        } else if (
+          Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) &&
+          Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)
+        ) {
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+          Text.PrintNow('LAW1_7', 5000, 1);
+          await asyncWait(0);
+          while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+            await asyncWait(0);
+            if (Char.IsDead($.cols_daughter)) {
+              Text.PrintNow('LAW1_4', 5000, 1);
+              FAIL('mission_failed');
+            }
+          }
+          await asyncWait(1000);
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+          Text.PrintNow('LAW1_8', 5000, 1);
+          await asyncWait(0);
+          while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2)) {
+            await asyncWait(0);
+            if (Char.IsDead($.cols_daughter)) {
+              Text.PrintNow('LAW1_4', 5000, 1);
+              FAIL('mission_failed');
+            }
+          }
+          dialogueStage = 2;
+          audioLoading = false;
+          TIMERB = 0;
+        }
+      } else if (dialogueStage === 2 && TIMERB > 1000) {
+        if (!audioLoading) {
+          Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'LAW1_4' as any);
+          audioLoading = true;
+        } else if (
+          Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) &&
+          Audio.HasMissionAudioFinished(MissionAudioSlot.Slot2)
+        ) {
+          await asyncWait(500);
+          Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+          Text.PrintNow('LAW1_9', 5000, 1);
+          dialogueStage = 3;
+          audioLoading = false;
+        }
+      }
+    }
   }
 
-
+  mercBlip.remove();
   $.lawyer_blip1.remove();
+}
 
+async function playClubWalkInCutscene(): Promise<void> {
+  let skipped: boolean, playedSlot2: boolean;
 
-  $.skip_timer1_acive = 0;
+  playedSlot2 = false;
 
-  // **************************************(START) COLS DAUGHTER WALKING INTO STRIP CLUB*********************************************
-
-
-  Audio.LoadMissionAudio(1, "LAW1_5" as any);
-  Audio.LoadMissionAudio(2, "LAW1_6" as any);
-
-
-  $.player1.setControl(false /* OFF */);
-  Hud.SwitchWidescreen(true /* ON */);
-
-
-  if (!(Char.IsDead($.cols_daughter))) {
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'LAW1_5' as any);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'LAW1_6' as any);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  if (!Char.IsDead($.cols_daughter)) {
     $.player1.lookAtCharAlways($.cols_daughter);
   }
-
-
-  Audio.SetMusicDoesFade(false /* FALSE */);
-  Camera.DoFade(1000, 0 /* FADE_OUT */);
-  await asyncWait(1000);
-
-
+  Audio.SetMusicDoesFade(false);
+  await fadeOut(1000);
   $.strip_doors.delete();
 
-
-  if (!(Char.IsDead($.cols_daughter))) {
+  if (!Char.IsDead($.cols_daughter)) {
+    clearArea(vec3(98.1, -1475.3, 9.4), 1.0, true);
     if ($.cols_daughter.isInAnyCar()) {
-      World.ClearArea(98.1, -1475.3, 9.4, 1.0, true /* TRUE */);
       $.cols_daughter.warpFromCarToCoord(98.1, -1475.3, 9.4);
-      $.cols_daughter.setHeading(33.0);
-    }
-    else {
-      World.ClearArea(98.1, -1475.3, 9.4, 1.0, true /* TRUE */);
+    } else {
       $.cols_daughter.setCoordinates(98.1, -1475.3, 9.4);
-      $.cols_daughter.setHeading(33.0);
     }
-  }
-
-  //open_strip_club_door_flag
-
-  await asyncWait(0);
-
-
-  Camera.DoFade(1000, 1 /* FADE_IN */);
-
-
-  Camera.SetFixedPosition(93.918, -1480.097, 10.341, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(94.234, -1479.158, 10.476, 2 /* JUMP_CUT */); //High shot	of daughter
-
-
-
-  if (!(Char.IsDead($.cols_daughter))) {
+    $.cols_daughter.setHeading(33.0);
     $.cols_daughter.leaveGroup();
-    $.cols_daughter.setRunning(false /* FALSE */);
+    $.cols_daughter.setRunning(false);
     $.cols_daughter.setObjNoObj();
     $.cols_daughter.setObjGotoCoordOnFoot(97.0, -1471.4);
   }
 
-
-  if (Audio.HasMissionAudioLoaded(1)) {
-    Audio.PlayMissionAudio(1);
-    Text.PrintNow("LAW1_10", 5000, 1);
+  await asyncWait(0);
+  Camera.DoFade(1000, Fade.In);
+  setFixedCamera(vec3(93.918, -1480.097, 10.341), vec3(94.234, -1479.158, 10.476), SwitchType.JumpCut);
+  if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+    Text.PrintNow('LAW1_10', 5000, 1);
   }
 
-
-
+  skipped = false;
   TIMERB = 0;
-
-
-  while (!($.cols_daughter.locateOnFoot2D(97.0, -1471.4, 0.4, 0.4, false /* FALSE */))) {
+  while (!$.cols_daughter.locateOnFoot2D(97.0, -1471.4, 0.4, 0.4, false)) {
     await asyncWait(0);
     if (Char.IsDead($.cols_daughter)) {
-      Text.PrintNow("LAW1_4", 5000, 1); //YOU KILLED HER!
-      return FAIL('mission_lawyer1_failed');
+      Text.PrintNow('LAW1_4', 5000, 1);
+      FAIL('mission_failed');
     }
-    else {
-      $.cols_daughter.setObjGotoCoordOnFoot(97.0, -1471.4);
-    }
+    $.cols_daughter.setObjGotoCoordOnFoot(97.0, -1471.4);
     if (TIMERB > 10000) {
-      return await mission_lawyer1_passed();
+      $.cols_daughter.delete();
+      Camera.RestoreJumpcut();
+      Audio.SetMusicDoesFade(true);
+      Text.ClearPrints();
+      return;
     }
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      $.skip_timer1_acive = 1;
-      return await skip_timer2();
+    if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+      skipped = true;
+      break;
     }
-
-
-
   }
 
-
-  if (!(Char.IsDead($.cols_daughter))) {
+  if (!skipped && !Char.IsDead($.cols_daughter)) {
     $.cols_daughter.setObjNoObj();
     $.cols_daughter.setObjGotoCoordOnFoot(93.5, -1464.9);
-    Camera.SetFixedPosition(98.558, -1472.228, 9.790, 0.0, 0.0, 0.0);
-    Camera.PointAtPoint(97.862, -1471.546, 10.0, 2 /* JUMP_CUT */); //Arse Shot of daughter
-  }
-
-
-  TIMERB = 0;
-
-
-  while (!($.cols_daughter.locateOnFoot2D(93.5, -1464.9, 1.5, 1.5, false /* FALSE */))) {
-    await asyncWait(0);
-    if (Char.IsDead($.cols_daughter)) {
-      Text.PrintNow("LAW1_4", 5000, 1); //YOU KILLED HER!
-      return FAIL('mission_lawyer1_failed');
-    }
-    else {
+    setFixedCamera(vec3(98.558, -1472.228, 9.790), vec3(97.862, -1471.546, 10.0), SwitchType.JumpCut);
+    TIMERB = 0;
+    while (!$.cols_daughter.locateOnFoot2D(93.5, -1464.9, 1.5, 1.5, false)) {
+      await asyncWait(0);
+      if (Char.IsDead($.cols_daughter)) {
+        Text.PrintNow('LAW1_4', 5000, 1);
+        FAIL('mission_failed');
+      }
       $.cols_daughter.setObjGotoCoordOnFoot(93.5, -1464.9);
-    }
-    if (TIMERB > 10000) {
-      return await mission_lawyer1_passed();
-    }
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* cross */)) {
-      $.skip_timer1_acive = 1;
-      return await skip_timer2();
-    }
-    if (TIMERB > 500) {
-      if (Audio.HasMissionAudioFinished(1)) {
-        Audio.PlayMissionAudio(2);
-        Text.PrintNow("LAW1_11", 2000, 1);
+      if (TIMERB > 10000) {
+        break;
+      }
+      if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) {
+        skipped = true;
+        break;
+      }
+      if (!playedSlot2 && TIMERB > 500 && Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+        Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+        Text.PrintNow('LAW1_11', 2000, 1);
+        playedSlot2 = true;
       }
     }
-
-
-  }
-  return await skip_timer2();
-}
-
-
-
-
-
-async function skip_timer2() {
-
-
-  if ($.skip_timer1_acive == 1) {
-    Camera.DoFade(1000, 0 /* FADE_OUT */);
-    await asyncWait(1000);
-    Camera.DoFade(1000, 1 /* FADE_IN */);
-
-
   }
 
-
+  if (skipped) {
+    await fadeOut(1000);
+    Camera.DoFade(1000, Fade.In);
+  }
   $.cols_daughter.delete();
   Camera.RestoreJumpcut();
-  Audio.SetMusicDoesFade(true /* TRUE */);
+  Audio.SetMusicDoesFade(true);
   Text.ClearPrints();
-
-  // **************************************(END) COLS DAUGHTER WALKING INTO STRIP CLUB*********************************************
-
-
-  return await mission_lawyer1_passed();
 }
 
+export default async function (checkpoint: number = 0): Promise<void> {
+  await runMission(
+    {
+      name: 'story/lawyer1.ts',
+      textTable: 'LAWYER1',
+      dropoff: { x: 110.6, y: -824.2, z: 9.6, heading: 327.9 },
+      reward: 100,
+      passedKey: 'LAW_1',
+      progress: 1,
+    },
+    async () => {
+      let i: number, bikeStealReacted: boolean, partyCarsCreated: boolean;
+      let bikeScene: { bike: Car | null; biker: Char | null };
+      let saved: { savedCarModel: number; savedPos: Transform; color1: number; color2: number };
+      let zone: ZoneCarInfoSpec;
 
-// Mission lawyer1 failed
+      $.party_cars_created = 0;
+      $.stored_any_vehicle = 0;
+      bikeScene = { bike: null, biker: null };
+      saved = { savedCarModel: 0, savedPos: { x: 0, y: 0, z: 0, heading: 0 }, color1: 0, color2: 0 };
+      Text.ClearHelp();
 
+      if (checkpoint === 0) {
+        dressPlayerOutfit('player');
+        await runCutscene({
+          name: 'law_1a',
+          postAudio: 'mono_1',
+          postAudioWait: true,
+          areaVisible: Interior.Lawyers,
+          offset: vec3(141.441, -1366.722, 12.163),
+          sceneLoadPos: vec3(140.6, -1367.4, 13.1),
+          playerPos: { x: 119.0, y: -826.8, z: 9.8, heading: 60.0 },
+          actors: [
+            { slot: 1, specialId: SPECIAL01, model: 'CSplay', anim: 'CSplay' },
+            { slot: 2, specialId: SPECIAL02, model: 'CSken', anim: 'CSken' },
+          ],
+          objects: [
+            { cutObjId: CUTOBJ01, model: 'lwchara', anim: 'lwchara' },
+            { cutObjId: CUTOBJ02, model: 'lwcharb', anim: 'lwcharb' },
+            { cutObjId: CUTOBJ03, model: 'lcfan', anim: 'lcfan', loop: true },
+            { cutObjId: CUTOBJ04, model: 'invite', anim: 'invite' },
+            { cutObjId: CUTOBJ05, model: 'lawdoor', anim: 'lawdoor' },
+          ],
+          lines: LAW1A_LINES,
+          endTime: 83692,
+          fadeInMs: 1500,
+          fadeOutMs: 1500,
+        });
+      }
 
-async function onFailed() {
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed"
-}
+      if (checkpoint <= 1) {
+        setMissionCheckpoint(1);
+        if (checkpoint === 1) {
+          await fadeOut(300);
+          dressPlayerOutfit('player');
+          warpPlayerOnFoot({ x: 117.1, y: -825.6, z: 9.8, heading: 60.0 });
+        }
 
+        Streaming.SetAreaVisible(Interior.MainMap);
+        Streaming.LoadScene(117.1, -825.6, 9.8);
+        Streaming.RequestModel(HMYST);
+        Streaming.RequestModel(cheetah);
+        Streaming.RequestModel(infernus);
+        Streaming.RequestModel(stretch);
+        Streaming.RequestModel(banshee);
+        await asyncWait(500);
+        Camera.SetBehindPlayer();
+        Camera.RestoreJumpcut();
+        Camera.DoFade(1500, Fade.In);
+        $.player1.setControl(true);
+        await loadModels(HMYST, cheetah, infernus, stretch, banshee);
 
+        Weather.Force(WeatherType.Sunny);
+        $.gen_car120.switch(0);
+        Text.PrintNow('LAW1_1', 10000, 1);
+        $.colar_cuffs_blip = Blip.AddSpriteForCoord(95.4, -1135.5, 9.4, RadarSprite.Tshirt);
+        await asyncWait(3500);
+        Text.PrintHelp('HELP20');
+        Hud.FlashObject(HudObject.Radar);
+        await asyncWait(2000);
+        Hud.FlashObject(-1);
 
-// mission lawyer1 passed
+        while (!locatePlayerOnFoot($.player1, vec3(95.4, -1135.5, 9.4), vec3(1.5, 1.5, 3.0), true)) {
+          await asyncWait(0);
+        }
+        $.colar_cuffs_blip.remove();
 
+        bikeScene = await runClothesAndBikeScene();
+      }
 
-async function mission_lawyer1_passed() {
+      if (checkpoint <= 2) {
+        setMissionCheckpoint(2);
+        if (checkpoint === 2) {
+          await fadeOut(300);
+          Streaming.SetAreaVisible(Interior.MainMap);
+          dressPlayerOutfit('player2');
+          Streaming.LoadScene(94.9, -1135.0, 9.4);
+          warpPlayerOnFoot({ x: 94.9, y: -1135.0, z: 9.4, heading: 57.9 });
+          await loadModels(freeway, HMYST, cheetah, infernus, stretch, banshee);
+          World.ClearArea(78.0, -1138.6, 9.8, 4.0, false);
+          bikeScene.bike = spawnVehicle(freeway, { x: 78.0, y: -1138.6, z: 9.8, heading: 180.0 });
+          bikeScene.bike.markAsNoLongerNeeded();
+          releaseModels(freeway);
+          Weather.Force(WeatherType.Sunny);
+          $.gen_car120.switch(0);
+          Camera.SetBehindPlayer();
+          Camera.RestoreJumpcut();
+          Camera.DoFade(1000, Fade.In);
+          $.player1.setControl(true);
+        }
 
+        Text.PrintNow('LAW1_2', 10000, 1);
+        $.lawyer_blip1 = addCoordBlip(vec3(-237.0, -1360.1, 7.07));
+        bikeStealReacted = false;
+        partyCarsCreated = false;
+        $.biker_out_of_bike = 0;
 
-  $.flag_lawyer_mission1_passed = 1;
-  Audio.PlayMissionPassedTune(1);
-  Text.PrintWithNumberBig("M_PASS", 100, 5000, 1); //"Mission Passed!"
-  $.player1.clearWantedLevel();
-  $.player1.addScore(100);
-  Stat.RegisterMissionPassed("LAW_1");
-  Stat.PlayerMadeProgress(1);
-  // START_NEW_SCRIPT lawyer_mission2_loop 
+        while (
+          !$.player1.locateStoppedInCar3D(-237.0, -1360.1, 7.07, 4.0, 4.0, 4.0, true) &&
+          !locatePlayerOnFoot($.player1, vec3(-237.0, -1360.1, 7.07), vec3(4.0, 4.0, 4.0), false)
+        ) {
+          await asyncWait(0);
+          if (
+            $.biker_out_of_bike === 0 &&
+            bikeScene.biker &&
+            bikeScene.bike &&
+            !Char.IsDead(bikeScene.biker) &&
+            !Car.IsDead(bikeScene.bike)
+          ) {
+            if (!bikeScene.biker.isInCar(bikeScene.bike)) {
+              bikeScene.biker.setObjGotoCoordOnFoot(74.9, -1177.6);
+              $.biker_out_of_bike = 1;
+            }
+          }
 
+          if (bikeScene.biker && bikeScene.bike && !Char.IsDead(bikeScene.biker) && !Car.IsDead(bikeScene.bike)) {
+            if (!bikeStealReacted) {
+              if (
+                $.player1.locateAnyMeansChar3D(bikeScene.biker, 20.0, 20.0, 10.0, false) &&
+                $.player1.isInCar(bikeScene.bike)
+              ) {
+                bikeScene.biker.setRunning(true);
+                bikeScene.biker.setThreatSearch(1);
+                bikeStealReacted = true;
+                if (Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+                  Audio.PlayMissionAudio(MissionAudioSlot.Slot2);
+                  Text.PrintNow('LAW1_13', 1000, 1);
+                  TIMERA = 0;
+                  TIMERB = 0;
+                }
+              }
+            } else if (!bikeScene.biker.isInCar(bikeScene.bike)) {
+              if (bikeScene.biker.isHealthGreater(99) && TIMERA <= 3000) {
+                bikeScene.biker.setWaitState(WaitState.PlayAnimTaxi, 1000);
+                bikeScene.biker.turnToFacePlayer($.player1);
+              } else if (bikeScene.biker.isHealthGreater(99) || TIMERB > 2000) {
+                bikeScene.biker.setObjEnterCarAsDriver(bikeScene.bike);
+              }
+            } else {
+              bikeScene.bike.setCruiseSpeed(15.0);
+              bikeScene.bike.gotoCoordinates(505.9, 61.0, 11.0);
+              bikeScene.bike.setDrivingStyle(DrivingMode.AvoidCars);
+            }
+          }
 
-  Zone.SetCivilianCarInfo("OCEAND1", 1 /* DAY */, 200, 0, 200, 300, 0, 0, 100, 100, 100, 500, 500);
-  Zone.SetCivilianCarInfo("OCEAND1", 0 /* NIGHT */, 200, 0, 250, 300, 0, 0, 100, 50, 100, 500, 500);
+          if (!partyCarsCreated && locatePlayerAnyMeans($.player1, vec3(-237.0, -1360.1, 7.07), vec3(80.0, 150.0, 40.0), false)) {
+            spawnPartyCars();
+            partyCarsCreated = true;
+          }
+        }
 
+        $.lawyer_blip1.remove();
+        saved = await runYachtPartyCutscene(bikeScene.biker);
+      }
 
-  Zone.SetCivilianCarInfo("OCEAND2", 1 /* DAY */, 200, 0, 200, 300, 0, 0, 100, 100, 100, 500, 500);
-  Zone.SetCivilianCarInfo("OCEAND2", 0 /* NIGHT */, 200, 0, 250, 300, 0, 0, 100, 50, 100, 500, 500);
+      if (checkpoint <= 3) {
+        setMissionCheckpoint(3);
+        if (checkpoint === 3) {
+          await fadeOut(300);
+          Streaming.SetAreaVisible(Interior.MainMap);
+          dressPlayerOutfit('player2');
+          Weather.Force(WeatherType.Sunny);
+          $.gen_car120.switch(0);
+          if ($.cols_daughter && Char.IsDead($.cols_daughter)) {
+            $.cols_daughter.delete();
+          }
+          clearArea(vec3(-245.8, -1360.7, 7.1), 40.0, true);
+          $.party_cars_created = 1;
+        }
+        await escortMercedesToClub(saved);
+      }
 
+      await playClubWalkInCutscene();
 
-  Zone.SetCivilianCarInfo("BEACH1", 1 /* DAY */, 300, 0, 250, 250, 0, 0, 100, 100, 0, 500, 500);
-  Zone.SetCivilianCarInfo("BEACH1", 0 /* NIGHT */, 300, 0, 250, 250, 0, 0, 100, 0, 100, 500, 500);
-
-
-  Zone.SetCivilianCarInfo("BEACH2", 1 /* DAY */, 260, 0, 240, 250, 0, 0, 100, 50, 100, 500, 500);
-  Zone.SetCivilianCarInfo("BEACH2", 0 /* NIGHT */, 200, 0, 300, 300, 0, 0, 100, 0, 100, 500, 500);
-
-
-  Zone.SetCivilianCarInfo("STREET3", 1 /* DAY */, 300, 0, 350, 200, 0, 0, 100, 0, 50, 500, 500);
-  Zone.SetCivilianCarInfo("STREET3", 0 /* NIGHT */, 250, 0, 300, 250, 0, 0, 150, 0, 50, 500, 500);
-
-
-  Zone.SetCivilianCarInfo("CLUB2", 1 /* DAY */, 300, 0, 350, 200, 0, 0, 100, 0, 50, 500, 500);
-  Zone.SetCivilianCarInfo("CLUB2", 0 /* NIGHT */, 250, 0, 300, 250, 0, 0, 150, 0, 50, 500, 500);
-
-
-  Zone.SetCivilianCarInfo("SHOP2", 1 /* DAY */, 300, 0, 350, 200, 0, 0, 100, 0, 50, 500, 500);
-  Zone.SetCivilianCarInfo("SHOP2", 0 /* NIGHT */, 250, 0, 300, 250, 0, 0, 100, 0, 100, 500, 500);
-
-
-  $.clothes_pickup1 = Pickup.CreateClothes(226.4, -1265.6, 20.1, 1);
-  $.hotel_clothes_created = 1;
-
-
-  $.clothes_pickup2 = Pickup.CreateClothes(97.5, -1133.6, 10.4, 2);
-  $.clothes2_created = 1;
-  void cloth1();
-}
-
-
-
-
-// mission cleanup
-
-
-async function cleanup() {
-
-
-  ONMISSION = 0;
-  $.timer_mobile_start = Clock.GetGameTimer();
-  $.lawyer_blip1.remove();
-  $.colar_cuffs_blip.remove();
-  merc_blip?.remove();
-  $.strip_doors.delete();
-  $.strip_doors = ScriptObject.CreateNoOffset(stripclbdrclsd, 97.203, -1469.731, 10.578);
-  $.strip_doors.dontRemove();
-  Streaming.MarkModelAsNoLongerNeeded(freeway);
-  Streaming.MarkModelAsNoLongerNeeded(HMYST);
-  Streaming.MarkModelAsNoLongerNeeded(cheetah);
-  Streaming.MarkModelAsNoLongerNeeded(infernus);
-  Streaming.MarkModelAsNoLongerNeeded(stretch);
-  Streaming.MarkModelAsNoLongerNeeded(banshee);
-  $.gen_car120.switch(101);
-  Streaming.UnloadSpecialCharacter(3);
-  Audio.ClearMissionAudio(1);
-  Audio.ClearMissionAudio(2);
-  Weather.Release();
-  Mission.Finish();
-}
-
-export default async function () {
-  try {
-    await body();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in story/lawyer1.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await onFailed();
-  } finally {
-    await cleanup();
-  }
+      $.flag_lawyer_mission1_passed = 1;
+      for (i = 0; i < ZONE_CAR_INFO.length; i++) {
+        zone = ZONE_CAR_INFO[i];
+        Zone.SetCivilianCarInfo(zone.zone, zone.day, zone.a, zone.b, zone.c, zone.d, zone.e, zone.f, zone.g, zone.h, zone.i, zone.j, zone.k);
+      }
+      $.clothes_pickup1 = Pickup.CreateClothes(226.4, -1265.6, 20.1, 1);
+      $.hotel_clothes_created = 1;
+      $.clothes_pickup2 = Pickup.CreateClothes(97.5, -1133.6, 10.4, 2);
+      $.clothes2_created = 1;
+      void cloth1();
+    },
+    () => {
+      $.timer_mobile_start = Clock.GetGameTimer();
+      $.lawyer_blip1.remove();
+      $.colar_cuffs_blip.remove();
+      $.strip_doors.delete();
+      $.strip_doors = createObjectAt(stripclbdrclsd, vec3(97.203, -1469.731, 10.578), true);
+      releaseModels(freeway, HMYST, cheetah, infernus, stretch, banshee);
+      $.gen_car120.switch(101);
+      unloadSpecialChars(3);
+      Audio.ClearMissionAudio(MissionAudioSlot.Slot1);
+      Audio.ClearMissionAudio(MissionAudioSlot.Slot2);
+      Weather.Release();
+    }
+  );
 }

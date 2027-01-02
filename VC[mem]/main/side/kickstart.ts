@@ -1,2442 +1,564 @@
-// Generated from main/kickstart.sc
-
 import { $, FAIL } from "../../utils";
+import { loadModels, releaseModels, Vec3, Transform } from "../../core/index.mjs";
+import {
+  BlipDisplay,
+  CoronaType,
+  CounterDisplay,
+  FlareType,
+  Interior,
+  ScriptSound,
+  SwitchType,
+  TimerDirection,
+} from "../../../.config/vc.enums.mts";
 
-async function mission_start_kickstart() {
+interface KickstartCheckpoint {
+  pos: Vec3;
+  radius: number;
+  cheerOnHit: boolean;
+}
 
+interface KickstartState {
+  bike: Car | null;
+  bikeBlip: Blip | null;
+  exitSphere: Sphere | null;
+  checkpointBlips: (Blip | null)[];
+  checkpointDone: boolean[];
+  collectedCount: number;
+  audioFlagCheer: number;
+  audioFlagOoh: number;
+  playerInEndArea: boolean;
+  playerTakenTooLong: boolean;
+  bikeDead: boolean;
+  bikeBlipOn: boolean;
+}
 
-  ONMISSION = 1;
+const BIKE_SPAWN: Transform = { x: -1331.994, y: 1454.152, z: 298.150, heading: 0.0 };
+const PLAYER_SPAWN: Transform = { x: -1333.326, y: 1451.837, z: 298.161, heading: 0.0 };
+const EXIT_SPHERE_POS: Vec3 = { x: -1445.728, y: 1531.963, z: 301.721 };
+const STADIUM_EXIT: Transform = { x: -1101.0, y: 1331.0, z: 19.1, heading: 278.650 };
+const CHEER_CLIPS: readonly string[] = ["cheer1", "cheer2", "cheer3", "cheer4"];
 
+const KICKSTART_CHECKPOINTS: readonly KickstartCheckpoint[] = [
+  { pos: { x: -1484.643, y: 1488.020, z: 302.654 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1333.700, y: 1478.770, z: 302.500 }, radius: 1.5, cheerOnHit: true },
+  { pos: { x: -1335.735, y: 1519.111, z: 300.748 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1304.975, y: 1494.277, z: 302.124 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1302.957, y: 1514.426, z: 302.180 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1388.630, y: 1486.478, z: 305.919 }, radius: 1.5, cheerOnHit: true },
+  { pos: { x: -1437.116, y: 1434.815, z: 315.836 }, radius: 2.0, cheerOnHit: true },
+  { pos: { x: -1417.707, y: 1544.800, z: 302.693 }, radius: 2.0, cheerOnHit: true },
+  { pos: { x: -1313.301, y: 1502.544, z: 301.162 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1312.470, y: 1512.856, z: 302.067 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1323.204, y: 1492.103, z: 303.936 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1323.245, y: 1477.574, z: 305.774 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1344.384, y: 1533.452, z: 303.000 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1348.278, y: 1511.859, z: 298.644 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1378.509, y: 1509.739, z: 300.000 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1388.155, y: 1527.837, z: 300.929 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1409.253, y: 1522.967, z: 298.370 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1426.424, y: 1520.959, z: 303.545 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1460.186, y: 1510.866, z: 298.952 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1460.878, y: 1471.218, z: 298.564 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1429.784, y: 1451.610, z: 298.270 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1400.634, y: 1461.061, z: 298.286 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1425.175, y: 1478.428, z: 301.445 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1414.860, y: 1497.479, z: 302.988 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1379.127, y: 1492.167, z: 302.758 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1366.536, y: 1450.439, z: 299.945 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1346.842, y: 1484.873, z: 299.035 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1513.362, y: 1508.387, z: 302.000 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1493.339, y: 1462.965, z: 302.345 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1509.219, y: 1479.257, z: 301.356 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1484.417, y: 1454.364, z: 303.049 }, radius: 1.5, cheerOnHit: false },
+  { pos: { x: -1496.913, y: 1517.326, z: 301.500 }, radius: 1.5, cheerOnHit: false },
+];
 
-  if ($.flag_kickstart_passed_1stime == 0) {
-    Stat.RegisterMissionGiven();
+function removeBlipSafe(blip: Blip | null): null {
+  if (blip) {
+    blip.remove();
+  }
+  return null;
+}
+
+function createInitialState(): KickstartState {
+  const blips: (Blip | null)[] = [];
+  const done: boolean[] = [];
+  let i = 0;
+
+  for (i = 0; i < KICKSTART_CHECKPOINTS.length; i++) {
+    blips.push(null);
+    done.push(false);
   }
 
-
-  $.player_checkpoint_kickstart = 0;
-
-
-  $.race_timer_kickstart = 0;
-
-
-  $.time_left_to_find_bike_ks = 30000;
-
-  // Checkpoint1 small jump over 3 burnt out cars
-
-
-  $.checkpoint1_x_kickstart = -1484.643;
-
-
-  $.checkpoint1_y_kickstart = 1488.02;
-
-
-  $.checkpoint1_z_kickstart = 302.654;
-
-
-  $.flag_done_checkpoint1_kickstart = 0;
-
-  // Checkpoint 2 fire jump left hand side
-
-
-  $.checkpoint2_x_kickstart = -1333.700;
-
-
-  $.checkpoint2_y_kickstart = 1478.770;
-
-
-  $.checkpoint2_z_kickstart = 302.50;
-
-
-  $.flag_done_checkpoint2_kickstart = 0;
-
-  // Checkpoint 3 placed in the middle of a small pile of cars left hand side
-
-
-  $.checkpoint3_x_kickstart = -1335.735;
-
-
-  $.checkpoint3_y_kickstart = 1519.111;
-
-
-  $.checkpoint3_z_kickstart = 300.748;
-
-
-  $.flag_done_checkpoint3_kickstart = 0;
-
-  // Checkpoint 4 on top of first bus roof
-
-
-  $.checkpoint4_x_kickstart = -1304.975;
-
-
-  $.checkpoint4_y_kickstart = 1494.277;
-
-
-  $.checkpoint4_z_kickstart = 302.124;
-
-
-  $.flag_done_checkpoint4_kickstart = 0;
-
-  // Checkpoint 5 ontop of the second bus
-
-
-  $.checkpoint5_x_kickstart = -1302.957;
-
-
-  $.checkpoint5_y_kickstart = 1514.426;
-
-
-  $.checkpoint5_z_kickstart = 302.18;
-
-
-  $.flag_done_checkpoint5_kickstart = 0;
-
-  // Checkpoint 6 fire jump in middle of course
-
-
-  $.checkpoint6_x_kickstart = -1388.630;
-
-
-  $.checkpoint6_y_kickstart = 1486.478;
-
-
-  $.checkpoint6_z_kickstart = 305.919;
-
-
-  $.flag_done_checkpoint6_kickstart = 0;
-
-  // Checkpoint 7 loop the loop right hand side of middle fire jump
-
-
-  $.checkpoint7_x_kickstart = -1437.116;
-
-
-  $.checkpoint7_y_kickstart = 1434.815;
-
-
-  $.checkpoint7_z_kickstart = 315.836;
-
-
-  $.flag_done_checkpoint7_kickstart = 0;
-
-  // Checkpoint 8 loop the loop beside fire jump
-
-
-  $.checkpoint8_x_kickstart = -1417.707;
-
-
-  $.checkpoint8_y_kickstart = 1544.800;
-
-
-  $.checkpoint8_z_kickstart = 302.693;
-
-
-  $.flag_done_checkpoint8_kickstart = 0;
-
-  // Checkpoint 9 on top of pile of cars by bus jump
-
-
-  $.checkpoint9_x_kickstart = -1313.301;
-
-
-  $.checkpoint9_y_kickstart = 1502.544;
-
-
-  $.checkpoint9_z_kickstart = 301.162;
-
-
-  $.flag_done_checkpoint9_kickstart = 0;
-
-  // Checkpoint 10 on top of second pile of cars by bus jump
-
-
-  $.checkpoint10_x_kickstart = -1312.470;
-
-
-  $.checkpoint10_y_kickstart = 1512.856;
-
-
-  $.checkpoint10_z_kickstart = 302.067;
-
-
-  $.flag_done_checkpoint10_kickstart = 0;
-
-  // Checkpoint 11 wall beside fire jump and bus
-
-
-  $.checkpoint11_x_kickstart = -1323.204;
-
-
-  $.checkpoint11_y_kickstart = 1492.103;
-
-
-  $.checkpoint11_z_kickstart = 303.936;
-
-
-  $.flag_done_checkpoint11_kickstart = 0;
-
-  // Checkpoint 12 wall beside fire jump and bus highest one
-
-
-  $.checkpoint12_x_kickstart = -1323.245;
-
-
-  $.checkpoint12_y_kickstart = 1477.574;
-
-
-  $.checkpoint12_z_kickstart = 305.774;
-
-
-  $.flag_done_checkpoint12_kickstart = 0;
-
-  // Checkpoint 13 wall opposite fire jump on left by bus
-
-
-  $.checkpoint13_x_kickstart = -1344.384;
-
-
-  $.checkpoint13_y_kickstart = 1533.452;
-
-
-  $.checkpoint13_z_kickstart = 303.0;
-
-
-  $.flag_done_checkpoint13_kickstart = 0;
-
-  // Checkpoint 14 track one
-
-
-  $.checkpoint14_x_kickstart = -1348.278;
-
-
-  $.checkpoint14_y_kickstart = 1511.859;
-
-
-  $.checkpoint14_z_kickstart = 298.644;
-
-
-  $.flag_done_checkpoint14_kickstart = 0;
-
-  // Checkpoint 15 track two
-
-
-  $.checkpoint15_x_kickstart = -1378.509;
-
-
-  $.checkpoint15_y_kickstart = 1509.739;
-
-
-  $.checkpoint15_z_kickstart = 300.0;
-
-
-  $.flag_done_checkpoint15_kickstart = 0;
-
-  // Checkpoint 16 track three
-
-
-  $.checkpoint16_x_kickstart = -1388.155;
-
-
-  $.checkpoint16_y_kickstart = 1527.837;
-
-
-  $.checkpoint16_z_kickstart = 300.929;
-
-
-  $.flag_done_checkpoint16_kickstart = 0;
-
-  // Checkpoint 17 track four
-
-
-  $.checkpoint17_x_kickstart = -1409.253;
-
-
-  $.checkpoint17_y_kickstart = 1522.967;
-
-
-  $.checkpoint17_z_kickstart = 298.37;
-
-
-  $.flag_done_checkpoint17_kickstart = 0;
-
-  // Checkpoint 18 track five over jump one
-
-
-  $.checkpoint18_x_kickstart = -1426.424;
-
-
-  $.checkpoint18_y_kickstart = 1520.959;
-
-
-  $.checkpoint18_z_kickstart = 303.545;
-
-
-  $.flag_done_checkpoint18_kickstart = 0;
-
-  // Checkpoint 19 track 6
-
-
-  $.checkpoint19_x_kickstart = -1460.186;
-
-
-  $.checkpoint19_y_kickstart = 1510.866;
-
-
-  $.checkpoint19_z_kickstart = 298.952;
-
-
-  $.flag_done_checkpoint19_kickstart = 0;
-
-  // Checkpoint 20 behind jump 2 on track7
-
-
-  $.checkpoint20_x_kickstart = -1460.878;
-
-
-  $.checkpoint20_y_kickstart = 1471.218;
-
-
-  $.checkpoint20_z_kickstart = 298.564;
-
-
-  $.flag_done_checkpoint20_kickstart = 0;
-
-  // Checkpoint 21 in small dip track8
-
-
-  $.checkpoint21_x_kickstart = -1429.784;
-
-
-  $.checkpoint21_y_kickstart = 1451.610;
-
-
-  $.checkpoint21_z_kickstart = 298.27;
-
-
-  $.flag_done_checkpoint21_kickstart = 0;
-
-  // Checkpoint 22 track9
-
-
-  $.checkpoint22_x_kickstart = -1400.634;
-
-
-  $.checkpoint22_y_kickstart = 1461.061;
-
-
-  $.checkpoint22_z_kickstart = 298.286;
-
-
-  $.flag_done_checkpoint22_kickstart = 0;
-
-  // Checkpoint 23  track 10
-
-
-  $.checkpoint23_x_kickstart = -1425.175;
-
-
-  $.checkpoint23_y_kickstart = 1478.428;
-
-
-  $.checkpoint23_z_kickstart = 301.445;
-
-
-  $.flag_done_checkpoint23_kickstart = 0;
-
-  // Checkpoint 24 track 11
-
-
-  $.checkpoint24_x_kickstart = -1414.860;
-
-
-  $.checkpoint24_y_kickstart = 1497.479;
-
-
-  $.checkpoint24_z_kickstart = 302.988;
-
-
-  $.flag_done_checkpoint24_kickstart = 0;
-
-  // Checkpoint 25 track 12
-
-
-  $.checkpoint25_x_kickstart = -1379.127;
-
-
-  $.checkpoint25_y_kickstart = 1492.167;
-
-
-  $.checkpoint25_z_kickstart = 302.758;
-
-
-  $.flag_done_checkpoint25_kickstart = 0;
-
-  // Checkpoint 26 track 13
-
-
-  $.checkpoint26_x_kickstart = -1366.536;
-
-
-  $.checkpoint26_y_kickstart = 1450.439;
-
-
-  $.checkpoint26_z_kickstart = 299.945;
-
-
-  $.flag_done_checkpoint26_kickstart = 0;
-
-  // Checkpoint 27 track 14
-
-
-  $.checkpoint27_x_kickstart = -1346.842;
-
-
-  $.checkpoint27_y_kickstart = 1484.873;
-
-
-  $.checkpoint27_z_kickstart = 299.035;
-
-
-  $.flag_done_checkpoint27_kickstart = 0;
-
-  // Checkpoint 28 single bus far side of comp
-
-
-  $.checkpoint28_x_kickstart = -1513.362;
-
-
-  $.checkpoint28_y_kickstart = 1508.387;
-
-
-  $.checkpoint28_z_kickstart = 302.0;
-
-
-  $.flag_done_checkpoint28_kickstart = 0;
-
-  // Checkpoint 29 single bus far side by two small walls
-
-
-  $.checkpoint29_x_kickstart = -1493.339;
-
-
-  $.checkpoint29_y_kickstart = 1462.965;
-
-
-  $.checkpoint29_z_kickstart = 302.345;
-
-
-  $.flag_done_checkpoint29_kickstart = 0;
-
-  // Checkpoint 30
-
-
-  $.checkpoint30_x_kickstart = -1509.219;
-
-
-  $.checkpoint30_y_kickstart = 1479.257;
-
-
-  $.checkpoint30_z_kickstart = 301.356;
-
-
-  $.flag_done_checkpoint30_kickstart = 0;
-
-  // Checkpoint 31
-
-
-  $.checkpoint31_x_kickstart = -1484.417;
-
-
-  $.checkpoint31_y_kickstart = 1454.364;
-
-
-  $.checkpoint31_z_kickstart = 303.049;
-
-
-  $.flag_done_checkpoint31_kickstart = 0;
-
-  // Checkpoint 32 ontop of pile of 3 cars.
-
-
-  $.checkpoint32_x_kickstart = -1496.913;
-
-
-  $.checkpoint32_y_kickstart = 1517.326;
-
-
-  $.checkpoint32_z_kickstart = 301.50;
-
-
-  $.flag_done_checkpoint32_kickstart = 0;
-
-  // Timer stuff
-
-
-  $.race_timer_seconds_kickstart = 0;
-
-
-  $.race_timer_seconds2_kickstart = 0;
-
-
-  $.race_timer_mins_kickstart = 0;
-
-
-  $.flag_bike_blip_on_kickstart = 0;
-
-
-  $.player_taken_too_long_kickstart = 0;
-
-  // Number of checkpoint stuff
-
-
-  $.number_of_checkpoints_kickstart = 32;
-
-  // dodgy map stuff
-
-
-  $.player_x_kickstart = 0.0;
-
-
-  $.player_y_kickstart = 0.0;
-
-
-  $.player_z_kickstart = 0.0;
-
-
-  $.bike_x_kickstart = 0.0;
-
-
-  $.bike_y_kickstart = 0.0;
-
-
-  $.bike_z_kickstart = 0.0;
-
-  // Player in end area
-
-
-  $.player_in_end_area_kickstart = 0;
-
-  // New scoreing system
-
-
-  $.player_been_rewarded_kickstart = 0;
-
-  // New audio stuff
-
-
-  $.audio_flag_cheer_kick = 0;
-
-
-  $.audio_flag_ohh_kick = 0;
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("KICKSTT");
-
-
-
-
-  // *************************************** MISSION START ***********************************
-
-
-  $.player1.setControl(false /* OFF */);
-  Game.SetIsInStadium(true /* TRUE */);
-  Streaming.SetAreaVisible(14 /* VIS_DIRT */);
-  World.SetExtraColors(9, false /* FALSE */);
-  Streaming.LoadScene(-1331.889, 1498.615, 298.140);
-
-  // Waiting for the ped models to load
-
-
-  Streaming.RequestModel(SANCHEZ);
-
-
-  while (!(Streaming.HasModelLoaded(SANCHEZ))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Camera.SetFixedPosition(-1339.475, 1448.583, 299.939, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1338.617, 1449.095, 299.894, 2 /* JUMP_CUT */);
-
-
-  $.player1.setCoordinates(-1333.326, 1451.837, 298.161);
-  $.player1.setHeading(0.0);
-  Camera.SetBehindPlayer();
-  Camera.RestoreJumpcut();
-
-
-  $.bike_kickstart = Car.Create(SANCHEZ, -1331.994, 1454.152, 298.150);
-  $.bike_kickstart.setProofs(true /* TRUE */, true /* TRUE */, true /* TRUE */, true /* TRUE */, true /* TRUE */);
-  $.bike_blip_kickstart = Blip.AddForCar($.bike_kickstart);
-
-
-  $.bike_kickstart.setStrong(true /* TRUE */);
-
-
-  $.sphere_kickstart = Sphere.Create(-1445.728, 1531.963, 301.721, 3.0);
-
-  // creates the checkpoints
-
-
-  Fx.DrawCorona($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint1_blip_kickstart = Blip.AddForCoordOld($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint1_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint2_blip_kickstart = Blip.AddForCoordOld($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint2_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint3_blip_kickstart = Blip.AddForCoordOld($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint3_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint4_blip_kickstart = Blip.AddForCoordOld($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint4_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint5_blip_kickstart = Blip.AddForCoordOld($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint5_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint6_blip_kickstart = Blip.AddForCoordOld($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint6_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint7_blip_kickstart = Blip.AddForCoordOld($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint7_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint8_blip_kickstart = Blip.AddForCoordOld($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint8_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint9_blip_kickstart = Blip.AddForCoordOld($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint9_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint10_blip_kickstart = Blip.AddForCoordOld($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint10_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint11_blip_kickstart = Blip.AddForCoordOld($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint11_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint12_blip_kickstart = Blip.AddForCoordOld($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint12_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint13_blip_kickstart = Blip.AddForCoordOld($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint13_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint14_blip_kickstart = Blip.AddForCoordOld($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint14_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint15_blip_kickstart = Blip.AddForCoordOld($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint15_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint16_blip_kickstart = Blip.AddForCoordOld($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint16_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint17_blip_kickstart = Blip.AddForCoordOld($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint17_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint18_blip_kickstart = Blip.AddForCoordOld($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint18_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint19_blip_kickstart = Blip.AddForCoordOld($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint19_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint20_blip_kickstart = Blip.AddForCoordOld($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint20_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint21_blip_kickstart = Blip.AddForCoordOld($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint21_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint22_blip_kickstart = Blip.AddForCoordOld($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint22_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint23_blip_kickstart = Blip.AddForCoordOld($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint23_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint24_blip_kickstart = Blip.AddForCoordOld($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint24_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint25_blip_kickstart = Blip.AddForCoordOld($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint25_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint26_blip_kickstart = Blip.AddForCoordOld($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint26_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint27_blip_kickstart = Blip.AddForCoordOld($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint27_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint28_blip_kickstart = Blip.AddForCoordOld($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint28_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint29_blip_kickstart = Blip.AddForCoordOld($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint29_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint30_blip_kickstart = Blip.AddForCoordOld($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint30_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint31_blip_kickstart = Blip.AddForCoordOld($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint31_blip_kickstart.changeScale(1);
-
-
-  Fx.DrawCorona($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-  $.checkpoint32_blip_kickstart = Blip.AddForCoordOld($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 0, 3 /* BOTH */);
-  $.checkpoint32_blip_kickstart.changeScale(1);
-
-  //SWITCH_WIDESCREEN ON
-
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-
-  // fades the screen in
-
-
+  return {
+    bike: null,
+    bikeBlip: null,
+    exitSphere: null,
+    checkpointBlips: blips,
+    checkpointDone: done,
+    collectedCount: 0,
+    audioFlagCheer: 0,
+    audioFlagOoh: 0,
+    playerInEndArea: false,
+    playerTakenTooLong: false,
+    bikeDead: false,
+    bikeBlipOn: false,
+  };
+}
+
+async function fadeOutAndFail(messageKey: string): Promise<never> {
+  $.player1.setControl(false);
+  Text.PrintBig("M_FAIL", 5000, 1);
+  Text.PrintNow(messageKey, 5000, 1);
   Camera.SetFadingColor(0, 0, 0);
+  Camera.DoFade(1000, 0);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+  return FAIL("mission_failed");
+}
 
+function updateCrowdAudio(state: KickstartState): void {
+  const count = state.collectedCount;
+  let clipIndex = -1;
 
+  if (state.audioFlagCheer === 0) {
+    if (count < 8) {
+      clipIndex = 0;
+    } else if (count > 8 && count < 16) {
+      clipIndex = 1;
+    } else if (count > 16 && count < 24) {
+      clipIndex = 2;
+    } else if (count > 24 && count < 32) {
+      clipIndex = 3;
+    }
+    if (clipIndex >= 0) {
+      Audio.LoadMissionAudio(1, CHEER_CLIPS[clipIndex] as any);
+      state.audioFlagCheer = 1;
+    }
+  }
+
+  if (state.audioFlagCheer === 1 && Audio.HasMissionAudioLoaded(1)) {
+    state.audioFlagCheer = 2;
+  }
+
+  if (state.audioFlagCheer === 2) {
+    if (count === 8 || count === 16 || count === 24 || count === 32) {
+      Audio.PlayMissionAudio(1);
+      state.audioFlagCheer = 3;
+    }
+  }
+
+  if (state.audioFlagCheer === 3 && Audio.HasMissionAudioFinished(1)) {
+    state.audioFlagCheer = 4;
+  }
+
+  if (state.audioFlagCheer === 4) {
+    state.audioFlagCheer = 0;
+  }
+
+  if (state.audioFlagOoh === 0) {
+    Audio.LoadMissionAudio(2, "ooh1" as any);
+    state.audioFlagOoh = 1;
+  }
+  if (state.audioFlagOoh === 1 && Audio.HasMissionAudioLoaded(2)) {
+    state.audioFlagOoh = 2;
+  }
+  if (state.audioFlagOoh === 3) {
+    Audio.HasMissionAudioFinished(2);
+    state.audioFlagOoh = 4;
+  }
+  if (state.audioFlagOoh === 4) {
+    state.audioFlagOoh = 0;
+  }
+}
+
+function updateCheckpoints(state: KickstartState): void {
+  const playerPos = $.player1.getCoordinates();
+  let i = 0;
+  let bikePos: Vec3 = { x: 0, y: 0, z: 0 };
+  let cp: KickstartCheckpoint = KICKSTART_CHECKPOINTS[0];
+
+  updateCrowdAudio(state);
+
+  if ($.race_timer_kickstart >= 3600000) {
+    state.playerTakenTooLong = true;
+  }
+
+  if ($.player1.locateStoppedOnFoot3D(EXIT_SPHERE_POS.x, EXIT_SPHERE_POS.y, EXIT_SPHERE_POS.z, 3.0, 3.0, 3.0, false)) {
+    state.playerInEndArea = true;
+  }
+
+  if (playerPos.z < 290.0) {
+    $.player1.setCoordinates(PLAYER_SPAWN.x, PLAYER_SPAWN.y, PLAYER_SPAWN.z);
+    $.player1.setHeading(PLAYER_SPAWN.heading);
+  }
+
+  if (!state.bike || Car.IsDead(state.bike)) {
+    Text.PrintNow("KICK1_7", 5000, 1);
+    state.bikeDead = true;
+  } else {
+    state.bike.setHealth(1000);
+    bikePos = state.bike.getCoordinates();
+    if (bikePos.z < 290.0) {
+      state.bike.setCoordinates(BIKE_SPAWN.x, BIKE_SPAWN.y, BIKE_SPAWN.z);
+      state.bike.setHeading(BIKE_SPAWN.heading);
+    }
+  }
+
+  for (i = 0; i < KICKSTART_CHECKPOINTS.length; i++) {
+    if (state.checkpointDone[i]) {
+      continue;
+    }
+
+    cp = KICKSTART_CHECKPOINTS[i];
+    Fx.DrawCorona(cp.pos.x, cp.pos.y, cp.pos.z, 1.0, CoronaType.Circle, FlareType.None, 255, 137, 205);
+
+    if (
+      $.player1.locateAnyMeans3D(cp.pos.x, cp.pos.y, cp.pos.z, cp.radius, cp.radius, cp.radius, false) &&
+      $.player1.isInModel(SANCHEZ)
+    ) {
+      if (
+        cp.cheerOnHit &&
+        state.audioFlagCheer === 2 &&
+        state.collectedCount !== 7 &&
+        state.collectedCount !== 15 &&
+        state.collectedCount !== 23 &&
+        state.collectedCount !== 31
+      ) {
+        Audio.PlayMissionAudio(1);
+        state.audioFlagCheer = 3;
+      }
+
+      Sound.AddOneOffSound(cp.pos.x, cp.pos.y, cp.pos.z, ScriptSound.SoundPartMissionComplete);
+      Text.PrintNow("KICK1_6", 1000, 1);
+      state.checkpointBlips[i] = removeBlipSafe(state.checkpointBlips[i]);
+      state.collectedCount++;
+      $.number_of_checkpoints_kickstart--;
+      state.checkpointDone[i] = true;
+    }
+  }
+}
+
+async function checkBikeOrFail(state: KickstartState): Promise<void> {
+  if (!state.bike || Car.IsDead(state.bike) || state.bikeDead) {
+    await fadeOutAndFail("KICK1_7");
+  }
+  state.bike?.setHealth(1000);
+}
+
+async function playIntroCamera(state: KickstartState): Promise<void> {
+  Camera.SetFadingColor(0, 0, 0);
   await asyncWait(500);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
+  Camera.DoFade(1500, 1);
   Camera.SetFixedPosition(-1332.843, 1459.140, 299.987, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1332.882, 1460.137, 300.053, 2 /* JUMP_CUT */);
-
+  Camera.PointAtPoint(-1332.882, 1460.137, 300.053, SwitchType.JumpCut);
 
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_kickstart)) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-
-
-    }
-    else {
-      $.bike_kickstart.setHealth(1000);
-    }
-    await checkpoints_kickstart();  // SCM GOSUB checkpoints_kickstart
-
-
+    await checkBikeOrFail(state);
+    updateCheckpoints(state);
   }
 
-
-  Text.PrintNow("KICK_10", 10000, 1); //"Use the SANCHEZ to complete the course by passing through all of the checkpoints.!
-
-
+  Text.PrintNow("KICK_10", 10000, 1);
   TIMERA = 0;
-
-
   while (TIMERA < 7000) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_kickstart)) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-
-
-    }
-    else {
-      $.bike_kickstart.setHealth(1000);
-    }
-    await checkpoints_kickstart();  // SCM GOSUB checkpoints_kickstart
-
-
+    await checkBikeOrFail(state);
+    updateCheckpoints(state);
   }
-
-
   Text.ClearThisPrint("KICK_10");
-
 
   $.player1.setCoordinates(-1459.980, 1532.382, 301.478);
   Camera.SetFixedPosition(-1454.861, 1526.978, 305.908, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-1453.956, 1527.388, 305.790, 2 /* JUMP_CUT */);
-  Text.PrintNow("KICK_11", 10000, 1); //"To leave the mission stand in the pink hilighted area on foot.!
-
+  Camera.PointAtPoint(-1453.956, 1527.388, 305.790, SwitchType.JumpCut);
+  Text.PrintNow("KICK_11", 10000, 1);
 
   TIMERA = 0;
-
-
   while (TIMERA < 7000) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_kickstart)) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-
-
-    }
-    else {
-      $.bike_kickstart.setHealth(1000);
-    }
-    await checkpoints_kickstart();  // SCM GOSUB checkpoints_kickstart
-
-
+    await checkBikeOrFail(state);
+    updateCheckpoints(state);
   }
-
-
   Text.ClearThisPrint("KICK_11");
 
-
-  $.player1.setCoordinates(-1333.326, 1451.837, 298.161);
-  $.player1.setHeading(0.0);
+  $.player1.setCoordinates(PLAYER_SPAWN.x, PLAYER_SPAWN.y, PLAYER_SPAWN.z);
+  $.player1.setHeading(PLAYER_SPAWN.heading);
   Camera.SetBehindPlayer();
   Camera.RestoreJumpcut();
+  Hud.SwitchWidescreen(false);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  $.player1.setControl(true);
+}
 
+async function waitForPlayerOnBike(state: KickstartState): Promise<void> {
+  Text.PrintNow("KICK1_8", 5000, 1);
 
-  Hud.SwitchWidescreen(false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-  Camera.SetBehindPlayer();
-  $.player1.setControl(true /* ON */);
-  Camera.RestoreJumpcut();
-
-
-  Text.PrintNow("KICK1_8", 5000, 1); //"Get ont the bike!"
-
-
-  while (!($.player1.isInCar($.bike_kickstart))) {
+  while (state.bike && !$.player1.isInCar(state.bike)) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_kickstart)) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
+    await checkBikeOrFail(state);
 
-
-      }
-      return FAIL("mission_failed");
-
-
+    if ($.race_timer_kickstart >= 3600000 || state.playerTakenTooLong) {
+      await fadeOutAndFail("KICK_13");
     }
-    else {
-      $.bike_kickstart.setHealth(1000);
-    }
-    if ($.race_timer_kickstart >= 3600000 || $.player_taken_too_long_kickstart == 1) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Text.PrintNow("KICK_13", 5000, 1); //"You have taken too long!
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-    }
-    if ($.player1.locateStoppedOnFoot3D(-1445.728, 1531.96, 301.721, 3.0, 3.0, 3.0, false /* FALSE */) || $.player_in_end_area_kickstart == 1) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Text.PrintNow("KICK_12", 5000, 1); //"You bottled it!"
-      $.sphere_kickstart.remove();
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
+    if (
+      $.player1.locateStoppedOnFoot3D(EXIT_SPHERE_POS.x, EXIT_SPHERE_POS.y, EXIT_SPHERE_POS.z, 3.0, 3.0, 3.0, false) ||
+      state.playerInEndArea
+    ) {
+      state.exitSphere?.remove();
+      state.exitSphere = null;
+      await fadeOutAndFail("KICK_12");
     }
 
-
-    await checkpoints_kickstart();  // SCM GOSUB checkpoints_kickstart
-
-
+    updateCheckpoints(state);
   }
 
+  state.bikeBlip = removeBlipSafe(state.bikeBlip);
+}
 
-  $.bike_blip_kickstart.remove();
+async function handleOffBikeCountdown(state: KickstartState): Promise<void> {
+  let timeLeft = 30000;
+  let lastTick = Clock.GetGameTimer();
+  let now = 0;
+  let secs = 0;
 
+  if (!state.bikeBlipOn && state.bike) {
+    state.bikeBlip = Blip.AddForCar(state.bike);
+    if (state.audioFlagOoh === 2) {
+      Audio.PlayMissionAudio(2);
+      state.audioFlagOoh = 3;
+    }
+    state.bikeBlipOn = true;
+  }
 
-  $.player1.setControl(true /* ON */);
-
-
-  Text.PrintNow("KICK1_1", 5000, 1); //"Complete the course!"
-
-
-  Hud.DisplayCounterWithString($.$id.number_of_checkpoints_kickstart, 0 /* COUNTER_DISPLAY_NUMBER */, "KICK1_9");
-
-
-  Hud.DisplayTimerWithString($.$id.race_timer_kickstart, 0 /* TIMER_UP */, "KICK1_T");
-
-
-  TIMERA = 0;
-
-  // Player started the competition
-
-
-  while (!($.player_checkpoint_kickstart == 32)) {
+  while (timeLeft > 0) {
     await asyncWait(0);
+    updateCheckpoints(state);
 
-    // player collected the checkpoints audio
-
-    if ($.audio_flag_cheer_kick == 0) {
-      if ($.player_checkpoint_kickstart < 8) {
-        Audio.LoadMissionAudio(1, "cheer1" as any);
-        $.audio_flag_cheer_kick = 1;
-      }
-      if ($.player_checkpoint_kickstart > 8 && $.player_checkpoint_kickstart < 16) {
-        Audio.LoadMissionAudio(1, "cheer2" as any);
-        $.audio_flag_cheer_kick = 1;
-      }
-      if ($.player_checkpoint_kickstart > 16 && $.player_checkpoint_kickstart < 24) {
-        Audio.LoadMissionAudio(1, "cheer3" as any);
-        $.audio_flag_cheer_kick = 1;
-      }
-      if ($.player_checkpoint_kickstart > 24 && $.player_checkpoint_kickstart < 32) {
-        Audio.LoadMissionAudio(1, "cheer4" as any);
-        $.audio_flag_cheer_kick = 1;
-      }
-
-
+    if ($.race_timer_kickstart >= 3600000 || state.playerTakenTooLong) {
+      await fadeOutAndFail("KICK_13");
     }
-    if ($.audio_flag_cheer_kick == 1) {
-      if (Audio.HasMissionAudioLoaded(1)) {
-        $.audio_flag_cheer_kick = 2;
-      }
-
-
+    if (state.bikeDead || !state.bike || Car.IsDead(state.bike)) {
+      await fadeOutAndFail("KICK1_7");
     }
-    if ($.audio_flag_cheer_kick == 2) {
-      if ($.player_checkpoint_kickstart == 8) {
-        Audio.PlayMissionAudio(1);
-        $.audio_flag_cheer_kick = 3;
-      }
-      if ($.player_checkpoint_kickstart == 16) {
-        Audio.PlayMissionAudio(1);
-        $.audio_flag_cheer_kick = 3;
-      }
-      if ($.player_checkpoint_kickstart == 24) {
-        Audio.PlayMissionAudio(1);
-        $.audio_flag_cheer_kick = 3;
-      }
-      if ($.player_checkpoint_kickstart == 32) {
-        Audio.PlayMissionAudio(1);
-        $.audio_flag_cheer_kick = 3;
-      }
-
-
-    }
-    if ($.audio_flag_cheer_kick == 3) {
-      if (Audio.HasMissionAudioFinished(1)) {
-        $.audio_flag_cheer_kick = 4;
-      }
-
-
-    }
-    if ($.audio_flag_cheer_kick == 4) {
-      $.audio_flag_cheer_kick = 0;
+    if (
+      $.player1.locateStoppedOnFoot3D(EXIT_SPHERE_POS.x, EXIT_SPHERE_POS.y, EXIT_SPHERE_POS.z, 3.0, 3.0, 3.0, false) ||
+      state.playerInEndArea
+    ) {
+      state.exitSphere?.remove();
+      state.exitSphere = null;
+      await fadeOutAndFail("KICK_12");
     }
 
-    // player fallen off of bike audio
+    now = Clock.GetGameTimer();
+    timeLeft -= now - lastTick;
+    lastTick = now;
+    secs = Math.floor(timeLeft / 1000);
+    Text.PrintWithNumberNow("GETBIKE", secs, 1000, 1);
 
-    if ($.audio_flag_ohh_kick == 0) {
-      Audio.LoadMissionAudio(2, "ooh1" as any);
-      $.audio_flag_ohh_kick = 1;
-    }
-    if ($.audio_flag_ohh_kick == 1) {
-      if (Audio.HasMissionAudioLoaded(2)) {
-        $.audio_flag_ohh_kick = 2;
-      }
-
-
-    }
-    if ($.audio_flag_ohh_kick == 3) {
-      Audio.HasMissionAudioFinished(2);
-      $.audio_flag_ohh_kick = 4;
-    }
-    if ($.audio_flag_ohh_kick == 4) {
-      $.audio_flag_ohh_kick = 0;
-    }
-    if ($.race_timer_kickstart >= 3600000 || $.player_taken_too_long_kickstart == 1) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Text.PrintNow("KICK_13", 5000, 1); //"You have taken too long!
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-    }
-    if ($.player1.locateStoppedOnFoot3D(-1445.728, 1531.96, 301.721, 3.0, 3.0, 3.0, false /* FALSE */) || $.player_in_end_area_kickstart == 1) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Text.PrintNow("KICK_12", 5000, 1); //"You bottled it!"
-      $.sphere_kickstart.remove();
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-    }
-    const _res312 = $.player1.getCoordinates();
-$.player_x_kickstart = _res312.x;
-$.player_y_kickstart = _res312.y;
-$.player_z_kickstart = _res312.z;
-    if ($.player_z_kickstart < 290.0) {
-      $.player1.setCoordinates(-1333.326, 1451.837, 298.161);
-      $.player1.setHeading(0.0);
-    }
-
-
-    if (Car.IsDead($.bike_kickstart) || $.flag_bike_dead_kickstart == 1) {
-      $.player1.setControl(false /* OFF */);
-      Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-      Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-      Camera.SetFadingColor(0, 0, 0);
-      Camera.DoFade(1000, 0 /* FADE_OUT */);
-      while (Camera.GetFadingStatus()) {
-        await asyncWait(0);
-
-
-      }
-      return FAIL("mission_failed");
-    }
-    else {
-      $.bike_kickstart.setHealth(1000);
-      const _res313 = $.bike_kickstart.getCoordinates();
-$.bike_x_kickstart = _res313.x;
-$.bike_y_kickstart = _res313.y;
-$.bike_z_kickstart = _res313.z;
-      if ($.bike_z_kickstart < 290.0) {
-        $.bike_kickstart.setCoordinates(-1331.994, 1454.152, 298.150);
-        $.bike_kickstart.setHeading(0.0);
-      }
-
-
-    }
-    await checkpoints_kickstart();  // SCM GOSUB checkpoints_kickstart
-    if ($.flag_done_checkpoint1_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint2_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint3_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint4_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint5_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint6_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint7_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint8_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint9_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint10_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint11_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint12_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint13_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint14_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint15_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint16_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint17_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint18_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint19_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint20_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint21_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint22_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint23_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint24_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint25_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint26_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint27_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint28_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint29_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint30_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint31_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    if ($.flag_done_checkpoint32_kickstart == 0) {
-      Fx.DrawCorona($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    }
-    // SCM label bike_check_kickstart
-    if ($.player1.locateStoppedOnFoot3D(-1445.728, 1531.96, 301.721, 3.0, 3.0, 3.0, false /* FALSE */)) {
-      $.player_in_end_area_kickstart = 1;
-    }
-    if (!($.player1.isInModel(SANCHEZ))) {
-      if ($.flag_bike_blip_on_kickstart == 0) {
-        $.bike_blip_kickstart = Blip.AddForCar($.bike_kickstart);
-        if ($.audio_flag_ohh_kick == 2) {
-          Audio.PlayMissionAudio(2);
-          $.audio_flag_ohh_kick = 3;
-        }
-        $.flag_bike_blip_on_kickstart = 1;
-      }
-      $.time_bailed_ks = Clock.GetGameTimer();
-      $.time_left_to_find_bike_ks = 30000;
-      while ($.time_left_to_find_bike_ks > 0) {
-        await asyncWait(0);
-        if ($.audio_flag_cheer_kick == 0) {
-          if ($.player_checkpoint_kickstart < 8) {
-            Audio.LoadMissionAudio(1, "cheer1" as any);
-            $.audio_flag_cheer_kick = 1;
-          }
-          if ($.player_checkpoint_kickstart > 8 && $.player_checkpoint_kickstart < 16) {
-            Audio.LoadMissionAudio(1, "cheer2" as any);
-            $.audio_flag_cheer_kick = 1;
-          }
-          if ($.player_checkpoint_kickstart > 16 && $.player_checkpoint_kickstart < 24) {
-            Audio.LoadMissionAudio(1, "cheer3" as any);
-            $.audio_flag_cheer_kick = 1;
-          }
-          if ($.player_checkpoint_kickstart > 24 && $.player_checkpoint_kickstart < 32) {
-            Audio.LoadMissionAudio(1, "cheer4" as any);
-            $.audio_flag_cheer_kick = 1;
-          }
-
-
-        }
-        if ($.audio_flag_cheer_kick == 1) {
-          if (Audio.HasMissionAudioLoaded(1)) {
-            $.audio_flag_cheer_kick = 2;
-          }
-
-
-        }
-        if ($.audio_flag_cheer_kick == 2) {
-          if ($.player_checkpoint_kickstart == 8) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-          if ($.player_checkpoint_kickstart == 16) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-          if ($.player_checkpoint_kickstart == 24) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-          if ($.player_checkpoint_kickstart == 32) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-
-
-        }
-        if ($.audio_flag_cheer_kick == 3) {
-          if (Audio.HasMissionAudioFinished(1)) {
-            $.audio_flag_cheer_kick = 4;
-          }
-
-
-        }
-        if ($.audio_flag_cheer_kick == 4) {
-          $.audio_flag_cheer_kick = 0;
-        }
-
-        // player fallen off of bike audio
-
-        if ($.audio_flag_ohh_kick == 0) {
-          Audio.LoadMissionAudio(2, "ooh1" as any);
-          $.audio_flag_ohh_kick = 1;
-        }
-        if ($.audio_flag_ohh_kick == 1) {
-          if (Audio.HasMissionAudioLoaded(2)) {
-            $.audio_flag_ohh_kick = 2;
-          }
-
-
-        }
-        if ($.audio_flag_ohh_kick == 3) {
-          Audio.HasMissionAudioFinished(2);
-          $.audio_flag_ohh_kick = 4;
-        }
-        if ($.audio_flag_ohh_kick == 4) {
-          $.audio_flag_ohh_kick = 0;
-        }
-        if ($.race_timer_kickstart >= 3600000 || $.player_taken_too_long_kickstart == 1) {
-          $.player1.setControl(false /* OFF */);
-          Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-          Text.PrintNow("KICK_13", 5000, 1); //"You have taken too long!
-          Camera.SetFadingColor(0, 0, 0);
-          Camera.DoFade(1000, 0 /* FADE_OUT */);
-          while (Camera.GetFadingStatus()) {
-            await asyncWait(0);
-
-
-          }
-          return FAIL("mission_failed");
-        }
-        if ($.player1.locateStoppedOnFoot3D(-1445.728, 1531.96, 301.721, 3.0, 3.0, 3.0, false /* FALSE */) || $.player_in_end_area_kickstart == 1) {
-          $.player1.setControl(false /* OFF */);
-          Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-          Text.PrintNow("KICK_12", 5000, 1); //"You bottled it!"
-          $.sphere_kickstart.remove();
-          Camera.SetFadingColor(0, 0, 0);
-          Camera.DoFade(1000, 0 /* FADE_OUT */);
-          while (Camera.GetFadingStatus()) {
-            await asyncWait(0);
-
-
-          }
-          return FAIL("mission_failed");
-        }
-        if ($.flag_done_checkpoint1_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint2_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint3_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint4_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint5_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint6_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint7_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint8_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint9_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint10_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint11_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint12_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint13_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint14_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint15_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint16_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint17_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint18_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint19_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint20_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint21_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint22_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint23_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint24_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint25_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint26_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint27_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint28_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint29_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint30_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint31_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        if ($.flag_done_checkpoint32_kickstart == 0) {
-          Fx.DrawCorona($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-        }
-        $.time_now_ks = Clock.GetGameTimer();
-        $.time_off_bike_ks = $.time_now_ks - $.time_bailed_ks;
-        $.time_bailed_ks = $.time_now_ks;
-        $.time_left_to_find_bike_ks = $.time_left_to_find_bike_ks - $.time_off_bike_ks;
-        $.time_left_to_find_bike_secs_ks = $.time_left_to_find_bike_ks / 1000;
-        Text.PrintWithNumberNow("GETBIKE", $.time_left_to_find_bike_secs_ks, 1000, 1); //"time left to get onto bike!"
-        if ($.player1.isInModel(SANCHEZ)) {
-          Text.ClearThisPrint("GETBIKE");
-          $.time_left_to_find_bike_ks = 1;
-          // SCM GOTO → bike_check_kickstart (not lowered; manual jump required)
-          break;
-        }
-
-
-      }
-      if ($.time_left_to_find_bike_ks <= 0) {
-        Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-        Text.PrintNow("KICK1_2", 5000, 1); //"You did not get back to the bike quickly enough!"
-        $.player1.setControl(false /* OFF */);
-        Camera.SetFadingColor(0, 0, 0);
-        Camera.DoFade(1000, 0 /* FADE_OUT */);
-        while (Camera.GetFadingStatus()) {
-          await asyncWait(0);
-
-
-        }
-        return FAIL("mission_failed");
-      }
-
-
-    }
-    else {
+    if ($.player1.isInModel(SANCHEZ)) {
       Text.ClearThisPrint("GETBIKE");
-      if ($.flag_bike_blip_on_kickstart == 1) {
-        $.bike_blip_kickstart.remove();
-        $.flag_bike_blip_on_kickstart = 0;
-      }
-
-
+      return;
     }
-
-
   }
 
-
-  Hud.ClearTimer($.$id.race_timer_kickstart);
-  Hud.ClearCounter($.$id.number_of_checkpoints_kickstart);
-
-
-  return await mission_kickstart_passed();
+  await fadeOutAndFail("KICK1_2");
 }
 
+async function passKickstart(): Promise<void> {
+  let reward = 5000;
+  let totalSecs = 0;
+  let mins = 0;
+  let remSecs = 0;
 
-// ****************************************** Mission Failed *******************************
-
-
-async function mission_kickstart_failed() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
-
-
-
-
-// *************************************** Mission Passed **********************************
-
-
-async function mission_kickstart_passed() {
-
-
-  if ($.flag_kickstart_passed_1stime == 0) {
+  if ($.flag_kickstart_passed_1stime === 0) {
     Stat.RegisterOddjobMissionPassed();
     Stat.PlayerMadeProgress(1);
     $.flag_kickstart_passed_1stime = 1;
   }
 
-
   Audio.PlayMissionPassedTune(1);
-  Audio.SetMusicDoesFade(false /* FALSE */);
+  Audio.SetMusicDoesFade(false);
   $.player1.clearWantedLevel();
 
-
-  if ($.player_been_rewarded_kickstart == 0) {
-    if ($.race_timer_kickstart <= 300000) {
-      Text.PrintWithNumberBig("M_PASS", 50000, 5000, 1); //"Mission Passed!"
-      $.player1.addScore(50000);
-      $.player_been_rewarded_kickstart = 1;
-    }
-
-
+  if ($.race_timer_kickstart <= 300000) {
+    reward = 50000;
+  } else if ($.race_timer_kickstart <= 600000) {
+    reward = 10000;
   }
+  Text.PrintWithNumberBig("M_PASS", reward, 5000, 1);
+  $.player1.addScore(reward);
 
+  totalSecs = Math.floor($.race_timer_kickstart / 1000);
+  Stat.RegisterFastestTime(2, totalSecs);
+  mins = Math.floor(totalSecs / 60);
+  remSecs = totalSecs - mins * 60;
 
-  if ($.player_been_rewarded_kickstart == 0) {
-    if ($.race_timer_kickstart <= 600000) {
-      Text.PrintWithNumberBig("M_PASS", 10000, 5000, 1); //"Mission Passed!"
-      $.player1.addScore(10000);
-      $.player_been_rewarded_kickstart = 1;
-    }
-
-
+  if (remSecs >= 10) {
+    Text.PrintWith2NumbersNow("KICKTM", mins, remSecs, 5000, 1);
+  } else {
+    Text.PrintWith2NumbersNow("KICKTM2", mins, remSecs, 5000, 1);
   }
-
-
-  if ($.player_been_rewarded_kickstart == 0) {
-    if ($.race_timer_kickstart <= 3600000) {
-      Text.PrintWithNumberBig("M_PASS", 5000, 5000, 1); //"Mission Passed!"
-      $.player1.addScore(5000);
-      $.player_been_rewarded_kickstart = 1;
-    }
-
-
-  }
-
-
-  $.race_timer_seconds_kickstart = $.race_timer_kickstart / 1000;
-  Stat.RegisterFastestTime(2, $.race_timer_seconds_kickstart);
-  $.race_timer_mins_kickstart = $.race_timer_seconds_kickstart / 60;
-  $.race_timer_seconds2_kickstart = $.race_timer_mins_kickstart * 60;
-  $.race_timer_seconds_kickstart = $.race_timer_seconds_kickstart - $.race_timer_seconds2_kickstart;
-
-
-  if ($.race_timer_seconds_kickstart >= 10) {
-    Text.PrintWith2NumbersNow("KICKTM", $.race_timer_mins_kickstart, $.race_timer_seconds_kickstart, 5000, 1);
-  }
-  else {
-    Text.PrintWith2NumbersNow("KICKTM2", $.race_timer_mins_kickstart, $.race_timer_seconds_kickstart, 5000, 1);
-  }
-
 
   await asyncWait(3000);
-
-
-  $.player1.setControl(false /* OFF */);
-
-
+  $.player1.setControl(false);
   Camera.SetFadingColor(0, 0, 0);
-
-
-  Camera.DoFade(1000, 0 /* FADE_OUT */);
-
-
+  Camera.DoFade(1000, 0);
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
-
-
   }
-
-
-  Audio.SetMusicDoesFade(true /* TRUE */);
+  Audio.SetMusicDoesFade(true);
 }
 
+async function runKickstart(state: KickstartState): Promise<void> {
+  let i = 0;
+  let cp: KickstartCheckpoint = KICKSTART_CHECKPOINTS[0];
+  let blip: Blip | null = null;
 
+  ONMISSION = 1;
+  if ($.flag_kickstart_passed_1stime === 0) {
+    Stat.RegisterMissionGiven();
+  }
 
+  $.race_timer_kickstart = 0;
+  $.number_of_checkpoints_kickstart = 32;
+  await asyncWait(0);
 
-// *************************************** Mission Cleanup *********************************
+  Text.LoadMissionText("KICKSTT");
+  $.player1.setControl(false);
+  Game.SetIsInStadium(true);
+  Streaming.SetAreaVisible(Interior.Dirt);
+  World.SetExtraColors(9, false);
+  Streaming.LoadScene(-1331.889, 1498.615, 298.140);
 
+  await loadModels(SANCHEZ);
 
-async function mission_cleanup_kickstart() {
+  Camera.SetFixedPosition(-1339.475, 1448.583, 299.939, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1338.617, 1449.095, 299.894, SwitchType.JumpCut);
 
+  $.player1.setCoordinates(PLAYER_SPAWN.x, PLAYER_SPAWN.y, PLAYER_SPAWN.z);
+  $.player1.setHeading(PLAYER_SPAWN.heading);
+  Camera.SetBehindPlayer();
+  Camera.RestoreJumpcut();
+
+  state.bike = Car.Create(SANCHEZ, BIKE_SPAWN.x, BIKE_SPAWN.y, BIKE_SPAWN.z);
+  state.bike.setProofs(true, true, true, true, true);
+  state.bikeBlip = Blip.AddForCar(state.bike);
+  state.exitSphere = Sphere.Create(EXIT_SPHERE_POS.x, EXIT_SPHERE_POS.y, EXIT_SPHERE_POS.z, 3.0);
+
+  for (i = 0; i < KICKSTART_CHECKPOINTS.length; i++) {
+    cp = KICKSTART_CHECKPOINTS[i];
+    Fx.DrawCorona(cp.pos.x, cp.pos.y, cp.pos.z, 1.0, CoronaType.Circle, FlareType.None, 255, 137, 205);
+    blip = Blip.AddForCoordOld(cp.pos.x, cp.pos.y, cp.pos.z, 0, BlipDisplay.Both);
+    blip.changeScale(1);
+    state.checkpointBlips[i] = blip;
+  }
+
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+
+  await playIntroCamera(state);
+  await waitForPlayerOnBike(state);
+
+  $.player1.setControl(true);
+  Text.PrintNow("KICK1_1", 5000, 1);
+  Hud.DisplayCounterWithString($.$id.number_of_checkpoints_kickstart, CounterDisplay.Number, "KICK1_9");
+  Hud.DisplayTimerWithString($.$id.race_timer_kickstart, TimerDirection.Up, "KICK1_T");
+
+  while (state.collectedCount < KICKSTART_CHECKPOINTS.length) {
+    await asyncWait(0);
+    updateCheckpoints(state);
+
+    if ($.race_timer_kickstart >= 3600000 || state.playerTakenTooLong) {
+      await fadeOutAndFail("KICK_13");
+    }
+    if (
+      $.player1.locateStoppedOnFoot3D(EXIT_SPHERE_POS.x, EXIT_SPHERE_POS.y, EXIT_SPHERE_POS.z, 3.0, 3.0, 3.0, false) ||
+      state.playerInEndArea
+    ) {
+      state.exitSphere?.remove();
+      state.exitSphere = null;
+      await fadeOutAndFail("KICK_12");
+    }
+    if (state.bikeDead || !state.bike || Car.IsDead(state.bike)) {
+      await fadeOutAndFail("KICK1_7");
+    }
+
+    if (!$.player1.isInModel(SANCHEZ)) {
+      await handleOffBikeCountdown(state);
+    } else {
+      Text.ClearThisPrint("GETBIKE");
+      if (state.bikeBlipOn) {
+        state.bikeBlip = removeBlipSafe(state.bikeBlip);
+        state.bikeBlipOn = false;
+      }
+    }
+  }
+
+  Hud.ClearTimer($.$id.race_timer_kickstart);
+  Hud.ClearCounter($.$id.number_of_checkpoints_kickstart);
+  await passKickstart();
+}
+
+async function cleanupKickstart(state: KickstartState): Promise<void> {
+  let i = 0;
 
   ONMISSION = 0;
   Text.ClearPrints();
-  World.ClearExtraColors(false /* FALSE */);
-  Audio.SetMusicDoesFade(true /* TRUE */);
+  World.ClearExtraColors(false);
+  Audio.SetMusicDoesFade(true);
 
+  if (state.exitSphere) {
+    state.exitSphere.remove();
+    state.exitSphere = null;
+  }
+  for (i = 0; i < state.checkpointBlips.length; i++) {
+    state.checkpointBlips[i] = removeBlipSafe(state.checkpointBlips[i]);
+  }
+  state.bikeBlip = removeBlipSafe(state.bikeBlip);
+  if (state.bike && !Car.IsDead(state.bike)) {
+    state.bike.delete();
+  }
+  state.bike = null;
 
-  $.sphere_kickstart.remove();
-  $.checkpoint1_blip_kickstart.remove();
-  $.checkpoint2_blip_kickstart.remove();
-  $.checkpoint3_blip_kickstart.remove();
-  $.checkpoint4_blip_kickstart.remove();
-  $.checkpoint5_blip_kickstart.remove();
-  $.checkpoint6_blip_kickstart.remove();
-  $.checkpoint7_blip_kickstart.remove();
-  $.checkpoint8_blip_kickstart.remove();
-  $.checkpoint9_blip_kickstart.remove();
-  $.checkpoint10_blip_kickstart.remove();
-  $.checkpoint11_blip_kickstart.remove();
-  $.checkpoint12_blip_kickstart.remove();
-  $.checkpoint13_blip_kickstart.remove();
-  $.checkpoint14_blip_kickstart.remove();
-  $.checkpoint15_blip_kickstart.remove();
-  $.checkpoint16_blip_kickstart.remove();
-  $.checkpoint17_blip_kickstart.remove();
-  $.checkpoint18_blip_kickstart.remove();
-  $.checkpoint19_blip_kickstart.remove();
-  $.checkpoint20_blip_kickstart.remove();
-  $.checkpoint21_blip_kickstart.remove();
-  $.checkpoint22_blip_kickstart.remove();
-  $.checkpoint23_blip_kickstart.remove();
-  $.checkpoint24_blip_kickstart.remove();
-  $.checkpoint25_blip_kickstart.remove();
-  $.checkpoint26_blip_kickstart.remove();
-  $.checkpoint27_blip_kickstart.remove();
-  $.checkpoint28_blip_kickstart.remove();
-  $.checkpoint29_blip_kickstart.remove();
-  $.checkpoint30_blip_kickstart.remove();
-  $.checkpoint31_blip_kickstart.remove();
-  $.checkpoint32_blip_kickstart.remove();
-  $.bike_blip_kickstart.remove();
-  Streaming.MarkModelAsNoLongerNeeded(SANCHEZ);
+  releaseModels(SANCHEZ);
   Hud.ClearTimer($.$id.race_timer_kickstart);
   Hud.ClearCounter($.$id.number_of_checkpoints_kickstart);
+  Streaming.LoadScene(STADIUM_EXIT.x, STADIUM_EXIT.y, STADIUM_EXIT.z);
 
-
-  Streaming.LoadScene(-1101.0, 1331.0, 19.1);
-
-
-  if (!(!($.player1.isPlaying())) || $.flag_kickstart_mission1_passed == 1) {
-    Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-    Streaming.LoadScene(-1101.0, 1331.0, 19.1);
+  if ($.player1.isPlaying() || $.flag_kickstart_mission1_passed === 1) {
+    Streaming.SetAreaVisible(Interior.MainMap);
+    Streaming.LoadScene(STADIUM_EXIT.x, STADIUM_EXIT.y, STADIUM_EXIT.z);
     if ($.player1.isInAnyCar()) {
-      $.player1.warpFromCarToCoord(-1101.0, 1331.0, 19.1);
+      $.player1.warpFromCarToCoord(STADIUM_EXIT.x, STADIUM_EXIT.y, STADIUM_EXIT.z);
+    } else {
+      $.player1.setCoordinates(STADIUM_EXIT.x, STADIUM_EXIT.y, STADIUM_EXIT.z);
     }
-    else {
-      $.player1.setCoordinates(-1101.0, 1331.0, 19.1);
-    }
-    $.player1.setHeading(278.650);
+    $.player1.setHeading(STADIUM_EXIT.heading);
     Camera.RestoreJumpcut();
     Camera.SetInFrontOfPlayer();
     Camera.SetFadingColor(0, 0, 0);
-    Camera.DoFade(1500, 1 /* FADE_IN */);
-    $.player1.setControl(true /* ON */);
+    Camera.DoFade(1500, 1);
+    $.player1.setControl(true);
   }
 
-
-  Game.SetIsInStadium(false /* FALSE */);
+  Game.SetIsInStadium(false);
   $.timer_mobile_start = Clock.GetGameTimer();
   Mission.Finish();
 }
 
-
-
-
-async function checkpoints_kickstart() {
-
-
-  if ($.audio_flag_cheer_kick == 0) {
-    if ($.player_checkpoint_kickstart < 8) {
-      Audio.LoadMissionAudio(1, "cheer1" as any);
-      $.audio_flag_cheer_kick = 1;
-    }
-    if ($.player_checkpoint_kickstart > 8 && $.player_checkpoint_kickstart < 16) {
-      Audio.LoadMissionAudio(1, "cheer2" as any);
-      $.audio_flag_cheer_kick = 1;
-    }
-    if ($.player_checkpoint_kickstart > 16 && $.player_checkpoint_kickstart < 24) {
-      Audio.LoadMissionAudio(1, "cheer3" as any);
-      $.audio_flag_cheer_kick = 1;
-    }
-    if ($.player_checkpoint_kickstart > 24 && $.player_checkpoint_kickstart < 32) {
-      Audio.LoadMissionAudio(1, "cheer4" as any);
-      $.audio_flag_cheer_kick = 1;
-    }
-
-
-  }
-
-
-  if ($.audio_flag_cheer_kick == 1) {
-    if (Audio.HasMissionAudioLoaded(1)) {
-      $.audio_flag_cheer_kick = 2;
-    }
-
-
-  }
-
-
-  if ($.audio_flag_cheer_kick == 2) {
-    if ($.player_checkpoint_kickstart == 8) {
-      Audio.PlayMissionAudio(1);
-      $.audio_flag_cheer_kick = 3;
-    }
-    if ($.player_checkpoint_kickstart == 16) {
-      Audio.PlayMissionAudio(1);
-      $.audio_flag_cheer_kick = 3;
-    }
-    if ($.player_checkpoint_kickstart == 24) {
-      Audio.PlayMissionAudio(1);
-      $.audio_flag_cheer_kick = 3;
-    }
-    if ($.player_checkpoint_kickstart == 32) {
-      Audio.PlayMissionAudio(1);
-      $.audio_flag_cheer_kick = 3;
-    }
-
-
-  }
-
-
-  if ($.audio_flag_cheer_kick == 3) {
-    if (Audio.HasMissionAudioFinished(1)) {
-      $.audio_flag_cheer_kick = 4;
-    }
-
-
-  }
-
-
-  if ($.audio_flag_cheer_kick == 4) {
-    $.audio_flag_cheer_kick = 0;
-  }
-
-  // player fallen off of bike audio
-
-
-  if ($.audio_flag_ohh_kick == 0) {
-    Audio.LoadMissionAudio(2, "ooh1" as any);
-    $.audio_flag_ohh_kick = 1;
-  }
-
-
-  if ($.audio_flag_ohh_kick == 1) {
-    if (Audio.HasMissionAudioLoaded(2)) {
-      $.audio_flag_ohh_kick = 2;
-    }
-
-
-  }
-
-
-  if ($.audio_flag_ohh_kick == 3) {
-    Audio.HasMissionAudioFinished(2);
-    $.audio_flag_ohh_kick = 4;
-  }
-
-
-  if ($.audio_flag_ohh_kick == 4) {
-    $.audio_flag_ohh_kick = 0;
-  }
-
-
-  if ($.race_timer_kickstart >= 3600000) {
-    $.player_taken_too_long_kickstart = 1;
-  }
-
-
-  if ($.player1.locateStoppedOnFoot3D(-1445.728, 1531.96, 301.721, 3.0, 3.0, 3.0, false /* FALSE */)) {
-    $.player_in_end_area_kickstart = 1;
-  }
-
-
-  const _res314 = $.player1.getCoordinates();
-$.player_x_kickstart = _res314.x;
-$.player_y_kickstart = _res314.y;
-$.player_z_kickstart = _res314.z;
-
-
-  if ($.player_z_kickstart < 290.0) {
-    $.player1.setCoordinates(-1333.326, 1451.837, 298.161);
-    $.player1.setHeading(0.0);
-  }
-
-
-  if (Car.IsDead($.bike_kickstart)) {
-    Text.PrintNow("KICK1_7", 5000, 1); //"You have wrecked the bike!"
-    $.flag_bike_dead_kickstart = 1;
-  }
-  else {
-    $.bike_kickstart.setHealth(1000);
-    const _res315 = $.bike_kickstart.getCoordinates();
-$.bike_x_kickstart = _res315.x;
-$.bike_y_kickstart = _res315.y;
-$.bike_z_kickstart = _res315.z;
-    if ($.bike_z_kickstart < 290.0) {
-      $.bike_kickstart.setCoordinates(-1331.994, 1454.152, 298.150);
-      $.bike_kickstart.setHeading(0.0);
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint1_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint1_x_kickstart, $.checkpoint1_y_kickstart, $.checkpoint1_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint1_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint1_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint2_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        if ($.audio_flag_cheer_kick == 2) {
-          if (!($.player_checkpoint_kickstart == 7) && !($.player_checkpoint_kickstart == 15) && !($.player_checkpoint_kickstart == 23) && !($.player_checkpoint_kickstart == 31)) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-
-
-        }
-        Sound.AddOneOffSound($.checkpoint2_x_kickstart, $.checkpoint2_y_kickstart, $.checkpoint2_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint2_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint2_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint3_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint3_x_kickstart, $.checkpoint3_y_kickstart, $.checkpoint3_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint3_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint3_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint4_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint4_x_kickstart, $.checkpoint4_y_kickstart, $.checkpoint4_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint4_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint4_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint5_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint5_x_kickstart, $.checkpoint5_y_kickstart, $.checkpoint5_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint5_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint5_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint6_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        if ($.audio_flag_cheer_kick == 2) {
-          if (!($.player_checkpoint_kickstart == 7) && !($.player_checkpoint_kickstart == 15) && !($.player_checkpoint_kickstart == 23) && !($.player_checkpoint_kickstart == 31)) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-
-
-        }
-        Sound.AddOneOffSound($.checkpoint6_x_kickstart, $.checkpoint6_y_kickstart, $.checkpoint6_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint6_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint6_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint7_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 2.0, 2.0, 2.0, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        if ($.audio_flag_cheer_kick == 2) {
-          if (!($.player_checkpoint_kickstart == 7) && !($.player_checkpoint_kickstart == 15) && !($.player_checkpoint_kickstart == 23) && !($.player_checkpoint_kickstart == 31)) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-
-
-        }
-        Sound.AddOneOffSound($.checkpoint7_x_kickstart, $.checkpoint7_y_kickstart, $.checkpoint7_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint7_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint7_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint8_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 2.0, 2.0, 2.0, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        if ($.audio_flag_cheer_kick == 2) {
-          if (!($.player_checkpoint_kickstart == 7) && !($.player_checkpoint_kickstart == 15) && !($.player_checkpoint_kickstart == 23) && !($.player_checkpoint_kickstart == 31)) {
-            Audio.PlayMissionAudio(1);
-            $.audio_flag_cheer_kick = 3;
-          }
-
-
-        }
-        Sound.AddOneOffSound($.checkpoint8_x_kickstart, $.checkpoint8_y_kickstart, $.checkpoint8_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint8_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint8_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint9_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint9_x_kickstart, $.checkpoint9_y_kickstart, $.checkpoint9_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint9_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint9_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint10_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint10_x_kickstart, $.checkpoint10_y_kickstart, $.checkpoint10_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint10_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint10_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint11_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint11_x_kickstart, $.checkpoint11_y_kickstart, $.checkpoint11_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint11_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint11_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint12_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint12_x_kickstart, $.checkpoint12_y_kickstart, $.checkpoint12_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint12_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint12_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint13_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint13_x_kickstart, $.checkpoint13_y_kickstart, $.checkpoint13_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint13_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint13_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint14_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint14_x_kickstart, $.checkpoint14_y_kickstart, $.checkpoint14_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint14_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint14_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint15_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint15_x_kickstart, $.checkpoint15_y_kickstart, $.checkpoint15_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint15_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint15_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint16_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint16_x_kickstart, $.checkpoint16_y_kickstart, $.checkpoint16_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint16_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint16_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint17_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint17_x_kickstart, $.checkpoint17_y_kickstart, $.checkpoint17_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint17_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint17_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint18_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint18_x_kickstart, $.checkpoint18_y_kickstart, $.checkpoint18_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint18_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint18_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint19_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint19_x_kickstart, $.checkpoint19_y_kickstart, $.checkpoint19_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint19_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint19_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint20_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint20_x_kickstart, $.checkpoint20_y_kickstart, $.checkpoint20_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint20_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint20_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint21_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint21_x_kickstart, $.checkpoint21_y_kickstart, $.checkpoint21_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint21_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint21_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint22_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint22_x_kickstart, $.checkpoint22_y_kickstart, $.checkpoint22_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint22_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint22_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint23_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint23_x_kickstart, $.checkpoint23_y_kickstart, $.checkpoint23_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint23_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint23_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint24_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint24_x_kickstart, $.checkpoint24_y_kickstart, $.checkpoint24_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint24_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint24_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint25_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint25_x_kickstart, $.checkpoint25_y_kickstart, $.checkpoint25_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint25_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint25_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint26_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint26_x_kickstart, $.checkpoint26_y_kickstart, $.checkpoint26_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint26_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint26_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint27_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint27_x_kickstart, $.checkpoint27_y_kickstart, $.checkpoint27_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint27_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint27_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint28_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint28_x_kickstart, $.checkpoint28_y_kickstart, $.checkpoint28_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint28_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint28_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint29_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint29_x_kickstart, $.checkpoint29_y_kickstart, $.checkpoint29_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint29_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint29_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint30_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint30_x_kickstart, $.checkpoint30_y_kickstart, $.checkpoint30_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint30_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint30_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint31_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint31_x_kickstart, $.checkpoint31_y_kickstart, $.checkpoint31_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint31_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint31_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-
-
-  if ($.flag_done_checkpoint32_kickstart == 0) {
-    Fx.DrawCorona($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1.0, 6 /* CORONATYPE_CIRCLE */, 0 /* FLARETYPE_NONE */, 255, 137, 205);
-    if ($.player1.locateAnyMeans3D($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1.5, 1.5, 1.5, false /* FALSE */)) {
-      if ($.player1.isInModel(SANCHEZ)) {
-        Sound.AddOneOffSound($.checkpoint32_x_kickstart, $.checkpoint32_y_kickstart, $.checkpoint32_z_kickstart, 1 /* SOUND_PART_MISSION_COMPLETE */);
-        Text.PrintNow("KICK1_6", 1000, 1); //"Well done now on to the next checkpoint!"
-        $.checkpoint32_blip_kickstart.remove();
-        ++$.player_checkpoint_kickstart;
-        --$.number_of_checkpoints_kickstart;
-        $.flag_done_checkpoint32_kickstart = 1;
-      }
-
-
-    }
-
-
-  }
-}
-
 export default async function () {
+  const state = createInitialState();
+
   try {
-    await mission_start_kickstart();
+    await runKickstart(state);
   } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/kickstart.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_kickstart_failed();
+    if ((e as any)?.message !== "mission_failed") {
+      log("[!] Mission runtime error in side/kickstart.ts: " + (e instanceof Error ? e.message + "\n" + (e.stack || "") : e));
+    }
+    Text.PrintBig("M_FAIL", 5000, 1);
   } finally {
-    await mission_cleanup_kickstart();
+    await cleanupKickstart(state);
   }
 }

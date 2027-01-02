@@ -1,45 +1,106 @@
-// Generated from main/ambulance.sc
+import {
+  Button,
+  PadId,
+  ScriptSound,
+  TextStyle,
+  TimerDirection,
+} from '../../../.config/vc.enums.mts';
+import { type Vec3 } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface Rect2D {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
 
-let injured_ped_1, injured_ped_2, injured_ped_3, injured_ped_4, injured_ped_5: Char;
-let injured_ped_1_blip, injured_ped_2_blip, injured_ped_3_blip, injured_ped_4_blip, injured_ped_5_blip: Blip;
-let injured_ped_1_flag = 0, injured_ped_2_flag = 0, injured_ped_3_flag = 0, injured_ped_4_flag = 0, injured_ped_5_flag = 0;
+interface HospitalZone {
+  locateCenter: { x: number; y: number };
+  locateRadius: { x: number; y: number };
+  hospital: Vec3;
+  door: { x: number; y: number };
+  spawnBounds: Rect2D;
+}
 
-// *****************************************************************************************
-// *****************************************************************************************
-// *****************************************************************************************
-// *********************************** Ambulance missions **********************************
-// *****************************************************************************************
-// *****************************************************************************************
-// *****************************************************************************************
+interface PatientSlot {
+  ped: Char;
+  blip: Blip | null;
+  flag: number;
+}
 
-async function body() {
+const HOSPITAL_ZONES: HospitalZone[] = [
+  {
+    locateCenter: { x: 361.298, y: -958.797 },
+    locateRadius: { x: 750.0, y: 850.0 },
+    hospital: { x: -133.0288, y: -981.1411, z: 9.4084 },
+    door: { x: -134.3, y: -982.6 },
+    spawnBounds: { minX: -388.702, maxX: 1111.298, minY: -1808.797, maxY: -108.797 },
+  },
+  {
+    locateCenter: { x: 574.234, y: 641.203 },
+    locateRadius: { x: 750.0, y: 750.0 },
+    hospital: { x: 479.1241, y: 710.748, z: 10.3577 },
+    door: { x: 496.5145, y: 708.1912 },
+    spawnBounds: { minX: -175.766, maxX: 1324.234, minY: -108.797, maxY: 1391.203 },
+  },
+  {
+    locateCenter: { x: -1138.702, y: -902.039 },
+    locateRadius: { x: 750.0, y: 900.0 },
+    hospital: { x: -871.6317, y: -477.0081, z: 10.0683 },
+    door: { x: -887.111, y: -470.534 },
+    spawnBounds: { minX: -1888.702, maxX: -388.702, minY: -1802.039, maxY: -2.039 },
+  },
+  {
+    locateCenter: { x: -1025.766, y: 847.961 },
+    locateRadius: { x: 850.0, y: 850.0 },
+    hospital: { x: -823.111, y: 1167.6761, z: 9.8744 },
+    door: { x: -823.264, y: 1140.0605 },
+    spawnBounds: { minX: -1875.766, maxX: -175.766, minY: -2.039, maxY: 1697.961 },
+  },
+];
 
+const MAINLAND_LOCKED_RECTS: Rect2D[] = [
+  { minX: -2327.212, maxX: -261.402, minY: -2027.821, maxY: 1894.426 },
+  { minX: -265.018, maxX: 170.188, minY: -275.942, maxY: 1689.059 },
+  { minX: -265.657, maxX: 36.828, minY: -729.217, maxY: -275.488 },
+  { minX: 164.191, maxX: 259.713, minY: -187.926, maxY: 631.97 },
+];
 
-  ONMISSION = 1;
-  $.flag_player_on_ambulance_mission = 1;
-  // SCRIPT_NAME AMBULAN
+const AMBULANCE_BLOCKED_RECTS: Rect2D[] = [
+  { minX: 333.358, maxX: 435.544, minY: -557.261, maxY: -433.179 },
+  { minX: -64.434, maxX: 81.544, minY: -995.198, maxY: -896.662 },
+  { minX: 446.491, maxX: 599.769, minY: -92.564, maxY: 53.415 },
+  { minX: -192.361, maxX: 234.821, minY: -272.607, maxY: 406.194 },
+  { minX: -290.702, maxX: 282.265, minY: 398.714, maxY: 661.476 },
+  { minX: -728.193, maxX: -67.639, minY: -20.866, maxY: 99.566 },
+  { minX: -516.97, maxX: -188.518, minY: -667.97, maxY: -507.393 },
+  { minX: -710.393, maxX: -579.012, minY: -1416.112, maxY: -1211.742 },
+  { minX: 333.358, maxX: 493.934, minY: 991.328, maxY: 1261.389 },
+  { minX: -790.682, maxX: -626.456, minY: 1196.908, maxY: 1306.392 },
+  { minX: -1173.877, maxX: -1027.898, minY: 237.098, maxY: 415.922 },
+  { minX: -1389.195, maxX: -1199.422, minY: -47.561, maxY: 229.799 },
+  { minX: -1571.667, maxX: -1290.658, minY: -1007.371, maxY: -784.753 },
+  { minX: -757.335, maxX: -219.313, minY: -979.568, maxY: -878.689 },
+  { minX: -180.88, maxX: 64.112, minY: -499.183, maxY: -417.519 },
+  { minX: 511.112, maxX: 638.214, minY: -1815.644, maxY: -1679.04 },
+  { minX: -691.673, maxX: -581.673, minY: -1519.748, maxY: -1449.748 },
+  { minX: -1176.038, maxX: -1012.796, minY: -266.898, maxY: -158.26 },
+  { minX: -1031.494, maxX: -949.479, minY: -902.312, maxY: -821.592 },
+  { minX: -896.098, maxX: -855.09, minY: -593.101, maxY: -548.64 },
+  { minX: -1012.06, maxX: -982.06, minY: 181.561, maxY: 216.561 },
+  { minX: -112.495, maxX: 9.705, minY: 920.349, maxY: 1025.694 },
+  { minX: 533.891, maxX: 673.891, minY: -343.116, maxY: -183.116 },
+  { minX: -1783.2216, maxX: -1586.599, minY: -307.5092, maxY: -84.3105 },
+  { minX: -903.6972, maxX: -882.7946, minY: 791.7817, maxY: 808.3229 },
+  { minX: -1059.2343, maxX: -1040.1482, minY: 73.3646, maxY: 89.7497 },
+  { minX: -1235.7916, maxX: -1110.9315, minY: 32.1217, maxY: 126.1341 },
+];
 
+const patients: PatientSlot[] = [];
 
-  if ($.done_ambulance_progress == 0) {
-    Stat.RegisterMissionGiven();
-  }
-
-
-  await asyncWait(0);
-
-
-  // LVAR_INT injured_ped_1 injured_ped_1_blip injured_ped_1_flag
-  // LVAR_INT injured_ped_2 injured_ped_2_blip injured_ped_2_flag
-  // LVAR_INT injured_ped_3 injured_ped_3_blip injured_ped_3_flag
-  // LVAR_INT injured_ped_4 injured_ped_4_blip injured_ped_4_flag
-  // LVAR_INT injured_ped_5 injured_ped_5_blip injured_ped_5_flag
-
-
-  Text.LoadMissionText("AMBULAE");
-
-
+function initAmbulanceState(): void {
+  patients.length = 0;
   $.ped_time_limit = 0;
   $.players_ambulance = 0 as any;
   $.ambulance_health_last = 0;
@@ -49,18 +110,6 @@ async function body() {
   $.peds_in_car = 0;
   $.number_of_injured_peds = 1;
   $.ped_counter = 0;
-  injured_ped_1_flag = 0;
-  injured_ped_2_flag = 0;
-  injured_ped_3_flag = 0;
-  injured_ped_4_flag = 0;
-  injured_ped_5_flag = 0;
-  $.injured_ped_6_flag = 0;
-  $.injured_ped_7_flag = 0;
-  $.injured_ped_8_flag = 0;
-  $.injured_ped_9_flag = 0;
-  $.injured_ped_10_flag = 0;
-  $.injured_ped_11_flag = 0;
-  $.injured_ped_12_flag = 0;
   $.saved_peds = 0;
   $.time_chunk_divider = 10.0;
   $.ambulance_level = 1;
@@ -77,1069 +126,163 @@ async function body() {
   $.ped_coord_x = 0.0;
   $.ped_coord_y = 0.0;
   $.ped_coord_z = 0.0;
-
-
-  Text.PrintNow("ATUTOR2", 3000, 1); // Take the injured people to the Hospital
-
-  //WAIT 3000
-
-
-  Game.SetWantedMultiplier(0.5);
-  return await mission_root();
 }
 
+function isPointInAnyRect(x: number, y: number, rects: Rect2D[]): boolean {
+  let i, r;
 
-
-async function mission_root() {
-
-
-  Text.PrintWithNumber("ALEVEL", $.ambulance_level, 5000, 4); // Ambulance Mission Level ~1~
-
-
-  Hud.ClearTimer($.$id.ped_time_limit);
-
-
-  $.ped_time_limit = 0;
-
-
-  if ($.player1.locateAnyMeans2D(361.298, -958.797, 750.0, 850.0, false)) {
-    //BEACH SOUTH
-    $.hospital_x = -133.0288;
-    $.hospital_y = -981.1411;
-    $.hospital_z = 9.4084;
-    $.hospital_door_x = -134.3;
-    $.hospital_door_y = -982.6;
-  }
-  else {
-    if ($.player1.locateAnyMeans2D(574.234, 641.203, 750.0, 750.0, false)) {
-      //BEACH NORTH
-      $.hospital_x = 479.1241;
-      $.hospital_y = 710.7480;
-      $.hospital_z = 10.3577;
-      $.hospital_door_x = 496.5145;
-      $.hospital_door_y = 708.1912;
-    }
-    else {
-      if ($.player1.locateAnyMeans2D(-1138.702, -902.039, 750.0, 900.0, false)) {
-        //MAINLAND SOUTH
-        $.hospital_x = -871.6317;
-        $.hospital_y = -477.0081;
-        $.hospital_z = 10.0683;
-        $.hospital_door_x = -887.1110;
-        $.hospital_door_y = -470.5340;
-      }
-      else {
-        if ($.player1.locateAnyMeans2D(-1025.766, 847.961, 850.0, 850.0, false)) {
-          //MAINLAND NORTH
-          $.hospital_x = -823.1110;
-          $.hospital_y = 1167.6761;
-          $.hospital_z = 9.8744;
-          $.hospital_door_x = -823.2640;
-          $.hospital_door_y = 1140.0605;
-        }
-      }
+  for (i = 0; i < rects.length; i++) {
+    r = rects[i];
+    if (x > r.minX && x < r.maxX && y > r.minY && y < r.maxY) {
+      return true;
     }
   }
-
-
-  while ($.number_of_injured_peds > $.ped_counter) {
-    await generate_random_coord();  // SCM GOSUB generate_random_coord
-    if ($.player_failed_mission == 1) {
-      // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-      return FAIL("mission_failed");
-    }
-    await create_random_injured_ped();  // SCM GOSUB create_random_injured_ped
-    await generate_timelimit();  // SCM GOSUB generate_timelimit
-    ++$.ped_counter;
-  }
-
-
-  if ($.number_of_injured_peds > 3) {
-    $.bonus_time_flag = 1;
-  }
-  else {
-    $.bonus_time_flag = 0;
-  }
-
-
-  $.time_chunk = $.ped_time_limit / $.number_of_injured_peds;
-  $.time_chunk /= 2;
-  $.brackets_var = $.number_of_injured_peds + 1;
-  $.time_chunk *= $.brackets_var;
-  $.ped_time_limit += $.time_chunk;
-  $.ped_time_limit = $.ped_time_limit / $.number_of_injured_peds;
-  $.time_chunk = $.ped_time_limit;
-  $.time_chunk /= 2;
-
-
-  Hud.DisplayTimer($.$id.ped_time_limit, 1 /* TIMER_DOWN */);
-
-
-  if (ONMISSION == 0) {
-    $.hospital_blip = Blip.AddForCoord($.hospital_x, $.hospital_y, $.hospital_z);
-  }
-
-
-  return await ambulance_loop();
+  return false;
 }
 
-
-////////////////
-
-
-async function create_random_injured_ped() {
-
-
-  if ($.number_of_injured_peds > 0 && injured_ped_1_flag == 0) {
-    injured_ped_1 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    injured_ped_1_flag = 1;
-    injured_ped_1.setBleeding(true /* TRUE */);
-    injured_ped_1.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    injured_ped_1.setHeading($.random_ped_heading);
-    injured_ped_1.setRunning(true /* TRUE */);
-    injured_ped_1.clearThreatSearch();
-    injured_ped_1_blip = Blip.AddForChar(injured_ped_1);
-    injured_ped_1.setObjWaitOnFoot();
-    //FREEZE_CHAR_POSITION_AND_DONT_LOAD_COLLISION injured_ped_1 TRUE
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 1 && injured_ped_2_flag == 0) {
-    injured_ped_2 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    injured_ped_2_flag = 1;
-    injured_ped_2.setBleeding(true /* TRUE */);
-    injured_ped_2.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    injured_ped_2.setHeading($.random_ped_heading);
-    injured_ped_2.setRunning(true /* TRUE */);
-    injured_ped_2.clearThreatSearch();
-    injured_ped_2_blip = Blip.AddForChar(injured_ped_2);
-    injured_ped_2.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 2 && injured_ped_3_flag == 0) {
-    injured_ped_3 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    injured_ped_3_flag = 1;
-    injured_ped_3.setBleeding(true /* TRUE */);
-    injured_ped_3.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    injured_ped_3.setHeading($.random_ped_heading);
-    injured_ped_3.setRunning(true /* TRUE */);
-    injured_ped_3.clearThreatSearch();
-    injured_ped_3_blip = Blip.AddForChar(injured_ped_3);
-    injured_ped_3.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 3 && injured_ped_4_flag == 0) {
-    injured_ped_4 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    injured_ped_4_flag = 1;
-    injured_ped_4.setBleeding(true /* TRUE */);
-    injured_ped_4.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    injured_ped_4.setHeading($.random_ped_heading);
-    injured_ped_4.setRunning(true /* TRUE */);
-    injured_ped_4.clearThreatSearch();
-    injured_ped_4_blip = Blip.AddForChar(injured_ped_4);
-    injured_ped_4.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 4 && injured_ped_5_flag == 0) {
-    injured_ped_5 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    injured_ped_5_flag = 1;
-    injured_ped_5.setBleeding(true /* TRUE */);
-    injured_ped_5.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    injured_ped_5.setHeading($.random_ped_heading);
-    injured_ped_5.setRunning(true /* TRUE */);
-    injured_ped_5.clearThreatSearch();
-    injured_ped_5_blip = Blip.AddForChar(injured_ped_5);
-    injured_ped_5.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 5 && $.injured_ped_6_flag == 0) {
-    $.injured_ped_6 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_6_flag = 1;
-    $.injured_ped_6.setBleeding(true /* TRUE */);
-    $.injured_ped_6.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_6.setHeading($.random_ped_heading);
-    $.injured_ped_6.setRunning(true /* TRUE */);
-    $.injured_ped_6.clearThreatSearch();
-    $.injured_ped_6_blip = Blip.AddForChar($.injured_ped_6);
-    $.injured_ped_6.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 6 && $.injured_ped_7_flag == 0) {
-    $.injured_ped_7 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_7_flag = 1;
-    $.injured_ped_7.setBleeding(true /* TRUE */);
-    $.injured_ped_7.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_7.setHeading($.random_ped_heading);
-    $.injured_ped_7.setRunning(true /* TRUE */);
-    $.injured_ped_7.clearThreatSearch();
-    $.injured_ped_7_blip = Blip.AddForChar($.injured_ped_7);
-    $.injured_ped_7.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 7 && $.injured_ped_8_flag == 0) {
-    $.injured_ped_8 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_8_flag = 1;
-    $.injured_ped_8.setBleeding(true /* TRUE */);
-    $.injured_ped_8.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_8.setHeading($.random_ped_heading);
-    $.injured_ped_8.setRunning(true /* TRUE */);
-    $.injured_ped_8.clearThreatSearch();
-    $.injured_ped_8_blip = Blip.AddForChar($.injured_ped_8);
-    $.injured_ped_8.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 8 && $.injured_ped_9_flag == 0) {
-    $.injured_ped_9 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_9_flag = 1;
-    $.injured_ped_9.setBleeding(true /* TRUE */);
-    $.injured_ped_9.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_9.setHeading($.random_ped_heading);
-    $.injured_ped_9.setRunning(true /* TRUE */);
-    $.injured_ped_9.clearThreatSearch();
-    $.injured_ped_9_blip = Blip.AddForChar($.injured_ped_9);
-    $.injured_ped_9.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 9 && $.injured_ped_10_flag == 0) {
-    $.injured_ped_10 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_10_flag = 1;
-    $.injured_ped_10.setBleeding(true /* TRUE */);
-    $.injured_ped_10.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_10.setHeading($.random_ped_heading);
-    $.injured_ped_10.setRunning(true /* TRUE */);
-    $.injured_ped_10.clearThreatSearch();
-    $.injured_ped_10_blip = Blip.AddForChar($.injured_ped_10);
-    $.injured_ped_10.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 10 && $.injured_ped_11_flag == 0) {
-    $.injured_ped_11 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_11_flag = 1;
-    $.injured_ped_11.setBleeding(true /* TRUE */);
-    $.injured_ped_11.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_11.setHeading($.random_ped_heading);
-    $.injured_ped_11.setRunning(true /* TRUE */);
-    $.injured_ped_11.clearThreatSearch();
-    $.injured_ped_11_blip = Blip.AddForChar($.injured_ped_11);
-    $.injured_ped_11.setObjWaitOnFoot();
-    return;
-  }
-
-
-  if ($.number_of_injured_peds > 11 && $.injured_ped_12_flag == 0) {
-    $.injured_ped_12 = Char.CreateRandom($.ped_coord_x, $.ped_coord_y, $.ped_coord_z);
-    $.injured_ped_12_flag = 1;
-    $.injured_ped_12.setBleeding(true /* TRUE */);
-    $.injured_ped_12.setOnlyDamagedByPlayer(true /* TRUE */);
-    $.random_ped_heading = Math.RandomFloatInRange(0.0, 359.9);
-    $.injured_ped_12.setHeading($.random_ped_heading);
-    $.injured_ped_12.setRunning(true /* TRUE */);
-    $.injured_ped_12.clearThreatSearch();
-    $.injured_ped_12_blip = Blip.AddForChar($.injured_ped_12);
-    $.injured_ped_12.setObjWaitOnFoot();
-    return;
-  }
-}
-
-
-////////////////
-
-
-async function generate_random_coord() {
-
-
-  await asyncWait(0);
-
-
-  const _res1 = $.player1.getCoordinates();
-$.player1_a_x = _res1.x;
-$.player1_a_y = _res1.y;
-$.player1_a_z = _res1.z;
-
-
-  if ($.hospital_x == -133.0288) {
-    $.random_x = Math.RandomFloatInRange(-388.702, 1111.298);
-    $.random_y = Math.RandomFloatInRange(-1808.797, -108.797);
-  }
-
-
-  if ($.hospital_x == 479.1241) {
-    $.random_x = Math.RandomFloatInRange(-175.766, 1324.234);
-    $.random_y = Math.RandomFloatInRange(-108.797, 1391.203);
-  }
-
-
-  if ($.hospital_x == -871.6317) {
-    $.random_x = Math.RandomFloatInRange(-1888.702, -388.702);
-    $.random_y = Math.RandomFloatInRange(-1802.039, -2.039);
-  }
-
-
-  if ($.hospital_x == -823.1110) {
-    $.random_x = Math.RandomFloatInRange(-1875.766, -175.766);
-    $.random_y = Math.RandomFloatInRange(-2.039, 1697.961);
-  }
-
-
+function isR3CancelPressed(): boolean {
   $.controlmode = Pad.GetControllerMode();
-
-
-  if (!($.controlmode == 3)) {
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */)) {
-      $.mission_end_button_ambulance = 1;
-    }
-  }
-  else {
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */)) {
-      $.mission_end_button_ambulance = 1;
-    }
-  }
-
-
-  if ($.mission_end_button_ambulance == 1) {
-    if (!($.controlmode == 3)) {
-      if (!(Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */))) {
-        Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-        $.player_failed_mission = 1;
-        return;
-      }
-    }
-    else {
-      if (!(Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */))) {
-        Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-        $.player_failed_mission = 1;
-        return;
-      }
-    }
-  }
-
-
-  if (!($.player1.isInModel(AMBULAN))) {
-    Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-    $.player_failed_mission = 1;
-    return;
-  }
-
-
-  const _res2 = Path.GetClosestCharNode($.random_x, $.random_y, $.player1_a_z);
-$.ped_coord_x = _res2.nodeX;
-$.ped_coord_y = _res2.nodeY;
-$.ped_coord_z = _res2.nodeZ;
-
-
-  if ($.flag_baron_mission2_passed == 0) {
-    if ($.ped_coord_x > -2327.212 && $.ped_coord_x < -261.402 && $.ped_coord_y > -2027.821 && $.ped_coord_y < 1894.426) {
-      return await generate_random_coord();
-    }
-    if ($.ped_coord_x > -265.018 && $.ped_coord_x < 170.188 && $.ped_coord_y > -275.942 && $.ped_coord_y < 1689.059) {
-      return await generate_random_coord();
-    }
-    if ($.ped_coord_x > -265.657 && $.ped_coord_x < 36.828 && $.ped_coord_y > -729.217 && $.ped_coord_y < -275.488) {
-      return await generate_random_coord();
-    }
-    if ($.ped_coord_x > 164.191 && $.ped_coord_x < 259.713 && $.ped_coord_y > -187.926 && $.ped_coord_y < 631.97) {
-      return await generate_random_coord();
-    }
-  }
-  //POLICE STATION BEACH SOUTH
-
-  if ($.ped_coord_x > 333.358 && $.ped_coord_x < 435.544 && $.ped_coord_y > -557.261 && $.ped_coord_y < -433.179) {
-    return await generate_random_coord();
-  }
-  //MALL BEACH SOUTH
-
-  if ($.ped_coord_x > -64.434 && $.ped_coord_x < 81.544 && $.ped_coord_y > -995.198 && $.ped_coord_y < -896.662) {
-    return await generate_random_coord();
-  }
-  //MALIBU
-
-  if ($.ped_coord_x > 446.491 && $.ped_coord_x < 599.769 && $.ped_coord_y > -92.564 && $.ped_coord_y < 53.415) {
-    return await generate_random_coord();
-  }
-  //GOLF COURSE
-
-  if ($.ped_coord_x > -192.361 && $.ped_coord_x < 234.821 && $.ped_coord_y > -272.607 && $.ped_coord_y < 406.194) {
-    return await generate_random_coord();
-  }
-  //GOLF COURSE
-
-  if ($.ped_coord_x > -290.702 && $.ped_coord_x < 282.265 && $.ped_coord_y > 398.714 && $.ped_coord_y < 661.476) {
-    return await generate_random_coord();
-  }
-  //BRIDGE
-
-  if ($.ped_coord_x > -728.193 && $.ped_coord_x < -67.639 && $.ped_coord_y > -20.866 && $.ped_coord_y < 99.566) {
-    return await generate_random_coord();
-  }
-  //MANSION
-
-  if ($.ped_coord_x > -516.97 && $.ped_coord_x < -188.518 && $.ped_coord_y > -667.97 && $.ped_coord_y < -507.393) {
-    return await generate_random_coord();
-  }
-  //TANKER
-
-  if ($.ped_coord_x > -710.393 && $.ped_coord_x < -579.012 && $.ped_coord_y > -1416.112 && $.ped_coord_y < -1211.742) {
-    return await generate_random_coord();
-  }
-  //BIG MALL
-
-  if ($.ped_coord_x > 333.358 && $.ped_coord_x < 493.934 && $.ped_coord_y > 991.328 && $.ped_coord_y < 1261.389) {
-    return await generate_random_coord();
-  }
-  //BEHIND AMMUNATION DOWNTOWN
-
-  if ($.ped_coord_x > -790.682 && $.ped_coord_x < -626.456 && $.ped_coord_y > 1196.908 && $.ped_coord_y < 1306.392) {
-    return await generate_random_coord();
-  }
-  //PHILS YARD
-
-  if ($.ped_coord_x > -1173.877 && $.ped_coord_x < -1027.898 && $.ped_coord_y > 237.098 && $.ped_coord_y < 415.922) {
-    return await generate_random_coord();
-  }
-  //BUDDY YARD
-
-  if ($.ped_coord_x > -1389.195 && $.ped_coord_x < -1199.422 && $.ped_coord_y > -47.561 && $.ped_coord_y < 229.799) {
-    return await generate_random_coord();
-  }
-  //AIPORT TEMINAL
-
-  if ($.ped_coord_x > -1571.667 && $.ped_coord_x < -1290.658 && $.ped_coord_y > -1007.371 && $.ped_coord_y < -784.753) {
-    return await generate_random_coord();
-  }
-  //SOUTH BRIDGE
-
-  if ($.ped_coord_x > -757.335 && $.ped_coord_x < -219.313 && $.ped_coord_y > -979.568 && $.ped_coord_y < -878.689) {
-    return await generate_random_coord();
-  }
-  //STARISLAND BRIDGE
-
-  if ($.ped_coord_x > -180.88 && $.ped_coord_x < 64.112 && $.ped_coord_y > -499.183 && $.ped_coord_y < -417.519) {
-    return await generate_random_coord();
-  }
-  //LIGHTHOUSE JETTYS
-
-  if ($.ped_coord_x > 511.112 && $.ped_coord_x < 638.214 && $.ped_coord_y > -1815.644 && $.ped_coord_y < -1679.04) {
-    return await generate_random_coord();
-  }
-  //BOAT YARD
-
-  if ($.ped_coord_x > -691.673 && $.ped_coord_x < -581.673 && $.ped_coord_y > -1519.748 && $.ped_coord_y < -1449.748) {
-    return await generate_random_coord();
-  }
-  //PRINT WORKS
-
-  if ($.ped_coord_x > -1176.038 && $.ped_coord_x < -1012.796 && $.ped_coord_y > -266.898 && $.ped_coord_y < -158.26) {
-    return await generate_random_coord();
-  }
-  //CAR YARD
-
-  if ($.ped_coord_x > -1031.494 && $.ped_coord_x < -949.479 && $.ped_coord_y > -902.312 && $.ped_coord_y < -821.592) {
-    return await generate_random_coord();
-  }
-  //ICECREAM
-
-  if ($.ped_coord_x > -896.098 && $.ped_coord_x < -855.09 && $.ped_coord_y > -593.101 && $.ped_coord_y < -548.64) {
-    return await generate_random_coord();
-  }
-  //TAXIFIRM
-
-  if ($.ped_coord_x > -1012.06 && $.ped_coord_x < -982.06 && $.ped_coord_y > 181.561 && $.ped_coord_y < 216.561) {
-    return await generate_random_coord();
-  }
-  //PORN STUDIO
-
-  if ($.ped_coord_x > -112.495 && $.ped_coord_x < 9.705 && $.ped_coord_y > 920.349 && $.ped_coord_y < 1025.694) {
-    return await generate_random_coord();
-  }
-  //HOTEL WITH GLASSHOUSE & SWIMMING POOL OUT BACK
-
-  if ($.ped_coord_x > 533.891 && $.ped_coord_x < 673.891 && $.ped_coord_y > -343.116 && $.ped_coord_y < -183.116) {
-    return await generate_random_coord();
-  }
-  //ARMY BASE
-
-  if ($.ped_coord_x > -1783.2216 && $.ped_coord_x < -1586.5990 && $.ped_coord_y > -307.5092 && $.ped_coord_y < -84.3105) {
-    return await generate_random_coord();
-  }
-  //PIZZA SHOP DOWNTOWN
-
-  if ($.ped_coord_x > -903.6972 && $.ped_coord_x < -882.7946 && $.ped_coord_y > 791.7817 && $.ped_coord_y < 808.3229) {
-    return await generate_random_coord();
-  }
-  //PIZZA SHOP HAITI
-
-  if ($.ped_coord_x > -1059.2343 && $.ped_coord_x < -1040.1482 && $.ped_coord_y > 73.3646 && $.ped_coord_y < 89.7497) {
-    return await generate_random_coord();
-  }
-  //HAITIAN BASE
-
-  if ($.ped_coord_x > -1235.7916 && $.ped_coord_x < -1110.9315 && $.ped_coord_y > 32.1217 && $.ped_coord_y < 126.1341) {
-    return await generate_random_coord();
-  }
-
-
-
-
-
-
-  if ($.ped_coord_z < 6.0) {
-    return await generate_random_coord();
-  }
-
-
-  $.difference_x_float_a = $.player1_a_x - $.ped_coord_x;
-  $.difference_y_float_a = $.player1_a_y - $.ped_coord_y;
-  $.difference_x_float_a = $.difference_x_float_a * $.difference_x_float_a;
-  $.difference_y_float_a = $.difference_y_float_a * $.difference_y_float_a;
-  $.sum_difference_a_xy = $.difference_x_float_a + $.difference_y_float_a;
-  $.players_distance_from_ped = Math.sqrt($.sum_difference_a_xy);
-
-
-  if ($.players_distance_from_ped < 120.0) {
-    return await generate_random_coord();
-  }
-
-
-  $.difference_x_float_a = $.hospital_x - $.ped_coord_x;
-  $.difference_y_float_a = $.hospital_y - $.ped_coord_y;
-  $.difference_x_float_a = $.difference_x_float_a * $.difference_x_float_a;
-  $.difference_y_float_a = $.difference_y_float_a * $.difference_y_float_a;
-  $.sum_difference_a_xy = $.difference_x_float_a + $.difference_y_float_a;
-  $.peds_distance_from_hospital = Math.sqrt($.sum_difference_a_xy);
-
-
-  if ($.peds_distance_from_hospital < 100.0) {
-    return await generate_random_coord();
-  }
-
-
-  if (injured_ped_1_flag > 0) {
-    if (!(Char.IsDead(injured_ped_1))) {
-      if (injured_ped_1.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if (injured_ped_2_flag > 0) {
-    if (!(Char.IsDead(injured_ped_2))) {
-      if (injured_ped_2.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if (injured_ped_3_flag > 0) {
-    if (!(Char.IsDead(injured_ped_3))) {
-      if (injured_ped_3.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if (injured_ped_4_flag > 0) {
-    if (!(Char.IsDead(injured_ped_4))) {
-      if (injured_ped_4.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if (injured_ped_5_flag > 0) {
-    if (!(Char.IsDead(injured_ped_5))) {
-      if (injured_ped_5.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_6_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_6))) {
-      if ($.injured_ped_6.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_7_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_7))) {
-      if ($.injured_ped_7.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_8_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_8))) {
-      if ($.injured_ped_8.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_9_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_9))) {
-      if ($.injured_ped_9.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_10_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_10))) {
-      if ($.injured_ped_10.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
-
-
-  if ($.injured_ped_11_flag > 0) {
-    if (!(Char.IsDead($.injured_ped_11))) {
-      if ($.injured_ped_11.locateAnyMeans2D($.ped_coord_x, $.ped_coord_y, 25.0, 25.0, false)) {
-        return await generate_random_coord();
-      }
-    }
-  }
+  return Pad.IsButtonPressed(PadId.Pad1, $.controlmode === 3 ? Button.Square : Button.RightShock);
 }
 
+function checkAmbulanceCancel(): void {
+  if (isR3CancelPressed()) {
+    $.mission_end_button_ambulance = 1;
+  } else if ($.mission_end_button_ambulance === 1) {
+    Text.PrintNow('A_CANC', 3000, TextStyle.Middle);
+    FAIL('mission_failed');
+  }
 
-////////////////
-
-
-async function generate_timelimit() {
-
-
-  $.ped_time_limit_float = $.peds_distance_from_hospital / $.time_chunk_divider;
-  $.ped_time_limit_float = $.ped_time_limit_float * 1000.0;
-  $.ped_time_limit_temp = $.ped_time_limit_float;
-  $.ped_time_limit += $.ped_time_limit_temp;
+  if (!$.player1.isInModel(AMBULAN)) {
+    Text.PrintNow('A_CANC', 3000, TextStyle.Middle);
+    FAIL('mission_failed');
+  }
+  $.players_ambulance = $.player1.storeCarIsIn();
 }
 
+function pickHospitalZone(): HospitalZone {
+  let i, zone;
 
-///////////////
+  for (i = 0; i < HOSPITAL_ZONES.length; i++) {
+    zone = HOSPITAL_ZONES[i];
+    if (
+      $.player1.locateAnyMeans2D(
+        zone.locateCenter.x,
+        zone.locateCenter.y,
+        zone.locateRadius.x,
+        zone.locateRadius.y,
+        false
+      )
+    ) {
+      return zone;
+    }
+  }
+  return HOSPITAL_ZONES[0];
+}
 
+async function generatePatientCoord(zone: HospitalZone): Promise<Vec3> {
+  let playerCoords, randX, randY, node, dx, dy, i, tooClose;
 
-async function ambulance_loop() {
-  // SCM GOTO → ambulance_loop lowered to endless loop
   while (true) {
-
-
     await asyncWait(0);
+    checkAmbulanceCancel();
 
+    playerCoords = $.player1.getCoordinates();
+    $.player1_a_x = playerCoords.x;
+    $.player1_a_y = playerCoords.y;
+    $.player1_a_z = playerCoords.z;
 
-    $.controlmode = Pad.GetControllerMode();
+    randX = Math.RandomFloatInRange(zone.spawnBounds.minX, zone.spawnBounds.maxX);
+    randY = Math.RandomFloatInRange(zone.spawnBounds.minY, zone.spawnBounds.maxY);
+    node = Path.GetClosestCharNode(randX, randY, playerCoords.z);
+    $.ped_coord_x = node.nodeX;
+    $.ped_coord_y = node.nodeY;
+    $.ped_coord_z = node.nodeZ;
 
-
-    if (!($.controlmode == 3)) {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */)) {
-        $.mission_end_button_ambulance = 1;
-      }
+    if ($.flag_baron_mission2_passed === 0 && isPointInAnyRect(node.nodeX, node.nodeY, MAINLAND_LOCKED_RECTS)) {
+      continue;
     }
-    else {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */)) {
-        $.mission_end_button_ambulance = 1;
-      }
+    if (isPointInAnyRect(node.nodeX, node.nodeY, AMBULANCE_BLOCKED_RECTS)) {
+      continue;
+    }
+    if (node.nodeZ < 6.0) {
+      continue;
     }
 
+    dx = playerCoords.x - node.nodeX;
+    dy = playerCoords.y - node.nodeY;
+    $.players_distance_from_ped = Math.sqrt(dx * dx + dy * dy);
+    if ($.players_distance_from_ped < 120.0) {
+      continue;
+    }
 
-    if ($.mission_end_button_ambulance == 1) {
-      if (!($.controlmode == 3)) {
-        if (!(Pad.IsButtonPressed(0 /* PAD1 */, 19 /* RIGHTSHOCK */))) {
-          Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-          // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-          return FAIL("mission_failed");
+    dx = zone.hospital.x - node.nodeX;
+    dy = zone.hospital.y - node.nodeY;
+    $.peds_distance_from_hospital = Math.sqrt(dx * dx + dy * dy);
+    if ($.peds_distance_from_hospital < 100.0) {
+      continue;
+    }
+
+    tooClose = false;
+    for (i = 0; i < patients.length; i++) {
+      if (patients[i].flag > 0 && !Char.IsDead(patients[i].ped)) {
+        if (patients[i].ped.locateAnyMeans2D(node.nodeX, node.nodeY, 25.0, 25.0, false)) {
+          tooClose = true;
+          break;
         }
       }
-      else {
-        if (!(Pad.IsButtonPressed(0 /* PAD1 */, 14 /* SQUARE */))) {
-          Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-          // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-          return FAIL("mission_failed");
-        }
-      }
     }
-
-
-    if (!($.player1.isInModel(AMBULAN))) {
-      Text.PrintNow("A_CANC", 3000, 1); //"~r~Ambulance mission cancelled!"
-      // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-      return FAIL("mission_failed");
+    if (!tooClose) {
+      return { x: node.nodeX, y: node.nodeY, z: node.nodeZ };
     }
-    else {
-      $.players_ambulance = $.player1.storeCarIsIn();
-    }
-
-
-    if ($.number_of_injured_peds > 6 && $.bonus_time_flag == 2 && $.drop_off_time_bonus == 0) {
-      $.bonus_time_flag = 1;
-      ++$.drop_off_time_bonus;
-    }
-
-
-    if ($.number_of_injured_peds > 9 && $.bonus_time_flag == 2 && $.drop_off_time_bonus == 1) {
-      $.bonus_time_flag = 1;
-      ++$.drop_off_time_bonus;
-    }
-
-
-    if ($.number_of_injured_peds > 12 && $.bonus_time_flag == 2 && $.drop_off_time_bonus == 2) {
-      $.bonus_time_flag = 1;
-      ++$.drop_off_time_bonus;
-    }
-
-    /////////////////
-
-
-    if (injured_ped_1_flag > 0) {
-      $.ped_var_for_gosub = injured_ped_1;
-      $.ped_var_for_gosub_flag = injured_ped_1_flag;
-      $.ped_var_for_gosub_blip = injured_ped_1_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      injured_ped_1_flag = $.ped_var_for_gosub_flag;
-
-
-    }
-
-    /////////////////
-
-
-    if (injured_ped_2_flag > 0) {
-      $.ped_var_for_gosub = injured_ped_2;
-      $.ped_var_for_gosub_flag = injured_ped_2_flag;
-      $.ped_var_for_gosub_blip = injured_ped_2_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      injured_ped_2_flag = $.ped_var_for_gosub_flag;
-    }
-
-    //////////////////
-
-
-    if (injured_ped_3_flag > 0) {
-      $.ped_var_for_gosub = injured_ped_3;
-      $.ped_var_for_gosub_flag = injured_ped_3_flag;
-      $.ped_var_for_gosub_blip = injured_ped_3_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      injured_ped_3_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if (injured_ped_4_flag > 0) {
-      $.ped_var_for_gosub = injured_ped_4;
-      $.ped_var_for_gosub_flag = injured_ped_4_flag;
-      $.ped_var_for_gosub_blip = injured_ped_4_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      injured_ped_4_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if (injured_ped_5_flag > 0) {
-      $.ped_var_for_gosub = injured_ped_5;
-      $.ped_var_for_gosub_flag = injured_ped_5_flag;
-      $.ped_var_for_gosub_blip = injured_ped_5_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      injured_ped_5_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_6_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_6;
-      $.ped_var_for_gosub_flag = $.injured_ped_6_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_6_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_6_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_7_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_7;
-      $.ped_var_for_gosub_flag = $.injured_ped_7_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_7_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_7_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_8_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_8;
-      $.ped_var_for_gosub_flag = $.injured_ped_8_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_8_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_8_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_9_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_9;
-      $.ped_var_for_gosub_flag = $.injured_ped_9_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_9_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_9_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_10_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_10;
-      $.ped_var_for_gosub_flag = $.injured_ped_10_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_10_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_10_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_11_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_11;
-      $.ped_var_for_gosub_flag = $.injured_ped_11_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_11_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_11_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.injured_ped_12_flag > 0) {
-      $.ped_var_for_gosub = $.injured_ped_12;
-      $.ped_var_for_gosub_flag = $.injured_ped_12_flag;
-      $.ped_var_for_gosub_blip = $.injured_ped_12_blip;
-      await injured_ped_checks();  // SCM GOSUB injured_ped_checks
-      if ($.player_failed_mission == 1) {
-        // SCM GOTO → ambulance_failed (not lowered; manual jump required)
-        return FAIL("mission_failed");
-      }
-      $.injured_ped_12_flag = $.ped_var_for_gosub_flag;
-    }
-
-    ////////////////
-
-
-    if ($.saved_peds == $.number_of_injured_peds) {
-      $.score_am = $.ambulance_level * $.ambulance_level;
-      $.score_am *= 50;
-      Text.PrintWithNumberBig("REWARD", $.score_am, 6000, 6);
-      $.total_saved_peds += $.saved_peds;
-      $.saved_peds_this_go += $.saved_peds;
-      ++$.number_of_injured_peds;
-      $.saved_peds = 0;
-      $.ped_counter = 0;
-      $.player1.addScore($.score_am);
-      $.hospital_blip_flag = 0;
-      $.hospital_blip.remove();
-      injured_ped_1_blip?.remove();
-      injured_ped_2_blip?.remove();
-      injured_ped_3_blip?.remove();
-      injured_ped_4_blip?.remove();
-      injured_ped_5_blip?.remove();
-      $.injured_ped_6_blip.remove();
-      $.injured_ped_7_blip.remove();
-      $.injured_ped_8_blip.remove();
-      $.injured_ped_9_blip.remove();
-      $.injured_ped_10_blip.remove();
-      $.injured_ped_11_blip.remove();
-      $.injured_ped_12_blip.remove();
-      Stat.RegisterAmbulanceLevel($.ambulance_level);
-      ++$.ambulance_level;
-      if ($.ambulance_level == 13) {
-        Text.PrintWithNumberBig("A_COMP1", 15000, 5000, 5); //"Ambulance missions complete: $ ~1~"
-        $.player1.addScore(25000);
-        Audio.PlayMissionPassedTune(1);
-        $.player1.setNeverGetsTired(true /* TRUE */);
-        if ($.done_ambulance_progress == 0) {
-          Stat.PlayerMadeProgress(1);
-          Text.PrintHelp("A_COMP2"); //"You will never get tired!"
-          $.player1.setNeverGetsTired(true /* TRUE */);
-          Stat.RegisterOddjobMissionPassed();
-          $.done_ambulance_progress = 1;
-        }
-        return;
-      }
-      return await mission_root();
-    }
-
-
   }
 }
 
+function spawnPatient(pos: Vec3): void {
+  let ped, heading;
 
-
-
-async function cleanup() {
-
-
-  Hud.ClearTimer($.$id.ped_time_limit);
-  if (!($.ambulance_level == 13)) {
-    Text.PrintBig("A_FAIL1", 5000, 5);
-    Text.PrintWithNumberBig("A_SAVES", $.saved_peds_this_go, 6000, 6); //PEOPLE SAVED: ~1~
-  }
-
-
-  $.hospital_blip_flag = 0;
-  $.hospital_blip.remove();
-  injured_ped_1_blip?.remove();
-  injured_ped_2_blip?.remove();
-  injured_ped_3_blip?.remove();
-  injured_ped_4_blip?.remove();
-  injured_ped_5_blip?.remove();
-  $.injured_ped_6_blip.remove();
-  $.injured_ped_7_blip.remove();
-  $.injured_ped_8_blip.remove();
-  $.injured_ped_9_blip.remove();
-  $.injured_ped_10_blip.remove();
-  $.injured_ped_11_blip.remove();
-  $.injured_ped_12_blip.remove();
-
-
-  Game.SetWantedMultiplier(1.0);
-
-
-  $.timer_mobile_start = Clock.GetGameTimer();
-
-
-  ONMISSION = 0;
-  $.flag_player_on_ambulance_mission = 0;
-  Mission.Finish();
-  if ($.done_ambulance_progress == 1) {
-    Text.PrintHelp("A_COMP2"); //"You will never get tired!"
-    $.done_ambulance_progress = 2;
-  }
+  ped = Char.CreateRandom(pos.x, pos.y, pos.z);
+  ped.setBleeding(true);
+  ped.setOnlyDamagedByPlayer(true);
+  heading = Math.RandomFloatInRange(0.0, 359.9);
+  ped.setHeading(heading);
+  ped.setRunning(true);
+  ped.clearThreatSearch();
+  ped.setObjWaitOnFoot();
+  patients.push({ ped, blip: Blip.AddForChar(ped), flag: 1 });
 }
 
+function updatePatient(slot: PatientSlot): void {
+  let ped, coords;
 
-
-//////////////////////////////////////////////////////////////////////
-
-async function injured_ped_checks() {
-  if (Char.IsDead($.ped_var_for_gosub)) {
-    Text.PrintNow("A_FAIL3", 3000, 1); //The patient is dead
-    $.player_failed_mission = 1;
+  if (slot.flag <= 0) {
     return;
   }
+  ped = slot.ped;
 
-
-  if ($.ped_time_limit == 0) {
-    $.ped_var_for_gosub.explodeHead();
-    $.ped_var_for_gosub.removeElegantly();
-    Text.PrintNow("A_FAIL2", 3000, 1); //"Your too late"
-    $.player_failed_mission = 1;
-    return;
+  if (Char.IsDead(ped)) {
+    Text.PrintNow('A_FAIL3', 3000, TextStyle.Middle);
+    FAIL('mission_failed');
+  }
+  if ($.ped_time_limit === 0) {
+    ped.explodeHead();
+    ped.removeElegantly();
+    Text.PrintNow('A_FAIL2', 3000, TextStyle.Middle);
+    FAIL('mission_failed');
   }
 
-
-  if ($.ped_var_for_gosub_flag == 3) {
-    const _res3 = $.ped_var_for_gosub.getCoordinates();
-$.sound_x = _res3.x;
-$.sound_y = _res3.y;
-$.sound_z = _res3.z;
+  if (slot.flag === 3) {
+    coords = ped.getCoordinates();
     $.ambulance_health_now = $.players_ambulance.getHealth();
     if ($.ambulance_health_now < $.ambulance_health_last) {
-      $.time_drop = $.ambulance_health_last - $.ambulance_health_now;
-      $.time_drop = $.time_drop * 50;
-      $.ped_time_limit = $.ped_time_limit - $.time_drop;
-      if ($.ped_var_for_gosub.isMale()) {
-        Sound.AddOneOffSound($.sound_x, $.sound_y, $.sound_z, 19 /* SOUND_MALE_AMBULANCE_OUCH */);
-      }
-      else {
-        Sound.AddOneOffSound($.sound_x, $.sound_y, $.sound_z, 20 /* SOUND_FEMALE_AMBULANCE_OUCH */);
-      }
+      $.time_drop = ($.ambulance_health_last - $.ambulance_health_now) * 50;
+      $.ped_time_limit -= $.time_drop;
+      Sound.AddOneOffSound(
+        coords.x,
+        coords.y,
+        coords.z,
+        ped.isMale() ? ScriptSound.SoundMaleAmbulanceOuch : ScriptSound.SoundFemaleAmbulanceOuch
+      );
       if ($.ped_time_limit < 0) {
         $.ped_time_limit = 0;
       }
@@ -1147,95 +290,200 @@ $.sound_z = _res3.z;
     }
   }
 
-
-  if ($.ped_var_for_gosub_flag == 1) {
-    if ($.player1.locateInCarChar3D($.ped_var_for_gosub, 10.0, 10.0, 2.0, false)) {
+  if (slot.flag === 1) {
+    if ($.player1.locateInCarChar3D(ped, 10.0, 10.0, 2.0, false)) {
       $.peds_in_car = $.players_ambulance.getNumberOfPassengers();
       $.max_peds_in_car = $.players_ambulance.getMaximumNumberOfPassengers();
-      if ($.peds_in_car == $.max_peds_in_car) {
-        Text.PrintNow("A_FULL", 5000, 1); //"Ambulance full!!!"
+      if ($.peds_in_car === $.max_peds_in_car) {
+        Text.PrintNow('A_FULL', 5000, TextStyle.Middle);
         $.car_full_flag = 1;
-      }
-      else {
+      } else {
         $.car_full_flag = 0;
       }
       $.ambulance_health_last = $.players_ambulance.getHealth();
-      if ($.car_full_flag == 0) {
-        $.ped_var_for_gosub.setObjEnterCarAsPassenger($.players_ambulance);
-        $.ped_var_for_gosub_flag = 2;
+      if ($.car_full_flag === 0) {
+        ped.setObjEnterCarAsPassenger($.players_ambulance);
+        slot.flag = 2;
       }
     }
   }
 
-
-  if ($.ped_var_for_gosub_flag == 2) {
-    if (!($.player1.locateInCarChar2D($.ped_var_for_gosub, 20.0, 20.0, false))) {
-      $.ped_var_for_gosub_flag = 1;
-    }
-    if ($.ped_var_for_gosub.isObjNoObj()) {
-      if (!($.ped_var_for_gosub.isInAnyCar())) {
-        $.ped_var_for_gosub_flag = 1;
+  if (slot.flag === 2) {
+    if (!$.player1.locateInCarChar2D(ped, 20.0, 20.0, false) || (ped.isObjNoObj() && !ped.isInAnyCar())) {
+      slot.flag = 1;
+    } else if (ped.isInAnyCar()) {
+      if (slot.blip) {
+        slot.blip.remove();
+        slot.blip = null;
       }
-    }
-  }
-
-
-  if ($.ped_var_for_gosub_flag == 2) {
-    if ($.ped_var_for_gosub.isInAnyCar()) {
-      $.ped_var_for_gosub_blip.remove();
-      if ($.hospital_blip_flag == 0) {
+      if ($.hospital_blip_flag === 0) {
         $.hospital_blip = Blip.AddForCoord($.hospital_x, $.hospital_y, $.hospital_z);
         $.hospital_blip_flag = 1;
       }
-      $.time_chunk_in_secs = $.time_chunk / 1000;
-      Text.PrintWithNumberBig("A_TIME", $.time_chunk_in_secs, 6000, 6); //+~1~ Seconds
+      $.time_chunk_in_secs = Math.floor($.time_chunk / 1000);
+      Text.PrintWithNumberBig('A_TIME', $.time_chunk_in_secs, 6000, TextStyle.BlueMiddleSmaller);
       $.ped_time_limit += $.time_chunk;
-      $.ped_var_for_gosub_flag = 3;
+      slot.flag = 3;
     }
   }
 
-
-  if ($.ped_var_for_gosub_flag == 3) {
-    if ($.player1.locateStoppedInCar3D($.hospital_x, $.hospital_y, $.hospital_z, 6.0, 6.0, 2.0, true)) {
-      $.ped_var_for_gosub.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
-      $.ped_var_for_gosub_flag = 4;
-    }
+  if (slot.flag === 3 && $.player1.locateStoppedInCar3D($.hospital_x, $.hospital_y, $.hospital_z, 6.0, 6.0, 2.0, true)) {
+    ped.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
+    slot.flag = 4;
   }
 
-
-  if ($.ped_var_for_gosub_flag == 4) {
-    $.ped_var_for_gosub.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
-    if (!($.ped_var_for_gosub.isInAnyCar())) {
-      $.ped_var_for_gosub.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
-      $.ped_var_for_gosub.markAsNoLongerNeeded();
-      Text.PrintBig("A_PASS", 3000, 5);
-      if ($.bonus_time_flag == 1) {
-        $.time_chunk_in_secs = $.time_chunk / 1000;
-        Text.PrintWithNumberBig("A_TIME", $.time_chunk_in_secs, 6000, 6); //+~1~ Seconds
+  if (slot.flag === 4) {
+    ped.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
+    if (!ped.isInAnyCar()) {
+      ped.setObjRunToCoord($.hospital_door_x, $.hospital_door_y);
+      ped.markAsNoLongerNeeded();
+      Text.PrintBig('A_PASS', 3000, TextStyle.MiddleSmallerHigher);
+      if ($.bonus_time_flag === 1) {
+        $.time_chunk_in_secs = Math.floor($.time_chunk / 1000);
+        Text.PrintWithNumberBig('A_TIME', $.time_chunk_in_secs, 6000, TextStyle.BlueMiddleSmaller);
         $.players_ambulance = $.player1.storeCarIsIn();
-        $.players_ambulance_health = $.players_ambulance.getHealth();
-        $.players_ambulance_health += 110;
-        $.players_ambulance.setHealth($.players_ambulance_health);
+        $.players_ambulance.setHealth($.players_ambulance.getHealth() + 110);
         $.ped_time_limit += $.time_chunk;
         ++$.bonus_time_flag;
       }
-      Sound.AddOneOffSound(0.0, 0.0, 0.0, 1 /* SOUND_PART_MISSION_COMPLETE */);
+      Sound.AddOneOffSound(0.0, 0.0, 0.0, ScriptSound.SoundPartMissionComplete);
       ++$.saved_peds;
       Stat.RegisterLifeSaved();
-      $.ped_var_for_gosub_flag = 0;
+      slot.flag = 0;
     }
   }
-  return;
-  //////////////////////////////////////////////////////////////////////
+}
 
+function clearLevelBlips(): void {
+  let i;
+
+  $.hospital_blip_flag = 0;
+  if ($.hospital_blip) {
+    $.hospital_blip.remove();
+  }
+  for (i = 0; i < patients.length; i++) {
+    if (patients[i].blip) {
+      patients[i].blip!.remove();
+      patients[i].blip = null;
+    }
+  }
+}
+
+async function runAmbulanceLevels(): Promise<void> {
+  let zone, pos, i;
+
+  while ($.ambulance_level < 13) {
+    patients.length = 0;
+    Text.PrintWithNumber('ALEVEL', $.ambulance_level, 5000, TextStyle.MiddleSmaller);
+    Hud.ClearTimer($.$id.ped_time_limit);
+    $.ped_time_limit = 0;
+
+    zone = pickHospitalZone();
+    $.hospital_x = zone.hospital.x;
+    $.hospital_y = zone.hospital.y;
+    $.hospital_z = zone.hospital.z;
+    $.hospital_door_x = zone.door.x;
+    $.hospital_door_y = zone.door.y;
+
+    while ($.number_of_injured_peds > $.ped_counter) {
+      pos = await generatePatientCoord(zone);
+      spawnPatient(pos);
+      $.ped_time_limit += Math.floor(($.peds_distance_from_hospital / $.time_chunk_divider) * 1000.0);
+      ++$.ped_counter;
+    }
+
+    $.bonus_time_flag = $.number_of_injured_peds > 3 ? 1 : 0;
+    $.time_chunk = Math.floor(($.ped_time_limit / $.number_of_injured_peds / 2) * ($.number_of_injured_peds + 1));
+    $.ped_time_limit = Math.floor(($.ped_time_limit + $.time_chunk) / $.number_of_injured_peds);
+    $.time_chunk = Math.floor($.ped_time_limit / 2);
+
+    Hud.DisplayTimer($.$id.ped_time_limit, TimerDirection.Down);
+
+    while ($.saved_peds < $.number_of_injured_peds) {
+      await asyncWait(0);
+      checkAmbulanceCancel();
+
+      if ($.number_of_injured_peds > 6 && $.bonus_time_flag === 2 && $.drop_off_time_bonus === 0) {
+        $.bonus_time_flag = 1;
+        ++$.drop_off_time_bonus;
+      } else if ($.number_of_injured_peds > 9 && $.bonus_time_flag === 2 && $.drop_off_time_bonus === 1) {
+        $.bonus_time_flag = 1;
+        ++$.drop_off_time_bonus;
+      } else if ($.number_of_injured_peds > 12 && $.bonus_time_flag === 2 && $.drop_off_time_bonus === 2) {
+        $.bonus_time_flag = 1;
+        ++$.drop_off_time_bonus;
+      }
+
+      for (i = 0; i < patients.length; i++) {
+        updatePatient(patients[i]);
+      }
+    }
+
+    $.score_am = $.ambulance_level * $.ambulance_level * 50;
+    Text.PrintWithNumberBig('REWARD', $.score_am, 6000, TextStyle.BlueMiddleSmaller);
+    $.total_saved_peds += $.saved_peds;
+    $.saved_peds_this_go += $.saved_peds;
+    ++$.number_of_injured_peds;
+    $.saved_peds = 0;
+    $.ped_counter = 0;
+    $.player1.addScore($.score_am);
+    clearLevelBlips();
+    Stat.RegisterAmbulanceLevel($.ambulance_level);
+    ++$.ambulance_level;
+  }
+
+  Text.PrintWithNumberBig('A_COMP1', 15000, 5000, TextStyle.MiddleSmallerHigher);
+  $.player1.addScore(25000);
+  Audio.PlayMissionPassedTune(1);
+  $.player1.setNeverGetsTired(true);
+  if ($.done_ambulance_progress === 0) {
+    Stat.PlayerMadeProgress(1);
+    Text.PrintHelp('A_COMP2');
+    $.player1.setNeverGetsTired(true);
+    Stat.RegisterOddjobMissionPassed();
+    $.done_ambulance_progress = 1;
+  }
+}
+
+async function runAmbulanceBody(): Promise<void> {
+  ONMISSION = 1;
+  $.flag_player_on_ambulance_mission = 1;
+  if ($.done_ambulance_progress === 0) {
+    Stat.RegisterMissionGiven();
+  }
+  await asyncWait(0);
+  Text.LoadMissionText('AMBULAE');
+  initAmbulanceState();
+
+  Text.PrintNow('ATUTOR2', 3000, TextStyle.Middle);
+  Game.SetWantedMultiplier(0.5);
+  await runAmbulanceLevels();
+}
+
+function cleanupAmbulance(): void {
+  Hud.ClearTimer($.$id.ped_time_limit);
+  if ($.ambulance_level !== 13) {
+    Text.PrintBig('A_FAIL1', 5000, TextStyle.MiddleSmallerHigher);
+    Text.PrintWithNumberBig('A_SAVES', $.saved_peds_this_go, 6000, TextStyle.BlueMiddleSmaller);
+  }
+  clearLevelBlips();
+  Game.SetWantedMultiplier(1.0);
+  $.timer_mobile_start = Clock.GetGameTimer();
+  ONMISSION = 0;
+  $.flag_player_on_ambulance_mission = 0;
+  Mission.Finish();
+  if ($.done_ambulance_progress === 1) {
+    Text.PrintHelp('A_COMP2');
+    $.done_ambulance_progress = 2;
+  }
 }
 
 export default async function () {
   try {
-    await body();
+    await runAmbulanceBody();
   } catch (e) {
-    // no failed handler
+    // Ambulance mission ends via FAIL('mission_failed') or completion without M_FAIL banner.
   } finally {
-    await cleanup();
+    cleanupAmbulance();
   }
 }

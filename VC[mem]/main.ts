@@ -774,7 +774,6 @@ async function runGameHelpLoop(): Promise<void> {
     }
 
     if ($.flag_hotel_mission1_passed == 1 && $.print_help_for_radar == 0) {
-      addShortRangeContactBlip(vec3(219.8, -1273.5, 11.0), RadarSprite.Savehouse);
       $.hotel_contact_blip = addShortRangeContactBlip(vec3(219.8, -1273.5, 11.0), RadarSprite.Savehouse);
       $.hotel_contact_blip.changeDisplay(2);
       if ($.player1.isPlaying()) $.player1.setControl(false);

@@ -1,2585 +1,1297 @@
-// Generated from main/cuban4.sc
+import {
+  AnimGroup,
+  CarLock,
+  DrivingMode,
+  ExplosionType,
+  Fade,
+  Interior,
+  MissionAudioSlot,
+  ParticleObject,
+  PedStat,
+  PedType,
+  PickupType,
+  PlayerMood,
+  ScriptSound,
+  TempAction,
+  TextStyle,
+  TimerDirection,
+  WaitState,
+  WeaponType,
+} from '../../../.config/vc.enums.mts';
+import { type CutsceneLine, type Transform, type Vec3, loadModels, releaseModels, runMission } from '../../core/index.mts';
+import { $, FAIL } from '../../utils';
 
-import { $, FAIL } from "../../utils";
+interface PepeDriveLine {
+  audio: string;
+  key: string;
+  area?: { minX: number; minY: number; maxX: number; maxY: number };
+  requireCar?: boolean;
+  minTimerA?: number;
+}
 
-async function mission_start_cuban4() {
+interface BombSpotSpec {
+  triggerPos: Vec3;
+  heading: number;
+  dynPos: Vec3;
+}
 
+interface FactoryDefenderSpec {
+  spawn: Transform;
+  heading: number;
+}
 
-  Text.ClearThisPrint("M_FAIL");
-  ONMISSION = 1;
-  Stat.RegisterMissionGiven();
-  await asyncWait(0);
-  Text.LoadMissionText("CUBAN4");
-  Shortcut.SetDropoffPointForMission(-1173.5, -599.6, 10.2, 277.1);
-  // *****************************************Set Flags/variables************************************
+const MISSION_MODELS: readonly number[] = [HNa, HNb, CBb, CBa, 7, tec9, VOODOO, dynamite];
 
+const CUB4_CUTSCENE_LINES: readonly CutsceneLine[] = [
+  { time: 1888, key: 'CUB4_A' },
+  { time: 5073, key: 'CUB4_B' },
+  { time: 7958, key: 'CUB4_C' },
+  { time: 9915, key: 'CUB4_D' },
+  { time: 15514, key: 'CUB4_E' },
+  { time: 17098, key: 'CUB4_F' },
+  { time: 17491, key: 'CUB4_G' },
+  { time: 21119, key: 'CUB4_H' },
+  { time: 26363, key: 'CUB4_I' },
+  { time: 31119, key: 'CUB4_J' },
+  { time: 32804, key: 'CUB4_K' },
+  { time: 36208, key: 'CUB4_L' },
+  { time: 38251, key: 'CUB4_M' },
+  { time: 41602, key: 'CUB4_N' },
+  { time: 43148, key: 'CUB4_O' },
+  { time: 44248, key: 'CUB4_P' },
+  { time: 46776, key: 'CUB4_Q' },
+  { time: 49338, key: 'CUB4_R' },
+  { time: 53344, key: 'CUB4_S' },
+  { time: 59927, key: 'CUB4_T' },
+  { time: 62394, key: 'CUB4_U' },
+  { time: 64830, key: 'CUB4_V' },
+  { time: 68153, key: 'CUB4_W' },
+];
 
-  $.trojan_horse_goal = 0;
-  $.flag_cuban_trojan1_in_group_prot3 = 1;
-  $.door_flag = 0;
-  $.waiving_flag = 0;
-  $.fake_car_node1 = 0;
-  $.fake_car_node2 = 0;
-  $.fake_car_node_var = 0;
-  $.trojan_horse_var = 0;
-  $.timer_reset1 = 0;
-  $.all_bombs_set = 0;
-  $.bomb1set = 0;
-  $.bomb2set = 0;
-  $.bomb3set = 0;
-  $.playonce = 0;
-  $.timerupyet = 0;
-  $.bomb_timer = 46000;
-  $.out_bomb_area = 0;
-  $.printy_flaggy = 2;
-  $.printy_flaggy2 = 0;
-  $.player1_inside_compound = 0;
-  $.haitian_engineers_created = 0;
-  $.swap_positions = 0;
-  $.waitstate = 0;
-  $.start_timerb = 0;
-  $.plyr_in_hait_car = 0;
-  $.final_meeting_place = 0;
-  $.walking_engineers = 0;
-  $.waiving_engineer = 0;
-  //andy_has_control = 1
+const PEPE_DRIVE_LINES: readonly PepeDriveLine[] = [
+  { audio: 'CUB4_11', key: 'CUB4_18', area: { minX: -1222.1, minY: -346.7, maxX: -996.3, maxY: -365.2 } },
+  { audio: 'CUB4_13', key: 'CUB4_20', area: { minX: -989.3, minY: -436.5, maxX: -1011.2, maxY: -500.6 } },
+  { audio: 'CUB4_12', key: 'CUB4_19', area: { minX: -1186.1, minY: -95.5, maxX: -1054.3, maxY: -51.6 } },
+  { audio: 'CUB4_14', key: 'CUB4_21', area: { minX: -1063.6, minY: 101.9, maxX: -1078.9, maxY: 67.0 }, requireCar: true },
+  { audio: 'CUB4_16', key: 'CUB4_23', minTimerA: 60000, requireCar: true },
+  { audio: 'CUB4_15', key: 'CUB4_22', area: { minX: -1045.9, minY: 138.2, maxX: -1012.2, maxY: 198.7 }, requireCar: true },
+];
 
-  $.setting_up_attackers = 0;
-  $.cub4_audio_flag1 = 0;
-  $.cub4_audio_flag2 = 0;
-  $.cub4_audio_flag3 = 0;
-  $.cub4_audio_flag4 = 0;
-  $.cub4_audio_flag5 = 0;
-  $.cub4_audio_flag6 = 0;
+const CONVOY_NODES_CAR2: readonly Vec3[] = [
+  { x: -1126.1, y: 70.5, z: 10.8 },
+  { x: -1140.9, y: 71.2, z: 10.8 },
+  { x: -1160.0, y: 70.7, z: 11.3 },
+  { x: -1180.2, y: 92.9, z: 11.3 },
+];
 
-  // ****************************************START OF CUTSCENE********************************
+const CONVOY_NODES_CAR3: readonly Vec3[] = [
+  { x: -1126.1, y: 70.5, z: 10.8 },
+  { x: -1140.9, y: 71.2, z: 10.8 },
+  { x: -1160.0, y: 70.7, z: 10.8 },
+  { x: -1166.2, y: 85.1, z: 10.8 },
+];
 
-  Streaming.SetAreaVisible(7 /* VIS_COFFEE_SHOP */);
+const BOMB_SPOTS: readonly BombSpotSpec[] = [
+  { triggerPos: { x: -1187.2, y: 103.0, z: 10.1 }, heading: 344.6, dynPos: { x: -1187.2, y: 104.2, z: 11.2 } },
+  { triggerPos: { x: -1180.2, y: 81.2, z: 10.1 }, heading: 25.0, dynPos: { x: -1181.5, y: 82.1, z: 11.2 } },
+  { triggerPos: { x: -1173.6, y: 70.2, z: 16.9 }, heading: 7.5, dynPos: { x: -1174.0, y: 71.1, z: 18.0 } },
+];
+
+const FACTORY_DEFENDER_SPECS: readonly FactoryDefenderSpec[] = [
+  { spawn: { x: -1115.2, y: 67.0, z: 10.1, heading: 85.4 }, heading: 85.4 },
+  { spawn: { x: -1182.3, y: 80.5, z: 10.1, heading: 355.1 }, heading: 355.1 },
+  { spawn: { x: -1192.2, y: 102.7, z: 10.1, heading: 109.6 }, heading: 109.6 },
+  { spawn: { x: -1183.4, y: 67.0, z: 16.9, heading: 12.0 }, heading: 12.0 },
+  { spawn: { x: -1197.9, y: 82.5, z: 10.1, heading: 347.0 }, heading: 347.0 },
+  { spawn: { x: -1189.0, y: 83.6, z: 10.1, heading: 20.0 }, heading: 20.0 },
+  { spawn: { x: -1190.5, y: 68.5, z: 10.1, heading: 13.8 }, heading: 13.8 },
+];
+
+function addQuadExplosion(x: number, y: number, z: number): void {
+  Fx.AddExplosion(x, y, z, ExplosionType.Rocket);
+  Fx.AddExplosion(x, y, z, ExplosionType.HeliBomb);
+  Fx.AddExplosion(x, y, z, ExplosionType.Molotov);
+  Fx.AddExplosion(x, y, z, ExplosionType.Heli);
+}
+
+async function playCub4Cutscene(): Promise<void> {
+  let i: number;
+  let csTime: number;
+
+  Streaming.SetAreaVisible(Interior.CoffeeShop);
   Cutscene.DisableShadows();
   World.ClearAreaOfChars(-1174.8, -609.0, 10.4, -116.3, -632.5, 15.3);
   World.SetCarDensityMultiplier(0.0);
   World.SetPedDensityMultiplier(0.0);
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'mono16' as unknown as number);
 
-
-  Audio.LoadMissionAudio(1, "mono16" as any);
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-  Streaming.LoadSpecialCharacter(2, "CSumbto");
-  Streaming.LoadSpecialCharacter(3, "floozyb");
-  Streaming.LoadSpecialCharacter(4, "floozyc");
-  Streaming.LoadSpecialCharacter(5, "CSpapa");
-
-
-  Streaming.LoadSpecialModel(CUTOBJ01, "ccfan");
-  Streaming.LoadSpecialModel(CUTOBJ02, "espreso");
-
-
+  Streaming.LoadSpecialCharacter(1, 'CSplay');
+  Streaming.LoadSpecialCharacter(2, 'CSumbto');
+  Streaming.LoadSpecialCharacter(3, 'floozyb');
+  Streaming.LoadSpecialCharacter(4, 'floozyc');
+  Streaming.LoadSpecialCharacter(5, 'CSpapa');
+  Streaming.LoadSpecialModel(CUTOBJ01, 'ccfan');
+  Streaming.LoadSpecialModel(CUTOBJ02, 'espreso');
   Streaming.LoadScene(-1169.0, -620.0, 10.791);
-
-
   Streaming.LoadAllModelsNow();
 
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3)) || !(Streaming.HasSpecialCharacterLoaded(4)) || !(Streaming.HasSpecialCharacterLoaded(5))) {
+  while (
+    !Streaming.HasSpecialCharacterLoaded(1) ||
+    !Streaming.HasSpecialCharacterLoaded(2) ||
+    !Streaming.HasSpecialCharacterLoaded(3) ||
+    !Streaming.HasSpecialCharacterLoaded(4) ||
+    !Streaming.HasSpecialCharacterLoaded(5) ||
+    !Streaming.HasModelLoaded(CUTOBJ01) ||
+    !Streaming.HasModelLoaded(CUTOBJ02)
+  ) {
     await asyncWait(0);
   }
 
-
-  while (!(Streaming.HasModelLoaded(CUTOBJ01)) || !(Streaming.HasModelLoaded(CUTOBJ02))) {
-    await asyncWait(0);
-  }
-
-
-  Cutscene.Load("cub_3");
+  Cutscene.Load('cub_3');
   Cutscene.SetOffset(-1170.708, -608.327, 10.791);
   Camera.SetNearClip(0.1);
 
-
   $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
+  $.cs_player.setAnim('CSplay');
   $.cs_umbto = CutsceneObject.Create(SPECIAL02);
-  $.cs_umbto.setAnim("CSumbto");
-
-
+  $.cs_umbto.setAnim('CSumbto');
   $.cs_floozyb = CutsceneObject.Create(SPECIAL03);
-  $.cs_floozyb.setAnim("floozyb");
-
-
+  $.cs_floozyb.setAnim('floozyb');
   $.cs_floozyc = CutsceneObject.Create(SPECIAL04);
-  $.cs_floozyc.setAnim("floozyc");
-
-
+  $.cs_floozyc.setAnim('floozyc');
   $.cs_papa = CutsceneObject.Create(SPECIAL05);
-  $.cs_papa.setAnim("CSpapa");
-
-
+  $.cs_papa.setAnim('CSpapa');
   $.cc_fan1 = CutsceneObject.Create(CUTOBJ01);
-  Cutscene.SetAnimToLoop("ccfan");
-  $.cc_fan1.setAnim("ccfan");
-
-
+  Cutscene.SetAnimToLoop('ccfan');
+  $.cc_fan1.setAnim('ccfan');
   $.cs_espreso = CutsceneObject.Create(CUTOBJ02);
-  $.cs_espreso.setAnim("espreso");
+  $.cs_espreso.setAnim('espreso');
 
-
-  World.ClearArea(-1170.9, -603.7, 10.6, 1.0, true /* TRUE */);
+  World.ClearArea(-1170.9, -603.7, 10.6, 1.0, true);
   $.player1.setCoordinates(-1170.9, -603.7, 10.6);
   $.player1.setHeading(15.3);
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
+  Camera.DoFade(1500, Fade.In);
+  World.SwitchRubbish(false);
+  Streaming.Switch(true);
   Cutscene.Start();
 
-  // Displays cutscene text
-
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 1888) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_A", 10000, 1); // Hey, ladies. You know what I'm gonna do?
-
-
-  while ($.cs_time < 5073) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_B", 10000, 1); // I'm gonna kill me a Haitian. And then?
-
-
-  while ($.cs_time < 7958) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_C", 10000, 1); // Then I'm going to make love like a man.
-
-
-  while ($.cs_time < 9915) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_D", 10000, 1); // You know that chica? Something like this.
-
-
-  while ($.cs_time < 15514) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_E", 10000, 1); // Loser!
-
-
-  while ($.cs_time < 17098) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_F", 10000, 1); // Prick.
-
-
-  while ($.cs_time < 17491) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_G", 10000, 1); // Hey, baby,  I wouldn't touch you with a ten foot pole!
-
-
-  while ($.cs_time < 21119) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_H", 10000, 1); // Umberto Robina, he likes the ladies! Not some goat in a skirt!
-
-
-  while ($.cs_time < 26363) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_I", 10000, 1); // Tommy!! Tommy, Tommy,I love you, I love you! Let's go!
-
-
-  while ($.cs_time < 31119) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_J", 10000, 1); // Go where? Can't I get a cup of coffee first?
-
-
-  while ($.cs_time < 32804) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_K", 10000, 1); // No time for coffee! Besides, I just had one.
-
-
-  while ($.cs_time < 36208) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_L", 10000, 1); // We gonna go take out the Haitians.
-
-
-  while ($.cs_time < 38251) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_M", 10000, 1); // Tommy, How do you take out a snake?
-
-
-  while ($.cs_time < 41602) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_N", 10000, 1); // You bite him in the ass! Hahaha!
-
-
-  while ($.cs_time < 43148) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_O", 10000, 1); // Whatever you say, Umberto.
-
-
-  while ($.cs_time < 44248) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_P", 10000, 1); // Tommy, Go and get us a little car.
-
-
-  while ($.cs_time < 46776) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_Q", 10000, 1); // When you get it, come back and pick up my boy Pepe,
-
-
-  while ($.cs_time < 49338) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_R", 10000, 1); // and take him out to such and such...
-
-
-  while ($.cs_time < 53344) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_S", 10000, 1); // Hey Tommy! Tommy! Use their solvent as an explosive.
-
-
-  while ($.cs_time < 59927) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_T", 10000, 1); // Boom! Bye bye!.
-
-
-  while ($.cs_time < 62394) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_U", 10000, 1); // Umberto, what about you?
-
-
-  while ($.cs_time < 64830) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_V", 10000, 1); // Oh, I'm going to stay behind, and watch over the cafe with poppa.
-
-
-  while ($.cs_time < 68153) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("CUB4_W", 10000, 1); // He's not feeling so good.
-
-
-  while ($.cs_time < 69153) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 71424) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  await asyncWait(1000);
-
-
-  if (!(Cutscene.WasSkipped())) {
-    if (Audio.HasMissionAudioLoaded(1)) {
-      Audio.PlayMissionAudio(1);
+  csTime = Cutscene.GetTime();
+  for (i = 0; i < CUB4_CUTSCENE_LINES.length; i++) {
+    while (csTime < CUB4_CUTSCENE_LINES[i].time) {
+      await asyncWait(0);
+      csTime = Cutscene.GetTime();
     }
+    Text.PrintNow(CUB4_CUTSCENE_LINES[i].key, 10000, TextStyle.Middle);
+  }
+  while (csTime < 69153) {
+    await asyncWait(0);
+    csTime = Cutscene.GetTime();
+  }
+  Text.ClearPrints();
+  while (csTime < 71424) {
+    await asyncWait(0);
+    csTime = Cutscene.GetTime();
   }
 
-
+  Camera.DoFade(1500, Fade.Out);
+  Text.ClearPrints();
+  await asyncWait(1000);
+  if (!Cutscene.WasSkipped() && Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+    Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+  }
   while (Camera.GetFadingStatus()) {
     await asyncWait(0);
   }
 
-
-  World.SwitchRubbish(true /* ON */);
+  World.SwitchRubbish(true);
   Cutscene.Clear();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-  Streaming.UnloadSpecialCharacter(4);
-  Streaming.UnloadSpecialCharacter(5);
+  for (i = 1; i <= 5; i++) {
+    Streaming.UnloadSpecialCharacter(i);
+  }
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ01);
   Streaming.MarkModelAsNoLongerNeeded(CUTOBJ02);
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
+  Streaming.SetAreaVisible(Interior.MainMap);
   $.flag_player_in_cafe = 0;
   World.SetCarDensityMultiplier(1.0);
   World.SetPedDensityMultiplier(1.0);
+}
 
-  /*
-  IF NOT WAS_CUTSCENE_SKIPPED
-  WHILE NOT HAS_MISSION_AUDIO_FINISHED 1
-  WAIT 0
-  ENDWHILE
-  ENDIF
-  */
-  // ******************************************END OF CUTSCENE********************************
+function createUndercoverCubanInCar(car: Car, model: number, seat?: number): Char {
+  let ped: Char;
 
-  Camera.SetFadingColor(0, 0, 0);
-  await asyncWait(500);
-  Camera.SetBehindPlayer();
-  //------------------REQUEST_MODELS ------------------------------
+  ped = seat === undefined ? Char.CreateInsideCar(car, PedType.Gang8, model) : Char.CreateAsPassenger(car, PedType.Gang8, model, seat);
+  ped.setAsPlayerFriend($.player1, true);
+  ped.giveWeapon(WeaponType.Tec9, 30000);
+  ped.clearThreatSearch();
+  ped.setCantBeDraggedOut(true);
+  ped.setNeverTargeted(true);
+  return ped;
+}
 
-  $.player1.setMood(1 /* PLAYER_MOOD_PISSED_OFF */, 60000);
+async function playPepeLine(
+  slot: MissionAudioSlot,
+  audio: string,
+  key: string,
+  finalMeet: boolean,
+  drawSphere: boolean,
+  requireCar: boolean
+): Promise<void> {
+  Audio.LoadMissionAudio(slot, audio as unknown as number);
+  while (!Audio.HasMissionAudioLoaded(slot)) {
+    await asyncWait(0);
+    if (drawSphere && (!requireCar || (!Car.IsDead($.trojan_horse) && $.trojan_horse.isModel(VOODOO) && $.player1.isInCar($.trojan_horse)))) {
+      if (!finalMeet) {
+        Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
+      } else {
+        Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
+      }
+    }
+  }
+  Text.PrintNow(key, 5000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && !Char.IsDead($.cuban_trojan1)) {
+    await asyncWait(0);
+    if (drawSphere && (!requireCar || (!Car.IsDead($.trojan_horse) && $.trojan_horse.isModel(VOODOO) && $.player1.isInCar($.trojan_horse)))) {
+      if (!finalMeet) {
+        Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
+      } else {
+        Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
+      }
+    }
+  }
+  Audio.ClearMissionAudio(slot);
+  Text.ClearThisPrint(key);
+}
 
-
-  Game.SetThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
-
-
-  Streaming.RequestModel(HNa);
-  Streaming.RequestModel(HNb);
-  Streaming.RequestModel(CBb);
-  Streaming.RequestModel(CBa);
-
-
-  Streaming.RequestModel(7 /* sniper */);
-  Streaming.RequestModel(tec9);
-  Streaming.RequestModel(VOODOO);
-  Streaming.RequestModel(dynamite);
-
-
-  while (!(Streaming.HasModelLoaded(CBa)) || !(Streaming.HasModelLoaded(CBb)) || !(Streaming.HasModelLoaded(HNa)) || !(Streaming.HasModelLoaded(HNb))) {
+async function playMeetDialogBeat(slot: MissionAudioSlot, key: string): Promise<void> {
+  Text.PrintNow(key, 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(slot);
+  while (!Audio.HasMissionAudioFinished(slot) && !Char.IsDead($.cuban_trojan1)) {
     await asyncWait(0);
   }
+  Audio.ClearMissionAudio(slot);
+  Text.ClearThisPrint(key);
+}
 
+function advanceConvoyCar(car: Car, nodes: readonly Vec3[], stage: number, isLead: boolean): number {
+  let node: Vec3;
 
-  while (!(Streaming.HasModelLoaded(7 /* sniper */)) || !(Streaming.HasModelLoaded(tec9)) || !(Streaming.HasModelLoaded(VOODOO)) || !(Streaming.HasModelLoaded(dynamite))) {
-    await asyncWait(0);
+  if (stage >= 4) {
+    return stage;
   }
-
-  //cheating the compilier into thinking i have created something which i havent (so it can be used later)
-
-  if (ONMISSION == 0) {
-    $.parking_place = Blip.AddForCoord(-1181.2, 83.8, 11.3);
-    $.bombplace1 = Blip.AddForCoord(-1198.4, 104.8, 11.1);
-    $.bombplace2 = Blip.AddForCoord(-1198.4, 106.6, 11.1);
-    $.bombplace3 = Blip.AddForCoord(-1198.9, 108.3, 11.1);
-    $.meetingplace1_blip = Blip.AddForCoord(-1037.4, 172.3, 10.0);
-    $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
-    $.random_haitian1 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1197.9, 82.5, 10.1);
-    $.random_haitian2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1189.0, 83.6, 10.1);
-    $.random_haitian3 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1190.5, 68.5, 10.1);
+  node = nodes[stage];
+  if (!car.locate2D(node.x, node.y, 3.0, 3.0, false)) {
+    car.gotoCoordinatesAccurate(node.x, node.y, node.z);
+    car.setCruiseSpeed(stage === 3 ? 20.0 : 5.0);
+    return stage;
   }
-
-  //closing gate
-
-  while (!($.haitian_gate.slide(-1114.5, 67.0, 10.1, 10.0, 10.0, 0.0, false /* FALSE */))) {
-    await asyncWait(0);
+  if (stage === 3) {
+    car.setTempAction(isLead ? TempAction.HandbrakeStraight : TempAction.HandbrakeTurnRight, 10000);
+    car.setCruiseSpeed(0.0);
+    if (isLead) {
+      $.parking_place.remove();
+      $.parking_place = Blip.AddForCoord(-1181.2, 83.8, 11.3);
+      Text.PrintNow('CUB4_32', 5000, TextStyle.Middle);
+    }
+    return 4;
   }
+  return stage + 1;
+}
 
-  //creating Trojan Horse for player1 to use.  In game, player1 will just be told to get a Haitian Car
+function updateCoverAttacker(ped: Char, x: number, y: number, heading: number): void {
+  if (Char.IsDead(ped)) {
+    return;
+  }
+  if (!ped.locateOnFoot2D(x, y, 1.0, 1.0, false)) {
+    ped.setStayInSamePlace(false);
+    ped.setObjRunToCoord(x, y);
+  } else if (ped.isObjectivePassed()) {
+    ped.setStayInSamePlace(true);
+    ped.setHeading(heading);
+  }
+}
 
-  //CREATING TEST CAR
-
-  $.testy_car = Car.Create(VOODOO, -1071.3, -608.4, 9.7);
-
-
-  //pepe
-
-  $.cuban_trojan1 = Char.Create(14 /* PEDTYPE_GANG_GOLFER */, CBb, -1170.0, -607.0, 10.6);
-  $.cuban_trojan1.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.cuban_trojan1.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.cuban_trojan1.clearThreatSearch();
-  $.cuban_trojan1.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.cuban_trojan1.setCantBeDraggedOut(true /* TRUE */);
-  $.cuban_trojan1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.cuban_trojan1.setHeedThreats(true /* TRUE */);
-  $.cuban_trojan1.setRunning(true /* TRUE */);
-  $.cuban_trojan1.setNeverTargeted(true /* TRUE */);
-
-
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-  //creating haitian doorman
-
-
-  $.haitian_doorman = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1116.8, 74.3, 10.1);
-  $.haitian_doorman.setHeading(234.8);
-  $.haitian_doorman.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.haitian_doorman.clearThreatSearch();
-  $.haitian_doorman.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.haitian_doorman.setHeedThreats(true /* TRUE */);
-  $.haitian_doorman.setStayInSamePlace(true /* TRUE */);
-
-
-  $.haitian_sniper = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNb, -1179.4, 71.2, 23.9);
-  $.haitian_sniper.setHeading(270.0);
-  $.haitian_sniper.giveWeapon(28 /* WEAPONTYPE_SNIPERRIFLE */, 30000);
-  $.haitian_sniper.clearThreatSearch();
-  $.haitian_sniper.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.haitian_sniper.setHeedThreats(true /* TRUE */);
-  $.haitian_sniper.setStayInSamePlace(true /* TRUE */);
-
-
-  //creating 2nd van and other drivers
-
-
-  $.trojan_horse2 = Car.Create(VOODOO, -1044.5, 172.7, 9.8);
-  $.trojan_horse2.setHeading(180.8);
-  $.trojan_horse2.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.trojan_horse2.setCruiseSpeed(0.0);
-  $.trojan_horse2.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.trojan_horse2.setDrivingStyle(2);
-
-
-  $.cuban_trojan2 = Char.CreateInsideCar($.trojan_horse2, 14 /* PEDTYPE_GANG_GOLFER */, CBb); //rico
-  $.cuban_trojan2.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.cuban_trojan2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.cuban_trojan2.clearThreatSearch();
-  $.cuban_trojan2.setCantBeDraggedOut(true /* TRUE */);
-  $.cuban_trojan2.setNeverTargeted(true /* TRUE */);
-
-
-  $.cuban_trojan3 = Char.CreateAsPassenger($.trojan_horse2, 14 /* PEDTYPE_GANG_GOLFER */, CBa, 0);
-  $.cuban_trojan3.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.cuban_trojan3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.cuban_trojan3.clearThreatSearch();
-  $.cuban_trojan3.setCantBeDraggedOut(true /* TRUE */);
-  $.cuban_trojan3.setNeverTargeted(true /* TRUE */);
-
-
-  //creating third van and other cubans
-
-
-  $.trojan_horse3 = Car.Create(VOODOO, -1040.4, 173.4, 9.9);
-  $.trojan_horse3.setHeading(177.1);
-  $.trojan_horse3.setOnlyDamagedByPlayer(true /* TRUE */);
-  $.trojan_horse3.setCruiseSpeed(0.0);
-  $.trojan_horse3.lockDoors(2 /* CARLOCK_LOCKED */);
-  $.trojan_horse3.setDrivingStyle(2);
-
-
-  $.cuban_trojan4 = Char.CreateInsideCar($.trojan_horse3, 14 /* PEDTYPE_GANG_GOLFER */, CBa);
-  $.cuban_trojan4.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.cuban_trojan4.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.cuban_trojan4.clearThreatSearch();
-  $.cuban_trojan4.setCantBeDraggedOut(true /* TRUE */);
-  $.cuban_trojan4.setNeverTargeted(true /* TRUE */);
-
-
-  $.cuban_trojan5 = Char.CreateAsPassenger($.trojan_horse3, 14 /* PEDTYPE_GANG_GOLFER */, CBa, 0);
-  $.cuban_trojan5.setAsPlayerFriend($.player1, true /* TRUE */);
-  $.cuban_trojan5.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.cuban_trojan5.clearThreatSearch();
-  $.cuban_trojan5.setCantBeDraggedOut(true /* TRUE */);
-  $.cuban_trojan5.setNeverTargeted(true /* TRUE */);
-
-
-  $.trojan_horse2.markAsConvoyCar(true /* TRUE */);
-  $.trojan_horse2.setStraightLineDistance(255);
-  $.trojan_horse3.markAsConvoyCar(true /* TRUE */);
-  $.trojan_horse3.setStraightLineDistance(255);
-
-
-
-  $.cuban_trojan1.followPlayer($.player1);
-
+async function plantBombAtSpot(spot: BombSpotSpec, blip: Blip): Promise<ScriptObject> {
+  let dyn: ScriptObject;
+  let played: boolean;
 
   TIMERA = 0;
-  TIMERB = 0;
-
-
-  Text.PrintNow("CUB4_26", 5000, 1); //Head North into Little Haiti and steal a VOODOO car.
-  return await meeting_second_car_loop();
+  played = false;
+  while (TIMERA < 2100) {
+    await asyncWait(0);
+    if (!played) {
+      $.player1.setControl(false);
+      Game.SetEveryoneIgnorePlayer($.player1, true);
+      $.scplayer.setHeading(spot.heading);
+      Camera.SetBehindPlayer();
+      $.scplayer.setWaitState(WaitState.Bomber, 2000);
+      played = true;
+    }
+  }
+  Sound.AddOneOffSound(spot.dynPos.x, spot.dynPos.y, spot.dynPos.z, ScriptSound.SoundImranArmBomb);
+  dyn = ScriptObject.Create(dynamite, spot.dynPos.x, spot.dynPos.y, spot.dynPos.z);
+  dyn.setCollision(false);
+  dyn.setDynamic(false);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  blip.remove();
+  return dyn;
 }
 
+async function runVoodooPickupAndConvoyMeet(): Promise<void> {
+  let i: number;
+  let inVoodoo: boolean, pepeInGroup: boolean, finalMeet: boolean;
+  let printFlag: boolean, printFlag2: boolean;
+  let linePlayed: boolean[];
+  let line: PepeDriveLine;
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////MEETING SECOND SET OF CUBANS////////////////////////////////////////////////////////////////////
-//Waiting for player1 to meet with second Haitian car
+  inVoodoo = false;
+  pepeInGroup = true;
+  finalMeet = false;
+  printFlag = false;
+  printFlag2 = false;
+  linePlayed = new Array(PEPE_DRIVE_LINES.length).fill(false);
 
-async function meeting_second_car_loop() {
-  // SCM GOTO → meeting_second_car_loop lowered to endless loop
   while (true) {
-
-
     await asyncWait(0);
 
-    /*
-    //TEST
-    IF IS_BUTTON_PRESSED PAD1 CROSS
-    GOTO test_explosion
-    ENDIF
-    */
-
-
-    //making sure player1 is in a haitian car
-
-
-    if ($.plyr_in_hait_car == 0) {
-      if ($.player1.isInAnyCar()) {
-        $.trojan_horse = $.player1.storeCarIsIn();
-        if (!(Car.IsDead($.trojan_horse))) {
-          if ($.trojan_horse.isModel(VOODOO)) {
-            Game.ClearThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
-            $.meetingplace1_blip.remove();
-            $.final_meeting_place_blip.remove();
-            if (!(Char.IsDead($.cuban_trojan1))) {
-              if ($.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false /* FALSE */)) {
-                Audio.LoadMissionAudio(1, "CUB4_6" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                }
-                Text.PrintNow("CUB4_13", 5000, 1); //Oye, let's go find our muchachos!
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_13");
-                if ($.final_meeting_place == 0) {
-                  $.meetingplace1_blip = Blip.AddForCoord(-1037.4, 172.3, 10.0);
-                }
-                else {
-                  $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
-                }
-                if ($.printy_flaggy2 == 0) {
-                  Text.PrintNow("CUB4_27", 5000, 1); //Go and meet up with Rico and the other Cubans.
-                  $.printy_flaggy2 = 1;
-                }
-                $.plyr_in_hait_car = 1;
-              }
-            }
-          }
-          else {
-            Game.SetThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
-            $.trojan_horse.markAsNoLongerNeeded();
-            $.plyr_in_hait_car = 0;
-          }
-        }
-      }
-    }
-
-
-
-    //getting player to follow blips
-
-
-    if ($.plyr_in_hait_car == 1) {
-      if (!(Car.IsDead($.trojan_horse))) {
-        if ($.player1.isInCar($.trojan_horse)) {
-          if ($.final_meeting_place == 0) {
-            if (!(Char.IsDead($.cuban_trojan1))) {
-              if ($.cuban_trojan1.isInPlayersGroup($.player1)) {
-                if ($.player1.locateStoppedInCar3D(-1037.4, 172.3, 10.0, 3.0, 3.0, 10.0, true /* TRUE */)) {
-                  $.meetingplace1_blip.remove();
-                  // ******************************************START OF CUTSCENE******************************
-                  $.player1.setControl(false /* OFF */);
-                  Hud.SwitchWidescreen(true /* ON */);
-                  World.ClearAreaOfCars(-1072.2, 70.7, 10.2, -1011.2, 200.7, 15.2);
-                  Camera.SetFixedPosition(-1029.6, 169.7, 13.1, 0.0, 0.0, 0.0);
-                  Camera.PointAtPoint(-1030.5, 170.0, 12.9, 2 /* JUMP_CUT */);
-                  if (!(Car.IsDead($.trojan_horse2))) {
-                    if (!(Car.IsDead($.trojan_horse3))) {
-                      $.trojan_horse2.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-                      $.trojan_horse3.setDrivingStyle(3 /* DRIVINGMODE_PLOUGHTHROUGH */);
-                    }
-                  }
-                  Audio.LoadMissionAudio(1, "CUB4_2" as any);
-                  Audio.LoadMissionAudio(2, "CUB4_1" as any);
-                  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-                    await asyncWait(0);
-                  }
-                  Text.PrintNow("CUB4_08", 4000, 1); //Hola, Amigos.
-                  Audio.PlayMissionAudio(1);
-                  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(1);
-                  Text.ClearThisPrint("CUB4_08");
-
-
-                  Text.PrintNow("CUB4_07", 4000, 1); //The solvent is round the back, amigo.
-                  Audio.PlayMissionAudio(2);
-                  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(2);
-                  Text.ClearThisPrint("CUB4_07");
-                  Audio.LoadMissionAudio(1, "CUB4_3" as any);
-                  Audio.LoadMissionAudio(2, "CUB4_4" as any);
-                  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-                    await asyncWait(0);
-                  }
-                  Text.PrintNow("CUB4_09", 4000, 1); //Bueno. Haitian Putas. Muerte.
-                  Audio.PlayMissionAudio(1);
-                  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(1);
-                  Text.ClearThisPrint("CUB4_09");
-                  if (!(Car.IsDead($.trojan_horse2))) {
-                    $.trojan_horse2.setCruiseSpeed(10.0);
-                    $.trojan_horse2.gotoCoordinates(-1072.2, 70.7, 11.2);
-                  }
-                  Text.PrintNow("CUB4_10", 4000, 1); //Vamos
-                  Audio.PlayMissionAudio(2);
-                  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(2);
-                  Text.ClearThisPrint("CUB4_10");
-                  Audio.LoadMissionAudio(1, "CUB4_5" as any);
-                  Audio.LoadMissionAudio(2, "CUB4_7" as any);
-                  while (!(Audio.HasMissionAudioLoaded(1)) || !(Audio.HasMissionAudioLoaded(2))) {
-                    await asyncWait(0);
-                  }
-                  Text.PrintNow("CUB4_11", 4000, 1); //Vamos indeed.
-                  Audio.PlayMissionAudio(1);
-                  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(1);
-                  Text.ClearThisPrint("CUB4_11");
-                  if (!(Car.IsDead($.trojan_horse3))) {
-                    $.trojan_horse3.setCruiseSpeed(10.0);
-                    $.trojan_horse3.gotoCoordinates(-1072.2, 70.7, 11.2);
-                  }
-                  Text.PrintNow("CUB4_14", 4000, 1); //Follow my compadres.
-                  Audio.PlayMissionAudio(2);
-                  while (!(Audio.HasMissionAudioFinished(2)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                  }
-                  Audio.ClearMissionAudio(2);
-                  Text.ClearThisPrint("CUB4_14");
-                  await asyncWait(3000);
-                  Camera.RestoreJumpcut();
-                  $.player1.setControl(true /* ON */);
-                  Hud.SwitchWidescreen(false /* OFF */);
-                  // ******************************************END OF CUTSCENE********************************
-                  if (!(Car.IsDead($.trojan_horse2))) {
-                    $.trojan_horse2.setCruiseSpeed(0.0);
-                    $.trojan_horse2.setCoordinates(-1101.2, 70.0, 10.8);
-                    $.trojan_horse2.setHeading(87.8);
-                  }
-                  if (!(Car.IsDead($.trojan_horse3))) {
-                    $.trojan_horse3.setCruiseSpeed(0.0);
-                    $.trojan_horse3.setCoordinates(-1093.0, 70.6, 10.8);
-                    $.trojan_horse3.setHeading(90.6);
-                  }
-                  $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
-                  Text.PrintNow("CUB4_28", 5000, 1); //Join the other Cubans at the Haitian Drugs Factory.
-                  $.final_meeting_place = 1;
-                }
-                $.printy_flaggy = 0;
-              }
-            }
-          }
-          else {
-            if ($.player1.locateStoppedInCar3D(-1084.1, 70.2, 10.8, 5.0, 5.0, 10.0, true /* TRUE */)) {
-              $.final_meeting_place_blip.remove();
-              return await following_cubans_into_base();
-            }
-          }
-        }
-        else {
-          if ($.printy_flaggy == 0) {
-            Audio.LoadMissionAudio(1, "CUB4_5A" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-            }
-            Text.PrintNow("CUB4_12", 5000, 1); //Hey, we need a Haitian gang car!
-            Audio.PlayMissionAudio(1);
-            while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-              await asyncWait(0);
-            }
-            Audio.ClearMissionAudio(1);
-            Text.ClearThisPrint("CUB4_12");
-            $.printy_flaggy = 1;
-          }
+    if (!inVoodoo && $.player1.isInAnyCar()) {
+      $.trojan_horse = $.player1.storeCarIsIn();
+      if (!Car.IsDead($.trojan_horse)) {
+        if ($.trojan_horse.isModel(VOODOO)) {
+          Game.ClearThreatForPedType(PedType.Gang2, 1);
           $.meetingplace1_blip.remove();
           $.final_meeting_place_blip.remove();
-          $.plyr_in_hait_car = 0;
+          if (!Char.IsDead($.cuban_trojan1) && $.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false)) {
+            await playPepeLine(MissionAudioSlot.Slot1, 'CUB4_6', 'CUB4_13', finalMeet, false, false);
+            if (!finalMeet) {
+              $.meetingplace1_blip = Blip.AddForCoord(-1037.4, 172.3, 10.0);
+            } else {
+              $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
+            }
+            if (!printFlag2) {
+              Text.PrintNow('CUB4_27', 5000, TextStyle.Middle);
+              printFlag2 = true;
+            }
+            inVoodoo = true;
+          }
+        } else {
+          Game.SetThreatForPedType(PedType.Gang2, 1);
+          $.trojan_horse.markAsNoLongerNeeded();
         }
       }
     }
 
-    //checking CUBAN is still in player1s group
+    if (inVoodoo && !Car.IsDead($.trojan_horse)) {
+      if ($.player1.isInCar($.trojan_horse)) {
+        if (!finalMeet) {
+          if (!Char.IsDead($.cuban_trojan1) && $.cuban_trojan1.isInPlayersGroup($.player1)) {
+            if ($.player1.locateStoppedInCar3D(-1037.4, 172.3, 10.0, 3.0, 3.0, 10.0, true)) {
+              $.meetingplace1_blip.remove();
+              $.player1.setControl(false);
+              Hud.SwitchWidescreen(true);
+              World.ClearAreaOfCars(-1072.2, 70.7, 10.2, -1011.2, 200.7, 15.2);
+              Camera.SetFixedPosition(-1029.6, 169.7, 13.1, 0.0, 0.0, 0.0);
+              Camera.PointAtPoint(-1030.5, 170.0, 12.9, 2);
+              if (!Car.IsDead($.trojan_horse2) && !Car.IsDead($.trojan_horse3)) {
+                $.trojan_horse2.setDrivingStyle(DrivingMode.PloughThrough);
+                $.trojan_horse3.setDrivingStyle(DrivingMode.PloughThrough);
+              }
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_2' as unknown as number);
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'CUB4_1' as unknown as number);
+              while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) || !Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+                await asyncWait(0);
+              }
+              await playMeetDialogBeat(MissionAudioSlot.Slot1, 'CUB4_08');
+              await playMeetDialogBeat(MissionAudioSlot.Slot2, 'CUB4_07');
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_3' as unknown as number);
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'CUB4_4' as unknown as number);
+              while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) || !Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+                await asyncWait(0);
+              }
+              await playMeetDialogBeat(MissionAudioSlot.Slot1, 'CUB4_09');
+              if (!Car.IsDead($.trojan_horse2)) {
+                $.trojan_horse2.setCruiseSpeed(10.0);
+                $.trojan_horse2.gotoCoordinates(-1072.2, 70.7, 11.2);
+              }
+              await playMeetDialogBeat(MissionAudioSlot.Slot2, 'CUB4_10');
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_5' as unknown as number);
+              Audio.LoadMissionAudio(MissionAudioSlot.Slot2, 'CUB4_7' as unknown as number);
+              while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1) || !Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot2)) {
+                await asyncWait(0);
+              }
+              await playMeetDialogBeat(MissionAudioSlot.Slot1, 'CUB4_11');
+              if (!Car.IsDead($.trojan_horse3)) {
+                $.trojan_horse3.setCruiseSpeed(10.0);
+                $.trojan_horse3.gotoCoordinates(-1072.2, 70.7, 11.2);
+              }
+              await playMeetDialogBeat(MissionAudioSlot.Slot2, 'CUB4_14');
+              await asyncWait(3000);
+              Camera.RestoreJumpcut();
+              $.player1.setControl(true);
+              Hud.SwitchWidescreen(false);
+
+              if (!Car.IsDead($.trojan_horse2)) {
+                $.trojan_horse2.setCruiseSpeed(0.0);
+                $.trojan_horse2.setCoordinates(-1101.2, 70.0, 10.8);
+                $.trojan_horse2.setHeading(87.8);
+              }
+              if (!Car.IsDead($.trojan_horse3)) {
+                $.trojan_horse3.setCruiseSpeed(0.0);
+                $.trojan_horse3.setCoordinates(-1093.0, 70.6, 10.8);
+                $.trojan_horse3.setHeading(90.6);
+              }
+              $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
+              Text.PrintNow('CUB4_28', 5000, TextStyle.Middle);
+              finalMeet = true;
+            }
+            printFlag = false;
+          }
+        } else if ($.player1.locateStoppedInCar3D(-1084.1, 70.2, 10.8, 5.0, 5.0, 10.0, true)) {
+          $.final_meeting_place_blip.remove();
+          break;
+        }
+      } else {
+        if (!printFlag) {
+          await playPepeLine(MissionAudioSlot.Slot1, 'CUB4_5A', 'CUB4_12', finalMeet, false, false);
+          printFlag = true;
+        }
+        $.meetingplace1_blip.remove();
+        $.final_meeting_place_blip.remove();
+        inVoodoo = false;
+      }
+    }
 
     if (TIMERB > 5000) {
-      if (!(Char.IsDead($.cuban_trojan1))) {
-        if ($.flag_cuban_trojan1_in_group_prot3 == 1) {
-          if (!($.cuban_trojan1.isInPlayersGroup($.player1))) {
-            Text.PrintNow("CUB4_24", 5000, 1); //You've left Pepe behind, go and get him.
-            $.meetingplace1_blip.remove();
-            $.final_meeting_place_blip.remove();
-            $.radar_blip_cuban_trojan1 = Blip.AddForChar($.cuban_trojan1);
-            $.flag_cuban_trojan1_in_group_prot3 = 0;
+      if (Char.IsDead($.cuban_trojan1)) {
+        Text.PrintNow('CUB2_10', 5000, TextStyle.Middle);
+        FAIL('mission_failed');
+      }
+      if (pepeInGroup && !$.cuban_trojan1.isInPlayersGroup($.player1)) {
+        Text.PrintNow('CUB4_24', 5000, TextStyle.Middle);
+        $.meetingplace1_blip.remove();
+        $.final_meeting_place_blip.remove();
+        $.radar_blip_cuban_trojan1 = Blip.AddForChar($.cuban_trojan1);
+        pepeInGroup = false;
+      } else if (!pepeInGroup && $.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false)) {
+        $.cuban_trojan1.followPlayer($.player1);
+        $.radar_blip_cuban_trojan1.remove();
+        $.meetingplace1_blip.remove();
+        $.final_meeting_place_blip.remove();
+        if (!$.player1.isInModel(VOODOO) && !printFlag) {
+          await playPepeLine(MissionAudioSlot.Slot1, 'CUB4_5A', 'CUB4_12', finalMeet, false, false);
+          printFlag = true;
+        } else if ($.player1.isInModel(VOODOO)) {
+          await playPepeLine(MissionAudioSlot.Slot1, 'CUB4_6', 'CUB4_13', finalMeet, false, false);
+        }
+        if (
+          !Char.IsDead($.cuban_trojan1) &&
+          $.cuban_trojan1.isInPlayersGroup($.player1) &&
+          !Car.IsDead($.trojan_horse) &&
+          $.trojan_horse.isModel(VOODOO) &&
+          $.player1.isInCar($.trojan_horse)
+        ) {
+          if (!finalMeet) {
+            $.meetingplace1_blip = Blip.AddForCoord(-1037.4, 172.3, 10.0);
+          } else {
+            $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
           }
         }
-        if ($.flag_cuban_trojan1_in_group_prot3 == 0) {
-          if ($.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false /* FALSE */)) {
-            $.cuban_trojan1.followPlayer($.player1);
-            $.radar_blip_cuban_trojan1.remove();
-            $.meetingplace1_blip.remove();
-            $.final_meeting_place_blip.remove();
-            if (!($.player1.isInModel(VOODOO))) {
-              if ($.printy_flaggy == 0) {
-                Audio.LoadMissionAudio(1, "CUB4_5A" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                }
-                Text.PrintNow("CUB4_12", 5000, 1); //Hey, we need a Haitian gang car!
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_12");
-                $.printy_flaggy = 1;
-              }
-            }
-            else {
-              Audio.LoadMissionAudio(1, "CUB4_6" as any);
-              while (!(Audio.HasMissionAudioLoaded(1))) {
-                await asyncWait(0);
-              }
-              Text.PrintNow("CUB4_13", 5000, 1); //Oye, let's go find our muchachos!
-              Audio.PlayMissionAudio(1);
-              while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                await asyncWait(0);
-              }
-              Audio.ClearMissionAudio(1);
-              Text.ClearThisPrint("CUB4_13");
-            }
-            if (!(Char.IsDead($.cuban_trojan1))) {
-              if ($.cuban_trojan1.isInPlayersGroup($.player1)) {
-                if (!(Car.IsDead($.trojan_horse))) {
-                  if ($.trojan_horse.isModel(VOODOO)) {
-                    if ($.player1.isInCar($.trojan_horse)) {
-                      if ($.final_meeting_place == 0) {
-                        $.meetingplace1_blip = Blip.AddForCoord(-1037.4, 172.3, 10.0);
-                      }
-                      else {
-                        $.final_meeting_place_blip = Blip.AddForCoord(-1084.1, 70.2, 10.8);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            $.flag_cuban_trojan1_in_group_prot3 = 1;
-          }
-        }
+        pepeInGroup = true;
       }
-      else {
-        Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-        return FAIL("mission_failed");
-      }
-      $.printy_flaggy = 0;
+      printFlag = false;
     }
 
-
-    //players speech
-
-    if (TIMERA > 5000) {
-      if (!(Char.IsDead($.cuban_trojan1))) {
-        if ($.cuban_trojan1.isInPlayersGroup($.player1)) {
-          if ($.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false /* FALSE */)) {
-            if ($.cub4_audio_flag1 == 0) {
-              if ($.player1.isInArea2D(-1222.1, -346.7, -996.3, -365.2, false /* FALSE */)) {
-                Audio.LoadMissionAudio(1, "CUB4_11" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Text.PrintNow("CUB4_18", 5000, 1); //Man, this a nice part of town...
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_18");
-                $.cub4_audio_flag1 = 1;
-              }
-            }
-            if ($.cub4_audio_flag2 == 0) {
-              if ($.player1.isInArea2D(-989.3, -436.5, -1011.2, -500.6, false /* FALSE */)) {
-                Audio.LoadMissionAudio(1, "CUB4_13" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Text.PrintNow("CUB4_20", 5000, 1); //I had a beautiful woman... lived around this neighborhood.
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_20");
-                $.cub4_audio_flag2 = 1;
-              }
-            }
-            if ($.cub4_audio_flag3 == 0) {
-              if ($.player1.isInArea2D(-1186.1, -95.5, -1054.3, -51.6, false /* FALSE */)) {
-                Audio.LoadMissionAudio(1, "CUB4_12" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Text.PrintNow("CUB4_19", 5000, 1); //This place is a dump, man.
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                  if ($.final_meeting_place == 0) {
-                    Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                  }
-                  else {
-                    Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                  }
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_19");
-                $.cub4_audio_flag3 = 1;
-              }
-            }
-            if ($.cub4_audio_flag4 == 0) {
-              if ($.player1.isInArea2D(-1063.6, 101.9, -1078.9, 67.0, false /* FALSE */)) {
-                Audio.LoadMissionAudio(1, "CUB4_14" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                  if (!(Car.IsDead($.trojan_horse))) {
-                    if ($.trojan_horse.isModel(VOODOO)) {
-                      if ($.player1.isInCar($.trojan_horse)) {
-                        if ($.final_meeting_place == 0) {
-                          Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                        }
-                        else {
-                          Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                        }
-                      }
-                    }
-                  }
-                }
-                Text.PrintNow("CUB4_21", 5000, 1); //You know, they do nice pizzas here.
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                  if (!(Car.IsDead($.trojan_horse))) {
-                    if ($.trojan_horse.isModel(VOODOO)) {
-                      if ($.player1.isInCar($.trojan_horse)) {
-                        if ($.final_meeting_place == 0) {
-                          Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                        }
-                        else {
-                          Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                        }
-                      }
-                    }
-                  }
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_21");
-                $.cub4_audio_flag4 = 1;
-              }
-            }
-            if ($.cub4_audio_flag5 == 0) {
-              if (TIMERA > 60000) {
-                Audio.LoadMissionAudio(1, "CUB4_16" as any);
-                while (!(Audio.HasMissionAudioLoaded(1))) {
-                  await asyncWait(0);
-                  if (!(Car.IsDead($.trojan_horse))) {
-                    if ($.trojan_horse.isModel(VOODOO)) {
-                      if ($.player1.isInCar($.trojan_horse)) {
-                        if ($.final_meeting_place == 0) {
-                          Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                        }
-                        else {
-                          Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                        }
-                      }
-                    }
-                  }
-                }
-                Text.PrintNow("CUB4_23", 5000, 1); //You lost, man?
-                Audio.PlayMissionAudio(1);
-                while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                  await asyncWait(0);
-                  if (!(Car.IsDead($.trojan_horse))) {
-                    if ($.trojan_horse.isModel(VOODOO)) {
-                      if ($.player1.isInCar($.trojan_horse)) {
-                        if ($.final_meeting_place == 0) {
-                          Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                        }
-                        else {
-                          Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                        }
-                      }
-                    }
-                  }
-                }
-                Audio.ClearMissionAudio(1);
-                Text.ClearThisPrint("CUB4_23");
-                $.cub4_audio_flag5 = 1;
-              }
-            }
-            if ($.cub4_audio_flag6 == 0) {
-              if ($.player1.isInAnyCar()) {
-                if ($.player1.isInArea2D(-1045.9, 138.2, -1012.2, 198.7, false /* FALSE */)) {
-                  Audio.LoadMissionAudio(1, "CUB4_15" as any);
-                  while (!(Audio.HasMissionAudioLoaded(1))) {
-                    await asyncWait(0);
-                    if (!(Car.IsDead($.trojan_horse))) {
-                      if ($.trojan_horse.isModel(VOODOO)) {
-                        if ($.player1.isInCar($.trojan_horse)) {
-                          if ($.final_meeting_place == 0) {
-                            Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                          }
-                          else {
-                            Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                          }
-                        }
-                      }
-                    }
-                  }
-                  Text.PrintNow("CUB4_22", 5000, 1); //Whoah, man. You drive like a crazy bitch!
-                  Audio.PlayMissionAudio(1);
-                  while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.cuban_trojan1))) {
-                    await asyncWait(0);
-                    if (!(Car.IsDead($.trojan_horse))) {
-                      if ($.trojan_horse.isModel(VOODOO)) {
-                        if ($.player1.isInCar($.trojan_horse)) {
-                          if ($.final_meeting_place == 0) {
-                            Sphere.Draw(-1037.4, 172.3, 10.0, 3.0);
-                          }
-                          else {
-                            Sphere.Draw(-1084.1, 70.2, 10.8, 5.0);
-                          }
-                        }
-                      }
-                    }
-                  }
-                  Audio.ClearMissionAudio(1);
-                  Text.ClearThisPrint("CUB4_22");
-                  $.cub4_audio_flag6 = 1;
-                }
-              }
-            }
+    if (
+      TIMERA > 5000 &&
+      !Char.IsDead($.cuban_trojan1) &&
+      $.cuban_trojan1.isInPlayersGroup($.player1) &&
+      $.player1.locateAnyMeansChar3D($.cuban_trojan1, 8.0, 8.0, 8.0, false)
+    ) {
+      for (i = 0; i < PEPE_DRIVE_LINES.length; i++) {
+        if (!linePlayed[i]) {
+          line = PEPE_DRIVE_LINES[i];
+          if (
+            (!line.area || $.player1.isInArea2D(line.area.minX, line.area.minY, line.area.maxX, line.area.maxY, false)) &&
+            (!line.minTimerA || TIMERA > line.minTimerA) &&
+            (!line.requireCar || $.player1.isInAnyCar())
+          ) {
+            await playPepeLine(MissionAudioSlot.Slot1, line.audio, line.key, finalMeet, true, Boolean(line.requireCar));
+            linePlayed[i] = true;
           }
         }
       }
     }
 
-
-
-    //failing mission objectives
-
-
-    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false /* FALSE */)) {
-      if (!(Char.IsDead($.haitian_doorman))) {
-        $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
-      }
-      Text.PrintNow("CUB4_04", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
+    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false)) {
+      if (!Char.IsDead($.haitian_doorman)) $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
+      Text.PrintNow('CUB4_04', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-
-    if (Char.IsDead($.cuban_trojan2) || Char.IsDead($.cuban_trojan3) || Char.IsDead($.cuban_trojan4) || Char.IsDead($.cuban_trojan5)) {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
+    if (
+      Char.IsDead($.cuban_trojan2) ||
+      Char.IsDead($.cuban_trojan3) ||
+      Char.IsDead($.cuban_trojan4) ||
+      Char.IsDead($.cuban_trojan5) ||
+      Car.IsDead($.trojan_horse2) ||
+      Car.IsDead($.trojan_horse3)
+    ) {
+      Text.PrintNow('CUB2_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-
-
-
-    if (Car.IsDead($.trojan_horse2) || Car.IsDead($.trojan_horse3)) {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
-    }
-
-
     if (Char.IsDead($.haitian_doorman)) {
-      Text.PrintNow("CUB4_04", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
+      Text.PrintNow('CUB4_04', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-
   }
-  return await following_cubans_into_base();
 }
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////SECOND SET OF CUBANS MET////////////////////////////////////////////////////////////////////////
+async function runGateAndParking(): Promise<void> {
+  let doorFlag: number, car2Node: number, car3Node: number, walkEng: number;
+  let engineersCreated: boolean, wavingDone: boolean, waivingEng: boolean, startedTimerB: boolean;
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////GOING THROUGH GATE//////////////////////////////////////////////////////////////////////////////
-//getting player1 to follow other car up to entry gate
-
-
-async function following_cubans_into_base() {
-
-
-  Text.PrintNow("CUB4_03", 5000, 1); //Stay in the car until safely parked inside the compound.
-
-
-  if (!(Car.IsDead($.trojan_horse2))) {
+  Text.PrintNow('CUB4_03', 5000, TextStyle.Middle);
+  if (!Car.IsDead($.trojan_horse2)) {
     $.trojan_horse2.gotoCoordinatesAccurate(-1108.8, 69.8, 10.8);
     $.trojan_horse2.setCruiseSpeed(2.0);
   }
-  return await mini_trojan_loop();
-}
 
-
-
-async function mini_trojan_loop() {
-  // SCM GOTO → mini_trojan_loop lowered to endless loop
   while (true) {
-
-
     await asyncWait(0);
-
-    //waiting for lead car to reach gate
-
-
-    if (!(Car.IsDead($.trojan_horse2))) {
-      if ($.trojan_horse2.locate2D(-1108.8, 69.8, 3.0, 3.0, false /* FALSE */)) {
-        return await haitian_opening_gate();
-      }
+    if (Car.IsDead($.trojan_horse2) || Char.IsDead($.cuban_trojan1) || Car.IsDead($.trojan_horse3)) {
+      Text.PrintNow('CUB2_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-    else {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
+    if (!Car.IsDead($.trojan_horse) && !$.player1.isInCar($.trojan_horse)) {
+      Text.PrintNow('CUB4_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-    //player1 must stay inside car
-
-
-    if (!(Car.IsDead($.trojan_horse))) {
-      if (!($.player1.isInCar($.trojan_horse))) {
-        Text.PrintNow("CUB4_10", 5000, 1); //You were told to stay in the car!  There is no way they will let us in now.
-        return FAIL("mission_failed");
-      }
+    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false)) {
+      if (!Char.IsDead($.haitian_sniper)) $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
+      if (!Char.IsDead($.haitian_doorman)) $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
+      Text.PrintNow('CUB4_09', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-    //failing mission objectives
-
-
-    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false /* FALSE */)) {
-      if (!(Char.IsDead($.haitian_sniper))) {
-        $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.haitian_doorman))) {
-        $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
-      }
-      Text.PrintNow("CUB4_09", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
-    }
-
-
     if (Char.IsDead($.haitian_doorman)) {
-      Text.PrintNow("CUB4_09", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
+      Text.PrintNow('CUB4_09', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-
-    if (Char.IsDead($.cuban_trojan1) || Car.IsDead($.trojan_horse3)) {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
+    if ($.trojan_horse2.locate2D(-1108.8, 69.8, 3.0, 3.0, false)) {
+      break;
     }
-
-
   }
-  return await haitian_opening_gate();
-}
 
-
-
-
-//waiting for haitian doorman to open the gate
-
-
-async function haitian_opening_gate() {
-  // SCM GOTO → haitian_opening_gate lowered to endless loop
-  while (true) {
-
-
+  doorFlag = 0;
+  while (doorFlag < 2) {
     await asyncWait(0);
-
-    //getting doorman to wave at lead van
-
-
-    if ($.door_flag == 0) {
-      if (!(Char.IsDead($.haitian_doorman))) {
-        if (!($.haitian_doorman.locateOnFoot2D(-1115.6, 71.6, 2.0, 2.0, false /* FALSE */))) {
-          $.haitian_doorman.setStayInSamePlace(false /* FALSE */);
-          $.haitian_doorman.setObjGotoCoordOnFoot(-1115.6, 71.6);
-        }
-        else {
-          if ($.haitian_doorman.isObjectivePassed()) {
-            $.haitian_doorman.setStayInSamePlace(true /* TRUE */);
-            $.haitian_doorman.setHeading(261.1);
-            $.haitian_doorman.setWaitState(16 /* WAITSTATE_PLAYANIM_TAXI */, 1000);
-            Audio.LoadMissionAudio(1, "CUB4_8" as any);
-            while (!(Audio.HasMissionAudioLoaded(1))) {
-              await asyncWait(0);
-            }
-            Text.PrintNow("CUB4_15", 4000, 1); //Ok, in you go...
-            Audio.PlayMissionAudio(1);
-            while (!(Audio.HasMissionAudioFinished(1)) && !(Char.IsDead($.haitian_doorman))) {
-              await asyncWait(0);
-            }
-            Audio.ClearMissionAudio(1);
-            Text.ClearThisPrint("CUB4_15");
-            $.door_flag = 1;
-          }
-        }
-      }
-      else {
-        Text.PrintNow("CUB4_09", 5000, 1); //You've alerted the base, there is no way we will get in now!
-        return FAIL("mission_failed");
-      }
-    }
-
-    //getting doorman to open gate
-
-
-    if ($.door_flag == 1) {
-      if (!(Char.IsDead($.haitian_doorman))) {
-        if (!($.haitian_doorman.locateOnFoot2D(-1116.8, 74.3, 2.0, 2.0, false /* FALSE */))) {
-          $.haitian_doorman.setStayInSamePlace(false /* FALSE */);
-          $.haitian_doorman.setObjGotoCoordOnFoot(-1116.8, 74.3);
-        }
-        else {
-          if ($.haitian_doorman.isObjectivePassed()) {
-            $.haitian_doorman.setStayInSamePlace(true /* TRUE */);
-            $.haitian_doorman.setHeading(234.8);
-            Sound.AddOneOffSound(-1114.64, 72.85, 11.13, 3 /* SOUND_POLICE_CELL_DOOR_CLUNK */);
-            $.gate_slide_loop = Sound.AddContinuous(-1114.64, 72.85, 11.13, 2 /* SOUND_POLICE_CELL_DOOR_SLIDING_LOOP */);
-            while (!($.haitian_gate.slide(-1114.5, 73.0, 10.1, 0.1, 0.1, 0.0, false /* FALSE */))) {
-              await asyncWait(0);
-            }
-            $.gate_slide_loop.remove();
-            $.door_flag = 2;
-          }
-        }
-      }
-      else {
-        Text.PrintNow("CUB4_09", 5000, 1); //You've alerted the base, there is no way we will get in now!
-        return FAIL("mission_failed");
-      }
-    }
-
-    //getting lead van to make its way towards the base
-
-
-    if (!(Car.IsDead($.trojan_horse2))) {
-      if (!(Car.IsDead($.trojan_horse3))) {
-        if ($.door_flag == 2) {
-          $.trojan_horse2.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
-          $.trojan_horse3.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
-          return await the_hornets_nest();
-        }
-      }
-      else {
-        Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-        return FAIL("mission_failed");
-      }
-    }
-    else {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
-    }
-
-
-    //failing mission objectives
-
-
-    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false /* FALSE */)) {
-      if (!(Char.IsDead($.haitian_sniper))) {
-        $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.haitian_doorman))) {
-        $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
-      }
-      Text.PrintNow("CUB4_09", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
-    }
-
-
-    if (!(Car.IsDead($.trojan_horse))) {
-      if (!($.player1.isInCar($.trojan_horse))) {
-        Text.PrintNow("CUB4_10", 5000, 1); //You were told to stay in the car!  There is no way they will let us in now.
-        return FAIL("mission_failed");
-      }
-    }
-
-
-    if (Char.IsDead($.cuban_trojan1) || Car.IsDead($.trojan_horse3)) {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
-    }
-
-
-    if (Char.IsDead($.cuban_trojan2) || Char.IsDead($.cuban_trojan3) || Char.IsDead($.cuban_trojan4) || Char.IsDead($.cuban_trojan5)) {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
-    }
-
-
     if (Char.IsDead($.haitian_doorman)) {
-      Text.PrintNow("CUB4_04", 5000, 1); //You've alerted the base, there is no way we will get in now!
-      return FAIL("mission_failed");
+      Text.PrintNow('CUB4_09', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
-
-
-  }
-  return await the_hornets_nest();
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////GATE PASSED/////////////////////////////////////////////////////////////////////////////////////
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////DRIVING TO PARKING PLACE////////////////////////////////////////////////////////////////////////
-//waiting for player1 to follow into centre of base
-
-
-async function the_hornets_nest() {
-
-
-  await asyncWait(0);
-
-  //engineers checking out generator outside court
-
-
-  if (!(Car.IsDead($.trojan_horse2))) {
-    if ($.trojan_horse2.locate2D(-1126.1, 70.5, 3.0, 3.0, false /* FALSE */)) {
-      if ($.haitian_engineers_created == 0) {
-        $.haitian_engineer3 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1143.4, 84.5, 11.1);
-        $.haitian_engineer3.setHeading(190.2);
-        $.haitian_engineer3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-        $.haitian_engineer3.clearThreatSearch();
-        $.haitian_engineer3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.haitian_engineer3.setHeedThreats(true /* TRUE */);
-        $.haitian_engineer4 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1143.4, 83.3, 11.1);
-        $.haitian_engineer4.setHeading(190.2);
-        $.haitian_engineer4.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-        $.haitian_engineer4.clearThreatSearch();
-        $.haitian_engineer4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.haitian_engineer4.setHeedThreats(true /* TRUE */);
-        $.hait_defender1 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1168.2, 106.7, 10.1);
-        $.hait_defender1.setHeading(271.4);
-        $.hait_defender1.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-        $.hait_defender1.clearThreatSearch();
-        $.hait_defender1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.hait_defender1.setHeedThreats(true /* TRUE */);
-        $.hait_defender2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1166.0, 107.1, 10.1);
-        $.hait_defender2.setHeading(92.5);
-        $.hait_defender2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-        $.hait_defender2.clearThreatSearch();
-        $.hait_defender2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-        $.hait_defender2.setHeedThreats(true /* TRUE */);
-        Game.SetCharsChatting($.hait_defender1, $.hait_defender2, 100000);
-        $.haitian_engineers_created = 1;
+    if (doorFlag === 0) {
+      if (!$.haitian_doorman.locateOnFoot2D(-1115.6, 71.6, 2.0, 2.0, false)) {
+        $.haitian_doorman.setStayInSamePlace(false);
+        $.haitian_doorman.setObjGotoCoordOnFoot(-1115.6, 71.6);
+      } else if ($.haitian_doorman.isObjectivePassed()) {
+        $.haitian_doorman.setStayInSamePlace(true);
+        $.haitian_doorman.setHeading(261.1);
+        $.haitian_doorman.setWaitState(WaitState.PlayAnimTaxi, 1000);
+        Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_8' as unknown as number);
+        while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+          await asyncWait(0);
+        }
+        Text.PrintNow('CUB4_15', 4000, TextStyle.Middle);
+        Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+        while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1) && !Char.IsDead($.haitian_doorman)) {
+          await asyncWait(0);
+        }
+        Audio.ClearMissionAudio(MissionAudioSlot.Slot1);
+        Text.ClearThisPrint('CUB4_15');
+        doorFlag = 1;
+      }
+    } else if (doorFlag === 1) {
+      if (!$.haitian_doorman.locateOnFoot2D(-1116.8, 74.3, 2.0, 2.0, false)) {
+        $.haitian_doorman.setStayInSamePlace(false);
+        $.haitian_doorman.setObjGotoCoordOnFoot(-1116.8, 74.3);
+      } else if ($.haitian_doorman.isObjectivePassed()) {
+        $.haitian_doorman.setStayInSamePlace(true);
+        $.haitian_doorman.setHeading(234.8);
+        Sound.AddOneOffSound(-1114.64, 72.85, 11.13, ScriptSound.SoundPoliceCellDoorClunk);
+        $.gate_slide_loop = Sound.AddContinuous(-1114.64, 72.85, 11.13, ScriptSound.SoundPoliceCellDoorSlidingLoop);
+        while (!$.haitian_gate.slide(-1114.5, 73.0, 10.1, 0.1, 0.1, 0.0, false)) {
+          await asyncWait(0);
+        }
+        $.gate_slide_loop.remove();
+        doorFlag = 2;
       }
     }
-    if (!(Char.IsDead($.haitian_engineer3))) {
-      if (!(Char.IsDead($.haitian_engineer4))) {
-        if ($.trojan_horse2.isInArea2D(-1135.2, 73.2, -1130.8, 67.9, false /* FALSE */)) {
-          if ($.walking_engineers == 0) {
-            $.haitian_engineer3.setObjGotoCoordOnFoot(-1141.5, 73.5);
-            $.haitian_engineer4.setObjGotoCoordOnFoot(-1141.5, 64.3);
-            $.walking_engineers = 1;
-          }
-        }
-        if ($.haitian_engineer3.locateAnyMeans2D(-1141.5, 73.5, 2.0, 2.0, false /* FALSE */)) {
-          if ($.start_timerb == 0) {
-            TIMERB = 0;
-            $.start_timerb = 1;
-          }
-          if ($.player1.isInArea2D(-1135.2, 68.2, -1140.8, 73.9, false /* FALSE */)) {
-            if ($.waiving_engineer == 0) {
-              $.haitian_engineer3.setWaitState(16 /* WAITSTATE_PLAYANIM_TAXI */, 800);
-              TIMERB = 0;
-              $.waiving_engineer = 1;
-            }
-          }
-          if (TIMERB > 5000) {
-            $.waiving_engineer = 1;
-          }
-          if ($.waiving_engineer == 1) {
-            if ($.walking_engineers == 1) {
-              if (TIMERB > 800) {
-                $.haitian_engineer3.setObjGotoCoordOnFoot(-1141.5, 61.9);
-                $.walking_engineers = 2;
-              }
-            }
-          }
-        }
-      }
+
+    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false)) {
+      if (!Char.IsDead($.haitian_sniper)) $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
+      if (!Char.IsDead($.haitian_doorman)) $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
+      Text.PrintNow('CUB4_09', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+    if (!Car.IsDead($.trojan_horse) && !$.player1.isInCar($.trojan_horse)) {
+      Text.PrintNow('CUB4_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+    if (
+      Char.IsDead($.cuban_trojan1) ||
+      Char.IsDead($.cuban_trojan2) ||
+      Char.IsDead($.cuban_trojan3) ||
+      Char.IsDead($.cuban_trojan4) ||
+      Char.IsDead($.cuban_trojan5) ||
+      Car.IsDead($.trojan_horse3)
+    ) {
+      Text.PrintNow('CUB2_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
     }
   }
 
+  $.trojan_horse2.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
+  $.trojan_horse3.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
 
-  //getting doorman to wave at player1
+  car2Node = 0;
+  car3Node = 0;
+  walkEng = 0;
+  engineersCreated = false;
+  wavingDone = false;
+  waivingEng = false;
+  startedTimerB = false;
 
-
-  if ($.waiving_flag == 0) {
-    if (!(Car.IsDead($.trojan_horse))) {
-      if (!(Char.IsDead($.haitian_doorman))) {
-        if ($.trojan_horse.locate2D(-1114.6, 70.5, 5.0, 5.0, false /* FALSE */)) {
-          $.haitian_doorman.setWaitState(16 /* WAITSTATE_PLAYANIM_TAXI */, 800);
-          $.waiving_flag = 1;
-          //andy_has_control = 0 //giving control back to game to work gate
-
-        }
-      }
-    }
-    else {
-      Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-      return FAIL("mission_failed");
-    }
-  }
-
-  //FUCKING CUNTING ARSEING HELL OF A PISH JOB TRYING TO GET TWO CARS TO GO TEN CUNTING YARDS (Chris, yes look bad words.  now get back to work :P )
-
-  if (!(Car.IsDead($.trojan_horse))) {
-    if (!(Car.IsDead($.trojan_horse2))) {
-      if (!(Car.IsDead($.trojan_horse3))) {
-
-        //1st car
-
-        if ($.fake_car_node1 == 0) {
-          if (!($.trojan_horse2.locate2D(-1126.1, 70.5, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse2.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
-            $.trojan_horse2.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node1 = 1;
-          }
-        }
-        if ($.fake_car_node1 == 1) {
-          if (!($.trojan_horse2.locate2D(-1140.9, 71.2, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse2.gotoCoordinatesAccurate(-1140.9, 71.2, 10.8);
-            $.trojan_horse2.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node1 = 2;
-          }
-        }
-        if ($.fake_car_node1 == 2) {
-          if (!($.trojan_horse2.locate2D(-1160.0, 70.7, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse2.gotoCoordinatesAccurate(-1160.0, 70.7, 11.3);
-            $.trojan_horse2.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node1 = 3;
-          }
-        }
-        if ($.fake_car_node1 == 3) {
-          if (!($.trojan_horse2.locate2D(-1180.2, 92.9, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse2.gotoCoordinatesAccurate(-1180.2, 92.9, 11.3);
-            $.trojan_horse2.setCruiseSpeed(20.0);
-          }
-          else {
-            $.trojan_horse2.setTempAction(5 /* TEMPACT_HANDBRAKESTRAIGHT */, 10000);
-            $.trojan_horse2.setCruiseSpeed(0.0);
-            $.parking_place.remove();
-            $.parking_place = Blip.AddForCoord(-1181.2, 83.8, 11.3);
-            Text.PrintNow("CUB4_32", 5000, 1); //Park the car at the blip and get out.
-            $.fake_car_node1 = 4;
-          }
-        }
-
-        //2nd car
-
-        if ($.fake_car_node2 == 0) {
-          if (!($.trojan_horse3.locate2D(-1126.1, 70.5, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse3.gotoCoordinatesAccurate(-1126.1, 70.5, 10.8);
-            $.trojan_horse3.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node2 = 1;
-          }
-        }
-        if ($.fake_car_node2 == 1) {
-          if (!($.trojan_horse3.locate2D(-1140.9, 71.2, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse3.gotoCoordinatesAccurate(-1140.9, 71.2, 10.8);
-            $.trojan_horse3.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node2 = 2;
-          }
-        }
-        if ($.fake_car_node2 == 2) {
-          if (!($.trojan_horse3.locate2D(-1160.0, 70.7, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse3.gotoCoordinatesAccurate(-1160.0, 70.7, 10.8);
-            $.trojan_horse3.setCruiseSpeed(5.0);
-          }
-          else {
-            $.fake_car_node2 = 3;
-          }
-        }
-        if ($.fake_car_node2 == 3) {
-          if (!($.trojan_horse3.locate2D(-1166.2, 85.1, 3.0, 3.0, false /* FALSE */))) {
-            $.trojan_horse3.gotoCoordinatesAccurate(-1166.2, 85.1, 10.8);
-            $.trojan_horse3.setCruiseSpeed(20.0);
-          }
-          else {
-            $.trojan_horse3.setTempAction(4 /* TEMPACT_HANDBRAKETURNRIGHT */, 10000);
-            $.trojan_horse3.setCruiseSpeed(0.0);
-            $.fake_car_node2 = 4;
-          }
-        }
-
-        //waiting for player1 to reach parking place
-
-        if ($.fake_car_node1 == 4) {
-          if (!($.trojan_horse.locate3D(-1181.2, 83.8, 11.3, 5.0, 5.0, 5.0, true /* TRUE */))) {
-            $.fake_car_node1 = 4;
-          }
-          else {
-            await set_up_for_laying_bombs();  // SCM GOSUB set_up_for_laying_bombs
-            return await trojan_horse_loop();
-          }
-        }
-      }
-    }
-  }
-
-
-  //failing mission objectives
-
-
-  if (Char.IsDead($.cuban_trojan1) || Car.IsDead($.trojan_horse2) || Car.IsDead($.trojan_horse3)) {
-    Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-    return FAIL("mission_failed");
-  }
-
-
-  if (Char.IsDead($.cuban_trojan2) || Char.IsDead($.cuban_trojan3) || Char.IsDead($.cuban_trojan4) || Char.IsDead($.cuban_trojan5)) {
-    Text.PrintNow("CUB2_10", 5000, 1); //You are supposed to be killing Haitians, not Cubans.
-    return FAIL("mission_failed");
-  }
-
-
-  if ($.waiving_flag == 0) {
-    if ($.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false /* FALSE */)) {
-      if (!(Char.IsDead($.haitian_sniper))) {
-        $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.haitian_doorman))) {
-        $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
-      }
-    }
-  }
-
-
-
-  if (!(Car.IsDead($.trojan_horse))) {
-    if ($.player1.isInArea2D(-1158.0, 61.1, -1199.6, 109.2, false /* FALSE */)) {
-      if (!($.player1.isInCar($.trojan_horse))) {
-        await set_up_for_laying_bombs();  // SCM GOSUB set_up_for_laying_bombs
-        return await trojan_horse_loop();
-      }
-    }
-  }
-
-
-  return await the_hornets_nest();
-  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  //////////////////PARKED UP AND READY TO ROCK AND ROLL////////////////////////////////////////////////////////////
-
-
-
-  $.bombplace1 = Blip.AddForCoord(-1187.2, 103.0, 10.1);
-  $.bombplace2 = Blip.AddForCoord(-1181.5, 81.2, 10.1);
-  $.bombplace3 = Blip.AddForCoord(-1173.6, 70.2, 16.9);
-  return await trojan_horse_loop();
-}
-
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////SETTING BOMBS UP////////////////////////////////////////////////////////////////////////////////
-
-async function trojan_horse_loop() {
-  // SCM GOTO → trojan_horse_loop lowered to endless loop
   while (true) {
-
-
     await asyncWait(0);
+    if (
+      Char.IsDead($.cuban_trojan1) ||
+      Char.IsDead($.cuban_trojan2) ||
+      Char.IsDead($.cuban_trojan3) ||
+      Char.IsDead($.cuban_trojan4) ||
+      Char.IsDead($.cuban_trojan5) ||
+      Car.IsDead($.trojan_horse2) ||
+      Car.IsDead($.trojan_horse3)
+    ) {
+      Text.PrintNow('CUB2_10', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
 
-    //Setting bombs
+    if (!engineersCreated && $.trojan_horse2.locate2D(-1126.1, 70.5, 3.0, 3.0, false)) {
+      $.haitian_engineer3 = Char.Create(PedType.Gang2, HNa, -1143.4, 84.5, 11.1);
+      $.haitian_engineer3.setHeading(190.2);
+      $.haitian_engineer3.giveWeapon(WeaponType.Tec9, 30000);
+      $.haitian_engineer3.clearThreatSearch();
+      $.haitian_engineer3.setPersonality(PedStat.ToughGuy);
+      $.haitian_engineer3.setHeedThreats(true);
 
+      $.haitian_engineer4 = Char.Create(PedType.Gang2, HNa, -1143.4, 83.3, 11.1);
+      $.haitian_engineer4.setHeading(190.2);
+      $.haitian_engineer4.giveWeapon(WeaponType.Tec9, 30000);
+      $.haitian_engineer4.clearThreatSearch();
+      $.haitian_engineer4.setPersonality(PedStat.ToughGuy);
+      $.haitian_engineer4.setHeedThreats(true);
 
+      $.hait_defender1 = Char.Create(PedType.Gang2, HNa, -1168.2, 106.7, 10.1);
+      $.hait_defender1.setHeading(271.4);
+      $.hait_defender1.giveWeapon(WeaponType.Tec9, 30000);
+      $.hait_defender1.clearThreatSearch();
+      $.hait_defender1.setPersonality(PedStat.ToughGuy);
+      $.hait_defender1.setHeedThreats(true);
 
-    if ($.trojan_horse_goal == 0) {
-      if ($.printy_flaggy == 0) {
-        Text.PrintNow("CUB4_29", 5000, 1); //Walk into each of the markers to plant a bomb at that location.
-        Text.Print("CUB4_02", 5000, 1); //Go plant the bombs with a 45 second timer.
-        Text.Print("CUB4_30", 5000, 1); //After all three bombs are planted, get clear of the factory before it blows.
-        $.printy_flaggy = 1;
+      $.hait_defender2 = Char.Create(PedType.Gang2, HNa, -1166.0, 107.1, 10.1);
+      $.hait_defender2.setHeading(92.5);
+      $.hait_defender2.giveWeapon(WeaponType.Tec9, 30000);
+      $.hait_defender2.clearThreatSearch();
+      $.hait_defender2.setPersonality(PedStat.ToughGuy);
+      $.hait_defender2.setHeedThreats(true);
+      Game.SetCharsChatting($.hait_defender1, $.hait_defender2, 100000);
+      engineersCreated = true;
+    }
+
+    if (engineersCreated && !Char.IsDead($.haitian_engineer3) && !Char.IsDead($.haitian_engineer4)) {
+      if (walkEng === 0 && $.trojan_horse2.isInArea2D(-1135.2, 73.2, -1130.8, 67.9, false)) {
+        $.haitian_engineer3.setObjGotoCoordOnFoot(-1141.5, 73.5);
+        $.haitian_engineer4.setObjGotoCoordOnFoot(-1141.5, 64.3);
+        walkEng = 1;
       }
-      if ($.all_bombs_set == 3) {
-        Audio.LoadMissionAudio(1, "CUB4_10" as any);
-        while (!(Audio.HasMissionAudioLoaded(1))) {
-          await asyncWait(0);
+      if ($.haitian_engineer3.locateAnyMeans2D(-1141.5, 73.5, 2.0, 2.0, false)) {
+        if (!startedTimerB) {
+          TIMERB = 0;
+          startedTimerB = true;
         }
-        Text.PrintNow("CUB4_17", 5000, 1); //RUN!!
-        Text.Print("CUB4_31", 5000, 1); //Get clear of the factory!!
-        Audio.PlayMissionAudio(1);
-        while (!(Audio.HasMissionAudioFinished(1))) {
-          await asyncWait(0);
+        if (!waivingEng && $.player1.isInArea2D(-1135.2, 68.2, -1140.8, 73.9, false)) {
+          $.haitian_engineer3.setWaitState(WaitState.PlayAnimTaxi, 800);
+          TIMERB = 0;
+          waivingEng = true;
         }
-        Audio.ClearMissionAudio(1);
-        Text.ClearThisPrint("CUB4_17");
-        if (!(Char.IsDead($.cuban_trojan2))) {
-          $.cuban_trojan2.setStayInSamePlace(false /* FALSE */);
-          $.cuban_trojan2.followPlayer($.player1);
+        if (TIMERB > 5000) {
+          waivingEng = true;
         }
-        if (!(Char.IsDead($.cuban_trojan3))) {
-          $.cuban_trojan3.setStayInSamePlace(false /* FALSE */);
-          $.cuban_trojan3.followPlayer($.player1);
-        }
-        if (!(Char.IsDead($.cuban_trojan4))) {
-          $.cuban_trojan4.setStayInSamePlace(false /* FALSE */);
-          $.cuban_trojan4.followPlayer($.player1);
-        }
-        if (!(Char.IsDead($.cuban_trojan5))) {
-          $.cuban_trojan5.setStayInSamePlace(false /* FALSE */);
-          $.cuban_trojan5.followPlayer($.player1);
-        }
-        $.trojan_horse_goal = 1;
-      }
-      else {
-        if ($.bomb1set == 0) {
-          if ($.player1.locateStoppedOnFoot3D(-1187.2, 103.0, 10.1, 1.0, 1.0, 2.0, true /* TRUE */)) {
-            if ($.timer_reset1 == 0) {
-              TIMERA = 0;
-              $.timer_reset1 = 1;
-            }
-            while (true) { // lsd1
-            await asyncWait(0);
-            if (TIMERA < 2100) {
-              if ($.playonce == 0) {
-                $.player1.setControl(false /* OFF */);
-                Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-                $.scplayer.setHeading(344.6);
-                Camera.SetBehindPlayer();
-                $.scplayer.setWaitState(31 /* WAITSTATE_BOMBER */, 2000);
-                $.playonce = 1;
-              }
-              continue;
-            }
-            else {
-              Sound.AddOneOffSound(-1187.2, 104.2, 11.2, 16 /* SOUND_IMRAN_ARM_BOMB */);
-              $.dynamite1 = ScriptObject.Create(dynamite, -1187.2, 104.2, 11.2);
-              $.dynamite1.setCollision(false /* FALSE */);
-              $.dynamite1.setDynamic(false /* FALSE */);
-
-
-              $.player1.setControl(true /* ON */);
-              Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-              $.playonce = 0;
-              $.timer_reset1 = 0;
-              $.bomb1set = 1;
-              $.bombplace1.remove();
-              $.all_bombs_set++;
-              break;
-            }
-          }
-          }
-        }
-        if ($.bomb2set == 0) {
-          if ($.player1.locateStoppedOnFoot3D(-1180.2, 81.2, 10.1, 1.0, 1.0, 2.0, true /* TRUE */)) {
-            if ($.timer_reset1 == 0) {
-              TIMERA = 0;
-              $.timer_reset1 = 1;
-            }
-            while (true) { // lsd2
-            await asyncWait(0);
-            if (TIMERA < 2100) {
-              if ($.playonce == 0) {
-                $.player1.setControl(false /* OFF */);
-                Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-                $.scplayer.setHeading(25.0);
-                Camera.SetBehindPlayer();
-                $.scplayer.setWaitState(31 /* WAITSTATE_BOMBER */, 2000);
-                $.playonce = 1;
-              }
-              continue;
-            }
-            else {
-              Sound.AddOneOffSound(-1181.5, 82.1, 11.2, 16 /* SOUND_IMRAN_ARM_BOMB */);
-              $.dynamite2 = ScriptObject.Create(dynamite, -1181.5, 82.1, 11.2);
-              $.dynamite2.setCollision(false /* FALSE */);
-              $.dynamite2.setDynamic(false /* FALSE */);
-              $.player1.setControl(true /* ON */);
-              Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-              $.playonce = 0;
-              $.timer_reset1 = 0;
-              $.bomb2set = 1;
-              $.bombplace2.remove();
-              $.all_bombs_set++;
-              break;
-            }
-          }
-          }
-        }
-        if ($.bomb3set == 0) {
-          if ($.player1.locateStoppedOnFoot3D(-1173.6, 70.2, 16.9, 1.0, 1.0, 2.0, true /* TRUE */)) {
-            if ($.timer_reset1 == 0) {
-              TIMERA = 0;
-              $.timer_reset1 = 1;
-            }
-            while (true) { // lsd3
-            await asyncWait(0);
-            if (TIMERA < 2100) {
-              if ($.playonce == 0) {
-                $.player1.setControl(false /* OFF */);
-                Game.SetEveryoneIgnorePlayer($.player1, true /* TRUE */);
-                $.scplayer.setHeading(7.5);
-                Camera.SetBehindPlayer();
-                $.scplayer.setWaitState(31 /* WAITSTATE_BOMBER */, 2000);
-                $.playonce = 1;
-              }
-              continue;
-            }
-            else {
-              Sound.AddOneOffSound(-1174.0, 71.1, 18.0, 16 /* SOUND_IMRAN_ARM_BOMB */);
-              $.dynamite3 = ScriptObject.Create(dynamite, -1174.0, 71.1, 18.0);
-              $.dynamite3.setCollision(false /* FALSE */);
-              $.dynamite3.setDynamic(false /* FALSE */);
-              $.player1.setControl(true /* ON */);
-              Game.SetEveryoneIgnorePlayer($.player1, false /* FALSE */);
-              $.playonce = 0;
-              $.timer_reset1 = 0;
-              $.bomb3set = 1;
-              $.bombplace3.remove();
-              $.all_bombs_set++;
-              break;
-            }
-          }
-          }
-        }
-        if ($.all_bombs_set == 1) {
-          if ($.timerupyet == 0) {
-            Hud.DisplayTimer($.$id.bomb_timer, 1 /* TIMER_DOWN */);
-            $.timerupyet = 1;
-          }
-        }
-      }
-      if ($.setting_up_attackers == 0) {
-        if (!(Car.IsDead($.trojan_horse2))) {
-          $.trojan_horse2.lockDoors(1 /* CARLOCK_UNLOCKED */);
-          $.trojan_horse2.setOnlyDamagedByPlayer(false /* FALSE */);
-          if (!(Char.IsDead($.cuban_trojan2))) {
-            $.cuban_trojan2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-            $.cuban_trojan2.setObjLeaveCar($.trojan_horse2);
-            $.cuban_trojan2.setThreatSearch(256 /* THREAT_GANG_HAITIAN */);
-            $.cuban_trojan2.setThreatSearch(64 /* THREAT_COP */);
-            $.cuban_trojan2.setThreatSearch(65536 /* THREAT_EMERGENCY */);
-            $.cuban_trojan2.setObjRunToCoord(-1184.6, 92.3);
-          }
-          if (!(Char.IsDead($.cuban_trojan3))) {
-            $.cuban_trojan3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-            $.cuban_trojan3.setObjLeaveCar($.trojan_horse2);
-            $.cuban_trojan3.setThreatSearch(256 /* THREAT_GANG_HAITIAN */);
-            $.cuban_trojan3.setThreatSearch(64 /* THREAT_COP */);
-            $.cuban_trojan3.setThreatSearch(65536 /* THREAT_EMERGENCY */);
-            $.cuban_trojan3.setObjRunToCoord(-1184.9, 100.2);
-          }
-        }
-        if (!(Car.IsDead($.trojan_horse3))) {
-          $.trojan_horse3.lockDoors(1 /* CARLOCK_UNLOCKED */);
-          $.trojan_horse3.setOnlyDamagedByPlayer(false /* FALSE */);
-          if (!(Char.IsDead($.cuban_trojan4))) {
-            $.cuban_trojan4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-            $.cuban_trojan4.setObjLeaveCar($.trojan_horse3);
-            $.cuban_trojan4.setThreatSearch(256 /* THREAT_GANG_HAITIAN */);
-            $.cuban_trojan4.setThreatSearch(64 /* THREAT_COP */);
-            $.cuban_trojan4.setThreatSearch(65536 /* THREAT_EMERGENCY */);
-            $.cuban_trojan4.setObjRunToCoord(-1157.7, 73.5);
-          }
-          if (!(Char.IsDead($.cuban_trojan5))) {
-            $.cuban_trojan5.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-            $.cuban_trojan5.setObjLeaveCar($.trojan_horse3);
-            $.cuban_trojan5.setThreatSearch(256 /* THREAT_GANG_HAITIAN */);
-            $.cuban_trojan5.setThreatSearch(64 /* THREAT_COP */);
-            $.cuban_trojan5.setThreatSearch(65536 /* THREAT_EMERGENCY */);
-            $.cuban_trojan5.setObjRunToCoord(-1157.5, 69.5);
-          }
-        }
-        $.setting_up_attackers = 1;
-      }
-      else {
-        if (!(Char.IsDead($.cuban_trojan2))) {
-          if (!($.cuban_trojan2.locateOnFoot2D(-1184.6, 92.3, 1.0, 1.0, false /* FALSE */))) {
-            $.cuban_trojan2.setStayInSamePlace(false /* FALSE */);
-            $.cuban_trojan2.setObjRunToCoord(-1184.6, 92.3);
-          }
-          else {
-            if ($.cuban_trojan2.isObjectivePassed()) {
-              $.cuban_trojan2.setStayInSamePlace(true /* TRUE */);
-              $.cuban_trojan2.setHeading(256.8);
-            }
-          }
-        }
-        if (!(Char.IsDead($.cuban_trojan3))) {
-          if (!($.cuban_trojan3.locateOnFoot2D(-1184.9, 100.2, 1.0, 1.0, false /* FALSE */))) {
-            $.cuban_trojan3.setStayInSamePlace(false /* FALSE */);
-            $.cuban_trojan3.setObjRunToCoord(-1184.9, 100.2);
-          }
-          else {
-            if ($.cuban_trojan3.isObjectivePassed()) {
-              $.cuban_trojan3.setStayInSamePlace(true /* TRUE */);
-              $.cuban_trojan3.setHeading(257.4);
-            }
-          }
-        }
-        if (!(Char.IsDead($.cuban_trojan4))) {
-          if (!($.cuban_trojan4.locateOnFoot2D(-1157.7, 73.5, 1.0, 1.0, false /* FALSE */))) {
-            $.cuban_trojan4.setStayInSamePlace(false /* FALSE */);
-            $.cuban_trojan4.setObjRunToCoord(-1157.7, 73.5);
-          }
-          else {
-            if ($.cuban_trojan4.isObjectivePassed()) {
-              $.cuban_trojan4.setStayInSamePlace(true /* TRUE */);
-              $.cuban_trojan4.setHeading(256.8);
-            }
-          }
-        }
-        if (!(Char.IsDead($.cuban_trojan5))) {
-          if (!($.cuban_trojan5.locateOnFoot2D(-1157.5, 69.5, 1.0, 1.0, false /* FALSE */))) {
-            $.cuban_trojan5.setStayInSamePlace(false /* FALSE */);
-            $.cuban_trojan5.setObjRunToCoord(-1157.5, 69.5);
-          }
-          else {
-            if ($.cuban_trojan5.isObjectivePassed()) {
-              $.cuban_trojan5.setStayInSamePlace(true /* TRUE */);
-              $.cuban_trojan5.setHeading(257.4);
-            }
-          }
+        if (waivingEng && walkEng === 1 && TIMERB > 800) {
+          $.haitian_engineer3.setObjGotoCoordOnFoot(-1141.5, 61.9);
+          walkEng = 2;
         }
       }
     }
 
-    //what happens if timer runs out
-
-
-    if ($.timerupyet == 1) {
-      if ($.bomb_timer == 0) {
-        Text.PrintNow("CUB4_06", 5000, 1); //You failed to set all the bombs and we have had to abort the explosion.
-        return FAIL("mission_failed");
+    if (!wavingDone && !Car.IsDead($.trojan_horse) && !Char.IsDead($.haitian_doorman)) {
+      if ($.trojan_horse.locate2D(-1114.6, 70.5, 5.0, 5.0, false)) {
+        $.haitian_doorman.setWaitState(WaitState.PlayAnimTaxi, 800);
+        wavingDone = true;
       }
     }
 
-
-
-    //getting out of bomb area
-
-
-    if ($.trojan_horse_goal == 1) {
-      if ($.player1.isInArea2D(-1077.4, 125.9, -1200.0, 47.9, false /* FALSE */)) {
-        $.trojan_horse_goal = 1;
-      }
-      else {
-        // ******************************************START OF Final end to haitians CUTSCENE******************************
-
-
-        // SCM label test_explosion
-        World.ClearArea(-1191.1, 84.8, 11.1, 50.0, true /* TRUE */);
-        Hud.ClearTimer($.$id.bomb_timer);
-        if (!(Char.IsDead($.haitian_engineer3))) {
-          $.haitian_engineer3.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.haitian_engineer4))) {
-          $.haitian_engineer4.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.hait_defender1))) {
-          $.hait_defender1.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.hait_defender2))) {
-          $.hait_defender2.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.random_haitian1))) {
-          $.random_haitian1.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.random_haitian2))) {
-          $.random_haitian2.markAsNoLongerNeeded();
-        }
-        if (!(Char.IsDead($.random_haitian3))) {
-          $.random_haitian3.markAsNoLongerNeeded();
-        }
-        if (!(Car.IsDead($.trojan_horse2))) {
-          $.trojan_horse2.markAsNoLongerNeeded();
-        }
-        $.haitian_engineer3 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1180.2, 81.2, 10.1);
-        $.haitian_engineer3.setHeading(25.0);
-        $.haitian_engineer3.setWaitState(25 /* WAITSTATE_USE_ATM */, 999999);
-        $.haitian_engineer4 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1197.1, 70.3, 10.1);
-        $.haitian_engineer4.setAnimGroup(50 /* ANIM_PANIC_CHUNKYPED */);
-        $.haitian_engineer4.setObjRunToCoord(-1169.6, 109.2);
-        $.hait_defender1 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1197.4, 74.9, 10.1);
-        $.hait_defender1.setAnimGroup(50 /* ANIM_PANIC_CHUNKYPED */);
-        $.hait_defender1.setObjRunToCoord(-1169.6, 109.2);
-        $.hait_defender2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1189.8, 81.2, 10.1);
-        $.hait_defender2.setAnimGroup(50 /* ANIM_PANIC_CHUNKYPED */);
-        $.hait_defender2.setObjRunToCoord(-1169.6, 109.2);
-        $.random_haitian1 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1189.0, 83.6, 10.1);
-        $.random_haitian1.setAnimGroup(50 /* ANIM_PANIC_CHUNKYPED */);
-        $.random_haitian1.setObjRunToCoord(-1169.6, 109.2);
-        $.random_haitian2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1190.5, 68.5, 10.1);
-        $.random_haitian2.setAnimGroup(50 /* ANIM_PANIC_CHUNKYPED */);
-        $.random_haitian2.setObjRunToCoord(-1169.6, 109.2);
-        $.trojan_horse2 = Car.Create(VOODOO, -1166.2, 85.1, 9.8);
-        $.trojan_horse2.setHeading(112.8);
-
-
-        await asyncWait(1000);
-        $.player1.setControl(false /* OFF */);
-        Hud.SwitchWidescreen(true /* ON */);
-        $.player1.setVisible(false /* FALSE */);
-        Camera.SetFixedPosition(-1198.59, 75.79, 13.74, 0.0, 0.0, 0.0);
-        Camera.PointAtPoint(-1184.6, 74.4, 15.3, 2 /* JUMP_CUT */);
-        await asyncWait(2000);
-
-        //first two explosions in doorway and first strut
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1175.8, 70.6, 16.9, 2 /* EXPLOSION_ROCKET */); //outside office upstairs
-        Fx.AddExplosion(-1175.8, 70.6, 16.9, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1175.8, 70.6, 16.9, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1175.8, 70.6, 16.9, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(900);
-        await asyncWait(1000);
-        Camera.SetFixedPosition(-1196.61, 68.74, 18.19, 0.0, 0.0, 0.0);
-        Camera.PointAtPoint(-1187.74, 83.15, 14.59, 2 /* JUMP_CUT */);
-        await asyncWait(500);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(900);
-        await asyncWait(1000);
-        //
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(900);
-        await asyncWait(1000);
-        //
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(300);
-        await asyncWait(300);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 2 /* EXPLOSION_ROCKET */); //above far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 2 /* EXPLOSION_ROCKET */); //far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(900);
-        await asyncWait(1000);
-        //
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(200);
-        await asyncWait(200);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 2 /* EXPLOSION_ROCKET */); //above far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 2 /* EXPLOSION_ROCKET */); //far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 2 /* EXPLOSION_ROCKET */); //above last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 2 /* EXPLOSION_ROCKET */); //last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(1400);
-        await asyncWait(1500);
-        //
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(400);
-        await asyncWait(400);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 2 /* EXPLOSION_ROCKET */); //above far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 2 /* EXPLOSION_ROCKET */); //far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(300);
-        await asyncWait(300);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 2 /* EXPLOSION_ROCKET */); //above last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 2 /* EXPLOSION_ROCKET */); //last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 6 /* EXPLOSION_HELI */);
-
-
-        Camera.Shake(1400);
-        await asyncWait(1500);
-        //
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(200);
-        await asyncWait(200);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 2 /* EXPLOSION_ROCKET */); //above far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 2 /* EXPLOSION_ROCKET */); //far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 2 /* EXPLOSION_ROCKET */); //above last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 2 /* EXPLOSION_ROCKET */); //last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 6 /* EXPLOSION_HELI */);
-
-
-        Camera.Shake(900);
-        await asyncWait(1000);
-
-        //
-
-        Camera.SetFixedPosition(-1159.03, 108.49, 15.35, 0.0, 0.0, 0.0);
-        Camera.PointAtPoint(-1180.11, 90.65, 16.05, 2 /* JUMP_CUT */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 2 /* EXPLOSION_ROCKET */); //strut in far left corner
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1182.8, 76.7, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 2 /* EXPLOSION_ROCKET */); //strut as you go in
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.4, 101.8, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 2 /* EXPLOSION_ROCKET */); //above strut in far left corner
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1181.4, 76.8, 17.3, 6 /* EXPLOSION_HELI */);
-        Fx.AddMovingParticleEffect(4 /* POBJECT_DARK_SMOKE */, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
-        Fx.AddMovingParticleEffect(4 /* POBJECT_DARK_SMOKE */, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
-        Fx.AddMovingParticleEffect(4 /* POBJECT_DARK_SMOKE */, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
-        Fx.AddMovingParticleEffect(4 /* POBJECT_DARK_SMOKE */, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
-        Fx.AddMovingParticleEffect(4 /* POBJECT_DARK_SMOKE */, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
-        Camera.Shake(600);
-        await asyncWait(600);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 2 /* EXPLOSION_ROCKET */); //above strut as you go in
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1187.69, 102.0, 17.2, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 2 /* EXPLOSION_ROCKET */); //above far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 2 /* EXPLOSION_ROCKET */); //far strut as you go in
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1198.1, 103.2, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 2 /* EXPLOSION_ROCKET */); //above last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 2 /* EXPLOSION_ROCKET */); //last remaining strut
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1189.7, 83.6, 10.1, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(200);
-        await asyncWait(200);
-        Fx.AddExplosion(-1197.0, 89.5, 17.1, 2 /* EXPLOSION_ROCKET */); //last space
-        Fx.AddExplosion(-1197.0, 89.5, 17.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1197.0, 89.5, 17.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1197.0, 89.5, 17.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1197.0, 89.5, 10.1, 2 /* EXPLOSION_ROCKET */); //last space
-        Fx.AddExplosion(-1197.0, 89.5, 10.1, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1197.0, 89.5, 10.1, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1197.0, 89.5, 10.1, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1196.61, 68.74, 18.19, 2 /* EXPLOSION_ROCKET */); //in front of camera
-        Fx.AddExplosion(-1196.61, 68.74, 18.19, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1196.61, 68.74, 18.19, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1196.61, 68.74, 18.19, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(1000);
-        await asyncWait(1000);
-        //
-
-        Fx.AddExplosion(-1171.06, 68.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 68.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 68.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 68.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1171.06, 74.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 74.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 74.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 74.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1171.06, 79.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 79.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 79.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 79.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1171.06, 85.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 85.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 85.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 85.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1171.06, 90.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 90.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 90.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 90.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1171.06, 96.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 96.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 96.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 96.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1171.06, 103.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1171.06, 103.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1171.06, 103.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1171.06, 103.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Fx.AddExplosion(-1179.06, 105.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1179.06, 105.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1179.06, 105.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1179.06, 105.74, 20.34, 6 /* EXPLOSION_HELI */);
-        Camera.Shake(100);
-        await asyncWait(100);
-        Fx.AddExplosion(-1188.06, 105.74, 20.34, 2 /* EXPLOSION_ROCKET */); //windows blowing out
-        Fx.AddExplosion(-1188.06, 105.74, 20.34, 11 /* EXPLOSION_HELI_BOMB */);
-        Fx.AddExplosion(-1188.06, 105.74, 20.34, 1 /* EXPLOSION_MOLOTOV */);
-        Fx.AddExplosion(-1188.06, 105.74, 20.34, 6 /* EXPLOSION_HELI */);
-        if (!(Car.IsDead($.trojan_horse2))) {
-          if (!($.player1.isInCar($.trojan_horse2))) {
-            $.trojan_horse2.setCanBeDamaged(true /* TRUE */);
-            $.trojan_horse2.explode();
-          }
-        }
-        if (!(Car.IsDead($.trojan_horse3))) {
-          if (!($.player1.isInCar($.trojan_horse3))) {
-            $.trojan_horse3.setCanBeDamaged(true /* TRUE */);
-            $.trojan_horse3.explode();
-          }
-        }
-        Camera.SetFadingColor(255, 255, 255);
-        Camera.DoFade(400, 0 /* FADE_OUT */);
-        Fx.AddExplosion(-1159.03, 108.49, 10.35, 6 /* EXPLOSION_HELI */);
-        while (Camera.GetFadingStatus()) {
-          await asyncWait(0);
-        }
-        if (!($.player1.isDead())) {
-          World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, build1, buildblown);
-        }
-        if (!($.player1.isDead())) {
-          World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, hdrugfactoryint, hdrugfactorypol);
-        }
-        if (!($.player1.isDead())) {
-          World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, LODLD1, lodldblown);
-        }
-        $.dynamite1.delete();
-        $.dynamite2.delete();
-        $.dynamite3.delete();
-        $.bomb_timer = 0;
-        Fx.AddExplosion(-1159.03, 108.49, 10.35, 6 /* EXPLOSION_HELI */);
-        Camera.DoFade(1600, 1 /* FADE_IN */);
-
-
-
-        await asyncWait(5000);
-        const _res177 = $.player1.getCoordinates();
-$.player_x = _res177.x;
-$.player_y = _res177.y;
-$.player_z = _res177.z;
-        Streaming.LoadScene($.player_x, $.player_y, $.player_z);
-        // ******************************************END OF Final end to haitians CUTSCENE********************************
-        return await mission_passed_cuban4();
-      }
+    if (!wavingDone && $.player1.isShootingInArea(-1208.7, 42.5, -1077.4, 126.0, false)) {
+      if (!Char.IsDead($.haitian_sniper)) $.haitian_sniper.setObjKillPlayerAnyMeans($.player1);
+      if (!Char.IsDead($.haitian_doorman)) $.haitian_doorman.setObjRunToCoord(-1170.9, 87.6);
     }
 
-    //if player1 leaves before setting up the timers
+    car2Node = advanceConvoyCar($.trojan_horse2, CONVOY_NODES_CAR2, car2Node, true);
+    car3Node = advanceConvoyCar($.trojan_horse3, CONVOY_NODES_CAR3, car3Node, false);
 
-    if (!($.all_bombs_set == 3)) {
-      if (!($.player1.isInArea2D(-1111.6, 125.9, -1200.0, 47.9, false /* FALSE */))) {
-        Text.PrintNow("CUB4_06", 5000, 1); //You failed to set all the bombs and we have had to abort the explosion.
-        return FAIL("mission_failed");
-      }
+    if (
+      (car2Node === 4 && $.trojan_horse.locate3D(-1181.2, 83.8, 11.3, 5.0, 5.0, 5.0, true)) ||
+      (!Car.IsDead($.trojan_horse) && $.player1.isInArea2D(-1158.0, 61.1, -1199.6, 109.2, false) && !$.player1.isInCar($.trojan_horse))
+    ) {
+      break;
     }
-
-
-
   }
 }
 
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////MISSION PASSED//////////////////////////////////////////////////////////////////////////////////
+function spawnFactoryDefender(spec: FactoryDefenderSpec): Char {
+  let ped: Char;
 
-// Mission failed
-
-async function mission_failed_cuban4() {
-
-
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
+  ped = Char.Create(PedType.Gang2, HNa, spec.spawn.x, spec.spawn.y, spec.spawn.z);
+  ped.setHeading(spec.heading);
+  ped.giveWeapon(WeaponType.Tec9, 30000);
+  ped.clearThreatSearch();
+  ped.setPersonality(PedStat.ToughGuy);
+  ped.setThreatSearch(128);
+  ped.setThreatSearch(1);
+  ped.setThreatSearch(64);
+  ped.setHeedThreats(true);
+  ped.setStayInSamePlace(true);
+  return ped;
 }
 
-
-
-
-// mission passed
-
-async function mission_passed_cuban4() {
-
-
-  Text.ClearPrints();
-  Text.PrintWithNumberBig("M_PASS", 10000, 5000, 1); //"Mission Passed!"
-  Audio.PlayMissionPassedTune(1);
-  $.player1.clearWantedLevel();
-  $.player1.addScore(10000);
-  Stat.PlayerMadeProgress(1);
-  //opening haitian gate
-  //andy_has_control = 1
-
-  while (!($.haitian_gate.slide(-1114.5, 73.0, 10.1, 10.0, 10.0, 0.0, false /* FALSE */))) {
-    await asyncWait(0);
-  }
-  Stat.RegisterMissionPassed("CUB_4");
-  $.cuban_contact_blip.remove();
-  Zone.SetPedInfo("GHETTO1", 1 /* DAY */, 13, 0, 100, 0, 0, 0, 0, 0, 0, 0, 20); //Haitians
-  Zone.SetPedInfo("GHETTO1", 0 /* NIGHT */, 10, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
-  Zone.SetCarInfo("GHETTO1", 1 /* DAY */, 12, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
-  Zone.SetCarInfo("GHETTO1", 0 /* NIGHT */, 10, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
-  Zone.SetPedInfo("GHETTO2", 1 /* DAY */, 13, 100, 0, 0, 0, 0, 0, 0, 0, 0, 20); //Cubans
-  Zone.SetPedInfo("GHETTO2", 0 /* NIGHT */, 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
-  Zone.SetCarInfo("GHETTO2", 1 /* DAY */, 12, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
-  Zone.SetCarInfo("GHETTO2", 0 /* NIGHT */, 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
-  Game.ClearThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 128 /* THREAT_GANG_CUBAN */);
-  Game.ClearThreatForPedType(7 /* PEDTYPE_GANG_CUBAN */, 256 /* THREAT_GANG_HAITIAN */);
-  if ($.bomb_timer == 0) {
-    $.haitbase_pickup = Pickup.CreateWithAmmo(minigun, 15 /* PICKUP_ON_STREET_SLOW */, 100, -1184.17, 102.62, 17.5);
-    $.bomb_timer = 1;
-  }
-  $.flag_cuban_mission4_passed = 1;
-}
-
-
-
-
-// mission cleanup
-
-async function mission_cleanup_cuban4() {
-  ONMISSION = 0;
-  $.player1.setControl(true /* on */);
-  //andy_has_control = 0 //reseting gate
-
-  Game.ClearThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 16384 /* THREAT_GANG_GOLFER */);
-  Streaming.MarkModelAsNoLongerNeeded(HNa);
-  Streaming.MarkModelAsNoLongerNeeded(HNb);
-  Streaming.MarkModelAsNoLongerNeeded(CBa);
-  Streaming.MarkModelAsNoLongerNeeded(CBb);
-  Streaming.MarkModelAsNoLongerNeeded(7 /* sniper */);
-  Streaming.MarkModelAsNoLongerNeeded(tec9);
-  Streaming.MarkModelAsNoLongerNeeded(VOODOO);
-  Streaming.MarkModelAsNoLongerNeeded(dynamite);
-  Hud.ClearTimer($.$id.bomb_timer);
-  $.meetingplace1_blip.remove();
-  $.final_meeting_place_blip.remove();
-  $.radar_blip_cuban_trojan1.remove();
-  $.bombplace1.remove();
-  $.bombplace2.remove();
-  $.bombplace3.remove();
-  $.parking_place.remove();
-  $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
-}
-
-
-
-///////////////////////////////////////////////////////////////////////////////////////////
-
-async function set_up_for_laying_bombs() {
-  ///////////////////////////////////////////////////////////////////////////////////////////
+async function runBombPlantingAndEscape(): Promise<void> {
+  let i: number;
+  let bombsPlanted: number;
+  let bombSet: boolean[];
+  let timerShown: boolean;
+  let dynObjects: ScriptObject[];
+  let blips: Blip[];
 
   $.parking_place.remove();
   $.scplayer = $.player1.getChar();
-  $.bombplace1 = Blip.AddForCoord(-1187.2, 103.0, 10.1);
-  $.bombplace2 = Blip.AddForCoord(-1180.2, 81.2, 10.1);
-  $.bombplace3 = Blip.AddForCoord(-1173.6, 70.2, 16.9);
-  if (!(Char.IsDead($.cuban_trojan1))) {
-    $.cuban_trojan1.setThreatSearch(256 /* THREAT_GANG_HAITIAN */);
-    $.cuban_trojan1.setThreatSearch(64 /* THREAT_COP */);
-    $.cuban_trojan1.setOnlyDamagedByPlayer(false /* FALSE */);
+  blips = BOMB_SPOTS.map((s) => Blip.AddForCoord(s.triggerPos.x, s.triggerPos.y, s.triggerPos.z));
+  $.bombplace1 = blips[0];
+  $.bombplace2 = blips[1];
+  $.bombplace3 = blips[2];
+
+  if (!Char.IsDead($.cuban_trojan1)) {
+    $.cuban_trojan1.setThreatSearch(256);
+    $.cuban_trojan1.setThreatSearch(64);
+    $.cuban_trojan1.setOnlyDamagedByPlayer(false);
   }
-  if (!(Char.IsDead($.haitian_engineer3))) {
-    $.haitian_engineer3.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-    $.haitian_engineer3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.haitian_engineer3.setThreatSearch(64 /* THREAT_COP */);
+  if (!Char.IsDead($.haitian_engineer3)) {
+    $.haitian_engineer3.setThreatSearch(128);
+    $.haitian_engineer3.setThreatSearch(1);
+    $.haitian_engineer3.setThreatSearch(64);
     $.haitian_engineer3.setHeading(4.7);
     $.haitian_engineer3.setObjKillPlayerAnyMeans($.player1);
   }
-  if (!(Char.IsDead($.haitian_engineer4))) {
-    $.haitian_engineer4.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-    $.haitian_engineer4.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.haitian_engineer4.setThreatSearch(64 /* THREAT_COP */);
+  if (!Char.IsDead($.haitian_engineer4)) {
+    $.haitian_engineer4.setThreatSearch(128);
+    $.haitian_engineer4.setThreatSearch(1);
+    $.haitian_engineer4.setThreatSearch(64);
     $.haitian_engineer4.setHeading(4.7);
     $.haitian_engineer4.setObjKillPlayerAnyMeans($.player1);
   }
-  if (!(Char.IsDead($.hait_defender1))) {
-    $.hait_defender1.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-    $.hait_defender1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.hait_defender1.setThreatSearch(64 /* THREAT_COP */);
-    if (!(Char.IsDead($.hait_defender2))) {
+  if (!Char.IsDead($.hait_defender1)) {
+    $.hait_defender1.setThreatSearch(128);
+    $.hait_defender1.setThreatSearch(1);
+    $.hait_defender1.setThreatSearch(64);
+    if (!Char.IsDead($.hait_defender2)) {
       Game.SetCharsChatting($.hait_defender1, $.hait_defender2, 100000);
     }
   }
-  if (!(Char.IsDead($.hait_defender2))) {
-    $.hait_defender2.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-    $.hait_defender2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.hait_defender2.setThreatSearch(64 /* THREAT_COP */);
+  if (!Char.IsDead($.hait_defender2)) {
+    $.hait_defender2.setThreatSearch(128);
+    $.hait_defender2.setThreatSearch(1);
+    $.hait_defender2.setThreatSearch(64);
   }
-  if (!(Char.IsDead($.haitian_doorman))) {
-    $.haitian_doorman.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-    $.haitian_doorman.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.haitian_doorman.setThreatSearch(64 /* THREAT_COP */);
+  if (!Char.IsDead($.haitian_doorman)) {
+    $.haitian_doorman.setThreatSearch(128);
+    $.haitian_doorman.setThreatSearch(1);
+    $.haitian_doorman.setThreatSearch(64);
     $.haitian_doorman.setHeading(109.6);
-    $.haitian_doorman.setStayInSamePlace(true /* TRUE */);
+    $.haitian_doorman.setStayInSamePlace(true);
   }
 
+  $.haitian_doorman2 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[0]);
+  $.hait_defender3 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[1]);
+  $.hait_defender4 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[2]);
+  $.hait_defender5 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[3]);
+  $.random_haitian1 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[4]);
+  $.random_haitian2 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[5]);
+  $.random_haitian3 = spawnFactoryDefender(FACTORY_DEFENDER_SPECS[6]);
 
-  $.haitian_doorman2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1115.2, 67.0, 10.1);
-  $.haitian_doorman2.setHeading(85.4);
-  $.haitian_doorman2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.haitian_doorman2.clearThreatSearch();
-  $.haitian_doorman2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.haitian_doorman2.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.haitian_doorman2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.haitian_doorman2.setThreatSearch(64 /* THREAT_COP */);
-  $.haitian_doorman2.setHeedThreats(true /* TRUE */);
-  $.haitian_doorman2.setStayInSamePlace(true /* TRUE */);
+  if (!Car.IsDead($.trojan_horse2)) $.trojan_horse2.setOnlyDamagedByPlayer(true);
+  if (!Car.IsDead($.trojan_horse3)) $.trojan_horse3.setOnlyDamagedByPlayer(true);
+  Game.SetThreatForPedType(PedType.Gang2, 1);
+  Game.SetThreatForPedType(PedType.Gang2, 16384);
 
-
-  $.hait_defender3 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1182.3, 80.5, 10.1);
-  $.hait_defender3.setHeading(355.1);
-  $.hait_defender3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.hait_defender3.clearThreatSearch();
-  $.hait_defender3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.hait_defender3.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.hait_defender3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.hait_defender3.setThreatSearch(64 /* THREAT_COP */);
-  $.hait_defender3.setHeedThreats(true /* TRUE */);
-  $.hait_defender3.setStayInSamePlace(true /* TRUE */);
-
-
-  $.hait_defender4 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1192.2, 102.7, 10.1);
-  $.hait_defender4.setHeading(109.6);
-  $.hait_defender4.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.hait_defender4.clearThreatSearch();
-  $.hait_defender4.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.hait_defender4.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.hait_defender4.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.hait_defender4.setThreatSearch(64 /* THREAT_COP */);
-  $.hait_defender4.setHeedThreats(true /* TRUE */);
-  $.hait_defender4.setStayInSamePlace(true /* TRUE */);
-
-
-  $.hait_defender5 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1183.4, 67.0, 16.9);
-  $.hait_defender5.setHeading(12.0);
-  $.hait_defender5.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.hait_defender5.clearThreatSearch();
-  $.hait_defender5.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.hait_defender5.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.hait_defender5.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.hait_defender5.setThreatSearch(64 /* THREAT_COP */);
-  $.hait_defender5.setHeedThreats(true /* TRUE */);
-  $.hait_defender5.setStayInSamePlace(true /* TRUE */);
-
-
-  $.random_haitian1 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1197.9, 82.5, 10.1);
-  $.random_haitian1.setHeading(347.0);
-  $.random_haitian1.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.random_haitian1.clearThreatSearch();
-  $.random_haitian1.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.random_haitian1.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.random_haitian1.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.random_haitian1.setThreatSearch(64 /* THREAT_COP */);
-  $.random_haitian1.setHeedThreats(true /* TRUE */);
-  $.random_haitian1.setStayInSamePlace(true /* TRUE */);
-
-
-  $.random_haitian2 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1189.0, 83.6, 10.1);
-  $.random_haitian2.setHeading(20.0);
-  $.random_haitian2.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.random_haitian2.clearThreatSearch();
-  $.random_haitian2.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.random_haitian2.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.random_haitian2.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.random_haitian2.setThreatSearch(64 /* THREAT_COP */);
-  $.random_haitian2.setHeedThreats(true /* TRUE */);
-  $.random_haitian2.setStayInSamePlace(true /* TRUE */);
-
-
-  $.random_haitian3 = Char.Create(8 /* PEDTYPE_GANG_HAITIAN */, HNa, -1190.5, 68.5, 10.1);
-  $.random_haitian3.setHeading(13.8);
-  $.random_haitian3.giveWeapon(22 /* WEAPONTYPE_tec9 */, 30000);
-  $.random_haitian3.clearThreatSearch();
-  $.random_haitian3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-  $.random_haitian3.setThreatSearch(128 /* THREAT_GANG_CUBAN */);
-  $.random_haitian3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-  $.random_haitian3.setThreatSearch(64 /* THREAT_COP */);
-  $.random_haitian3.setHeedThreats(true /* TRUE */);
-  $.random_haitian3.setStayInSamePlace(true /* TRUE */);
-
-
-  if (!(Car.IsDead($.trojan_horse2))) {
-    $.trojan_horse2.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-  if (!(Car.IsDead($.trojan_horse3))) {
-    $.trojan_horse3.setOnlyDamagedByPlayer(true /* TRUE */);
-  }
-  Game.SetThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 1 /* THREAT_PLAYER1 */);
-  Game.SetThreatForPedType(8 /* PEDTYPE_GANG_HAITIAN */, 16384 /* THREAT_GANG_GOLFER */);
-
-
-  Audio.LoadMissionAudio(1, "CUB4_9" as any);
-  while (!(Audio.HasMissionAudioLoaded(1))) {
+  Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_9' as unknown as number);
+  while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
     await asyncWait(0);
   }
-  Text.PrintNow("CUB4_16", 4000, 1); //I'm going to plant the bomb, cover me!
-  Audio.PlayMissionAudio(1);
-  while (!(Audio.HasMissionAudioFinished(1))) {
+  Text.PrintNow('CUB4_16', 4000, TextStyle.Middle);
+  Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+  while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
     await asyncWait(0);
   }
-  Audio.ClearMissionAudio(1);
-  Text.ClearThisPrint("CUB4_16");
-  //closing gate
+  Audio.ClearMissionAudio(MissionAudioSlot.Slot1);
+  Text.ClearThisPrint('CUB4_16');
 
-  while (!($.haitian_gate.slide(-1114.5, 67.0, 10.1, 10.0, 10.0, 0.0, false /* FALSE */))) {
+  while (!$.haitian_gate.slide(-1114.5, 67.0, 10.1, 10.0, 10.0, 0.0, false)) {
     await asyncWait(0);
   }
-  ///////////////////////////////////////////////////////////////////////////////////////////
 
-  return;
-  ///////////////////////////////////////////////////////////////////////////////////////////
+  if (!Car.IsDead($.trojan_horse2)) {
+    $.trojan_horse2.lockDoors(CarLock.Unlocked);
+    $.trojan_horse2.setOnlyDamagedByPlayer(false);
+    for (i = 0; i < 2; i++) {
+      const ped = i === 0 ? $.cuban_trojan2 : $.cuban_trojan3;
+      if (!Char.IsDead(ped)) {
+        ped.setPersonality(PedStat.ToughGuy);
+        ped.setObjLeaveCar($.trojan_horse2);
+        ped.setThreatSearch(256);
+        ped.setThreatSearch(64);
+        ped.setThreatSearch(65536);
+        ped.setObjRunToCoord(i === 0 ? -1184.6 : -1184.9, i === 0 ? 92.3 : 100.2);
+      }
+    }
+  }
+  if (!Car.IsDead($.trojan_horse3)) {
+    $.trojan_horse3.lockDoors(CarLock.Unlocked);
+    $.trojan_horse3.setOnlyDamagedByPlayer(false);
+    for (i = 0; i < 2; i++) {
+      const ped = i === 0 ? $.cuban_trojan4 : $.cuban_trojan5;
+      if (!Char.IsDead(ped)) {
+        ped.setPersonality(PedStat.ToughGuy);
+        ped.setObjLeaveCar($.trojan_horse3);
+        ped.setThreatSearch(256);
+        ped.setThreatSearch(64);
+        ped.setThreatSearch(65536);
+        ped.setObjRunToCoord(i === 0 ? -1157.7 : -1157.5, i === 0 ? 73.5 : 69.5);
+      }
+    }
+  }
 
+  Text.PrintNow('CUB4_29', 5000, TextStyle.Middle);
+  Text.Print('CUB4_02', 5000, TextStyle.Middle);
+  Text.Print('CUB4_30', 5000, TextStyle.Middle);
 
+  bombsPlanted = 0;
+  bombSet = [false, false, false];
+  timerShown = false;
+  dynObjects = [];
 
+  while (true) {
+    await asyncWait(0);
+
+    if (bombsPlanted < 3) {
+      for (i = 0; i < BOMB_SPOTS.length; i++) {
+        if (
+          !bombSet[i] &&
+          $.player1.locateStoppedOnFoot3D(
+            BOMB_SPOTS[i].triggerPos.x,
+            BOMB_SPOTS[i].triggerPos.y,
+            BOMB_SPOTS[i].triggerPos.z,
+            1.0,
+            1.0,
+            2.0,
+            true
+          )
+        ) {
+          dynObjects.push(await plantBombAtSpot(BOMB_SPOTS[i], blips[i]));
+          bombSet[i] = true;
+          bombsPlanted += 1;
+        }
+      }
+      if (bombsPlanted === 1 && !timerShown) {
+        Hud.DisplayTimer($.$id.bomb_timer, TimerDirection.Down);
+        timerShown = true;
+      }
+      if (bombsPlanted === 3) {
+        Audio.LoadMissionAudio(MissionAudioSlot.Slot1, 'CUB4_10' as unknown as number);
+        while (!Audio.HasMissionAudioLoaded(MissionAudioSlot.Slot1)) {
+          await asyncWait(0);
+        }
+        Text.PrintNow('CUB4_17', 5000, TextStyle.Middle);
+        Text.Print('CUB4_31', 5000, TextStyle.Middle);
+        Audio.PlayMissionAudio(MissionAudioSlot.Slot1);
+        while (!Audio.HasMissionAudioFinished(MissionAudioSlot.Slot1)) {
+          await asyncWait(0);
+        }
+        Audio.ClearMissionAudio(MissionAudioSlot.Slot1);
+        Text.ClearThisPrint('CUB4_17');
+        if (!Char.IsDead($.cuban_trojan2)) {
+          $.cuban_trojan2.setStayInSamePlace(false);
+          $.cuban_trojan2.followPlayer($.player1);
+        }
+        if (!Char.IsDead($.cuban_trojan3)) {
+          $.cuban_trojan3.setStayInSamePlace(false);
+          $.cuban_trojan3.followPlayer($.player1);
+        }
+        if (!Char.IsDead($.cuban_trojan4)) {
+          $.cuban_trojan4.setStayInSamePlace(false);
+          $.cuban_trojan4.followPlayer($.player1);
+        }
+        if (!Char.IsDead($.cuban_trojan5)) {
+          $.cuban_trojan5.setStayInSamePlace(false);
+          $.cuban_trojan5.followPlayer($.player1);
+        }
+      } else {
+        updateCoverAttacker($.cuban_trojan2, -1184.6, 92.3, 256.8);
+        updateCoverAttacker($.cuban_trojan3, -1184.9, 100.2, 257.4);
+        updateCoverAttacker($.cuban_trojan4, -1157.7, 73.5, 256.8);
+        updateCoverAttacker($.cuban_trojan5, -1157.5, 69.5, 257.4);
+      }
+    } else if (!$.player1.isInArea2D(-1077.4, 125.9, -1200.0, 47.9, false)) {
+      break;
+    }
+
+    if (timerShown && $.bomb_timer === 0) {
+      Text.PrintNow('CUB4_06', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+    if (bombsPlanted < 3 && !$.player1.isInArea2D(-1111.6, 125.9, -1200.0, 47.9, false)) {
+      Text.PrintNow('CUB4_06', 5000, TextStyle.Middle);
+      FAIL('mission_failed');
+    }
+  }
+
+  for (i = 0; i < dynObjects.length; i++) {
+    if (i === 0) $.dynamite1 = dynObjects[i];
+    if (i === 1) $.dynamite2 = dynObjects[i];
+    if (i === 2) $.dynamite3 = dynObjects[i];
+  }
+}
+
+async function runFactoryDemolitionCutscene(): Promise<void> {
+  let i: number;
+  let panicCoords: readonly [number, number][];
+  let ped: Char;
+  let playerPos: Vec3;
+
+  World.ClearArea(-1191.1, 84.8, 11.1, 50.0, true);
+  Hud.ClearTimer($.$id.bomb_timer);
+  if (!Char.IsDead($.haitian_engineer3)) $.haitian_engineer3.markAsNoLongerNeeded();
+  if (!Char.IsDead($.haitian_engineer4)) $.haitian_engineer4.markAsNoLongerNeeded();
+  if (!Char.IsDead($.hait_defender1)) $.hait_defender1.markAsNoLongerNeeded();
+  if (!Char.IsDead($.hait_defender2)) $.hait_defender2.markAsNoLongerNeeded();
+  if (!Char.IsDead($.random_haitian1)) $.random_haitian1.markAsNoLongerNeeded();
+  if (!Char.IsDead($.random_haitian2)) $.random_haitian2.markAsNoLongerNeeded();
+  if (!Char.IsDead($.random_haitian3)) $.random_haitian3.markAsNoLongerNeeded();
+  if (!Car.IsDead($.trojan_horse2)) $.trojan_horse2.markAsNoLongerNeeded();
+
+  $.haitian_engineer3 = Char.Create(PedType.Gang2, HNa, -1180.2, 81.2, 10.1);
+  $.haitian_engineer3.setHeading(25.0);
+  $.haitian_engineer3.setWaitState(WaitState.UseAtm, 999999);
+
+  panicCoords = [
+    [-1197.1, 70.3],
+    [-1197.4, 74.9],
+    [-1189.8, 81.2],
+    [-1189.0, 83.6],
+    [-1190.5, 68.5],
+  ];
+  for (i = 0; i < panicCoords.length; i++) {
+    ped = Char.Create(PedType.Gang2, HNa, panicCoords[i][0], panicCoords[i][1], 10.1);
+    ped.setAnimGroup(AnimGroup.PanicChunky);
+    ped.setObjRunToCoord(-1169.6, 109.2);
+  }
+  $.trojan_horse2 = Car.Create(VOODOO, -1166.2, 85.1, 9.8);
+  $.trojan_horse2.setHeading(112.8);
+
+  await asyncWait(1000);
+  $.player1.setControl(false);
+  Hud.SwitchWidescreen(true);
+  $.player1.setVisible(false);
+  Camera.SetFixedPosition(-1198.59, 75.79, 13.74, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1184.6, 74.4, 15.3, 2);
+  await asyncWait(2000);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1175.8, 70.6, 16.9);
+  Camera.Shake(900);
+  await asyncWait(1000);
+
+  Camera.SetFixedPosition(-1196.61, 68.74, 18.19, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1187.74, 83.15, 14.59, 2);
+  await asyncWait(500);
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  Camera.Shake(900);
+  await asyncWait(1000);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  Camera.Shake(900);
+  await asyncWait(1000);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  Camera.Shake(300);
+  await asyncWait(300);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  addQuadExplosion(-1198.1, 103.2, 17.1);
+  addQuadExplosion(-1198.1, 103.2, 10.1);
+  Camera.Shake(900);
+  await asyncWait(1000);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  Camera.Shake(200);
+  await asyncWait(200);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  addQuadExplosion(-1198.1, 103.2, 17.1);
+  addQuadExplosion(-1198.1, 103.2, 10.1);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1189.7, 83.6, 17.1);
+  addQuadExplosion(-1189.7, 83.6, 10.1);
+  Camera.Shake(1400);
+  await asyncWait(1500);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  Camera.Shake(400);
+  await asyncWait(400);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  addQuadExplosion(-1198.1, 103.2, 17.1);
+  addQuadExplosion(-1198.1, 103.2, 10.1);
+  Camera.Shake(300);
+  await asyncWait(300);
+  addQuadExplosion(-1189.7, 83.6, 17.1);
+  addQuadExplosion(-1189.7, 83.6, 10.1);
+  Camera.Shake(1400);
+  await asyncWait(1500);
+
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  Camera.Shake(200);
+  await asyncWait(200);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  addQuadExplosion(-1198.1, 103.2, 17.1);
+  addQuadExplosion(-1198.1, 103.2, 10.1);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1189.7, 83.6, 17.1);
+  addQuadExplosion(-1189.7, 83.6, 10.1);
+  Camera.Shake(900);
+  await asyncWait(1000);
+
+  Camera.SetFixedPosition(-1159.03, 108.49, 15.35, 0.0, 0.0, 0.0);
+  Camera.PointAtPoint(-1180.11, 90.65, 16.05, 2);
+  addQuadExplosion(-1182.8, 76.7, 10.1);
+  addQuadExplosion(-1196.4, 101.8, 10.1);
+  addQuadExplosion(-1181.4, 76.8, 17.3);
+  for (i = 0; i < 5; i++) {
+    Fx.AddMovingParticleEffect(ParticleObject.DarkSmoke, -1184.97, 96.72, 11.13, 16.0, 0.0, 0.1, 5.0, 0, 0, 0, 11000);
+  }
+  Camera.Shake(600);
+  await asyncWait(600);
+  addQuadExplosion(-1187.69, 102.0, 17.2);
+  addQuadExplosion(-1198.1, 103.2, 17.1);
+  addQuadExplosion(-1198.1, 103.2, 10.1);
+  addQuadExplosion(-1189.7, 83.6, 17.1);
+  addQuadExplosion(-1189.7, 83.6, 10.1);
+  Camera.Shake(200);
+  await asyncWait(200);
+  addQuadExplosion(-1197.0, 89.5, 17.1);
+  addQuadExplosion(-1197.0, 89.5, 10.1);
+  addQuadExplosion(-1196.61, 68.74, 18.19);
+  Camera.Shake(1000);
+  await asyncWait(1000);
+
+  addQuadExplosion(-1171.06, 68.74, 20.34);
+  addQuadExplosion(-1171.06, 74.74, 20.34);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1171.06, 79.74, 20.34);
+  addQuadExplosion(-1171.06, 85.74, 20.34);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1171.06, 90.74, 20.34);
+  addQuadExplosion(-1171.06, 96.74, 20.34);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1171.06, 103.74, 20.34);
+  addQuadExplosion(-1179.06, 105.74, 20.34);
+  Camera.Shake(100);
+  await asyncWait(100);
+  addQuadExplosion(-1188.06, 105.74, 20.34);
+
+  if (!Car.IsDead($.trojan_horse2) && !$.player1.isInCar($.trojan_horse2)) {
+    $.trojan_horse2.setCanBeDamaged(true);
+    $.trojan_horse2.explode();
+  }
+  if (!Car.IsDead($.trojan_horse3) && !$.player1.isInCar($.trojan_horse3)) {
+    $.trojan_horse3.setCanBeDamaged(true);
+    $.trojan_horse3.explode();
+  }
+
+  Camera.SetFadingColor(255, 255, 255);
+  Camera.DoFade(400, Fade.Out);
+  Fx.AddExplosion(-1159.03, 108.49, 10.35, ExplosionType.Heli);
+  while (Camera.GetFadingStatus()) {
+    await asyncWait(0);
+  }
+  if (!$.player1.isDead()) {
+    World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, build1, buildblown);
+    World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, hdrugfactoryint, hdrugfactorypol);
+    World.SwapNearestBuildingModel(-1165.346, 85.534, 17.783, 80.0, LODLD1, lodldblown);
+  }
+  $.dynamite1.delete();
+  $.dynamite2.delete();
+  $.dynamite3.delete();
+  $.bomb_timer = 0;
+  Fx.AddExplosion(-1159.03, 108.49, 10.35, ExplosionType.Heli);
+  Camera.DoFade(1600, Fade.In);
+  await asyncWait(5000);
+  playerPos = $.player1.getCoordinates();
+  Streaming.LoadScene(playerPos.x, playerPos.y, playerPos.z);
 }
 
 export default async function () {
-  try {
-    await mission_start_cuban4();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/cuban4.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_failed_cuban4();
-  } finally {
-    await mission_cleanup_cuban4();
-  }
+  await runMission(
+    {
+      name: 'CUB_4',
+      textTable: 'CUBAN4',
+      passedKey: 'CUB_4',
+      reward: 10000,
+      dropoff: { x: -1173.5, y: -599.6, z: 10.2, heading: 277.1 },
+    },
+    async () => {
+      Text.ClearThisPrint('M_FAIL');
+      $.bomb_timer = 46000;
+
+      await playCub4Cutscene();
+      Camera.SetFadingColor(0, 0, 0);
+      await asyncWait(500);
+      Camera.SetBehindPlayer();
+      $.player1.setMood(PlayerMood.PissedOff, 60000);
+      Game.SetThreatForPedType(PedType.Gang2, 1);
+
+      await loadModels(...MISSION_MODELS);
+      while (!$.haitian_gate.slide(-1114.5, 67.0, 10.1, 10.0, 10.0, 0.0, false)) {
+        await asyncWait(0);
+      }
+
+      $.testy_car = Car.Create(VOODOO, -1071.3, -608.4, 9.7);
+      $.cuban_trojan1 = Char.Create(PedType.Gang8, CBb, -1170.0, -607.0, 10.6);
+      $.cuban_trojan1.setAsPlayerFriend($.player1, true);
+      $.cuban_trojan1.giveWeapon(WeaponType.Tec9, 30000);
+      $.cuban_trojan1.clearThreatSearch();
+      $.cuban_trojan1.setOnlyDamagedByPlayer(true);
+      $.cuban_trojan1.setCantBeDraggedOut(true);
+      $.cuban_trojan1.setPersonality(PedStat.ToughGuy);
+      $.cuban_trojan1.setHeedThreats(true);
+      $.cuban_trojan1.setRunning(true);
+      $.cuban_trojan1.setNeverTargeted(true);
+      Camera.DoFade(1500, Fade.In);
+
+      $.haitian_doorman = Char.Create(PedType.Gang2, HNa, -1116.8, 74.3, 10.1);
+      $.haitian_doorman.setHeading(234.8);
+      $.haitian_doorman.giveWeapon(WeaponType.Tec9, 30000);
+      $.haitian_doorman.clearThreatSearch();
+      $.haitian_doorman.setPersonality(PedStat.ToughGuy);
+      $.haitian_doorman.setHeedThreats(true);
+      $.haitian_doorman.setStayInSamePlace(true);
+
+      $.haitian_sniper = Char.Create(PedType.Gang2, HNb, -1179.4, 71.2, 23.9);
+      $.haitian_sniper.setHeading(270.0);
+      $.haitian_sniper.giveWeapon(WeaponType.Sniper, 30000);
+      $.haitian_sniper.clearThreatSearch();
+      $.haitian_sniper.setPersonality(PedStat.ToughGuy);
+      $.haitian_sniper.setHeedThreats(true);
+      $.haitian_sniper.setStayInSamePlace(true);
+
+      $.trojan_horse2 = Car.Create(VOODOO, -1044.5, 172.7, 9.8);
+      $.trojan_horse2.setHeading(180.8);
+      $.trojan_horse2.setOnlyDamagedByPlayer(true);
+      $.trojan_horse2.setCruiseSpeed(0.0);
+      $.trojan_horse2.lockDoors(CarLock.Locked);
+      $.trojan_horse2.setDrivingStyle(2);
+      $.cuban_trojan2 = createUndercoverCubanInCar($.trojan_horse2, CBb);
+      $.cuban_trojan3 = createUndercoverCubanInCar($.trojan_horse2, CBa, 0);
+
+      $.trojan_horse3 = Car.Create(VOODOO, -1040.4, 173.4, 9.9);
+      $.trojan_horse3.setHeading(177.1);
+      $.trojan_horse3.setOnlyDamagedByPlayer(true);
+      $.trojan_horse3.setCruiseSpeed(0.0);
+      $.trojan_horse3.lockDoors(CarLock.Locked);
+      $.trojan_horse3.setDrivingStyle(2);
+      $.cuban_trojan4 = createUndercoverCubanInCar($.trojan_horse3, CBa);
+      $.cuban_trojan5 = createUndercoverCubanInCar($.trojan_horse3, CBa, 0);
+
+      $.trojan_horse2.markAsConvoyCar(true);
+      $.trojan_horse2.setStraightLineDistance(255);
+      $.trojan_horse3.markAsConvoyCar(true);
+      $.trojan_horse3.setStraightLineDistance(255);
+      $.cuban_trojan1.followPlayer($.player1);
+
+      TIMERA = 0;
+      TIMERB = 0;
+      Text.PrintNow('CUB4_26', 5000, TextStyle.Middle);
+
+      await runVoodooPickupAndConvoyMeet();
+      await runGateAndParking();
+      await runBombPlantingAndEscape();
+      await runFactoryDemolitionCutscene();
+
+      Text.ClearPrints();
+      while (!$.haitian_gate.slide(-1114.5, 73.0, 10.1, 10.0, 10.0, 0.0, false)) {
+        await asyncWait(0);
+      }
+      $.cuban_contact_blip.remove();
+      Zone.SetPedInfo('GHETTO1', 1, 13, 0, 100, 0, 0, 0, 0, 0, 0, 0, 20);
+      Zone.SetPedInfo('GHETTO1', 0, 10, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
+      Zone.SetCarInfo('GHETTO1', 1, 12, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
+      Zone.SetCarInfo('GHETTO1', 0, 10, 0, 100, 0, 0, 0, 0, 0, 0, 0, 10);
+      Zone.SetPedInfo('GHETTO2', 1, 13, 100, 0, 0, 0, 0, 0, 0, 0, 0, 20);
+      Zone.SetPedInfo('GHETTO2', 0, 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
+      Zone.SetCarInfo('GHETTO2', 1, 12, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
+      Zone.SetCarInfo('GHETTO2', 0, 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 10);
+      Game.ClearThreatForPedType(PedType.Gang2, 128);
+      Game.ClearThreatForPedType(PedType.Gang1, 256);
+      if ($.bomb_timer === 0) {
+        $.haitbase_pickup = Pickup.CreateWithAmmo(minigun, PickupType.OnStreetSlow, 100, -1184.17, 102.62, 17.5);
+        $.bomb_timer = 1;
+      }
+      $.flag_cuban_mission4_passed = 1;
+    },
+    () => {
+      $.player1.setControl(true);
+      Game.ClearThreatForPedType(PedType.Gang2, 16384);
+      releaseModels(...MISSION_MODELS);
+      Hud.ClearTimer($.$id.bomb_timer);
+      $.meetingplace1_blip.remove();
+      $.final_meeting_place_blip.remove();
+      $.radar_blip_cuban_trojan1.remove();
+      $.bombplace1.remove();
+      $.bombplace2.remove();
+      $.bombplace3.remove();
+      $.parking_place.remove();
+      $.timer_mobile_start = Clock.GetGameTimer();
+    }
+  );
 }

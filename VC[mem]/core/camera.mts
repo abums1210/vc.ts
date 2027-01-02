@@ -10,6 +10,7 @@ export async function waitForFade(): Promise<void> {
 
 /** Fade the camera out and wait for completion. */
 export async function fadeOut(ms = 1500): Promise<void> {
+  Camera.SetFadingColor(0, 0, 0);
   Camera.DoFade(ms, Fade.Out);
   await waitForFade();
 }

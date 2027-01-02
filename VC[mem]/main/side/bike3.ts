@@ -1,2309 +1,890 @@
-// Generated from main/bike3.sc
-
+import {
+  Button,
+  DrivingMode,
+  Fade,
+  FollowRoute,
+  Interior,
+  PadId,
+  PedStat,
+  PedType,
+  PlayerMood,
+  ScriptSound,
+  SwitchType,
+  WeaponType,
+} from "../../../.config/vc.enums.mts";
+import {
+  CutsceneLine,
+  Vec3,
+  loadModels,
+  releaseModels,
+  runCutscene,
+  runMission,
+  waitForFade,
+} from "../../core/index.mts";
 import { $, FAIL } from "../../utils";
 
-async function mission_start_bike3() {
-
-
-  Stat.RegisterMissionGiven();
-
-
-  ONMISSION = 1;
-
-
-  $.flag_location_on_bike3 = 0;
-
-
-  $.flag_location_on_bike3 = 0;
-
-
-  $.flag_guard1_dead_bike3 = 0;
-
-
-  $.flag_guard2_dead_bike3 = 0;
-
-
-  $.flag_guard3_dead_bike3 = 0;
-
-
-  $.flag_guard4_dead_bike3 = 0;
-
-
-  $.flag_guard5_dead_bike3 = 0;
-
-
-  $.flag_guard6_dead_bike3 = 0;
-
-
-  $.flag_attack_player_bike3 = 0;
-
-  // Guard alarm creation
-
-
-  $.counter_blokes_alive_bike3 = 0;
-
-
-  $.flag_created_bloke_in_area_bike3 = 0;
-
-
-  $.flag_created_bloke_in_area2_bike3 = 0;
-
-
-  $.flag_timer_started_bike3 = 0;
-
-
-  $.flag_guard1_state_bike3 = 0;
-
-
-  $.flag_guard2_state_bike3 = 0;
-
-
-  $.flag_guard3_state_bike3 = 0;
-
-
-  $.flag_guard4_state_bike3 = 0;
-
-
-  $.flag_guard5_state_bike3 = 0;
-
-
-  $.flag_guard6_state_bike3 = 0;
-
-
-  $.flag_guard7_state_bike3 = 0;
-
-
-  $.flag_guard8_state_bike3 = 0;
-
-
-  $.flag_guard9_state_bike3 = 0;
-
-
-  $.flag_guard10_state_bike3 = 0;
-
-
-  $.flag_guard11_state_bike3 = 0;
-
-
-  $.flag_guard12_state_bike3 = 0;
-
-
-  $.flag_guard13_state_bike3 = 0;
-
-
-  $.flag_guard14_state_bike3 = 0;
-
-
-  $.flag_guard15_state_bike3 = 0;
-
-
-  $.flag_guard16_state_bike3 = 0;
-
-
-  $.flag_alarm_sounded_bike3 = 0;
-
-
-  $.flag_ped1_go_for_alarm_bike3 = 0;
-
-
-  $.flag_ped2_go_for_alarm_bike3 = 0;
-
-  // total counter
-
-
-  $.total_guards_created_bike3 = 0;
-
-  // player stuff
-
-
-  $.player_x_bike3 = 0.0;
-
-
-  $.player_y_bike3 = 0.0;
-
-
-  $.player_z_bike3 = 0.0;
-
-  // Chase guys
-
-
-  $.chase_guys_created_bike3 = 0;
-
-
-  $.flag_player_got_bike_bike3 = 0;
-
-  // Compound stuff
-
-
-  $.flag_player_in_compound_bike3 = 0;
-
-
-  $.flag_stair_blip_on_bike3 = 0;
-
-
-  $.bike_blip_on_1stime_bike3 = 0;
-
-  // gaurd AI stuff
-
-
-  $.flag_guard1_got_ai_bike3 = 0;
-
-
-  $.flag_guard2_got_ai_bike3 = 0;
-
-
-  $.flag_guard3_got_ai_bike3 = 0;
-
-
-  $.flag_guard4_got_ai_bike3 = 0;
-
-
-  $.flag_guard5_got_ai_bike3 = 0;
-
-
-  $.flag_guard6_got_ai_bike3 = 0;
-
-
-  $.counter_all_guards_got_ai_bike3 = 0;
-
-  // Timer stuff
-
-
-  $.timer_guards_react_bike3 = 0;
-
-  // Frame counter stuff
-
-
-  $.frame_counter_bike3 = 0;
-
-
-  // VAR_INT flag_fade_done_bike3
-  $.flag_fade_done_bike3 = 0;
-
-
-  await asyncWait(0);
-
-
-  Text.LoadMissionText("BIKE3");
-
-
-  Shortcut.SetDropoffPointForMission(-609.723, 658.861, 9.908, 279.440);
-
-
-
-
-  // ****************************************START OF CUTSCENE********************************
-
-  // This is the correct cutscene the names were just round the wrong ways
-
-
-  Streaming.LoadSpecialCharacter(1, "CSplay");
-
-
-  Streaming.LoadSpecialCharacter(2, "CSbigm");
-
-
-  Streaming.LoadSpecialCharacter(3, "mserver");
-
-
-  Streaming.SetAreaVisible(11 /* VIS_BIKER_BAR */);
-
-
-  Streaming.LoadScene(-597.02, 642.46, 11.0);
-
-
-  World.SetExtraColors(15, false /* FALSE */);
-
-
-  Streaming.LoadAllModelsNow();
-
-
-  while (!(Streaming.HasSpecialCharacterLoaded(1)) || !(Streaming.HasSpecialCharacterLoaded(2)) || !(Streaming.HasSpecialCharacterLoaded(3))) {
-    await asyncWait(0);
-
-
+interface CompoundBox {
+  min: Vec3;
+  max: Vec3;
+}
+
+interface InitialGuardSpec {
+  pos: Vec3;
+  model: number;
+  routeId: number;
+  routePoints: Vec3[];
+  chatHeading: number;
+}
+
+interface AlarmZoneSpec {
+  occMin: Vec3;
+  occMax: Vec3;
+  spawnPos: Vec3;
+  runToX: number;
+  runToY: number;
+  runToZ: number;
+  model: number;
+  intervalMs: number;
+  slotStart: number;
+  slotCount: number;
+}
+
+interface ChaseCarSpec {
+  pos: Vec3;
+  heading: number;
+  driverModel: number;
+  passengerModel: number;
+}
+
+interface InitialGuardSlot {
+  ped: Char;
+  dead: boolean;
+  aiSet: boolean;
+  goingForAlarm: boolean;
+}
+
+interface AlarmGuardSlot {
+  ped: Char | null;
+  state: number; // 0: unused, 1: active, 2: dead/recyclable
+}
+
+interface Bike3State {
+  bike: Car | null;
+  stairBlip: Blip | null;
+  bikeBlip: Blip | null;
+  baseBlip: Blip | null;
+  alarmSound: Sound | null;
+  initialGuards: InitialGuardSlot[];
+  alarmGuards: AlarmGuardSlot[];
+  chaseGuards: Char[];
+  zonePendingGuard: (Char | null)[];
+  zonePendingState: number[]; // 0: ready, 1: running to post, 2: armed/reset
+  blokesAlive: number;
+  totalGuardsCreated: number;
+  initialGuardsReady: number;
+  alarmSounded: boolean;
+  attackPlayer: boolean;
+  timerStarted: boolean;
+  playerInCompound: boolean;
+  gotBikeOnce: boolean;
+  locationOnBike: boolean;
+  bikeBlipShownFirst: boolean;
+  stairBlipOn: boolean;
+  chaseSpawned: boolean;
+  frameCounter: number;
+}
+
+const BIKE3_CUTSCENE_LINES: CutsceneLine[] = [
+  { time: 4538, key: "BM3_A" },
+  { time: 6581, key: "BM3_B" },
+  { time: 8775, key: "BM3_C" },
+  { time: 11662, key: "BM3_D" },
+  { time: 14895, key: "BM3_E" },
+  { time: 17616, key: "BM3_F" },
+  { time: 22783, key: "BM3_G" },
+  { time: 24681, key: "BM3_H" },
+  { time: 28415, key: "BM3_I" },
+];
+
+const BIKE3_PREVIEW_MODELS: number[] = [
+  doontoon50, road_downtown_new2, road_downtown02, ammunation_dt,
+  doontoon19, dt_compound_roof, doontoon51, lodntoon28, ammu_windows1,
+];
+
+const BIKE3_MISSION_MODELS: number[] = [SGa, SGb, BKa, ANGEL, TEC9, M4, GANGBUR];
+
+const STAIR_COORD: Vec3 = { x: -674.59, y: 1128.49, z: 10.08 };
+const BIKE_SPAWN: Vec3 = { x: -700.08, y: 1300.14, z: 10.76 };
+const BASE_COORD: Vec3 = { x: -596.63, y: 658.20, z: 10.06 };
+const ALARM_POS: Vec3 = { x: -693.58, y: 1213.18, z: 23.16 };
+
+const COMPOUND_AREAS: CompoundBox[] = [
+  { min: { x: -642.32, y: 1198.51, z: 22.0 }, max: { x: -768.194, y: 1306.725, z: 30.0 } },
+  { min: { x: -685.75, y: 1239.31, z: 9.0 }, max: { x: -768.194, y: 1306.725, z: 30.0 } },
+  { min: { x: -753.43, y: 1213.0, z: 9.0 }, max: { x: -768.194, y: 1306.725, z: 30.0 } },
+];
+
+const INITIAL_GUARD_SPECS: InitialGuardSpec[] = [
+  {
+    pos: { x: -750.93, y: 1235.44, z: 23.73 },
+    model: SGa,
+    routeId: 0,
+    chatHeading: 0.0,
+    routePoints: [
+      { x: -751.91, y: 1212.63, z: 23.17 },
+      { x: -751.87, y: 1204.57, z: 23.17 },
+      { x: -746.22, y: 1200.42, z: 23.17 },
+      { x: -728.07, y: 1200.61, z: 23.17 },
+      { x: -703.98, y: 1201.18, z: 23.17 },
+      { x: -700.81, y: 1200.92, z: 23.17 },
+      { x: -703.98, y: 1201.18, z: 23.17 },
+      { x: -728.07, y: 1200.61, z: 23.17 },
+      { x: -746.22, y: 1200.42, z: 23.17 },
+      { x: -751.87, y: 1204.57, z: 23.17 },
+      { x: -751.91, y: 1212.63, z: 23.17 },
+      { x: -750.93, y: 1235.44, z: 23.73 },
+    ],
+  },
+  {
+    pos: { x: -659.81, y: 1257.07, z: 23.17 },
+    model: SGa,
+    routeId: 1,
+    chatHeading: 0.0,
+    routePoints: [
+      { x: -659.65, y: 1239.53, z: 23.17 },
+      { x: -659.42, y: 1214.94, z: 23.87 },
+      { x: -659.33, y: 1202.42, z: 23.29 },
+      { x: -670.12, y: 1202.51, z: 23.30 },
+      { x: -689.49, y: 1201.52, z: 23.17 },
+      { x: -689.02, y: 1201.12, z: 23.17 },
+      { x: -689.49, y: 1201.52, z: 23.17 },
+      { x: -670.12, y: 1202.51, z: 23.30 },
+      { x: -659.33, y: 1202.42, z: 23.29 },
+      { x: -659.42, y: 1214.94, z: 23.87 },
+      { x: -659.65, y: 1239.53, z: 23.17 },
+      { x: -659.81, y: 1257.07, z: 23.17 },
+    ],
+  },
+  {
+    pos: { x: -692.32, y: 1250.27, z: 10.20 },
+    model: SGa,
+    routeId: 2,
+    chatHeading: 0.0,
+    routePoints: [
+      { x: -690.88, y: 1271.50, z: 10.76 },
+      { x: -691.99, y: 1294.35, z: 10.76 },
+      { x: -690.88, y: 1271.50, z: 10.76 },
+      { x: -692.32, y: 1250.27, z: 10.20 },
+    ],
+  },
+  {
+    pos: { x: -757.70, y: 1214.37, z: 10.07 },
+    model: SGb,
+    routeId: 3,
+    chatHeading: 0.0,
+    routePoints: [
+      { x: -756.20, y: 1227.72, z: 10.07 },
+      { x: -755.89, y: 1243.83, z: 10.07 },
+      { x: -755.94, y: 1257.21, z: 10.38 },
+      { x: -755.68, y: 1275.26, z: 10.66 },
+      { x: -755.44, y: 1287.88, z: 14.52 },
+      { x: -755.68, y: 1275.26, z: 10.66 },
+      { x: -755.94, y: 1257.21, z: 10.38 },
+      { x: -755.89, y: 1243.83, z: 10.07 },
+      { x: -756.20, y: 1227.72, z: 10.07 },
+      { x: -757.70, y: 1214.37, z: 10.07 },
+    ],
+  },
+  { pos: { x: -699.21, y: 1300.28, z: 10.76 }, model: SGa, routeId: -1, chatHeading: 66.98, routePoints: [] },
+  { pos: { x: -701.04, y: 1300.24, z: 10.76 }, model: SGb, routeId: -1, chatHeading: 283.89, routePoints: [] },
+];
+
+const ALARM_SPAWN_ZONES: AlarmZoneSpec[] = [
+  {
+    occMin: { x: -695.11, y: 1301.01, z: 8.0 },
+    occMax: { x: -688.96, y: 1294.68, z: 14.0 },
+    spawnPos: { x: -690.84, y: 1298.62, z: 10.76 },
+    runToX: -691.25,
+    runToY: 1294.99,
+    runToZ: 10.76,
+    model: SGa,
+    intervalMs: 4000,
+    slotStart: 0,
+    slotCount: 8,
+  },
+  {
+    occMin: { x: -735.7, y: 1261.3, z: 8.0 },
+    occMax: { x: -728.2, y: 1264.8, z: 14.0 },
+    spawnPos: { x: -733.7, y: 1263.0, z: 10.8 },
+    runToX: -730.6,
+    runToY: 1262.8,
+    runToZ: 10.8,
+    model: SGb,
+    intervalMs: 7000,
+    slotStart: 8,
+    slotCount: 8,
+  },
+];
+
+const CHASE_CAR_SPECS: ChaseCarSpec[] = [
+  { pos: { x: -783.346, y: 1367.562, z: 10.603 }, heading: 192.0, driverModel: SGb, passengerModel: SGa },
+  { pos: { x: -791.841, y: 1376.640, z: 10.422 }, heading: 258.512, driverModel: SGa, passengerModel: SGb },
+  { pos: { x: -295.967, y: 1255.681, z: 10.142 }, heading: 357.556, driverModel: SGa, passengerModel: SGb },
+  { pos: { x: -585.145, y: 666.533, z: 9.917 }, heading: 286.737, driverModel: SGb, passengerModel: SGb },
+];
+
+const WARMUP_CHASE_POSITIONS: Vec3[] = [
+  { x: -518.54, y: 694.10, z: 10.89 },
+  { x: -296.53, y: 1254.60, z: 10.11 },
+  { x: -857.96, y: 1137.78, z: 9.79 },
+  { x: -604.24, y: 664.34, z: 9.91 },
+];
+
+let bike3State: Bike3State | null = null;
+
+function removeBlipSafe(blip: Blip | null): null {
+  if (blip) {
+    blip.remove();
   }
+  return null;
+}
 
+function isSkipPressed(): boolean {
+  return Pad.IsButtonPressed(PadId.Pad1, Button.Cross) || Pad.IsButtonPressed(PadId.Pad1, Button.Start);
+}
 
-  Cutscene.Load("bike_2");
+function isPlayerInCompound(): boolean {
+  let i = 0;
 
-
-  Cutscene.SetOffset(-602.052, 636.289, 10.636);
-  Camera.SetNearClip(0.1);
-
-
-  $.cs_player = CutsceneObject.Create(SPECIAL01);
-  $.cs_player.setAnim("CSplay");
-
-
-  $.cs_bigm = CutsceneObject.Create(SPECIAL02);
-  $.cs_bigm.setAnim("CSbigm");
-
-
-  $.cs_server = CutsceneObject.Create(SPECIAL03);
-  $.cs_server.setAnim("mserver");
-
-
-  World.ClearArea(-597.25, 655.87, 10.06, 1.0, true /* TRUE */); // PROPER STUFF
-  $.player1.setCoordinates(-597.25, 655.87, 10.06);
-  $.player1.setHeading(0.0);
-
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  World.SwitchRubbish(false /* OFF */);
-  Streaming.Switch(true /* ON */);
-  Cutscene.Start();
-
-  // Displays cutscene text
-
-  $.cs_time = Cutscene.GetTime();
-
-
-  while ($.cs_time < 4538) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
+  for (i = 0; i < COMPOUND_AREAS.length; i++) {
+    if (
+      $.player1.isInArea3D(
+        COMPOUND_AREAS[i].min.x, COMPOUND_AREAS[i].min.y, COMPOUND_AREAS[i].min.z,
+        COMPOUND_AREAS[i].max.x, COMPOUND_AREAS[i].max.y, COMPOUND_AREAS[i].max.z,
+        false,
+      )
+    ) {
+      return true;
+    }
   }
+  return false;
+}
 
+async function playRoofIntroPreview(): Promise<void> {
+  let fadeStarted = false;
 
-  Text.PrintNow("BM3_A", 10000, 1); //"Hey there Mitch.
+  $.player1.setControl(false);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
+  Game.SetPoliceIgnorePlayer($.player1, true);
 
-
-  while ($.cs_time < 6581) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_B", 10000, 1); //"Well if it ain't 'bad ass' Vercetti.
-
-
-  while ($.cs_time < 8775) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_C", 10000, 1); //"Now I wanna see how good you can fight for your patch.
-
-
-  while ($.cs_time < 11662) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_D", 10000, 1); //"A local street gang made the mistake of stealing my hog...
-
-
-  while ($.cs_time < 14895) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_E", 10000, 1); //"probably 'cause of some machismo thing or something.
-
-
-  while ($.cs_time < 17616) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_F", 10000, 1); //"Me and the boys would go over and teach them a lesson in respect an'all.
-
-
-  while ($.cs_time < 22783) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_G", 10000, 1); //"Anyways,
-
-
-  while ($.cs_time < 24681) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_H", 10000, 1); //"Then I got to thinking this would make a good initiation for you.
-
-
-  while ($.cs_time < 28415) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.PrintNow("BM3_I", 10000, 1); //"You get my bike back and you can tell Paul he's got his security.
-
-
-  while ($.cs_time < 32256) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Text.ClearPrints();
-
-
-  while ($.cs_time < 37916) {
-    await asyncWait(0);
-    $.cs_time = Cutscene.GetTime();
-  }
-
-
-  Camera.DoFade(2000, 0 /* FADE_OUT */);
-
-
-  Text.ClearPrints();
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-  }
-
-
-  World.SwitchRubbish(true /* ON */);
-  Cutscene.Clear();
-  Camera.SetBehindPlayer();
-
-
-  Streaming.UnloadSpecialCharacter(1);
-  Streaming.UnloadSpecialCharacter(2);
-  Streaming.UnloadSpecialCharacter(3);
-
-
-  Streaming.SetAreaVisible(0 /* VIS_MAIN_MAP */);
-
-
-  World.ClearExtraColors(false /* FALSE */);
-
-
-  Streaming.LoadScene(-597.25, 655.87, 10.06);
-
-  // ****************************************END OF CUTSCENE**********************************
-
-
-  $.player1.setMood(1 /* PLAYER_MOOD_PISSED_OFF */, 60000);
-
-
-  $.player1.setControl(false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-
-
-  Streaming.RequestModel(doontoon50);
-  Streaming.RequestModel(road_downtown_new2);
-  Streaming.RequestModel(road_downtown02);
-  Streaming.RequestModel(ammunation_dt);
-  Streaming.RequestModel(doontoon19);
-  Streaming.RequestModel(dt_compound_roof);
-  Streaming.RequestModel(doontoon51);
-  Streaming.RequestModel(lodntoon28);
-  Streaming.RequestModel(ammu_windows1);
-  //REQUEST_MODEL dtm_cablesb
-
-
-
-  while (!(Streaming.HasModelLoaded(doontoon50)) || !(Streaming.HasModelLoaded(road_downtown_new2)) || !(Streaming.HasModelLoaded(road_downtown02)) || !(Streaming.HasModelLoaded(ammunation_dt)) || !(Streaming.HasModelLoaded(doontoon19)) || !(Streaming.HasModelLoaded(dt_compound_roof))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasModelLoaded(doontoon51)) || !(Streaming.HasModelLoaded(lodntoon28)) || !(Streaming.HasModelLoaded(ammu_windows1))) {
-    //OR NOT HAS_MODEL_LOADED dtm_cablesb
-
-    await asyncWait(0);
-
-
-  }
-
-  // fades the screen in
-
+  await loadModels(...BIKE3_PREVIEW_MODELS);
 
   Camera.SetFadingColor(0, 0, 0);
-
-
-  Hud.SwitchWidescreen(true /* ON */);
-
-
+  Hud.SwitchWidescreen(true);
   await asyncWait(1000);
+  Camera.DoFade(1500, Fade.In);
 
-
-  Camera.DoFade(1500, 1 /* FADE_IN */);
-
-
-  Text.PrintNow("BM3_1", 4000, 1); //"A local gang have stolen the boss's bike get it back!"
-
-
+  Text.PrintNow("BM3_1", 4000, 1);
   TIMERA = 0;
-
-
   while (TIMERA < 3500) {
     await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */) || Pad.IsButtonPressed(0 /* PAD1 */, 12 /* START */)) {
-      return await mission_skip_bike3();
+    if (isSkipPressed()) {
+      return;
     }
-
-
   }
 
-
-  Text.PrintNow("BM3_6", 6000, 1); //"They are holed up behind AmmuNation in the Downtown area."
-
-
+  Text.PrintNow("BM3_6", 6000, 1);
   TIMERA = 0;
-
-
   while (TIMERA < 5500) {
     await asyncWait(0);
-    if (TIMERA >= 4000) {
-      if ($.flag_fade_done_bike3 == 0) {
-        Camera.DoFade(1500, 0 /* FADE_OUT */);
-        Text.ClearThisPrint("BM3_6");
-        $.flag_fade_done_bike3 = 1;
-      }
-
-
+    if (TIMERA >= 4000 && !fadeStarted) {
+      Camera.DoFade(1500, Fade.Out);
+      Text.ClearThisPrint("BM3_6");
+      fadeStarted = true;
+    } else if (TIMERA < 4000 && isSkipPressed()) {
+      return;
     }
-    if (TIMERA < 4000) {
-      if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */) || Pad.IsButtonPressed(0 /* PAD1 */, 12 /* START */)) {
-        return await mission_skip_bike3();
-      }
-
-
-    }
-
-
   }
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-
-
-  }
-
+  await waitForFade();
 
   Streaming.LoadScene(-675.93, 1116.28, 14.35);
-
-
   Camera.SetFixedPosition(-675.93, 1116.28, 14.35, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-675.81, 1117.19, 14.40, 2 /* JUMP_CUT */);
+  Camera.PointAtPoint(-675.81, 1117.19, 14.40, SwitchType.JumpCut);
+  Camera.DoFade(2000, Fade.In);
+  await waitForFade();
 
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-
-
-  }
-
-
-  Text.PrintNow("BM3_7", 5000, 1); //"You will need a fast vehicle to gain access to the roof."
-
-
+  Text.PrintNow("BM3_7", 5000, 1);
   TIMERB = 0;
-
-
   while (TIMERB < 4000) {
     await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */) || Pad.IsButtonPressed(0 /* PAD1 */, 12 /* START */)) {
-      return await mission_skip_bike3();
+    if (isSkipPressed()) {
+      return;
     }
-
-
   }
-
-  //LOAD_SCENE -678.97 1147.28 25.48
 
   Camera.SetFixedPosition(-678.97, 1147.28, 25.48, 0.0, 0.0, 0.0);
-  Camera.PointAtPoint(-678.65, 1148.22, 25.44, 2 /* JUMP_CUT */);
-  Text.PrintNow("BM3_8", 5000, 1); //"Use a fast bike to jump from these stairs to the roof on the far side of the road
-
-
+  Camera.PointAtPoint(-678.65, 1148.22, 25.44, SwitchType.JumpCut);
+  Text.PrintNow("BM3_8", 5000, 1);
   TIMERA = 0;
-
-
   while (TIMERA < 4000) {
     await asyncWait(0);
-    if (Pad.IsButtonPressed(0 /* PAD1 */, 16 /* CROSS */) || Pad.IsButtonPressed(0 /* PAD1 */, 12 /* START */)) {
-      return await mission_skip_bike3();
+    if (isSkipPressed()) {
+      return;
     }
-
-
   }
-  return await mission_skip_bike3();
 }
 
+function setupInitialGuardsAI(state: Bike3State): void {
+  let i = 0, p = 0;
+  let slot: InitialGuardSlot;
+  let spec: InitialGuardSpec;
 
-
-async function mission_skip_bike3() {
-
-
-  Text.ClearPrints();
-
-
-  Camera.DoFade(1500, 0 /* FADE_OUT */);
-
-
-  while (Camera.GetFadingStatus()) {
-    await asyncWait(0);
-
-
+  if (state.initialGuardsReady >= INITIAL_GUARD_SPECS.length) {
+    return;
   }
 
-
-  Streaming.LoadScene(-597.25, 655.87, 10.06);
-
-
-  Hud.SwitchWidescreen(false /* OFF */);
-  $.player1.setControl(true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Camera.RestoreJumpcut();
-  Text.ClearThisPrint("BM3_8");
-
-
-  Streaming.MarkModelAsNoLongerNeeded(doontoon50);
-  Streaming.MarkModelAsNoLongerNeeded(road_downtown_new2);
-  Streaming.MarkModelAsNoLongerNeeded(road_downtown02);
-  Streaming.MarkModelAsNoLongerNeeded(ammunation_dt);
-  Streaming.MarkModelAsNoLongerNeeded(doontoon19);
-  Streaming.MarkModelAsNoLongerNeeded(dt_compound_roof);
-  Streaming.MarkModelAsNoLongerNeeded(doontoon51);
-  Streaming.MarkModelAsNoLongerNeeded(lodntoon28);
-  Streaming.MarkModelAsNoLongerNeeded(ammu_windows1);
-  //MARK_MODEL_AS_NO_LONGER_NEEDED dtm_cablesb
-
-
-  // Waiting for the ped models to load
-
-
-  Streaming.RequestModel(SGa); // street gang
-
-
-  Streaming.RequestModel(SGb); // street gang
-
-
-  Streaming.RequestModel(BKa); // biker used at cutscene at end
-
-
-  Streaming.RequestModel(ANGEL);
-
-
-  Streaming.RequestModel(TEC9);
-
-
-  Streaming.RequestModel(M4);
-
-
-  Streaming.RequestModel(GANGBUR);
-
-
-  while (!(Streaming.HasModelLoaded(SGa)) || !(Streaming.HasModelLoaded(SGb)) || !(Streaming.HasModelLoaded(ANGEL)) || !(Streaming.HasModelLoaded(TEC9)) || !(Streaming.HasModelLoaded(M4)) || !(Streaming.HasModelLoaded(BKa))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  while (!(Streaming.HasModelLoaded(GANGBUR))) {
-    await asyncWait(0);
-
-
-  }
-
-
-  $.alarm_bike3 = Sound.AddContinuous(-702.16, 1215.37, 23.17, 0 /* SOUND_BANK_ALARM_LOOP */);
-  $.alarm_bike3.remove();
-
-
-  $.chase_car1_bike3 = Car.Create(GANGBUR, -518.54, 694.10, 10.89);
-  $.chase_guard1_bike3 = Char.CreateInsideCar($.chase_car1_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb);
-  $.chase_guard5_bike3 = Char.CreateAsPassenger($.chase_car1_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-  $.chase_guard1_bike3.delete();
-  $.chase_guard5_bike3.delete();
-  $.chase_car1_bike3.delete();
-
-
-  $.chase_car2_bike3 = Car.Create(GANGBUR, -296.53, 1254.60, 10.11);
-  $.chase_guard2_bike3 = Char.CreateInsideCar($.chase_car2_bike3, 9 /* PEDTYPE_GANG_STREET */, SGa);
-  $.chase_guard6_bike3 = Char.CreateAsPassenger($.chase_car2_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-  $.chase_guard2_bike3.delete();
-  $.chase_guard6_bike3.delete();
-  $.chase_car2_bike3.delete();
-
-
-  $.chase_car3_bike3 = Car.Create(GANGBUR, -857.96, 1137.78, 9.79);
-  $.chase_guard3_bike3 = Char.CreateInsideCar($.chase_car3_bike3, 9 /* PEDTYPE_GANG_STREET */, SGa);
-  $.chase_guard7_bike3 = Char.CreateAsPassenger($.chase_car3_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-  $.chase_guard3_bike3.delete();
-  $.chase_guard7_bike3.delete();
-  $.chase_car3_bike3.delete();
-
-
-  $.chase_car4_bike3 = Car.Create(GANGBUR, -604.24, 664.34, 9.91);
-  $.chase_guard4_bike3 = Char.CreateInsideCar($.chase_car4_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb);
-  $.chase_guard8_bike3 = Char.CreateAsPassenger($.chase_car4_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-  $.chase_guard4_bike3.delete();
-  $.chase_guard8_bike3.delete();
-  $.chase_car4_bike3.delete();
-
-  // fades the screen in
-
-
-  Camera.SetFadingColor(0, 0, 0);
-
-
-  await asyncWait(1000);
-
-
-  Camera.DoFade(2000, 1 /* FADE_IN */);
-
-
-  $.stair_blip_bike3 = Blip.AddForCoord(-674.59, 1128.49, 10.08);
-
-
-  $.flag_stair_blip_on_bike3 = 1;
-
-
-  $.ground_z = 0.0000;
-
-  // Creates the bike
-
-
-  $.bike_bike3 = Car.Create(ANGEL, -700.08, 1300.14, 10.76);
-
-
-  $.bike_bike3.setCanRespray(false /* FALSE */);
-
-
-  $.bike_bike3.setHeading(180.0);
-
-  // Creates guard1 on roof left hand side follows route 0
-
-
-  $.guard1_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -750.93, 1235.44, 23.73);
-
-
-  $.guard1_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-  // Creates guard2 on roof right hand side follows route 1
-
-
-  $.guard2_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -659.81, 1257.07, 23.17);
-
-
-  $.guard2_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-  // Creates guard3 on left hand side by the bike in the garage, patrols by the door that extra guards come out of Route 2
-
-
-  $.guard3_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -692.32, 1250.27, 10.20);
-
-
-  $.guard3_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-  // Creates guard4 on left hand side by chain link fence follows route 3
-
-
-  $.guard4_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -757.70, 1214.37, 10.07);
-
-
-  $.guard4_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-  // Creates guard5 on right hand side of bike working on it
-
-
-  $.guard5_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -699.21, 1300.28, 10.76);
-
-
-  $.guard5_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-  // Creates guard6 on left hand side of bike working on it
-
-
-  $.guard6_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -701.04, 1300.24, 10.76);
-
-
-  $.guard6_bike3.clearThreatSearch();
-
-
-  ++$.counter_blokes_alive_bike3;
-
-
-  ++$.total_guards_created_bike3;
-
-
-  $.blob_flag = 0;
-
-  // waiting for the bike to be stopped in the correct area
-
-
-  while (!($.bike_bike3.locateStopped3D(-596.63, 658.20, 10.06, 4.0, 4.0, 4.0, Boolean($.blob_flag)))) {
-    await asyncWait(0);
-    ++$.frame_counter_bike3;
-    if ($.frame_counter_bike3 > 20) {
-      $.frame_counter_bike3 = 0;
+  for (i = 0; i < INITIAL_GUARD_SPECS.length; i++) {
+    slot = state.initialGuards[i];
+    spec = INITIAL_GUARD_SPECS[i];
+    if (slot.aiSet || Char.IsDead(slot.ped) || slot.ped.isWaitingForWorldCollision()) {
+      continue;
     }
-    if ($.counter_all_guards_got_ai_bike3 < 6) {
-      await guard_AI2_bike3();  // SCM GOSUB guard_AI2_bike3
-    }
-    if ($.player1.isInArea3D(-642.32, 1198.51, 22.0, -768.194, 1306.725, 30.0, false /* FALSE */) || $.player1.isInArea3D(-685.75, 1239.31, 9.0, -768.194, 1306.725, 30.0, false /* FALSE */) || $.player1.isInArea3D(-753.43, 1213.0, 9.0, -768.194, 1306.725, 30.0, false /* FALSE */)) {
-      $.player1.clearWantedLevel();
-      if ($.flag_stair_blip_on_bike3 == 1) {
-        $.stair_blip_bike3.remove();
-        $.flag_stair_blip_on_bike3 = 0;
+
+    slot.ped.clearThreatSearch();
+    slot.ped.setThreatSearch(1);
+    if (spec.routeId >= 0) {
+      slot.ped.giveWeapon(WeaponType.Tec9, 30000);
+      for (p = 0; p < spec.routePoints.length; p++) {
+        Path.AddRoutePoint(spec.routeId, spec.routePoints[p].x, spec.routePoints[p].y, spec.routePoints[p].z);
       }
-      if ($.flag_player_got_bike_bike3 == 0) {
-        if ($.bike_blip_on_1stime_bike3 == 0) {
-          if (!(Car.IsDead($.bike_bike3))) {
-            Text.PrintNow("BM3_9", 5000, 1); //Get Mitch's bike and get out of there!"
-            $.radar_blip_bike_bike3 = Blip.AddForCar($.bike_bike3);
-            $.bike_blip_on_1stime_bike3 = 1;
+      slot.ped.setObjFollowRoute(spec.routeId, FollowRoute.Loop);
+    } else {
+      slot.ped.setHeading(spec.chatHeading);
+      if (i === 5) {
+        Game.SetCharsChatting(state.initialGuards[4].ped, slot.ped, 1000000);
+      }
+    }
+    slot.aiSet = true;
+    state.initialGuardsReady++;
+  }
+}
+
+function updateInitialGuards(state: Bike3State, playerPos: Vec3): void {
+  let i = 0, idx = state.frameCounter;
+  let slot: InitialGuardSlot;
+  let partnerDead = false;
+
+  if (!state.playerInCompound) {
+    if (state.gotBikeOnce) {
+      for (i = 0; i < state.initialGuards.length; i++) {
+        state.initialGuards[i].ped.markAsNoLongerNeeded();
+      }
+    }
+    return;
+  }
+
+  if (idx >= state.initialGuards.length) {
+    return;
+  }
+
+  slot = state.initialGuards[idx];
+  if (slot.dead) {
+    return;
+  }
+
+  if (Char.IsDead(slot.ped)) {
+    state.blokesAlive--;
+    if (slot.goingForAlarm) {
+      state.attackPlayer = true;
+    }
+    slot.dead = true;
+    return;
+  }
+
+  if (idx < 2) {
+    partnerDead = state.initialGuards[idx === 0 ? 1 : 0].dead;
+    if (!state.alarmSounded) {
+      if (!slot.goingForAlarm && (slot.ped.hasSpottedPlayer($.player1) || partnerDead)) {
+        Text.Print("INTRUDE", 5000, 1);
+        slot.ped.setObjRunToCoord(ALARM_POS.x, ALARM_POS.y);
+        slot.goingForAlarm = true;
+      } else if (slot.goingForAlarm && slot.ped.locateStoppedOnFoot3D(ALARM_POS.x, ALARM_POS.y, ALARM_POS.z, 1.0, 1.0, 2.0, false)) {
+        state.alarmSound = Sound.AddContinuous(ALARM_POS.x, ALARM_POS.y, ALARM_POS.z, ScriptSound.SoundBankAlarmLoop);
+        state.attackPlayer = true;
+        slot.ped.followPath(playerPos.x, playerPos.y, playerPos.z, idx === 0 ? 1.0 : 0.5, 1);
+        slot.ped.setObjKillPlayerOnFoot($.player1);
+        state.alarmSounded = true;
+      }
+    } else {
+      slot.ped.followPath(playerPos.x, playerPos.y, playerPos.z, 0.5, 1);
+      slot.ped.setObjKillPlayerOnFoot($.player1);
+    }
+  } else {
+    if (!state.attackPlayer && slot.ped.hasSpottedPlayer($.player1)) {
+      Text.Print("INTRUDE", 5000, 1);
+      state.attackPlayer = true;
+    }
+    partnerDead = (idx === 4 && state.initialGuards[5].dead) || (idx === 5 && state.initialGuards[4].dead);
+    if (state.attackPlayer || partnerDead) {
+      slot.ped.followPath(playerPos.x, playerPos.y, playerPos.z, 0.5, 1);
+      slot.ped.setObjKillPlayerOnFoot($.player1);
+    }
+  }
+}
+
+function updateAlarmReinforcements(state: Bike3State, playerPos: Vec3): void {
+  let z = 0, i = 0, idx = 0;
+  let zone: AlarmZoneSpec;
+  let guard: Char | null = null;
+  let slot: AlarmGuardSlot;
+  let timerVal = 0;
+
+  if (state.playerInCompound && state.totalGuardsCreated <= 29 && state.blokesAlive < 8) {
+    for (z = 0; z < ALARM_SPAWN_ZONES.length; z++) {
+      zone = ALARM_SPAWN_ZONES[z];
+      if (state.zonePendingState[z] === 2) {
+        if (z === 0) {
+          TIMERB = 0;
+        } else {
+          TIMERA = 0;
+        }
+        state.zonePendingState[z] = 0;
+      }
+
+      timerVal = z === 0 ? TIMERB : TIMERA;
+      if (
+        state.zonePendingState[z] === 0 &&
+        timerVal >= zone.intervalMs &&
+        !World.IsAreaOccupied(zone.occMin.x, zone.occMin.y, zone.occMin.z, zone.occMax.x, zone.occMax.y, zone.occMax.z, false, true, true, false, false)
+      ) {
+        for (i = 0; i < zone.slotCount; i++) {
+          slot = state.alarmGuards[zone.slotStart + i];
+          if (slot.state === 0 || slot.state === 2) {
+            World.ClearArea(zone.spawnPos.x, zone.spawnPos.y, zone.spawnPos.z, 4.0, false);
+            guard = Char.Create(PedType.Gang3, zone.model, zone.spawnPos.x, zone.spawnPos.y, zone.spawnPos.z);
+            slot.ped = guard;
+            slot.state = 1;
+            guard.setPersonality(PedStat.ToughGuy);
+            guard.setHeading(174.08);
+            guard.setObjRunToCoord(zone.runToX, zone.runToY);
+            state.zonePendingGuard[z] = guard;
+            state.zonePendingState[z] = 1;
+            state.blokesAlive++;
+            state.totalGuardsCreated++;
+            break;
           }
-          else {
-            Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-            return FAIL("mission_failed");
-          }
-
-
         }
-
-
       }
-      $.flag_player_in_compound_bike3 = 1;
     }
-    else {
-      if ($.flag_player_got_bike_bike3 == 0) {
-        if ($.bike_blip_on_1stime_bike3 == 1) {
-          $.radar_blip_bike_bike3.remove();
-          $.bike_blip_on_1stime_bike3 = 0;
-        }
-
-
-      }
-      if ($.flag_player_got_bike_bike3 == 0) {
-        if ($.flag_stair_blip_on_bike3 == 0) {
-          $.stair_blip_bike3 = Blip.AddForCoord(-674.59, 1128.49, 10.08);
-          $.flag_stair_blip_on_bike3 = 1;
-        }
-
-
-      }
-      $.flag_player_in_compound_bike3 = 0;
-    }
-    if ($.chase_guys_created_bike3 == 0) {
-      if ($.flag_player_got_bike_bike3 == 1) {
-        if ($.flag_player_in_compound_bike3 == 0) {
-          await chase_creation_bike3();  // SCM GOSUB chase_creation_bike3
-        }
-
-
-      }
-
-
-    }
-    if ($.chase_guys_created_bike3 == 1) {
-      if (!(Char.IsDead($.chase_guard1_bike3))) {
-        $.chase_guard1_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-
-
-      if (!(Char.IsDead($.chase_guard2_bike3))) {
-        $.chase_guard2_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard3_bike3))) {
-        $.chase_guard3_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard4_bike3))) {
-        $.chase_guard4_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard5_bike3))) {
-        $.chase_guard5_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard6_bike3))) {
-        $.chase_guard6_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard7_bike3))) {
-        $.chase_guard7_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-      if (!(Char.IsDead($.chase_guard8_bike3))) {
-        $.chase_guard8_bike3.setObjKillPlayerAnyMeans($.player1);
-      }
-
-
-    }
-    const _res110 = $.player1.getCoordinates();
-$.player_x_bike3 = _res110.x;
-$.player_y_bike3 = _res110.y;
-$.player_z_bike3 = _res110.z;
-    await guard_check_bike3();  // SCM GOSUB guard_check_bike3
-    if (Car.IsDead($.bike_bike3)) {
-      Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-      return FAIL("mission_failed");
-    }
-    else {
-      if ($.player1.isInCar($.bike_bike3)) {
-        if ($.flag_location_on_bike3 == 0) {
-          $.blob_flag = 1;
-          $.flag_attack_player_bike3 = 1;
-          if ($.flag_player_got_bike_bike3 == 0) {
-            if ($.bike_blip_on_1stime_bike3 == 1) {
-              $.radar_blip_bike_bike3.remove();
-              $.bike_blip_on_1stime_bike3 = 2;
-            }
-
-
-          }
-          $.radar_blip_bike_bike3.remove();
-          $.radar_blip_coord1_bike3 = Blip.AddForCoord(-596.63, 658.20, 10.06);
-          Text.PrintNow("BM3_3", 5000, 1); //"Get the bike back to the base!"
-          $.flag_player_got_bike_bike3 = 1;
-          $.flag_location_on_bike3 = 1;
-        }
-
-
-      }
-      else {
-        if ($.flag_location_on_bike3 == 1) {
-          $.blob_flag = 0;
-          $.radar_blip_coord1_bike3.remove();
-          $.radar_blip_bike_bike3 = Blip.AddForCar($.bike_bike3);
-          Text.PrintNow("BM3_4", 5000, 1); //"Get on the bike!"
-          $.flag_location_on_bike3 = 0;
-        }
-
-
-      }
-
-
-    }
-    if ($.flag_attack_player_bike3 == 1) {
-      if ($.flag_timer_started_bike3 == 0) {
-        TIMERB = 0;
-        TIMERA = 0;
-        $.flag_timer_started_bike3 = 1;
-      }
-      await alarm_guard_creation_bike3();  // SCM GOSUB alarm_guard_creation_bike3
-      await guard_AI_bike3();  // SCM GOSUB guard_AI_bike3
-      await alarm_guard_death_bike3();  // SCM GOSUB alarm_guard_death_bike3
-
-
-    }
-
-
   }
 
+  for (z = 0; z < ALARM_SPAWN_ZONES.length; z++) {
+    if (state.zonePendingState[z] === 1) {
+      zone = ALARM_SPAWN_ZONES[z];
+      guard = state.zonePendingGuard[z];
+      if (!guard || Char.IsDead(guard)) {
+        state.zonePendingState[z] = 2;
+      } else if (guard.locateOnFoot3D(zone.runToX, zone.runToY, zone.runToZ, 1.0, 1.0, 2.0, false)) {
+        if (state.totalGuardsCreated > 29) {
+          guard.setHealth(200);
+          guard.giveWeapon(WeaponType.M4, 30000);
+        } else {
+          guard.giveWeapon(WeaponType.Tec9, 30000);
+        }
+        guard.followPath(playerPos.x, playerPos.y, playerPos.z, 0.5, 1);
+        guard.setObjKillPlayerOnFoot($.player1);
+        state.zonePendingState[z] = 2;
+      }
+    }
+  }
 
-  $.blob_flag = 1;
+  if (state.playerInCompound) {
+    idx = state.frameCounter - 6;
+    if (idx >= 0 && idx < state.alarmGuards.length) {
+      slot = state.alarmGuards[idx];
+      if (slot.state === 1 && slot.ped) {
+        if (Char.IsDead(slot.ped)) {
+          slot.ped.removeElegantly();
+          state.blokesAlive--;
+          slot.state = 2;
+        } else {
+          slot.ped.followPath(playerPos.x, playerPos.y, playerPos.z, 0.5, 1);
+          slot.ped.setObjKillPlayerOnFoot($.player1);
+        }
+      }
+    }
+  } else {
+    for (i = 0; i < state.alarmGuards.length; i++) {
+      guard = state.alarmGuards[i].ped;
+      if (guard && !Char.IsDead(guard)) {
+        guard.markAsNoLongerNeeded();
+      }
+    }
+  }
+}
 
+function spawnChaseVans(state: Bike3State): void {
+  let i = 0;
+  let spec: ChaseCarSpec;
+  let car: Car, driver: Char, passenger: Char;
 
-  $.radar_blip_bike_bike3.remove();
+  if (state.chaseSpawned) {
+    return;
+  }
 
+  for (i = 0; i < CHASE_CAR_SPECS.length; i++) {
+    spec = CHASE_CAR_SPECS[i];
+    car = Car.Create(GANGBUR, spec.pos.x, spec.pos.y, spec.pos.z);
+    car.setHeading(spec.heading);
+    driver = Char.CreateInsideCar(car, PedType.Gang3, spec.driverModel);
+    passenger = Char.CreateAsPassenger(car, PedType.Gang3, spec.passengerModel, 0);
 
-  $.radar_blip_coord1_bike3.remove();
+    driver.clearThreatSearch();
+    driver.setThreatSearch(1);
+    driver.giveWeapon(WeaponType.Tec9, 30000);
+    driver.setObjKillPlayerAnyMeans($.player1);
 
+    passenger.clearThreatSearch();
+    passenger.setThreatSearch(1);
+    passenger.giveWeapon(WeaponType.Tec9, 30000);
+    passenger.setObjKillPlayerAnyMeans($.player1);
 
-  Hud.SwitchWidescreen(true /* ON */);
+    car.setForwardSpeed(30.0);
+    car.setCruiseSpeed(40.0);
+    state.chaseGuards.push(driver, passenger);
+  }
+  state.chaseSpawned = true;
+}
+
+async function playOutroDeliverBike(state: Bike3State): Promise<void> {
+  let biker: Char;
+  let bike: Car = state.bike!;
+
+  state.bikeBlip = removeBlipSafe(state.bikeBlip);
+  state.baseBlip = removeBlipSafe(state.baseBlip);
+
+  Hud.SwitchWidescreen(true);
   $.player1.clearWantedLevel();
-  $.player1.setControl(false /* OFF */);
-  Game.SetPoliceIgnorePlayer($.player1, true /* ON */);
-  Game.SetEveryoneIgnorePlayer($.player1, true /* ON */);
+  $.player1.setControl(false);
+  Game.SetPoliceIgnorePlayer($.player1, true);
+  Game.SetEveryoneIgnorePlayer($.player1, true);
   Camera.SetFixedPosition(-607.076, 666.146, 13.891, 0.0, 0.0, 0.0);
-  World.ClearArea(-596.63, 658.20, 10.06, 1.0, false /* FALSE */);
-  Camera.PointAtPoint(-606.531, 665.364, 13.589, 2 /* JUMP_CUT */);
+  World.ClearArea(BASE_COORD.x, BASE_COORD.y, BASE_COORD.z, 1.0, false);
+  Camera.PointAtPoint(-606.531, 665.364, 13.589, SwitchType.JumpCut);
 
-
-  $.scplayer.setObjLeaveCar($.bike_bike3);
-
-
-  while ($.scplayer.isInCar($.bike_bike3)) {
+  $.scplayer.setObjLeaveCar(bike);
+  while ($.scplayer.isInCar(bike)) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_bike3)) {
-      Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-      return FAIL("mission_failed");
+    if (Car.IsDead(bike)) {
+      Text.PrintNow("BM3_2", 5000, 1);
+      FAIL("mission_failed");
     }
-
-
   }
-
 
   $.scplayer.setObjGotoCoordOnFoot(-594.99, 654.58);
-
-
   TIMERA = 0;
-
-
-  while (!($.scplayer.locateOnFoot2D(-594.99, 654.58, 1.0, 1.0, false /* FALSE */))) {
+  while (!$.scplayer.locateOnFoot2D(-594.99, 654.58, 1.0, 1.0, false) && TIMERA <= 6000) {
     await asyncWait(0);
-    if (TIMERA > 6000) {
-      if (!($.scplayer.locateOnFoot2D(-594.99, 654.58, 1.0, 1.0, false /* FALSE */))) {
-        return await cut_skip_bike3();
-      }
-
-
+    if (Car.IsDead(bike)) {
+      Text.PrintNow("BM3_2", 5000, 1);
+      FAIL("mission_failed");
     }
-    if (Car.IsDead($.bike_bike3)) {
-      Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-      return FAIL("mission_failed");
-    }
-
-
   }
-  return await cut_skip_bike3();
-}
-
-
-
-async function cut_skip_bike3() {
-
 
   $.scplayer.setObjNoObj();
+  biker = Char.Create(PedType.Gang6, BKa, -608.72, 650.20, 10.06);
+  biker.clearThreatSearch();
+  biker.setRunning(true);
+  $.scplayer.turnToFaceChar(biker);
 
-
-  $.bike_driver_bike3 = Char.Create(12 /* PEDTYPE_GANG_BIKER */, BKa, -608.72, 650.20, 10.06);
-  $.bike_driver_bike3.clearThreatSearch();
-  $.bike_driver_bike3.setRunning(true /* TRUE */);
-
-
-  $.scplayer.turnToFaceChar($.bike_driver_bike3);
-
-
-  if (!(Car.IsDead($.bike_bike3))) {
-    $.bike_driver_bike3.setObjEnterCarAsDriver($.bike_bike3);
+  if (Car.IsDead(bike)) {
+    Text.PrintNow("BM3_2", 5000, 1);
+    FAIL("mission_failed");
   }
-  else {
-    Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-    return FAIL("mission_failed");
-  }
-
+  biker.setObjEnterCarAsDriver(bike);
 
   TIMERA = 0;
-
-
-  while (!($.bike_driver_bike3.isInAnyCar())) {
+  while (!biker.isInAnyCar()) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_bike3)) {
-      Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-      return FAIL("mission_failed");
+    if (Car.IsDead(bike)) {
+      Text.PrintNow("BM3_2", 5000, 1);
+      FAIL("mission_failed");
     }
-    if (Char.IsDead($.bike_driver_bike3)) {
-      return FAIL("mission_failed");
+    if (Char.IsDead(biker)) {
+      FAIL("mission_failed");
     }
-    if (TIMERA > 20000) {
-      if (!($.bike_driver_bike3.isInCar($.bike_bike3))) {
-        $.bike_driver_bike3.warpIntoCar($.bike_bike3);
-      }
-
-
+    if (TIMERA > 20000 && !biker.isInCar(bike)) {
+      biker.warpIntoCar(bike);
     }
-
-
   }
 
+  bike.setCruiseSpeed(30.0);
+  bike.setDrivingStyle(DrivingMode.AvoidCars);
+  bike.wanderRandomly();
 
-  if (!(Car.IsDead($.bike_bike3))) {
-    $.bike_bike3.setCruiseSpeed(30.0);
-    $.bike_bike3.setDrivingStyle(2);
-    $.bike_bike3.wanderRandomly();
-  }
-  else {
-    Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-    return FAIL("mission_failed");
-  }
-
-
-  while ($.bike_bike3.isOnScreen() && TIMERA < 4000) {
+  while (bike.isOnScreen() && TIMERA < 4000) {
     await asyncWait(0);
-    if (Car.IsDead($.bike_bike3)) {
-      Text.PrintNow("BM3_2", 5000, 1); //"You were supposed to bring the bike back!"
-      return FAIL("mission_failed");
+    if (Car.IsDead(bike)) {
+      Text.PrintNow("BM3_2", 5000, 1);
+      FAIL("mission_failed");
     }
-    if (Char.IsDead($.bike_driver_bike3)) {
-      return FAIL("mission_failed");
+    if (Char.IsDead(biker)) {
+      FAIL("mission_failed");
     }
-
-
   }
-
 
   await asyncWait(3000);
+  if (!Car.IsDead(bike)) {
+    bike.setIdle();
+  }
+  biker.delete();
+  bike.delete();
+  state.bike = null;
 
+  Hud.SwitchWidescreen(false);
+  $.player1.setControl(true);
+  Game.SetPoliceIgnorePlayer($.player1, false);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Camera.RestoreJumpcut();
+}
 
-  if (!(Car.IsDead($.bike_bike3))) {
-    $.bike_bike3.setIdle();
+async function runBike3Mission(): Promise<void> {
+  let state: Bike3State = {
+    bike: null,
+    stairBlip: null,
+    bikeBlip: null,
+    baseBlip: null,
+    alarmSound: null,
+    initialGuards: [],
+    alarmGuards: [],
+    chaseGuards: [],
+    zonePendingGuard: [null, null],
+    zonePendingState: [0, 0],
+    blokesAlive: 0,
+    totalGuardsCreated: 0,
+    initialGuardsReady: 0,
+    alarmSounded: false,
+    attackPlayer: false,
+    timerStarted: false,
+    playerInCompound: false,
+    gotBikeOnce: false,
+    locationOnBike: false,
+    bikeBlipShownFirst: false,
+    stairBlipOn: false,
+    chaseSpawned: false,
+    frameCounter: 0,
+  };
+  let i = 0;
+  let warmCar: Car, warmDriver: Char, warmPass: Char;
+  let guard: Char;
+  let playerPos: Vec3;
+
+  bike3State = state;
+  for (i = 0; i < 16; i++) {
+    state.alarmGuards.push({ ped: null, state: 0 });
   }
 
+  World.SetExtraColors(15, false);
+  await runCutscene({
+    name: "bike_2",
+    offset: { x: -602.052, y: 636.289, z: 10.636 },
+    areaVisible: Interior.BikerBar,
+    sceneLoadPos: { x: -597.02, y: 642.46, z: 11.0 },
+    playerPos: { x: -597.25, y: 655.87, z: 10.06, heading: 0.0 },
+    actors: [
+      { slot: 1, specialId: SPECIAL01, model: "CSplay", anim: "CSplay" },
+      { slot: 2, specialId: SPECIAL02, model: "CSbigm", anim: "CSbigm" },
+      { slot: 3, specialId: SPECIAL03, model: "mserver", anim: "mserver" },
+    ],
+    lines: BIKE3_CUTSCENE_LINES,
+    endTime: 37916,
+  });
+  World.ClearExtraColors(false);
+  Streaming.SetAreaVisible(Interior.MainMap);
+  Streaming.LoadScene(-597.25, 655.87, 10.06);
 
-  $.bike_driver_bike3.delete();
-  $.bike_bike3.delete();
+  $.player1.setMood(PlayerMood.PissedOff, 60000);
 
+  await playRoofIntroPreview();
 
-  Hud.SwitchWidescreen(false /* OFF */);
-  $.player1.setControl(true /* ON */);
-  Game.SetPoliceIgnorePlayer($.player1, false /* OFF */);
-  Game.SetEveryoneIgnorePlayer($.player1, false /* OFF */);
+  Text.ClearPrints();
+  Camera.DoFade(1500, Fade.Out);
+  await waitForFade();
+
+  Streaming.LoadScene(-597.25, 655.87, 10.06);
+  Hud.SwitchWidescreen(false);
+  $.player1.setControl(true);
+  Game.SetEveryoneIgnorePlayer($.player1, false);
+  Game.SetPoliceIgnorePlayer($.player1, false);
   Camera.RestoreJumpcut();
+  Text.ClearThisPrint("BM3_8");
+  releaseModels(...BIKE3_PREVIEW_MODELS);
 
+  await loadModels(...BIKE3_MISSION_MODELS);
 
-  return await mission_bike3_passed();
-}
+  state.alarmSound = Sound.AddContinuous(-702.16, 1215.37, 23.17, ScriptSound.SoundBankAlarmLoop);
+  state.alarmSound.remove();
+  state.alarmSound = null;
 
+  for (i = 0; i < WARMUP_CHASE_POSITIONS.length; i++) {
+    warmCar = Car.Create(GANGBUR, WARMUP_CHASE_POSITIONS[i].x, WARMUP_CHASE_POSITIONS[i].y, WARMUP_CHASE_POSITIONS[i].z);
+    warmDriver = Char.CreateInsideCar(warmCar, PedType.Gang3, SGb);
+    warmPass = Char.CreateAsPassenger(warmCar, PedType.Gang3, SGb, 0);
+    warmDriver.delete();
+    warmPass.delete();
+    warmCar.delete();
+  }
 
-// ****************************************** Mission Failed *******************************
+  Camera.SetFadingColor(0, 0, 0);
+  await asyncWait(1000);
+  Camera.DoFade(2000, Fade.In);
 
+  state.stairBlip = Blip.AddForCoord(STAIR_COORD.x, STAIR_COORD.y, STAIR_COORD.z);
+  state.stairBlipOn = true;
 
-async function mission_bike3_failed() {
+  state.bike = Car.Create(ANGEL, BIKE_SPAWN.x, BIKE_SPAWN.y, BIKE_SPAWN.z);
+  state.bike.setCanRespray(false);
+  state.bike.setHeading(180.0);
 
+  for (i = 0; i < INITIAL_GUARD_SPECS.length; i++) {
+    guard = Char.Create(
+      PedType.Gang3,
+      INITIAL_GUARD_SPECS[i].model,
+      INITIAL_GUARD_SPECS[i].pos.x,
+      INITIAL_GUARD_SPECS[i].pos.y,
+      INITIAL_GUARD_SPECS[i].pos.z,
+    );
+    guard.clearThreatSearch();
+    state.blokesAlive++;
+    state.totalGuardsCreated++;
+    state.initialGuards.push({
+      ped: guard,
+      dead: false,
+      aiSet: false,
+      goingForAlarm: false,
+    });
+  }
 
-  Text.PrintBig("M_FAIL", 5000, 1); //"Mission Failed!"
-}
+  while (!state.bike.locateStopped3D(BASE_COORD.x, BASE_COORD.y, BASE_COORD.z, 4.0, 4.0, 4.0, state.locationOnBike)) {
+    await asyncWait(0);
+    state.frameCounter = (state.frameCounter + 1) % 21;
 
+    setupInitialGuardsAI(state);
 
+    state.playerInCompound = isPlayerInCompound();
+    if (state.playerInCompound) {
+      $.player1.clearWantedLevel();
+      if (state.stairBlipOn) {
+        state.stairBlip = removeBlipSafe(state.stairBlip);
+        state.stairBlipOn = false;
+      }
+      if (!state.gotBikeOnce && !state.bikeBlipShownFirst) {
+        if (!Car.IsDead(state.bike)) {
+          Text.PrintNow("BM3_9", 5000, 1);
+          state.bikeBlip = Blip.AddForCar(state.bike);
+          state.bikeBlipShownFirst = true;
+        } else {
+          Text.PrintNow("BM3_2", 5000, 1);
+          FAIL("mission_failed");
+        }
+      }
+    } else if (!state.gotBikeOnce) {
+      if (state.bikeBlipShownFirst) {
+        state.bikeBlip = removeBlipSafe(state.bikeBlip);
+        state.bikeBlipShownFirst = false;
+      }
+      if (!state.stairBlipOn) {
+        state.stairBlip = Blip.AddForCoord(STAIR_COORD.x, STAIR_COORD.y, STAIR_COORD.z);
+        state.stairBlipOn = true;
+      }
+    }
 
+    if (!state.chaseSpawned && state.gotBikeOnce && !state.playerInCompound) {
+      spawnChaseVans(state);
+    }
 
+    if (state.chaseSpawned) {
+      for (i = 0; i < state.chaseGuards.length; i++) {
+        if (!Char.IsDead(state.chaseGuards[i])) {
+          state.chaseGuards[i].setObjKillPlayerAnyMeans($.player1);
+        }
+      }
+    }
 
-// *************************************** Mission Passed **********************************
+    playerPos = $.player1.getCoordinates();
+    updateInitialGuards(state, playerPos);
 
+    if (Car.IsDead(state.bike)) {
+      Text.PrintNow("BM3_2", 5000, 1);
+      FAIL("mission_failed");
+    }
 
-async function mission_bike3_passed() {
+    if ($.player1.isInCar(state.bike)) {
+      if (!state.locationOnBike) {
+        state.attackPlayer = true;
+        state.bikeBlip = removeBlipSafe(state.bikeBlip);
+        state.baseBlip = Blip.AddForCoord(BASE_COORD.x, BASE_COORD.y, BASE_COORD.z);
+        Text.PrintNow("BM3_3", 5000, 1);
+        state.gotBikeOnce = true;
+        state.locationOnBike = true;
+      }
+    } else if (state.locationOnBike) {
+      state.baseBlip = removeBlipSafe(state.baseBlip);
+      state.bikeBlip = Blip.AddForCar(state.bike);
+      Text.PrintNow("BM3_4", 5000, 1);
+      state.locationOnBike = false;
+    }
 
+    if (state.attackPlayer) {
+      if (!state.timerStarted) {
+        TIMERB = 0;
+        TIMERA = 0;
+        state.timerStarted = true;
+      }
+      updateAlarmReinforcements(state, playerPos);
+    }
+  }
+
+  await playOutroDeliverBike(state);
 
   $.flag_bikers_mission3_passed = 1;
   Stat.RegisterMissionPassed("BIKE_3");
   Stat.PlayerMadeProgress(1);
   Audio.PlayMissionPassedTune(1);
   $.player1.clearWantedLevel();
-  Text.PrintWithNumberBig("M_PASS", 4000, 5000, 1); //"Mission Passed!"
+  Text.PrintWithNumberBig("M_PASS", 4000, 5000, 1);
   $.player1.addScore(4000);
-  $.bikers_contact_blip.remove(); // Mission strand has finished so remove blip
+  $.bikers_contact_blip.remove();
 }
 
-
-
-
-// *************************************** Mission Cleanup *********************************
-
-
-async function mission_cleanup_bike3() {
-  ONMISSION = 0;
-
-
-  Streaming.MarkModelAsNoLongerNeeded(doontoon50);
-  Streaming.MarkModelAsNoLongerNeeded(road_downtown_new2);
-  Streaming.MarkModelAsNoLongerNeeded(road_downtown02);
-  Streaming.MarkModelAsNoLongerNeeded(ammunation_dt);
-  Streaming.MarkModelAsNoLongerNeeded(doontoon19);
-  Streaming.MarkModelAsNoLongerNeeded(dt_compound_roof);
-  Streaming.MarkModelAsNoLongerNeeded(doontoon51);
-  Streaming.MarkModelAsNoLongerNeeded(lodntoon28);
-  Streaming.MarkModelAsNoLongerNeeded(ammu_windows1);
-  //MARK_MODEL_AS_NO_LONGER_NEEDED dtm_cablesb
-
-
-  Path.RemoveRoute(0);
-  Path.RemoveRoute(1);
-  Path.RemoveRoute(2);
-  Path.RemoveRoute(3);
-
-
-  $.alarm_bike3.remove();
-  Streaming.MarkModelAsNoLongerNeeded(SGa);
-  Streaming.MarkModelAsNoLongerNeeded(SGb);
-  Streaming.MarkModelAsNoLongerNeeded(ANGEL);
-  Streaming.MarkModelAsNoLongerNeeded(BKa);
-  Streaming.MarkModelAsNoLongerNeeded(TEC9);
-  Streaming.MarkModelAsNoLongerNeeded(M4);
-  Streaming.MarkModelAsNoLongerNeeded(GANGBUR);
-  $.stair_blip_bike3.remove();
-  $.radar_blip_bike_bike3.remove();
-  $.radar_blip_coord1_bike3.remove();
-  $.timer_mobile_start = Clock.GetGameTimer();
-  Mission.Finish();
-}
-
-
-
-async function guard_check_bike3() {
-
-
-  if ($.flag_player_in_compound_bike3 == 1) {
-    if ($.frame_counter_bike3 == 0) {
-      if ($.flag_guard1_dead_bike3 == 0) {
-        if (Char.IsDead($.guard1_bike3)) {
-          --$.counter_blokes_alive_bike3;
-          if ($.flag_ped1_go_for_alarm_bike3 == 1) {
-            $.flag_attack_player_bike3 = 1;
-          }
-          $.flag_guard1_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_alarm_sounded_bike3 == 0) {
-            if ($.flag_ped1_go_for_alarm_bike3 == 0) {
-              if ($.guard1_bike3.hasSpottedPlayer($.player1) || $.flag_guard2_dead_bike3 == 1) {
-                Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-                $.guard1_bike3.setObjRunToCoord(-693.58, 1213.18);
-                $.flag_ped1_go_for_alarm_bike3 = 1;
-              }
-
-
-            }
-
-
-          }
-          if ($.flag_alarm_sounded_bike3 == 0) {
-            if ($.flag_ped1_go_for_alarm_bike3 == 1) {
-              if ($.guard1_bike3.locateStoppedOnFoot3D(-693.58, 1213.18, 23.16, 1.0, 1.0, 2.0, false /* FALSE */)) {
-                $.alarm_bike3 = Sound.AddContinuous(-693.58, 1213.18, 23.16, 0 /* SOUND_BANK_ALARM_LOOP */);
-                $.flag_attack_player_bike3 = 1;
-                $.guard1_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 1.0, 1 /* RUN */);
-                $.guard1_bike3.setObjKillPlayerOnFoot($.player1);
-                $.flag_alarm_sounded_bike3 = 1;
-              }
-
-
-            }
-
-
-          }
-          else {
-            $.guard1_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard1_bike3.setObjKillPlayerOnFoot($.player1);
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 1) {
-      if ($.flag_guard2_dead_bike3 == 0) {
-        if (Char.IsDead($.guard2_bike3)) {
-          if ($.flag_ped2_go_for_alarm_bike3 == 1) {
-            $.flag_attack_player_bike3 = 1;
-          }
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard2_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_alarm_sounded_bike3 == 0) {
-            if ($.flag_ped2_go_for_alarm_bike3 == 0) {
-              if ($.guard2_bike3.hasSpottedPlayer($.player1) || $.flag_guard1_dead_bike3 == 1) {
-                Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-                $.guard2_bike3.setObjRunToCoord(-693.58, 1213.18);
-                $.flag_ped2_go_for_alarm_bike3 = 1;
-              }
-
-
-            }
-
-
-          }
-          if ($.flag_alarm_sounded_bike3 == 0) {
-            if ($.flag_ped2_go_for_alarm_bike3 == 1) {
-              if ($.guard2_bike3.locateStoppedOnFoot3D(-693.58, 1213.18, 23.16, 1.0, 1.0, 2.0, false /* FALSE */)) {
-                $.alarm_bike3 = Sound.AddContinuous(-693.58, 1213.18, 23.16, 0 /* SOUND_BANK_ALARM_LOOP */);
-                $.flag_attack_player_bike3 = 1;
-                $.guard2_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-                $.guard2_bike3.setObjKillPlayerOnFoot($.player1);
-                $.flag_alarm_sounded_bike3 = 1;
-              }
-
-
-            }
-
-
-          }
-          else {
-            $.guard2_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard2_bike3.setObjKillPlayerOnFoot($.player1);
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 2) {
-      if ($.flag_guard3_dead_bike3 == 0) {
-        if (Char.IsDead($.guard3_bike3)) {
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard3_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_attack_player_bike3 == 0) {
-            if ($.guard3_bike3.hasSpottedPlayer($.player1)) {
-              Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-              $.flag_attack_player_bike3 = 1;
-            }
-
-
-          }
-          if ($.flag_attack_player_bike3 == 1) {
-
-            //	IF guard3_got_ai_1time_bike3 = 0
-            //		CHAR_FOLLOW_PATH guard3_bike3 player_x_bike3 player_y_bike3 player_z_bike3 0.5 RUN
-            //		SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT guard3_bike3 player1
-            //		guard3_got_ai_1time_bike3 = 1
-            //	ENDIF
-
-            $.guard3_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard3_bike3.setObjKillPlayerOnFoot($.player1);
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 3) {
-      if ($.flag_guard4_dead_bike3 == 0) {
-        if (Char.IsDead($.guard4_bike3)) {
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard4_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_attack_player_bike3 == 0) {
-            if ($.guard4_bike3.hasSpottedPlayer($.player1)) {
-              Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-              $.flag_attack_player_bike3 = 1;
-            }
-
-
-          }
-          if ($.flag_attack_player_bike3 == 1) {
-
-            //	IF guard4_got_ai_1time_bike3 = 0
-            //		CHAR_FOLLOW_PATH guard4_bike3 player_x_bike3 player_y_bike3 player_z_bike3 0.5 RUN
-            //		SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT guard4_bike3 player1
-            //		guard4_got_ai_1time_bike3 = 1
-            //	ENDIF
-
-            $.guard4_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard4_bike3.setObjKillPlayerOnFoot($.player1);
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 4) {
-      if ($.flag_guard5_dead_bike3 == 0) {
-        if (Char.IsDead($.guard5_bike3)) {
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard5_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_attack_player_bike3 == 0) {
-            if ($.guard5_bike3.hasSpottedPlayer($.player1)) {
-              Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-              $.flag_attack_player_bike3 = 1;
-            }
-
-
-          }
-          if ($.flag_attack_player_bike3 == 1 || $.flag_guard6_dead_bike3 == 1) {
-
-            //	IF guard5_got_ai_1time_bike3 = 0
-            //		CHAR_FOLLOW_PATH guard5_bike3 player_x_bike3 player_y_bike3 player_z_bike3 0.5 RUN
-            //		SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT guard5_bike3 player1
-            ////		guard5_got_ai_1time_bike3 = 1
-            //	ENDIF
-
-            $.guard5_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard5_bike3.setObjKillPlayerOnFoot($.player1);
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 5) {
-      if ($.flag_guard6_dead_bike3 == 0) {
-        if (Char.IsDead($.guard6_bike3)) {
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard6_dead_bike3 = 1;
-        }
-        else {
-          if ($.flag_attack_player_bike3 == 0) {
-            if ($.guard6_bike3.hasSpottedPlayer($.player1)) {
-              Text.Print("INTRUDE", 5000, 1); //"Intruder alert! Intruder alert!"
-              $.flag_attack_player_bike3 = 1;
-            }
-
-
-          }
-          if ($.flag_attack_player_bike3 == 1 || $.flag_guard5_dead_bike3 == 1) {
-
-            //	IF guard6_got_ai_1time_bike3 = 0
-            //		CHAR_FOLLOW_PATH guard6_bike3 player_x_bike3 player_y_bike3 player_z_bike3 0.5 RUN
-            //		SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT guard6_bike3 player1
-            //		guard6_got_ai_1time_bike3 = 1
-            //	ENDIF
-
-            $.guard6_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-            $.guard6_bike3.setObjKillPlayerOnFoot($.player1);
-
-
-          }
-
-
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-  else {
-    if ($.flag_player_got_bike_bike3 == 1) {
-      $.guard1_bike3.markAsNoLongerNeeded();
-      $.guard2_bike3.markAsNoLongerNeeded();
-      $.guard3_bike3.markAsNoLongerNeeded();
-      $.guard4_bike3.markAsNoLongerNeeded();
-      $.guard5_bike3.markAsNoLongerNeeded();
-      $.guard6_bike3.markAsNoLongerNeeded();
-    }
-
-
+async function cleanupBike3(): Promise<void> {
+  let i = 0;
+
+  releaseModels(...BIKE3_PREVIEW_MODELS, ...BIKE3_MISSION_MODELS);
+  for (i = 0; i < 4; i++) {
+    Path.RemoveRoute(i);
   }
 
-
-  if ($.timer_guards_react_bike3 == 2) {
-    $.timer_guards_react_bike3 = 0;
-  }
-}
-
-
-// Greates guards if the alarm has been raised
-
-
-async function alarm_guard_creation_bike3() {
-
-
-  if ($.flag_player_in_compound_bike3 == 1) {
-    if ($.total_guards_created_bike3 <= 29) {
-      if ($.counter_blokes_alive_bike3 < 8) {
-        if ($.flag_created_bloke_in_area_bike3 == 2) {
-          TIMERB = 0;
-          $.flag_created_bloke_in_area_bike3 = 0;
-        }
-        if ($.flag_created_bloke_in_area2_bike3 == 2) {
-          TIMERA = 0;
-          $.flag_created_bloke_in_area2_bike3 = 0;
-        }
-        if (!(World.IsAreaOccupied(-695.11, 1301.01, 8.0, -688.96, 1294.68, 14.0, false /* FALSE */, true /* TRUE */, true /* TRUE */, false /* FALSE */, false /* FALSE */))) {
-          if (TIMERB >= 4000) {
-            if ($.flag_created_bloke_in_area_bike3 == 0) {
-              $.guard_number_bike3 = -1 as any;
-              if ($.flag_guard1_state_bike3 == 0 || $.flag_guard1_state_bike3 == 2) {
-                World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                $.created_guard1_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                $.guard_number_bike3 = $.created_guard1_bike3;
-                $.flag_guard1_state_bike3 = 1;
-              }
-              else {
-                if ($.flag_guard2_state_bike3 == 0 || $.flag_guard2_state_bike3 == 2) {
-                  World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                  $.created_guard2_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                  $.guard_number_bike3 = $.created_guard2_bike3;
-                  $.flag_guard2_state_bike3 = 1;
-                }
-                else {
-                  if ($.flag_guard3_state_bike3 == 0 || $.flag_guard3_state_bike3 == 2) {
-                    World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                    $.created_guard3_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                    $.guard_number_bike3 = $.created_guard3_bike3;
-                    $.flag_guard3_state_bike3 = 1;
-                  }
-                  else {
-                    if ($.flag_guard4_state_bike3 == 0 || $.flag_guard4_state_bike3 == 2) {
-                      World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                      $.created_guard4_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                      $.guard_number_bike3 = $.created_guard4_bike3;
-                      $.flag_guard4_state_bike3 = 1;
-                    }
-                    else {
-                      if ($.flag_guard5_state_bike3 == 0 || $.flag_guard5_state_bike3 == 2) {
-                        World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                        $.created_guard5_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                        $.guard_number_bike3 = $.created_guard5_bike3;
-                        $.flag_guard5_state_bike3 = 1;
-                      }
-                      else {
-                        if ($.flag_guard6_state_bike3 == 0 || $.flag_guard6_state_bike3 == 2) {
-                          World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                          $.created_guard6_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                          $.guard_number_bike3 = $.created_guard6_bike3;
-                          $.flag_guard6_state_bike3 = 1;
-                        }
-                        else {
-                          if ($.flag_guard7_state_bike3 == 0 || $.flag_guard7_state_bike3 == 2) {
-                            World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                            $.created_guard7_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                            $.guard_number_bike3 = $.created_guard7_bike3;
-                            $.flag_guard7_state_bike3 = 1;
-                          }
-                          else {
-                            if ($.flag_guard8_state_bike3 == 0 || $.flag_guard8_state_bike3 == 2) {
-                              World.ClearArea(-690.84, 1298.62, 10.76, 4.0, false /* FALSE */);
-                              $.created_guard8_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGa, -690.84, 1298.62, 10.76);
-                              $.guard_number_bike3 = $.created_guard8_bike3;
-                              $.flag_guard8_state_bike3 = 1;
-                            }
-
-
-                          }
-
-
-                        }
-
-
-                      }
-
-
-                    }
-
-
-                  }
-
-
-                }
-
-
-              }
-              if (!(Char.IsDead($.guard_number_bike3))) {
-                if (!(+$.guard_number_bike3 == -1)) {
-                  $.guard_number_bike3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-                  $.guard_number_bike3.setHeading(174.08);
-                  $.guard_number_bike3.setObjRunToCoord(-691.25, 1294.99);
-                  ++$.counter_blokes_alive_bike3;
-                  ++$.total_guards_created_bike3;
-                  $.flag_created_bloke_in_area_bike3 = 1;
-                }
-
-
-              }
-
-
-            }
-
-
-          }
-
-
-        }
-
-        // second area on the left hand side
-
-        if (!(World.IsAreaOccupied(-735.7, 1261.3, 8.0, -728.2, 1264.8, 14.0, false /* FALSE */, true /* TRUE */, true /* TRUE */, false /* FALSE */, false /* FALSE */))) {
-          if (TIMERA >= 7000) {
-            if ($.flag_created_bloke_in_area2_bike3 == 0) {
-              $.guard_number2_bike3 = -1 as any;
-              if ($.flag_guard9_state_bike3 == 0 || $.flag_guard9_state_bike3 == 2) {
-                World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                $.created_guard9_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                $.guard_number2_bike3 = $.created_guard9_bike3;
-                $.flag_guard9_state_bike3 = 1;
-              }
-              else {
-                if ($.flag_guard10_state_bike3 == 0 || $.flag_guard10_state_bike3 == 2) {
-                  World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                  $.created_guard10_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                  $.guard_number2_bike3 = $.created_guard10_bike3;
-                  $.flag_guard10_state_bike3 = 1;
-                }
-                else {
-
-
-                  if ($.flag_guard11_state_bike3 == 0 || $.flag_guard11_state_bike3 == 2) {
-                    World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                    $.created_guard11_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                    $.guard_number2_bike3 = $.created_guard11_bike3;
-                    $.flag_guard11_state_bike3 = 1;
-                  }
-                  else {
-                    if ($.flag_guard12_state_bike3 == 0 || $.flag_guard12_state_bike3 == 2) {
-                      World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                      $.created_guard12_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                      $.guard_number2_bike3 = $.created_guard12_bike3;
-                      $.flag_guard12_state_bike3 = 1;
-                    }
-                    else {
-                      if ($.flag_guard13_state_bike3 == 0 || $.flag_guard13_state_bike3 == 2) {
-                        World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                        $.created_guard13_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                        $.guard_number2_bike3 = $.created_guard13_bike3;
-                        $.flag_guard13_state_bike3 = 1;
-                      }
-                      else {
-                        if ($.flag_guard14_state_bike3 == 0 || $.flag_guard14_state_bike3 == 2) {
-                          World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                          $.created_guard14_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                          $.guard_number2_bike3 = $.created_guard14_bike3;
-                          $.flag_guard14_state_bike3 = 1;
-                        }
-                        else {
-                          if ($.flag_guard15_state_bike3 == 0 || $.flag_guard15_state_bike3 == 2) {
-                            World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                            $.created_guard15_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                            $.guard_number2_bike3 = $.created_guard15_bike3;
-                            $.flag_guard15_state_bike3 = 1;
-                          }
-                          else {
-                            if ($.flag_guard16_state_bike3 == 0 || $.flag_guard16_state_bike3 == 2) {
-                              World.ClearArea(-733.7, 1263.0, 10.8, 4.0, false /* FALSE */);
-                              $.created_guard16_bike3 = Char.Create(9 /* PEDTYPE_GANG_STREET */, SGb, -733.7, 1263.0, 10.8);
-                              $.guard_number2_bike3 = $.created_guard16_bike3;
-                              $.flag_guard16_state_bike3 = 1;
-                            }
-
-
-                          }
-
-
-                        }
-
-
-                      }
-
-
-                    }
-
-
-                  }
-
-
-                }
-
-
-              }
-              if (!(Char.IsDead($.guard_number2_bike3))) {
-                if (!(+$.guard_number2_bike3 == -1)) {
-                  $.guard_number2_bike3.setPersonality(16 /* PEDSTAT_TOUGH_GUY */);
-                  $.guard_number2_bike3.setHeading(174.08);
-                  $.guard_number2_bike3.setObjRunToCoord(-730.6, 1262.8);
-                  ++$.counter_blokes_alive_bike3;
-                  ++$.total_guards_created_bike3;
-                  $.flag_created_bloke_in_area2_bike3 = 1;
-                }
-
-
-              }
-
-
-            }
-
-
-          }
-
-
-        }
-
-
-      }
-
-
+  if (bike3State) {
+    if (bike3State.alarmSound) {
+      bike3State.alarmSound.remove();
+      bike3State.alarmSound = null;
     }
-
-
-  }
-}
-
-
-// If the guards are created checks to give them AI
-
-
-async function guard_AI_bike3() {
-
-
-  if ($.flag_created_bloke_in_area_bike3 == 1) {
-    if (!(Char.IsDead($.guard_number_bike3))) {
-      if ($.guard_number_bike3.locateOnFoot3D(-691.25, 1294.99, 10.76, 1.0, 1.0, 2.0, false /* FALSE */)) {
-        if ($.total_guards_created_bike3 > 29) {
-          $.guard_number_bike3.setHealth(200);
-          $.guard_number_bike3.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000); // Set to infinate ammo
-        }
-        else {
-          $.guard_number_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-        }
-        $.guard_number_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-        $.guard_number_bike3.setObjKillPlayerOnFoot($.player1);
-        $.flag_created_bloke_in_area_bike3 = 2;
-      }
-
-
-    }
-    else {
-      $.flag_created_bloke_in_area_bike3 = 2;
-    }
-
-
-  }
-
-
-
-  if ($.flag_created_bloke_in_area2_bike3 == 1) {
-    if (!(Char.IsDead($.guard_number2_bike3))) {
-      if ($.guard_number2_bike3.locateOnFoot3D(-730.6, 1262.8, 10.8, 1.0, 1.0, 2.0, false /* FALSE */)) {
-        if ($.total_guards_created_bike3 > 29) {
-          $.guard_number2_bike3.setHealth(200);
-          $.guard_number2_bike3.giveWeapon(26 /* WEAPONTYPE_M4 */, 30000); // Set to infinate ammo
-        }
-        else {
-          $.guard_number2_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-        }
-        $.guard_number2_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-        $.guard_number2_bike3.setObjKillPlayerOnFoot($.player1);
-        $.flag_created_bloke_in_area2_bike3 = 2;
-      }
-
-
-    }
-    else {
-      $.flag_created_bloke_in_area2_bike3 = 2;
-    }
-
-
-  }
-}
-
-
-// Guard death checks - if alarm triggered then check to see if the guards are dead
-
-
-async function alarm_guard_death_bike3() {
-
-
-  if ($.flag_player_in_compound_bike3 == 1) {
-    if ($.frame_counter_bike3 == 6) {
-      if ($.flag_guard1_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard1_bike3)) {
-          $.created_guard1_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard1_state_bike3 = 2;
-        }
-        else {
-          $.created_guard1_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard1_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 7) {
-      if ($.flag_guard2_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard2_bike3)) {
-          $.created_guard2_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard2_state_bike3 = 2;
-        }
-        else {
-          $.created_guard2_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard2_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 8) {
-      if ($.flag_guard3_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard3_bike3)) {
-          $.created_guard3_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard3_state_bike3 = 2;
-        }
-        else {
-          $.created_guard3_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard3_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 9) {
-      if ($.flag_guard4_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard4_bike3)) {
-          $.created_guard4_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard4_state_bike3 = 2;
-        }
-        else {
-          $.created_guard4_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard4_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 10) {
-      if ($.flag_guard5_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard5_bike3)) {
-          $.created_guard5_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard5_state_bike3 = 2;
-        }
-        else {
-          $.created_guard5_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard5_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 11) {
-      if ($.flag_guard7_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard7_bike3)) {
-          $.created_guard7_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard7_state_bike3 = 2;
-        }
-        else {
-          $.created_guard7_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard7_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 12) {
-      if ($.flag_guard8_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard8_bike3)) {
-          $.created_guard8_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard8_state_bike3 = 2;
-        }
-        else {
-          $.created_guard8_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard8_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 13) {
-      if ($.flag_guard9_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard9_bike3)) {
-          $.created_guard9_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard9_state_bike3 = 2;
-        }
-        else {
-          $.created_guard9_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard9_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 14) {
-      if ($.flag_guard10_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard10_bike3)) {
-          $.created_guard10_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard10_state_bike3 = 2;
-        }
-        else {
-          $.created_guard10_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard10_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 15) {
-      if ($.flag_guard11_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard11_bike3)) {
-          $.created_guard11_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard11_state_bike3 = 2;
-        }
-        else {
-          $.created_guard11_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard11_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 16) {
-      if ($.flag_guard12_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard12_bike3)) {
-          $.created_guard12_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard12_state_bike3 = 2;
-        }
-        else {
-          $.created_guard12_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard12_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 17) {
-      if ($.flag_guard13_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard13_bike3)) {
-          $.created_guard13_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard13_state_bike3 = 2;
-        }
-        else {
-          $.created_guard13_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard13_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 18) {
-      if ($.flag_guard14_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard14_bike3)) {
-          $.created_guard14_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard14_state_bike3 = 2;
-        }
-        else {
-          $.created_guard14_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard14_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 19) {
-      if ($.flag_guard15_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard15_bike3)) {
-          $.created_guard15_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard15_state_bike3 = 2;
-        }
-        else {
-          $.created_guard15_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard15_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-    if ($.frame_counter_bike3 == 20) {
-      if ($.flag_guard16_state_bike3 == 1) {
-        if (Char.IsDead($.created_guard16_bike3)) {
-          $.created_guard16_bike3.removeElegantly();
-          --$.counter_blokes_alive_bike3;
-          $.flag_guard16_state_bike3 = 2;
-        }
-        else {
-          $.created_guard16_bike3.followPath($.player_x_bike3, $.player_y_bike3, $.player_z_bike3, 0.5, 1 /* RUN */);
-          $.created_guard16_bike3.setObjKillPlayerOnFoot($.player1);
-        }
-
-
-      }
-
-
-    }
-
-
-  }
-  else {
-    if (!(Char.IsDead($.created_guard1_bike3))) {
-      $.created_guard1_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard2_bike3))) {
-      $.created_guard2_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard3_bike3))) {
-      $.created_guard3_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard4_bike3))) {
-      $.created_guard4_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard5_bike3))) {
-      $.created_guard5_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard6_bike3))) {
-      $.created_guard6_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard7_bike3))) {
-      $.created_guard7_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard8_bike3))) {
-      $.created_guard8_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard9_bike3))) {
-      $.created_guard9_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard10_bike3))) {
-      $.created_guard10_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard11_bike3))) {
-      $.created_guard11_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard12_bike3))) {
-      $.created_guard12_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard13_bike3))) {
-      $.created_guard13_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard14_bike3))) {
-      $.created_guard14_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard15_bike3))) {
-      $.created_guard15_bike3.markAsNoLongerNeeded();
-    }
-    if (!(Char.IsDead($.created_guard16_bike3))) {
-      $.created_guard16_bike3.markAsNoLongerNeeded();
-    }
-
-
-  }
-}
-
-
-// Creates cars to chase player
-
-
-async function chase_creation_bike3() {
-
-
-  if ($.chase_guys_created_bike3 == 0) {
-
-    // guard1
-
-    $.chase_car1_bike3 = Car.Create(GANGBUR, -783.346, 1367.562, 10.603);
-    $.chase_car1_bike3.setHeading(192.0);
-    $.chase_guard1_bike3 = Char.CreateInsideCar($.chase_car1_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb);
-    $.chase_guard5_bike3 = Char.CreateAsPassenger($.chase_car1_bike3, 9 /* PEDTYPE_GANG_STREET */, SGa, 0);
-    $.chase_guard1_bike3.clearThreatSearch();
-    $.chase_guard5_bike3.clearThreatSearch();
-    $.chase_guard1_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard1_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard5_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard5_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard1_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_guard5_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_car1_bike3.setForwardSpeed(30.0);
-    $.chase_car1_bike3.setCruiseSpeed(40.0);
-
-    // Guard2
-
-    $.chase_car2_bike3 = Car.Create(GANGBUR, -791.841, 1376.640, 10.422);
-    $.chase_car2_bike3.setHeading(258.512);
-    $.chase_guard2_bike3 = Char.CreateInsideCar($.chase_car2_bike3, 9 /* PEDTYPE_GANG_STREET */, SGa);
-    $.chase_guard2_bike3.clearThreatSearch();
-    $.chase_guard2_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard2_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard6_bike3 = Char.CreateAsPassenger($.chase_car2_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-    $.chase_guard6_bike3.clearThreatSearch();
-    $.chase_guard6_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard6_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard2_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_guard6_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_car2_bike3.setForwardSpeed(30.0);
-    $.chase_car2_bike3.setCruiseSpeed(40.0);
-
-    // guard3
-
-    $.chase_car3_bike3 = Car.Create(GANGBUR, -295.967, 1255.681, 10.142);
-    $.chase_car3_bike3.setHeading(357.556);
-    $.chase_guard3_bike3 = Char.CreateInsideCar($.chase_car3_bike3, 9 /* PEDTYPE_GANG_STREET */, SGa);
-    $.chase_guard3_bike3.clearThreatSearch();
-    $.chase_guard3_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard3_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard7_bike3 = Char.CreateAsPassenger($.chase_car3_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-    $.chase_guard7_bike3.clearThreatSearch();
-    $.chase_guard7_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard7_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard3_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_guard7_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_car3_bike3.setForwardSpeed(30.0);
-    $.chase_car3_bike3.setCruiseSpeed(40.0);
-
-    // guard4 in car1
-
-    $.chase_car4_bike3 = Car.Create(GANGBUR, -585.145, 666.533, 9.917);
-    $.chase_car4_bike3.setHeading(286.737);
-    $.chase_guard4_bike3 = Char.CreateInsideCar($.chase_car4_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb);
-    $.chase_guard4_bike3.clearThreatSearch();
-    $.chase_guard4_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard4_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard8_bike3 = Char.CreateAsPassenger($.chase_car4_bike3, 9 /* PEDTYPE_GANG_STREET */, SGb, 0);
-    $.chase_guard8_bike3.clearThreatSearch();
-    $.chase_guard8_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-    $.chase_guard8_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // Set to infinate ammo
-    $.chase_guard4_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_guard8_bike3.setObjKillPlayerAnyMeans($.player1);
-    $.chase_car4_bike3.setForwardSpeed(30.0);
-    $.chase_car4_bike3.setCruiseSpeed(40.0);
-    $.chase_guys_created_bike3 = 1;
-  }
-}
-
-
-
-async function guard_AI2_bike3() {
-
-
-  if ($.counter_all_guards_got_ai_bike3 < 6) {
-
-    // Guard1
-
-    if ($.flag_guard1_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard1_bike3))) {
-        if (!($.guard1_bike3.isWaitingForWorldCollision())) {
-          $.guard1_bike3.clearThreatSearch();
-          $.guard1_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard1_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // sets the gun to infinate ammo
-          Path.AddRoutePoint(0, -751.91, 1212.63, 23.17);
-          Path.AddRoutePoint(0, -751.87, 1204.57, 23.17);
-          Path.AddRoutePoint(0, -746.22, 1200.42, 23.17);
-          Path.AddRoutePoint(0, -728.07, 1200.61, 23.17);
-          Path.AddRoutePoint(0, -703.98, 1201.18, 23.17);
-          Path.AddRoutePoint(0, -700.81, 1200.92, 23.17); // Talking point
-          Path.AddRoutePoint(0, -703.98, 1201.18, 23.17);
-          Path.AddRoutePoint(0, -728.07, 1200.61, 23.17);
-          Path.AddRoutePoint(0, -746.22, 1200.42, 23.17);
-          Path.AddRoutePoint(0, -751.87, 1204.57, 23.17);
-          Path.AddRoutePoint(0, -751.91, 1212.63, 23.17);
-          Path.AddRoutePoint(0, -750.93, 1235.44, 23.73);
-          $.guard1_bike3.setObjFollowRoute(0, 3 /* FOLLOW_ROUTE_LOOP */);
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard1_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // Guard2
-
-    if ($.flag_guard2_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard2_bike3))) {
-        if (!($.guard2_bike3.isWaitingForWorldCollision())) {
-          $.guard2_bike3.clearThreatSearch();
-          $.guard2_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard2_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // sets the gun to infinate ammo
-          Path.AddRoutePoint(1, -659.65, 1239.53, 23.17);
-          Path.AddRoutePoint(1, -659.42, 1214.94, 23.87);
-          Path.AddRoutePoint(1, -659.33, 1202.42, 23.29);
-          Path.AddRoutePoint(1, -670.12, 1202.51, 23.30);
-          Path.AddRoutePoint(1, -689.49, 1201.52, 23.17);
-          Path.AddRoutePoint(1, -689.02, 1201.12, 23.17); // Talking point
-          Path.AddRoutePoint(1, -689.49, 1201.52, 23.17);
-          Path.AddRoutePoint(1, -670.12, 1202.51, 23.30);
-          Path.AddRoutePoint(1, -659.33, 1202.42, 23.29);
-          Path.AddRoutePoint(1, -659.42, 1214.94, 23.87);
-          Path.AddRoutePoint(1, -659.65, 1239.53, 23.17);
-          Path.AddRoutePoint(1, -659.81, 1257.07, 23.17);
-          $.guard2_bike3.setObjFollowRoute(1, 3 /* FOLLOW_ROUTE_LOOP */);
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard2_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // guard3
-
-    if ($.flag_guard3_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard3_bike3))) {
-        if (!($.guard3_bike3.isWaitingForWorldCollision())) {
-          $.guard3_bike3.clearThreatSearch();
-          $.guard3_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard3_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // sets the gun to infinate ammo
-          Path.AddRoutePoint(2, -690.88, 1271.50, 10.76);
-          Path.AddRoutePoint(2, -691.99, 1294.35, 10.76);
-          Path.AddRoutePoint(2, -690.88, 1271.50, 10.76);
-          Path.AddRoutePoint(2, -692.32, 1250.27, 10.20);
-          $.guard3_bike3.setObjFollowRoute(2, 3 /* FOLLOW_ROUTE_LOOP */);
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard3_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // Guard4
-
-    if ($.flag_guard4_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard4_bike3))) {
-        if (!($.guard4_bike3.isWaitingForWorldCollision())) {
-          $.guard4_bike3.clearThreatSearch();
-          $.guard4_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard4_bike3.giveWeapon(22 /* WEAPONTYPE_TEC9 */, 30000); // sets the gun to infinate ammo
-          Path.AddRoutePoint(3, -756.20, 1227.72, 10.07);
-          Path.AddRoutePoint(3, -755.89, 1243.83, 10.07);
-          Path.AddRoutePoint(3, -755.94, 1257.21, 10.38);
-          Path.AddRoutePoint(3, -755.68, 1275.26, 10.66);
-          Path.AddRoutePoint(3, -755.44, 1287.88, 14.52); // Top of steps
-          Path.AddRoutePoint(3, -755.68, 1275.26, 10.66);
-          Path.AddRoutePoint(3, -755.94, 1257.21, 10.38);
-          Path.AddRoutePoint(3, -755.89, 1243.83, 10.07);
-          Path.AddRoutePoint(3, -756.20, 1227.72, 10.07);
-          Path.AddRoutePoint(3, -757.70, 1214.37, 10.07);
-          $.guard4_bike3.setObjFollowRoute(3, 3 /* FOLLOW_ROUTE_LOOP */);
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard4_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // Guard5
-
-    if ($.flag_guard5_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard5_bike3))) {
-        if (!($.guard5_bike3.isWaitingForWorldCollision())) {
-          $.guard5_bike3.clearThreatSearch();
-          $.guard5_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard5_bike3.setHeading(66.98);
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard5_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-    // Guard6
-
-    if ($.flag_guard6_got_ai_bike3 == 0) {
-      if (!(Char.IsDead($.guard6_bike3))) {
-        if (!($.guard6_bike3.isWaitingForWorldCollision())) {
-          $.guard6_bike3.clearThreatSearch();
-          $.guard6_bike3.setThreatSearch(1 /* THREAT_PLAYER1 */);
-          $.guard6_bike3.setHeading(283.89);
-          Game.SetCharsChatting($.guard5_bike3, $.guard6_bike3, 1000000); // -1
-          ++$.counter_all_guards_got_ai_bike3;
-          $.flag_guard6_got_ai_bike3 = 1;
-        }
-
-
-      }
-
-
-    }
-
-
+    bike3State.stairBlip = removeBlipSafe(bike3State.stairBlip);
+    bike3State.bikeBlip = removeBlipSafe(bike3State.bikeBlip);
+    bike3State.baseBlip = removeBlipSafe(bike3State.baseBlip);
+    bike3State = null;
   }
 }
 
 export default async function () {
-  try {
-    await mission_start_bike3();
-  } catch (e) {
-    if ((e as any)?.message !== 'mission_failed') log('[!] Mission runtime error in side/bike3.ts: ' + (e instanceof Error ? e.message + '\n' + (e.stack || '') : e));
-    await mission_bike3_failed();
-  } finally {
-    await mission_cleanup_bike3();
-  }
+  await runMission(
+    {
+      name: "side/bike3.ts",
+      textTable: "BIKE3",
+      dropoff: { x: -609.723, y: 658.861, z: 9.908, heading: 279.440 },
+    },
+    runBike3Mission,
+    cleanupBike3,
+  );
 }
